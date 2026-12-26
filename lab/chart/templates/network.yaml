@@ -1,0 +1,53 @@
+{{- if or .Values.calls .Values.calledBy }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "svc.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "svc.selector" . | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  {{- with .Values.calledBy }}
+  ingress:
+    - from:
+        {{- range . }}
+        - podSelector: { matchLabels: { app.kubernetes.io/name: {{ . }} } }
+        {{- end }}
+      ports: [{ port: {{ $.Values.port }} }]
+  {{- end }}
+  {{- with .Values.calls }}
+  egress:
+    {{- range . }}
+    - to: [{ podSelector: { matchLabels: { app.kubernetes.io/name: {{ .app }} } } }]
+      ports: [{ port: {{ .port }} }]   # the pod's port, not the Service's: policy sees the real destination
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- if .Values.route.enabled }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "svc.labels" . | nindent 4 }}
+spec:
+  parentRefs: [{ name: shop, namespace: gateway-system }]
+  hostnames: [{{ required "route.host is required" .Values.route.host | quote }}]
+  rules:
+    - matches: [{ path: { type: PathPrefix, value: {{ .Values.route.path }} } }]
+      backendRefs: [{ name: {{ .Release.Name }}, port: 80 }]
+---
+# The Gateway's proxy is not a pod with labels, so the standard API cannot name it. Cilium can.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-gateway
+  labels: {{- include "svc.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels: {{- include "svc.selector" . | nindent 6 }}
+  ingress:
+    - fromEntities: [ingress, host]
+      toPorts: [{ ports: [{ port: {{ .Values.port | quote }}, protocol: TCP }] }]
+{{- end }}

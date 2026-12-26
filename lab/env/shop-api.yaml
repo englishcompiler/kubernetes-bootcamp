@@ -1,0 +1,7 @@
+image: { repository: shop/api, tag: v1 }
+secretName: shop-db
+usesDb: true
+usesQueue: true
+calledBy: [shop-edge]
+migrate: { enabled: true }
+config: { REDIS_ADDR: "redis:6379", DB_MAX_CONNS: 5, DEBUG_ENDPOINTS: "true" }

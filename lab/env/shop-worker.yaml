@@ -1,0 +1,6 @@
+image: { repository: shop/worker, tag: v1 }
+port: 0
+secretName: shop-db
+usesDb: true
+usesQueue: true
+config: { REDIS_ADDR: "redis:6379", WORK_MS: 200 }

@@ -1,0 +1,106 @@
+{{- if .Values.config }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "svc.labels" . | nindent 4 }}
+data:
+  {{- range $k, $v := .Values.config }}
+  {{ $k }}: {{ $v | toString | quote }}
+  {{- end }}
+---
+{{- end }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "svc.labels" . | nindent 4 }}
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "svc.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicas }}
+  {{- end }}
+  revisionHistoryLimit: 3
+  strategy: { rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  selector:
+    matchLabels: {{- include "svc.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "svc.labels" . | nindent 8 }}
+        {{- include "svc.uses" . | nindent 8 }}
+      annotations:
+        # A changed setting changes this line, which changes the pod template, which rolls the pods.
+        checksum/config: {{ .Values.config | toJson | sha256sum }}
+    spec:
+      serviceAccountName: {{ .Release.Name }}
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      securityContext: {{- include "svc.podSecurity" . | nindent 8 }}
+      containers:
+        - name: app
+          image: {{ include "svc.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- if or .Values.config .Values.secretName }}
+          envFrom:
+            {{- if .Values.config }}
+            - configMapRef: { name: {{ .Release.Name }} }
+            {{- end }}
+            {{- if .Values.secretName }}
+            - secretRef: { name: {{ .Values.secretName }} }
+            {{- end }}
+          {{- end }}
+          {{- if .Values.port }}
+          ports: [{ name: http, containerPort: {{ .Values.port }} }]
+          startupProbe: { httpGet: { path: {{ .Values.probes.live }}, port: http }, periodSeconds: 2, failureThreshold: 30 }
+          livenessProbe: { httpGet: { path: {{ .Values.probes.live }}, port: http }, periodSeconds: 10, timeoutSeconds: 3 }
+          readinessProbe: { httpGet: { path: {{ .Values.probes.ready }}, port: http }, periodSeconds: 5, timeoutSeconds: 2 }
+          # The image has no shell, so this is the kubelet's own sleep, not `sh -c sleep`.
+          lifecycle: { preStop: { sleep: { seconds: {{ .Values.preStopSeconds }} } } }
+          {{- end }}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext: {{- include "svc.containerSecurity" . | nindent 12 }}
+{{- if .Values.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "svc.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "svc.selector" . | nindent 4 }}
+  ports: [{ name: http, port: 80, targetPort: http }]
+{{- end }}
+{{- if .Values.autoscaling.enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "svc.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: {{ .Release.Name }} }
+  minReplicas: {{ .Values.autoscaling.min }}
+  maxReplicas: {{ .Values.autoscaling.max }}
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: {{ .Values.autoscaling.cpu }} } }
+{{- end }}
+{{- if .Values.pdb.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "svc.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.pdb.minAvailable }}
+  selector:
+    matchLabels: {{- include "svc.selector" . | nindent 6 }}
+{{- end }}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.cache/
+# Built by `npm run images` (about 50 MB of container image layers). It is
+# published with the site, on the gh-pages branch, and not kept in main.
+registry/
+scripts/spike.mjs
+.DS_Store
+*.log

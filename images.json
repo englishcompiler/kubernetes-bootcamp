@@ -1,0 +1,25 @@
+{
+  "note": "The images the in-browser cluster can pull. `npm run images` mirrors the linux/arm64 variant of each into ./registry and builds the course's own image. Keep the list small: every megabyte here is a megabyte of the site.",
+  "images": [
+    { "from": "docker.io/library/busybox:1.37", "as": ["busybox:1.37", "busybox:latest"], "license": "GPL-2.0-only", "source": "https://busybox.net/downloads/" },
+    { "from": "docker.io/library/alpine:3.25", "as": ["alpine:3.25", "alpine:latest"], "license": "Several, see the image; busybox is GPL-2.0-only, musl is MIT", "source": "https://gitlab.alpinelinux.org/alpine/aports" },
+    { "from": "docker.io/library/nginx:1.30-alpine-slim", "as": ["nginx:1.30"], "license": "BSD-2-Clause (nginx) on Alpine Linux", "source": "https://github.com/nginx/docker-nginx" },
+    { "from": "docker.io/library/nginx:1.31-alpine-slim", "as": ["nginx:1.31", "nginx:alpine", "nginx:latest"], "license": "BSD-2-Clause (nginx) on Alpine Linux", "source": "https://github.com/nginx/docker-nginx" },
+    { "from": "docker.io/valkey/valkey:9-alpine", "as": ["valkey/valkey:9", "valkey/valkey:latest"], "license": "BSD-3-Clause (Valkey) on Alpine Linux", "source": "https://github.com/valkey-io/valkey-container" }
+  ],
+  "builds": [
+    {
+      "dir": "images/app",
+      "binary": "app",
+      "base": "busybox:1.37",
+      "created": "2026-12-27T00:00:00Z",
+      "license": "MIT (the program) on busybox (GPL-2.0-only)",
+      "source": "images/app in this repository",
+      "as": {
+        "bootcamp/app:v1": { "VERSION": "v1", "COLOR": "blue" },
+        "bootcamp/app:v2": { "VERSION": "v2", "COLOR": "green" },
+        "bootcamp/app:v3": { "VERSION": "v3", "COLOR": "red", "CRASH_ON_START": "true" }
+      }
+    }
+  ]
+}

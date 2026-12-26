@@ -1,0 +1,31 @@
+{{- if .Values.migrate.enabled }}
+# Runs before the release's own objects exist on a first install. So it uses nothing the release
+# creates: no ServiceAccount, no ConfigMap, no NetworkPolicy of its own.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-migrate
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 120
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Release.Name }}-migrate
+        {{- include "svc.uses" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext: {{- include "svc.podSecurity" . | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "svc.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: {{- toJson .Values.migrate.args | nindent 12 }}
+          envFrom: [{ secretRef: { name: {{ required "migrate needs secretName" .Values.secretName }} } }]
+          resources: { requests: { cpu: 20m, memory: 32Mi }, limits: { memory: 64Mi } }
+          securityContext: {{- include "svc.containerSecurity" . | nindent 12 }}
+{{- end }}

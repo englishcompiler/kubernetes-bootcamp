@@ -1,0 +1,14 @@
+# On kind the database is a pod, so the policy names a label. RDS is outside the cluster, so it names addresses.
+# These are example ranges: put the ranges of YOUR database subnets here.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: uses-db-out-rds, namespace: shop }
+spec:
+  podSelector: { matchLabels: { shop.local/uses-db: "true" } }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock: { cidr: 10.0.100.0/24 }
+        - ipBlock: { cidr: 10.0.101.0/24 }
+        - ipBlock: { cidr: 10.0.102.0/24 }
+      ports: [{ port: 5432, protocol: TCP }]

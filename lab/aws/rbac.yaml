@@ -1,0 +1,33 @@
+# Kubernetes side of the access entries. The groups are only names: AWS puts them on the request, these bindings give them meaning.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: deployer, namespace: shop }
+rules:
+  - { apiGroups: [""], resources: [pods, pods/log, services, configmaps, secrets, serviceaccounts, events], verbs: [get, list, watch, create, update, patch, delete] }
+  - { apiGroups: [apps], resources: [deployments, statefulsets, replicasets], verbs: [get, list, watch, create, update, patch, delete] }
+  - { apiGroups: [batch], resources: [jobs, cronjobs], verbs: [get, list, watch, create, update, patch, delete] }
+  - { apiGroups: [autoscaling], resources: [horizontalpodautoscalers], verbs: [get, list, watch, create, update, patch, delete] }
+  - { apiGroups: [policy], resources: [poddisruptionbudgets], verbs: [get, list, watch, create, update, patch, delete] }
+  - { apiGroups: [networking.k8s.io], resources: [networkpolicies], verbs: [get, list, watch, create, update, patch, delete] }
+  - { apiGroups: [gateway.networking.k8s.io], resources: [httproutes], verbs: [get, list, watch, create, update, patch, delete] }
+  - { apiGroups: [cilium.io], resources: [ciliumnetworkpolicies], verbs: [get, list, watch, create, update, patch, delete] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: deployer, namespace: shop }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: deployer }
+subjects: [{ kind: Group, name: "shop:deployer", apiGroup: rbac.authorization.k8s.io }]
+---
+# What Kubernetes' own "view" role leaves out: custom kinds. Without this a developer cannot see a route.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: view-routes, namespace: shop }
+rules:
+  - { apiGroups: [gateway.networking.k8s.io], resources: [httproutes], verbs: [get, list, watch] }
+  - { apiGroups: [cilium.io], resources: [ciliumnetworkpolicies], verbs: [get, list, watch] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: view-routes, namespace: shop }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: view-routes }
+subjects: [{ kind: Group, name: "shop:viewers", apiGroup: rbac.authorization.k8s.io }]

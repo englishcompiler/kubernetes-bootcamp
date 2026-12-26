@@ -1,0 +1,7 @@
+image: { repository: shop/edge, tag: v1 }
+replicas: 2
+probes: { ready: /healthz }
+calls: [{ app: shop-api, port: 8080 }]
+route: { enabled: true, host: shop.localhost }
+pdb: { enabled: true }
+config: { API_URL: "http://shop-api", TRUSTED_PROXIES: 1, RATE_PER_MINUTE: 60 }

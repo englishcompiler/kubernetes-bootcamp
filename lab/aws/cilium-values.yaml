@@ -1,0 +1,9 @@
+# Cilium on EKS: pods get real VPC addresses. k8sServiceHost is given on the command line.
+kubeProxyReplacement: true
+k8sServicePort: 443
+eni: { enabled: true, awsEnablePrefixDelegation: true }     # blocks of 16 addresses: about 110 pods a node instead of 29
+ipam: { mode: eni }
+routingMode: native
+operator: { replicas: 1 }                                   # 2 in production
+hubble: { enabled: true, relay: { enabled: false } }
+gatewayAPI: { enabled: true, hostNetwork: { enabled: false } }   # a LoadBalancer Service instead of ports on the node

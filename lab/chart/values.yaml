@@ -1,0 +1,20 @@
+# Defaults. env/<service>.yaml overrides; maps merge, lists replace.
+image: { repository: "", tag: "", pullPolicy: IfNotPresent }
+replicas: 1
+port: 8080            # 0 = no port, no Service, no probes (a queue worker)
+config: {}            # plain settings, become environment variables
+secretName: ""        # an existing Secret, become environment variables too
+probes: { live: /healthz, ready: /readyz }
+resources:
+  requests: { cpu: 25m, memory: 32Mi }
+  limits: { memory: 128Mi }
+usesDb: false         # adds the label the database's policy looks for
+usesQueue: false
+calls: []             # [{ app: shop-api, port: 8080 }]   services this one may call
+calledBy: []          # [shop-edge]                       services that may call this one
+route: { enabled: false, host: "", path: / }
+migrate: { enabled: false, args: [migrate] }
+autoscaling: { enabled: false, min: 1, max: 4, cpu: 70 }
+pdb: { enabled: false, minAvailable: 1 }
+terminationGracePeriodSeconds: 30
+preStopSeconds: 5

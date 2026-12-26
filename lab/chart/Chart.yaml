@@ -1,0 +1,5 @@
+apiVersion: v2
+name: shop-service
+description: One chart for every shop service. A service is a values file.
+type: application
+version: 0.1.0

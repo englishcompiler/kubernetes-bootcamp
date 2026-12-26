@@ -1,0 +1,42 @@
+# Which AWS role does a pod wear, and what may it do? Uses the ServiceAccount from the Pod Identity association.
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: shop-files, namespace: shop }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: files-check-out, namespace: shop }
+spec:
+  podSelector: { matchLabels: { app: files-check } }
+  policyTypes: [Egress]
+  egress:
+    - to: [{ ipBlock: { cidr: 0.0.0.0/0, except: [169.254.169.254/32] } }]
+      ports: [{ port: 443, protocol: TCP }]
+---
+# Leave this one out first and watch the pod fail to get credentials. Then add it.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: { name: pod-identity-agent, namespace: shop }
+spec:
+  endpointSelector: { matchLabels: { app: files-check } }
+  egress:
+    - toEntities: [host]
+      toPorts: [{ ports: [{ port: "80", protocol: TCP }] }]
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: files-check, namespace: shop, labels: { app: files-check } }
+spec:
+  serviceAccountName: shop-files
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  securityContext: { runAsNonRoot: true, runAsUser: 65532, seccompProfile: { type: RuntimeDefault } }
+  containers:
+    - name: aws
+      image: public.ecr.aws/aws-cli/aws-cli:latest      # a throwaway check; pin versions in anything that stays
+      command: [sleep, "3600"]
+      env: [{ name: HOME, value: /tmp }, { name: AWS_REGION, value: ap-south-1 }]
+      resources: { limits: { memory: 256Mi } }
+      securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+      volumeMounts: [{ name: tmp, mountPath: /tmp }]
+  volumes: [{ name: tmp, emptyDir: {} }]

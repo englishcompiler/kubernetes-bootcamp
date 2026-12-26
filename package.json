@@ -1,0 +1,22 @@
+{
+  "name": "kubernetes-bootcamp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Kubernetes bootcamp as a notes-style website, with a real Kubernetes cluster that runs in the browser.",
+  "base": "/kubernetes-bootcamp/",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "images": "node scripts/registry.mjs",
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node scripts/test.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "devDependencies": {
+    "@jkroepke/tabernetes": "2.2.0",
+    "markdown-it": "15.2.1",
+    "mermaid": "13.0.0",
+    "puppeteer-core": "26.3.0"
+  }
+}

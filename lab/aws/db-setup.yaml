@@ -1,0 +1,26 @@
+# For a sandbox lab only. Runs once: creates the application's own login. The admin password is in a Secret you delete right after.
+apiVersion: batch/v1
+kind: Job
+metadata: { name: db-setup, namespace: shop }
+spec:
+  backoffLimit: 1
+  template:
+    metadata: { labels: { shop.local/uses-db: "true" } }
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 70, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: psql
+          image: postgres:17-alpine
+          envFrom: [{ secretRef: { name: db-admin } }]      # PGHOST PGUSER PGPASSWORD PGDATABASE PGSSLMODE APP_PASSWORD
+          command: [sh, -ec]
+          args:
+            - |
+              psql -v ON_ERROR_STOP=1 -v pw="$APP_PASSWORD" <<'SQL'
+              CREATE ROLE shop_app LOGIN PASSWORD :'pw' CONNECTION LIMIT 60;
+              GRANT CONNECT ON DATABASE shop TO shop_app;
+              GRANT USAGE, CREATE ON SCHEMA public TO shop_app;
+              SQL
+              echo "role shop_app is ready"
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
