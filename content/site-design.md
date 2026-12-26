@@ -87,8 +87,8 @@ The hidden second session has three jobs: it is the second node, it reads the cl
 A container registry is an HTTP API, but pulling an image needs only two kinds of GET request: one for the manifest (the list of layers) and one for each layer. `scripts/registry.mjs` downloads the images named in `images.json` from their public registries, verifies every digest, and writes them as files in exactly the paths those requests use:
 
 ```output
-registry/v2/busybox/manifests/1.37
-registry/v2/busybox/blobs/sha256:049bef49...
+registry/v2/library/busybox/manifests/1.37
+registry/v2/library/busybox/blobs/sha256:a820ce83...
 ```
 
 Any static web server then acts as a read-only registry. The cluster is told to pull from this site, so there is no second origin and no cross-origin set-up.

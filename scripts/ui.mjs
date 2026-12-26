@@ -6,6 +6,8 @@
 //
 //   node scripts/ui.mjs            run the checks, screenshots in .cache/ui/
 //   node scripts/ui.mjs --shots    only take screenshots of a few chapters
+//   node scripts/ui.mjs --url=https://englishcompiler.github.io/kubernetes-bootcamp/
+//                                  the same checks against the published site
 
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -21,8 +23,10 @@ const args = process.argv.slice(2);
 const shotsOnly = args.includes("--shots");
 const pages = args.filter((a) => !a.startsWith("--"));
 
-await build({ out: site, link: true, quiet: true });
-const server = await serve({ dir: site, port: 0 });
+// --url=https://... tests a published copy of the site and builds nothing.
+const live = (args.find((a) => a.startsWith("--url=")) || "").slice(6);
+if (!live) await build({ out: site, link: true, quiet: true });
+const server = live ? { url: live.replace(/\/?$/, "/"), close() {} } : await serve({ dir: site, port: 0 });
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, protocolTimeout: 600000, args: ["--window-size=1500,950"] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1500, height: 950 });
