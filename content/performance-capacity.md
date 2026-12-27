@@ -384,3 +384,14 @@ text: |
 - Pods needed = peak / (per-pod capacity x utilisation), then add room for a lost zone.
 - Pods x pool size must stay below the database's connection limit.
 - Cost follows reservations: right-size first, discounts last.
+
+## Go deeper
+
+- [The USE method](https://www.brendangregg.com/usemethod.html): Brendan Gregg's own description of checking utilisation, saturation and errors for every resource, with a [Linux checklist](https://www.brendangregg.com/USEmethod/use-linux.html) to run on a node.
+- [Addressing cascading failures](https://sre.google/sre-book/addressing-cascading-failures/): from Google's free SRE book. What happens past the knee, and how retries, timeouts and load shedding change it.
+- [k6: load test types](https://grafana.com/docs/k6/latest/testing-guides/test-types/): the k6 project on smoke, load, stress, spike and soak tests, with a script shape for each.
+- [k6: open and closed models](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/): why a test that waits for answers hides a slow system.
+- [Setting the right requests and limits](https://learnkube.com/setting-cpu-memory-limits-requests): a guide by LearnKube that follows a request down to Linux cgroups, throttling and OOM kills.
+- [Vertical Pod Autoscaler](https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler): the Kubernetes project's component that proposes requests from real use.
+- [OpenCost](https://opencost.io/docs/): the documentation of an open-source tool that splits a cluster's bill by namespace and workload.
+- [FinOps framework](https://www.finops.org/framework/): the FinOps Foundation's model of who does what to keep cloud spending under control.

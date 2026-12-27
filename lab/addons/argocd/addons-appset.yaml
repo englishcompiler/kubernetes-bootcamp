@@ -1,0 +1,27 @@
+# One Argo CD Application per add-on, with pinned chart versions.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata: {name: addons, namespace: argocd}
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - {name: cert-manager, repo: quay.io/jetstack/charts, chart: cert-manager, version: v1.22.0, ns: cert-manager, wave: "0"}
+          - {name: external-secrets, repo: "https://charts.external-secrets.io", chart: external-secrets, version: 3.0.0, ns: external-secrets, wave: "1"}
+          - {name: reloader, repo: "https://stakater.github.io/stakater-charts", chart: reloader, version: 2.2.21, ns: reloader, wave: "1"}
+          - {name: metrics-server, repo: "https://kubernetes-sigs.github.io/metrics-server", chart: metrics-server, version: 3.14.0, ns: kube-system, wave: "1"}
+  template:
+    metadata:
+      name: "addon-{{.name}}"
+      annotations: {argocd.argoproj.io/sync-wave: "{{.wave}}"}
+    spec:
+      project: platform
+      source:
+        repoURL: "{{.repo}}"
+        chart: "{{.chart}}"
+        targetRevision: "{{.version}}"
+      destination: {server: "https://kubernetes.default.svc", namespace: "{{.ns}}"}
+      syncPolicy:
+        syncOptions: [CreateNamespace=true, ServerSideApply=true]

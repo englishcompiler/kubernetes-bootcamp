@@ -517,3 +517,12 @@ text: |
 - In automation use `upgrade --install --wait --rollback-on-failure` (`--atomic` in Helm 3).
 - Keep selector labels stable, leave `replicas` out when an autoscaler is used, and use a new image tag for every build.
 - Never put secret values in values files.
+
+## Go deeper
+
+- [Using Helm](https://helm.sh/docs/intro/using_helm/): the Helm documentation. The everyday commands, with the options for install, upgrade and rollback.
+- [Chart Template Guide](https://helm.sh/docs/chart_template_guide/getting_started/): the Helm documentation. Builds a chart from an empty template and teaches the template language page by page.
+- [Chart Best Practices Guide](https://helm.sh/docs/chart_best_practices/): the Helm maintainers' conventions for values, labels, dependencies, CRDs and RBAC. Read it before you share a chart.
+- [Chart hooks](https://helm.sh/docs/topics/charts_hooks/): the Helm documentation. The full hook lifecycle and deletion policies.
+- [Use OCI-based registries](https://helm.sh/docs/topics/registries/): the Helm documentation. How to push charts to a container registry and install them by digest.
+- [Helm for Beginners](https://kodekloud.com/courses/helm-for-beginners): a KodeKloud course with practice labs; paid.

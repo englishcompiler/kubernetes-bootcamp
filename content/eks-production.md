@@ -11,6 +11,9 @@ A cluster that runs your pods is not yet a production system. Production means t
 
 ## The target architecture
 
+> [!NOTE]
+> The node layer has a chapter of its own: [[karpenter]] covers NodePools, Spot capacity, consolidation and the IAM setup on EKS in depth.
+
 Look at what lives in each layer and what is outside the cluster.
 
 ```mermaid
@@ -593,3 +596,14 @@ text: |
 - Write stop numbers and the way back before you start.
 - Backups and rollbacks only count after you have tried them.
 - Upgrade on schedule, and watch the bill by requests, NAT, load balancers and logs.
+
+## Go deeper
+
+- [Amazon EKS Best Practices Guide](https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html): AWS. Use its reliability, security and cost sections as a second review of your readiness checklist.
+- [Best practices for cluster upgrades](https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html): the Best Practices Guide. An upgrade checklist, how to find removed APIs, and in-place against blue-green cluster upgrades.
+- [Disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html): an AWS whitepaper. The four strategies of this chapter in detail, with the AWS services for each.
+- [AWS EKS Terraform module](https://github.com/terraform-aws-modules/terraform-aws-eks): the community module used above. Check its inputs and examples before you copy the block in this chapter.
+- [Canarying Releases](https://sre.google/workbook/canarying-releases/): a chapter of Google's Site Reliability Workbook, free online. How to choose the signals and stop numbers for a gradual release.
+- [Ensuring rollback safety during deployments](https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments): Sandeep Pokkunuri, Amazon Builders' Library. Why old and new versions must understand each other, and the two-phase technique that keeps a rollback possible.
+- [Kubernetes production readiness checklist](https://learnkube.com/production-best-practices): LearnKube. A longer list for the application, its manifests, security, scaling and going live.
+- [Amazon EKS Workshop](https://www.eksworkshop.com/): AWS's hands-on labs for autoscaling with Karpenter, observability, security and automation. Running them in your own account costs money.

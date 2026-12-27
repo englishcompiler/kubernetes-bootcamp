@@ -3,119 +3,549 @@
   "description": "Kubernetes from the very beginning to running production systems, as notes you can read in order, with a real cluster in your browser to practise every command.",
   "repository": "https://github.com/englishcompiler/kubernetes-bootcamp",
   "skills": [
-    { "id": "linux", "title": "Linux processes and signals", "group": "Foundations" },
-    { "id": "containers", "title": "Containers and images", "group": "Foundations" },
-    { "id": "network-basics", "title": "Networking basics", "group": "Foundations" },
-    { "id": "api", "title": "API objects and YAML", "group": "Foundations" },
-    { "id": "architecture", "title": "Cluster architecture", "group": "Core" },
-    { "id": "kubectl", "title": "kubectl", "group": "Core" },
-    { "id": "pods", "title": "Pods", "group": "Core" },
-    { "id": "health", "title": "Probes and shutdown", "group": "Core" },
-    { "id": "deployments", "title": "Deployments and rollouts", "group": "Core" },
-    { "id": "config", "title": "ConfigMaps and Secrets", "group": "Core" },
-    { "id": "resources", "title": "Requests, limits and quotas", "group": "Core" },
-    { "id": "storage", "title": "Storage and StatefulSets", "group": "Core" },
-    { "id": "batch", "title": "Jobs, CronJobs, DaemonSets", "group": "Core" },
-    { "id": "scheduling", "title": "Scheduling", "group": "Core" },
-    { "id": "autoscaling", "title": "Autoscaling", "group": "Core" },
-    { "id": "services", "title": "Services and DNS", "group": "Networking" },
-    { "id": "ingress", "title": "Ingress and Gateway API", "group": "Networking" },
-    { "id": "netpol", "title": "NetworkPolicy", "group": "Networking" },
-    { "id": "tls", "title": "TLS and certificates", "group": "Networking" },
-    { "id": "rbac", "title": "Identity and RBAC", "group": "Security" },
-    { "id": "podsec", "title": "Pod security", "group": "Security" },
-    { "id": "supply-chain", "title": "Secrets and supply chain", "group": "Security" },
-    { "id": "helm", "title": "Helm", "group": "Delivery" },
-    { "id": "kustomize", "title": "Kustomize", "group": "Delivery" },
-    { "id": "ci", "title": "CI pipelines", "group": "Delivery" },
-    { "id": "gitops", "title": "GitOps", "group": "Delivery" },
-    { "id": "releases", "title": "Release strategies", "group": "Delivery" },
-    { "id": "iac", "title": "Infrastructure as code", "group": "Delivery" },
-    { "id": "operators", "title": "CRDs and operators", "group": "Delivery" },
-    { "id": "observability", "title": "Observability", "group": "Operations" },
-    { "id": "capacity", "title": "Performance and capacity", "group": "Operations" },
-    { "id": "data", "title": "Databases and caches", "group": "Operations" },
-    { "id": "cluster-ops", "title": "Cluster operations", "group": "Operations" },
-    { "id": "troubleshooting", "title": "Troubleshooting", "group": "Operations" },
-    { "id": "incidents", "title": "Incidents", "group": "Operations" },
-    { "id": "takeover", "title": "Taking over a system", "group": "Operations" },
-    { "id": "aws-network", "title": "AWS networking for EKS", "group": "Cloud" },
-    { "id": "aws-identity", "title": "AWS identity for EKS", "group": "Cloud" },
-    { "id": "aws-release", "title": "Production on EKS", "group": "Cloud" }
+    {
+      "id": "linux",
+      "title": "Linux processes and signals",
+      "group": "Foundations"
+    },
+    {
+      "id": "containers",
+      "title": "Containers and images",
+      "group": "Foundations"
+    },
+    {
+      "id": "network-basics",
+      "title": "Networking basics",
+      "group": "Foundations"
+    },
+    {
+      "id": "api",
+      "title": "API objects and YAML",
+      "group": "Foundations"
+    },
+    {
+      "id": "architecture",
+      "title": "Cluster architecture",
+      "group": "Core"
+    },
+    {
+      "id": "kubectl",
+      "title": "kubectl",
+      "group": "Core"
+    },
+    {
+      "id": "pods",
+      "title": "Pods",
+      "group": "Core"
+    },
+    {
+      "id": "health",
+      "title": "Probes and shutdown",
+      "group": "Core"
+    },
+    {
+      "id": "deployments",
+      "title": "Deployments and rollouts",
+      "group": "Core"
+    },
+    {
+      "id": "config",
+      "title": "ConfigMaps and Secrets",
+      "group": "Core"
+    },
+    {
+      "id": "resources",
+      "title": "Requests, limits and quotas",
+      "group": "Core"
+    },
+    {
+      "id": "storage",
+      "title": "Storage and StatefulSets",
+      "group": "Core"
+    },
+    {
+      "id": "batch",
+      "title": "Jobs, CronJobs, DaemonSets",
+      "group": "Core"
+    },
+    {
+      "id": "scheduling",
+      "title": "Scheduling",
+      "group": "Core"
+    },
+    {
+      "id": "autoscaling",
+      "title": "Autoscaling",
+      "group": "Core"
+    },
+    {
+      "id": "services",
+      "title": "Services and DNS",
+      "group": "Networking"
+    },
+    {
+      "id": "ingress",
+      "title": "Ingress and Gateway API",
+      "group": "Networking"
+    },
+    {
+      "id": "netpol",
+      "title": "NetworkPolicy",
+      "group": "Networking"
+    },
+    {
+      "id": "tls",
+      "title": "TLS and certificates",
+      "group": "Networking"
+    },
+    {
+      "id": "rbac",
+      "title": "Identity and RBAC",
+      "group": "Security"
+    },
+    {
+      "id": "podsec",
+      "title": "Pod security",
+      "group": "Security"
+    },
+    {
+      "id": "supply-chain",
+      "title": "Secrets and supply chain",
+      "group": "Security"
+    },
+    {
+      "id": "helm",
+      "title": "Helm",
+      "group": "Delivery"
+    },
+    {
+      "id": "kustomize",
+      "title": "Kustomize",
+      "group": "Delivery"
+    },
+    {
+      "id": "ci",
+      "title": "CI pipelines",
+      "group": "Delivery"
+    },
+    {
+      "id": "gitops",
+      "title": "GitOps",
+      "group": "Delivery"
+    },
+    {
+      "id": "releases",
+      "title": "Release strategies",
+      "group": "Delivery"
+    },
+    {
+      "id": "iac",
+      "title": "Infrastructure as code",
+      "group": "Delivery"
+    },
+    {
+      "id": "operators",
+      "title": "CRDs and operators",
+      "group": "Delivery"
+    },
+    {
+      "id": "platform",
+      "title": "Choosing platform tools",
+      "group": "Platform tools"
+    },
+    {
+      "id": "argocd",
+      "title": "Argo CD",
+      "group": "Platform tools"
+    },
+    {
+      "id": "rollouts",
+      "title": "Argo Rollouts",
+      "group": "Platform tools"
+    },
+    {
+      "id": "karpenter",
+      "title": "Karpenter",
+      "group": "Platform tools"
+    },
+    {
+      "id": "keda",
+      "title": "KEDA",
+      "group": "Platform tools"
+    },
+    {
+      "id": "policy",
+      "title": "Policy as code",
+      "group": "Platform tools"
+    },
+    {
+      "id": "addons",
+      "title": "Cluster add-ons",
+      "group": "Platform tools"
+    },
+    {
+      "id": "mesh",
+      "title": "Service mesh",
+      "group": "Platform tools"
+    },
+    {
+      "id": "observability",
+      "title": "Observability",
+      "group": "Operations"
+    },
+    {
+      "id": "capacity",
+      "title": "Performance and capacity",
+      "group": "Operations"
+    },
+    {
+      "id": "data",
+      "title": "Databases and caches",
+      "group": "Operations"
+    },
+    {
+      "id": "cluster-ops",
+      "title": "Cluster operations",
+      "group": "Operations"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Troubleshooting",
+      "group": "Operations"
+    },
+    {
+      "id": "incidents",
+      "title": "Incidents",
+      "group": "Operations"
+    },
+    {
+      "id": "takeover",
+      "title": "Taking over a system",
+      "group": "Operations"
+    },
+    {
+      "id": "aws-network",
+      "title": "AWS networking for EKS",
+      "group": "Cloud"
+    },
+    {
+      "id": "aws-identity",
+      "title": "AWS identity for EKS",
+      "group": "Cloud"
+    },
+    {
+      "id": "aws-release",
+      "title": "Production on EKS",
+      "group": "Cloud"
+    }
   ],
   "parts": [
-    { "title": "Start", "chapters": [
-      { "slug": "index", "title": "Start here" },
-      { "slug": "lab-tour", "title": "Your cluster in the browser" },
-      { "slug": "progress", "title": "Your skill map" }
-    ] },
-    { "title": "Foundations", "chapters": [
-      { "slug": "why-kubernetes", "title": "The problem Kubernetes solves" },
-      { "slug": "linux-processes", "title": "Linux: processes, signals, files and ports" },
-      { "slug": "containers", "title": "Containers and images" },
-      { "slug": "networking-basics", "title": "Networking basics" },
-      { "slug": "yaml-and-api", "title": "YAML and the Kubernetes API" }
-    ] },
-    { "title": "Core objects", "chapters": [
-      { "slug": "architecture", "title": "Cluster architecture" },
-      { "slug": "kubectl", "title": "kubectl in depth" },
-      { "slug": "pods", "title": "Pods" },
-      { "slug": "probes-and-lifecycle", "title": "Probes, shutdown and exit codes" },
-      { "slug": "deployments", "title": "Deployments, rollouts and rollbacks" },
-      { "slug": "config", "title": "ConfigMaps and Secrets" },
-      { "slug": "resources", "title": "Requests, limits and quotas" },
-      { "slug": "storage", "title": "Storage and StatefulSets" },
-      { "slug": "jobs-daemonsets", "title": "Jobs, CronJobs and DaemonSets" },
-      { "slug": "scheduling", "title": "Scheduling and node maintenance" },
-      { "slug": "autoscaling", "title": "Autoscaling" }
-    ] },
-    { "title": "Networking", "chapters": [
-      { "slug": "services", "title": "Services and DNS" },
-      { "slug": "ingress-gateway", "title": "Ingress and the Gateway API" },
-      { "slug": "network-policy", "title": "NetworkPolicy" },
-      { "slug": "tls-certificates", "title": "TLS and certificates" }
-    ] },
-    { "title": "Security", "chapters": [
-      { "slug": "rbac", "title": "Identity, ServiceAccounts and RBAC" },
-      { "slug": "pod-security", "title": "Pod security" },
-      { "slug": "secrets-supply-chain", "title": "Secrets management and the supply chain" }
-    ] },
-    { "title": "Delivery and automation", "chapters": [
-      { "slug": "helm", "title": "Helm" },
-      { "slug": "kustomize", "title": "Kustomize" },
-      { "slug": "ci-pipelines", "title": "CI pipelines" },
-      { "slug": "gitops", "title": "GitOps" },
-      { "slug": "release-strategies", "title": "Release strategies" },
-      { "slug": "infrastructure-as-code", "title": "Infrastructure as code" },
-      { "slug": "operators-crds", "title": "CRDs and operators" }
-    ] },
-    { "title": "Operations", "chapters": [
-      { "slug": "observability", "title": "Observability" },
-      { "slug": "performance-capacity", "title": "Performance, capacity and cost" },
-      { "slug": "data-services", "title": "Databases and caches" },
-      { "slug": "cluster-operations", "title": "Cluster operations" },
-      { "slug": "troubleshooting", "title": "Troubleshooting method" },
-      { "slug": "failure-catalogue", "title": "Failure catalogue" },
-      { "slug": "incidents", "title": "Incidents and postmortems" },
-      { "slug": "taking-over", "title": "Taking over an unknown system" }
-    ] },
-    { "title": "Cloud: AWS and EKS", "chapters": [
-      { "slug": "eks-networking", "title": "AWS networking for EKS" },
-      { "slug": "eks-identity", "title": "AWS identity for EKS" },
-      { "slug": "eks-production", "title": "A production release on EKS" }
-    ] },
-    { "title": "Projects", "chapters": [
-      { "slug": "project-shop", "title": "Project: build a system from nothing" },
-      { "slug": "break-fix-drills", "title": "Break-fix drills" },
-      { "slug": "capstone", "title": "Final assessment" }
-    ] },
-    { "title": "Reference", "chapters": [
-      { "slug": "commands", "title": "Command cheatsheet" },
-      { "slug": "yaml-reference", "title": "YAML from memory" },
-      { "slug": "decisions", "title": "Decision guide" },
-      { "slug": "glossary", "title": "Glossary" },
-      { "slug": "automation-index", "title": "Every automation, explained" },
-      { "slug": "site-design", "title": "How this site works" }
-    ] }
+    {
+      "title": "Start",
+      "chapters": [
+        {
+          "slug": "index",
+          "title": "Start here"
+        },
+        {
+          "slug": "lab-tour",
+          "title": "Your cluster in the browser"
+        },
+        {
+          "slug": "progress",
+          "title": "Your skill map"
+        }
+      ]
+    },
+    {
+      "title": "Foundations",
+      "chapters": [
+        {
+          "slug": "why-kubernetes",
+          "title": "The problem Kubernetes solves"
+        },
+        {
+          "slug": "linux-processes",
+          "title": "Linux: processes, signals, files and ports"
+        },
+        {
+          "slug": "containers",
+          "title": "Containers and images"
+        },
+        {
+          "slug": "networking-basics",
+          "title": "Networking basics"
+        },
+        {
+          "slug": "yaml-and-api",
+          "title": "YAML and the Kubernetes API"
+        }
+      ]
+    },
+    {
+      "title": "Core objects",
+      "chapters": [
+        {
+          "slug": "architecture",
+          "title": "Cluster architecture"
+        },
+        {
+          "slug": "kubectl",
+          "title": "kubectl in depth"
+        },
+        {
+          "slug": "pods",
+          "title": "Pods"
+        },
+        {
+          "slug": "probes-and-lifecycle",
+          "title": "Probes, shutdown and exit codes"
+        },
+        {
+          "slug": "deployments",
+          "title": "Deployments, rollouts and rollbacks"
+        },
+        {
+          "slug": "config",
+          "title": "ConfigMaps and Secrets"
+        },
+        {
+          "slug": "resources",
+          "title": "Requests, limits and quotas"
+        },
+        {
+          "slug": "storage",
+          "title": "Storage and StatefulSets"
+        },
+        {
+          "slug": "jobs-daemonsets",
+          "title": "Jobs, CronJobs and DaemonSets"
+        },
+        {
+          "slug": "scheduling",
+          "title": "Scheduling and node maintenance"
+        },
+        {
+          "slug": "autoscaling",
+          "title": "Autoscaling"
+        }
+      ]
+    },
+    {
+      "title": "Networking",
+      "chapters": [
+        {
+          "slug": "services",
+          "title": "Services and DNS"
+        },
+        {
+          "slug": "ingress-gateway",
+          "title": "Ingress and the Gateway API"
+        },
+        {
+          "slug": "network-policy",
+          "title": "NetworkPolicy"
+        },
+        {
+          "slug": "tls-certificates",
+          "title": "TLS and certificates"
+        }
+      ]
+    },
+    {
+      "title": "Security",
+      "chapters": [
+        {
+          "slug": "rbac",
+          "title": "Identity, ServiceAccounts and RBAC"
+        },
+        {
+          "slug": "pod-security",
+          "title": "Pod security"
+        },
+        {
+          "slug": "secrets-supply-chain",
+          "title": "Secrets management and the supply chain"
+        }
+      ]
+    },
+    {
+      "title": "Delivery and automation",
+      "chapters": [
+        {
+          "slug": "helm",
+          "title": "Helm"
+        },
+        {
+          "slug": "kustomize",
+          "title": "Kustomize"
+        },
+        {
+          "slug": "ci-pipelines",
+          "title": "CI pipelines"
+        },
+        {
+          "slug": "gitops",
+          "title": "GitOps"
+        },
+        {
+          "slug": "release-strategies",
+          "title": "Release strategies"
+        },
+        {
+          "slug": "infrastructure-as-code",
+          "title": "Infrastructure as code"
+        },
+        {
+          "slug": "operators-crds",
+          "title": "CRDs and operators"
+        }
+      ]
+    },
+    {
+      "title": "Platform tools",
+      "chapters": [
+        {
+          "slug": "platform-map",
+          "title": "The modern toolbox: what to add, and when"
+        },
+        {
+          "slug": "argo-cd",
+          "title": "Argo CD in depth"
+        },
+        {
+          "slug": "argo-rollouts",
+          "title": "Progressive delivery with Argo Rollouts"
+        },
+        {
+          "slug": "karpenter",
+          "title": "Karpenter: nodes on demand"
+        },
+        {
+          "slug": "keda",
+          "title": "KEDA: scaling on events, and to zero"
+        },
+        {
+          "slug": "policy-as-code",
+          "title": "Policy as code: Kyverno, Gatekeeper and admission policies"
+        },
+        {
+          "slug": "platform-addons",
+          "title": "The add-ons every cluster needs"
+        },
+        {
+          "slug": "service-mesh",
+          "title": "Service mesh and eBPF networking"
+        }
+      ]
+    },
+    {
+      "title": "Operations",
+      "chapters": [
+        {
+          "slug": "observability",
+          "title": "Observability"
+        },
+        {
+          "slug": "performance-capacity",
+          "title": "Performance, capacity and cost"
+        },
+        {
+          "slug": "data-services",
+          "title": "Databases and caches"
+        },
+        {
+          "slug": "cluster-operations",
+          "title": "Cluster operations"
+        },
+        {
+          "slug": "troubleshooting",
+          "title": "Troubleshooting method"
+        },
+        {
+          "slug": "failure-catalogue",
+          "title": "Failure catalogue"
+        },
+        {
+          "slug": "incidents",
+          "title": "Incidents and postmortems"
+        },
+        {
+          "slug": "taking-over",
+          "title": "Taking over an unknown system"
+        }
+      ]
+    },
+    {
+      "title": "Cloud: AWS and EKS",
+      "chapters": [
+        {
+          "slug": "eks-networking",
+          "title": "AWS networking for EKS"
+        },
+        {
+          "slug": "eks-identity",
+          "title": "AWS identity for EKS"
+        },
+        {
+          "slug": "eks-production",
+          "title": "A production release on EKS"
+        }
+      ]
+    },
+    {
+      "title": "Projects",
+      "chapters": [
+        {
+          "slug": "project-shop",
+          "title": "Project: build a system from nothing"
+        },
+        {
+          "slug": "break-fix-drills",
+          "title": "Break-fix drills"
+        },
+        {
+          "slug": "platform-drills",
+          "title": "Platform drills: be the controller"
+        },
+        {
+          "slug": "capstone",
+          "title": "Final assessment"
+        }
+      ]
+    },
+    {
+      "title": "Reference",
+      "chapters": [
+        {
+          "slug": "commands",
+          "title": "Command cheatsheet"
+        },
+        {
+          "slug": "yaml-reference",
+          "title": "YAML from memory"
+        },
+        {
+          "slug": "decisions",
+          "title": "Decision guide"
+        },
+        {
+          "slug": "glossary",
+          "title": "Glossary"
+        },
+        {
+          "slug": "further-learning",
+          "title": "Where to go deeper: guides, courses and practice"
+        },
+        {
+          "slug": "automation-index",
+          "title": "Every automation, explained"
+        },
+        {
+          "slug": "site-design",
+          "title": "How this site works"
+        }
+      ]
+    }
   ]
 }

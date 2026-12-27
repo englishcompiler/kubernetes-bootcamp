@@ -1,0 +1,2 @@
+reloader:
+  reloadStrategy: annotations   # no drift in the GitOps view

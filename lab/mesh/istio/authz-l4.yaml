@@ -1,0 +1,17 @@
+# Layer 4, enforced by ztunnel: only these identities may open a connection to the api pods.
+# The waypoint's identity is in the list because requests arrive from it once it exists.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: api-callers
+  namespace: shop
+spec:
+  selector:
+    matchLabels: {app: api}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - cluster.local/ns/shop/sa/client
+        - cluster.local/ns/shop/sa/waypoint

@@ -498,3 +498,13 @@ solution: |
 - Two selectors in one item mean AND. Two items mean OR.
 - A dropped packet times out. Test with a time limit, for both allowed and forbidden paths.
 - The network plugin must support policies, or nothing happens.
+
+## Go deeper
+
+- [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/): the Kubernetes documentation. Read "Behavior of to and from selectors" and "What you can't do with network policies (at least, not yet)".
+- [Kubernetes Network Policy Recipes](https://github.com/ahmetb/kubernetes-network-policy-recipes): by Ahmet Alp Balkan and contributors. Ready YAML for common cases such as deny all, one namespace only, and limiting egress, each with a way to test it.
+- [Network Policy Editor](https://editor.networkpolicy.io/): a free visual editor in the browser. Draw the allowed paths and read the YAML, or paste a policy to see what it allows.
+- [Get started with Kubernetes network policy](https://docs.tigera.io/calico/latest/network-policy/get-started/kubernetes-policy/kubernetes-network-policy): the Calico documentation. A second explanation of the same object, with default deny as the recommended starting point.
+- [Overview of Network Policy](https://docs.cilium.io/en/stable/security/policy/): the Cilium documentation. The entry to Cilium's richer policies, which can match HTTP requests and DNS names.
+- [Network Policy API](https://network-policy-api.sigs.k8s.io/): the Kubernetes working group for the next step: cluster-wide rules set by administrators, which can also deny.
+- [Network security](https://docs.aws.amazon.com/eks/latest/best-practices/network-security.html): the Amazon EKS Best Practices Guide. Default deny in practice, monitoring enforcement, and when to use a security group instead of a policy.

@@ -363,3 +363,12 @@ A paused Deployment is a controller told to wait. `kubectl rollout resume deploy
 - `resourceVersion` prevents lost updates; leader election keeps one active controller.
 - etcd needs a majority: 3 members survive 1 failure.
 - Running containers survive a control-plane outage; changes and healing do not.
+
+## Go deeper
+
+- [Cluster Architecture](https://kubernetes.io/docs/concepts/architecture/): the official map of every component, plus the variations in how a control plane can be run.
+- [Operating etcd clusters for Kubernetes](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/): the official guide to securing, backing up and restoring etcd. Read the backup and restore sections before you run a cluster yourself.
+- [What happens inside the Kubernetes API server?](https://learnkube.com/kubernetes-api-explained): an article by LearnKube that follows one request through authentication, authorisation, admission, validation and etcd.
+- [Raft Consensus Algorithm](https://raft.github.io/): the home page of the algorithm etcd uses, with an interactive visualisation. Stop a server there and watch a new leader get elected.
+- [Kubernetes the Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way): a free lab by Kelsey Hightower in which you install every component by hand on your own machines. The best way to make this chapter concrete.
+- [Kubernetes Deconstructed (Carson Anderson, CNCF)](https://www.youtube.com/watch?v=90kZRyPcRZw): a conference talk that takes a cluster apart one layer at a time. It is some years old, but the model still holds.

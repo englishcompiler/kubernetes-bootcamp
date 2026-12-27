@@ -1,0 +1,31 @@
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: verify-signatures
+spec:
+  validationActions: [Deny]
+  webhookConfiguration:
+    timeoutSeconds: 15                 # a registry call takes longer than a field check
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  matchImageReferences:
+    - glob: "registry.example.com/shop/*"
+  validationConfigurations:
+    mutateDigest: true                 # replace the tag with the verified digest
+    required: true
+    verifyDigest: true
+  attestors:
+    - name: release
+      cosign:
+        keyless:
+          identities:
+            - subject: https://github.com/example-org/shop/.github/workflows/release.yml@refs/heads/main
+              issuer: https://token.actions.githubusercontent.com
+  validations:
+    - expression: >-
+        images.containers.map(image, verifyImageSignatures(image, [attestors.release])).all(n, n > 0)
+      message: the image is not signed by the release workflow of the shop

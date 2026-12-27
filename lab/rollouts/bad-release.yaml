@@ -1,0 +1,55 @@
+# A bad new version: ready, but about one request in three fails.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: api
+spec:
+  replicas: 5
+  revisionHistoryLimit: 5
+  rollbackWindow:
+    revisions: 3
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9898"
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/stefanprodan/podinfo:7.1.0
+          command: ["./podinfo", "--port=9898", "--random-error=true"]
+          env:
+            - {name: PODINFO_UI_MESSAGE, value: "version 3 (bad)"}
+          ports: [{containerPort: 9898}]
+          readinessProbe:
+            httpGet: {path: /readyz, port: 9898}
+          livenessProbe:
+            httpGet: {path: /healthz, port: 9898}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 64Mi}
+  strategy:
+    canary:
+      stableService: api-stable
+      canaryService: api-canary
+      trafficRouting:
+        plugins:
+          argoproj-labs/gatewayAPI:
+            httpRoute: api
+            namespace: default
+      analysis:
+        templates: [{templateName: success-rate}]
+        startingStep: 1
+        args:
+          - name: namespace
+            valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+          - name: canary-hash
+            valueFrom: {podTemplateHashValue: Latest}
+      steps:
+        - setWeight: 10
+        - pause: {duration: 2m}
+        - setWeight: 50
+        - pause: {duration: 2m}

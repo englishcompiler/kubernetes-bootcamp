@@ -251,3 +251,11 @@ See [[helm]] and [[ingress-gateway]].
 | Mesh (Istio, Linkerd, Cilium) | many services, mutual TLS, retries and traffic control needed | a proxy or agent on the path of every request |
 
 See [[network-policy]] and [[observability]].
+
+## Go deeper
+
+- [Choose boring technology](https://boringtechnology.club/): Dan McKinley's talk on why each new tool has a price, the best single answer to "should we add this".
+- [Amazon EKS best practices guide](https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html): AWS's recommendations with their reasons, on security, networking, reliability and cost.
+- [Multi-tenancy](https://kubernetes.io/docs/concepts/security/multi-tenancy/): the official comparison of namespaces, clusters and the isolation each gives.
+- [Kubernetes Patterns](https://www.redhat.com/rhdc/managed-files/cl-oreilly-kubernetes-patterns-ebook-399085-202306-en.pdf): the O'Reilly book by Bilgin Ibryam and Roland Huss, as a PDF that Red Hat hosts free. It explains which workload shape fits which problem.
+- [Architectural decision records](https://adr.github.io/): how to write down the choice, the other options and the price, so that it can be revisited.

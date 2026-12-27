@@ -614,3 +614,12 @@ A skill that is not on this assessment list shows only the level it reached in i
 - Run an imaginary incident: break something for a friend, and write the report afterwards ([[incidents]]).
 - Take over a system you did not build, using [[taking-over]].
 - If you want a certificate, the official exams are described on [kubernetes.io](https://kubernetes.io/training/).
+
+## Go deeper
+
+- [CNCF exam curricula](https://github.com/cncf/curriculum): the official domains and weights of CKA, CKAD, CKS and the other exams. Use it to find gaps.
+- [Certified Kubernetes Administrator](https://training.linuxfoundation.org/training/certification/certified-kubernetes-administrator-cka/): the Linux Foundation's page for the CKA exam; paid.
+- [Certified Kubernetes Application Developer](https://training.linuxfoundation.org/training/certification/certified-kubernetes-application-developer-ckad/): the page for the CKAD exam; paid.
+- [Killer Shell exam simulators](https://killer.sh/): timed practice exams with solutions; paid, and two sessions come with a Linux Foundation exam purchase.
+- [kubectl quick reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/): the Kubernetes documentation. Practise until these commands need no looking up.
+- [Kubernetes The Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way): Kelsey Hightower's free lab that builds a cluster by hand, a good next project after this assessment.

@@ -481,3 +481,12 @@ solution: |
 - Exit 137 with a silent log means SIGKILL, often the memory limit.
 - `ErrImagePull` and `ImagePullBackOff` are explained in the pod's events.
 - Build small, multi-stage, non-root images and keep secrets out of them.
+
+## Go deeper
+
+- [Images](https://kubernetes.io/docs/concepts/containers/images/): the Kubernetes documentation on image names, pull policy, `ImagePullBackOff` and private registries. Read it before you use a registry that needs a password.
+- [Docker: Building best practices](https://docs.docker.com/build/building/best-practices/): Docker's own guide to small, repeatable images: multi-stage builds, base image choice, `.dockerignore`, cache and version pinning.
+- [Control Group v2](https://docs.kernel.org/admin-guide/cgroup-v2.html): the Linux kernel documentation for cgroups. The "Memory" and "CPU" interface files show what a limit turns into on the node.
+- [How Container Filesystem Works: Building a Docker-like Container From Scratch](https://labs.iximiuz.com/tutorials/container-filesystem-from-scratch): a hands-on tutorial by Ivan Velichko on iximiuz Labs (running the commands needs an account). You build the namespaces and root filesystem yourself.
+- [Learning Containers From The Bottom Up](https://labs.iximiuz.com/blog/container-learning-path): Ivan Velichko's study order for containers, runtimes and orchestrators, with further reading for each step.
+- [Containers From Scratch (Liz Rice, GOTO 2018)](https://www.youtube.com/watch?v=8fi7uSYlOdc): a talk in which a small container is written live in Go. It is the clearest way to see that there is no magic box.

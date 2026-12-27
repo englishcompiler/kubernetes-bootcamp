@@ -396,6 +396,9 @@ Watch for hidden locks: on a large table some changes block writes. Create index
 
 ## Automating it: Argo Rollouts and Flagger
 
+> [!NOTE]
+> This section is the short version. [[argo-rollouts]] covers Argo Rollouts in depth: every step type, traffic routing, analysis from metrics, aborting and rolling back.
+
 Doing canaries by hand is slow and people get bored watching. Two common controllers do it for you:
 
 - **[Argo Rollouts](https://argo-rollouts.readthedocs.io/)** replaces the Deployment with a `Rollout` object that lists the steps.
@@ -512,3 +515,13 @@ solution: |
 - A failing readiness probe stops a rollout but does not undo it.
 - Change schemas by expand, migrate, contract, so the previous version always still works.
 - Agree on stop numbers and the way back before you start.
+
+## Go deeper
+
+- [Argo Rollouts: canary strategy](https://argo-rollouts.readthedocs.io/en/stable/features/canary/): the project's documentation. Every canary step and how weights work with and without a traffic router.
+- [Argo Rollouts: analysis](https://argo-rollouts.readthedocs.io/en/stable/features/analysis/): how metric checks run in the background or as a step, and what makes a rollout abort.
+- [Flagger: deployment strategies](https://docs.flagger.app/usage/deployment-strategies): the Flagger documentation. Canary, A/B, blue-green and traffic mirroring, each with its `Canary` object.
+- [HTTP traffic splitting](https://gateway-api.sigs.k8s.io/guides/user-guides/traffic-splitting/): the Gateway API guide. Canary and blue-green by weight, without depending on pod counts.
+- [Canarying releases](https://sre.google/workbook/canarying-releases/): a free chapter of Google's Site Reliability Workbook. How to size a canary and which metrics to judge it by.
+- [Parallel change](https://martinfowler.com/bliki/ParallelChange.html): a short article on Martin Fowler's site about expand, migrate, contract for any interface.
+- [Feature toggles](https://martinfowler.com/articles/feature-toggles.html): a long article on Martin Fowler's site. The kinds of flags and how to keep them from piling up.

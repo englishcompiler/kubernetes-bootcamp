@@ -1,0 +1,39 @@
+# Optional pools. Apply only what you need: each can cause machines to be bought.
+# A pool for GPU pods. Only pods that tolerate the taint can use it.
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: gpu
+spec:
+  limits:
+    cpu: "32"
+  disruption:
+    consolidationPolicy: WhenEmpty
+    consolidateAfter: 10m
+  template:
+    spec:
+      nodeClassRef: {group: karpenter.k8s.aws, kind: EC2NodeClass, name: default}
+      taints:
+      - {key: nvidia.com/gpu, value: "true", effect: NoSchedule}
+      requirements:
+      - {key: karpenter.k8s.aws/instance-category, operator: In, values: ["g"]}
+      - {key: karpenter.sh/capacity-type, operator: In, values: ["on-demand"]}
+---
+# A pool for one team, with its own cost limit, on-demand only.
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: payments
+spec:
+  limits:
+    cpu: "40"
+    memory: 160Gi
+  template:
+    spec:
+      nodeClassRef: {group: karpenter.k8s.aws, kind: EC2NodeClass, name: default}
+      taints:
+      - {key: team, value: payments, effect: NoSchedule}
+      requirements:
+      - {key: karpenter.sh/capacity-type, operator: In, values: ["on-demand"]}
+      - {key: karpenter.k8s.aws/instance-category, operator: In, values: ["c", "m", "r"]}
+      - {key: karpenter.k8s.aws/instance-generation, operator: Gt, values: ["3"]}

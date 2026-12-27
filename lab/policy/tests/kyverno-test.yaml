@@ -1,0 +1,19 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: starter-library
+policies:
+  - ../kyverno/require-team-label.yaml
+resources:
+  - resources.yaml
+results:
+  - isValidatingPolicy: true
+    policy: require-team-label
+    kind: Deployment
+    resources: [good]
+    result: pass
+  - isValidatingPolicy: true
+    policy: require-team-label
+    kind: Deployment
+    resources: [bad]
+    result: fail

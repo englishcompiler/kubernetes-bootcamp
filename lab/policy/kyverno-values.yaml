@@ -1,0 +1,15 @@
+# Helm values for Kyverno (chart 3.10.0, Kyverno v1.20.0).
+# Three admission replicas so that one lost node does not stop writes.
+admissionController:
+  replicas: 3
+backgroundController:
+  replicas: 2
+reportsController:
+  replicas: 2
+cleanupController:
+  replicas: 2
+features:
+  policyExceptions:
+    enabled: true
+    # Only exceptions written in this namespace count.
+    namespace: policy-exceptions

@@ -277,6 +277,9 @@ solution: |
 
 ## Admission control in general
 
+> [!NOTE]
+> The rules beyond Pod Security Admission have a chapter of their own: [[policy-as-code]] covers admission policies, Kyverno and Gatekeeper in depth, with a starter set of policies.
+
 Pod Security Admission is one example of **admission control**: checks that run after you are authenticated and authorized, before the object is stored.
 
 ```mermaid
@@ -388,3 +391,14 @@ solution: |
 - A Deployment with no pods: read the ReplicaSet's events.
 - Introduce `restricted` with `warn` first.
 - Turn off the ServiceAccount token where it is not used.
+
+## Go deeper
+
+- [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/): the Kubernetes documentation. The exact fields and allowed values of `baseline` and `restricted`. Keep it open when a pod is refused.
+- [Restrict a Container's Syscalls with seccomp](https://kubernetes.io/docs/tutorials/security/seccomp/): a Kubernetes tutorial on `kind`: audit the system calls, block them, then write a profile that allows only what is needed.
+- [Validating Admission Policy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/): the Kubernetes reference. Parameters, match conditions, messages and failure policy for your own CEL rules.
+- [Kyverno introduction](https://kyverno.io/docs/introduction/): the Kyverno project. What a policy engine adds beyond the built-in levels.
+- [NSA and CISA Kubernetes Hardening Guide](https://www.cisa.gov/news-events/alerts/2022/03/15/updated-kubernetes-hardening-guide): CISA's announcement, with a link to the guide (PDF). It covers pods, network, authentication and logging together. The page is archived and the 2022 text predates newer features.
+- [CIS Kubernetes Benchmark](https://www.cisecurity.org/benchmark/kubernetes): the Center for Internet Security. A free PDF for non-commercial use with checks you can audit a cluster against, including a separate edition for Amazon EKS.
+- [kube-bench](https://github.com/aquasecurity/kube-bench): an open-source tool from Aqua Security that runs the CIS checks for you.
+- [Certified Kubernetes Security Specialist (CKS) course](https://kodekloud.com/courses/certified-kubernetes-security-specialist-cks): KodeKloud (paid), with labs and mock exams. "System Hardening" and "Minimize Microservice Vulnerabilities" continue from here.

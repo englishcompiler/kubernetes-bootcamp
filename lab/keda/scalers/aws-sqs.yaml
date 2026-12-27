@@ -1,0 +1,10 @@
+# A 'triggers' list for a ScaledObject (spec.triggers). Not an object by itself.
+triggers:
+- type: aws-sqs-queue
+  authenticationRef:
+    name: aws-keda
+  metadata:
+    queueURL: https://sqs.eu-west-1.amazonaws.com/123456789012/orders
+    awsRegion: eu-west-1
+    queueLength: "10"
+    scaleOnInFlight: "true"          # default: count messages being processed

@@ -1,0 +1,12 @@
+# Add on top of values.yaml for the chart's high-availability shape.
+# Needs three or more nodes.
+redis-ha:
+  enabled: true
+controller:
+  replicas: 1
+server:
+  replicas: 2
+repoServer:
+  replicas: 2
+applicationSet:
+  replicas: 2

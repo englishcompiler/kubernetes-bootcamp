@@ -1,0 +1,35 @@
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: default
+spec:
+  # the IAM role the machines run with
+  role: KarpenterNodeRole-karpenter-lab
+
+  # which disk image (AMI). Pin a version in production.
+  amiSelectorTerms:
+  - alias: al2023@v20260101        # replace with a version that exists in your region
+
+  # where the machines go, found by tags
+  subnetSelectorTerms:
+  - tags:
+      karpenter.sh/discovery: karpenter-lab
+  securityGroupSelectorTerms:
+  - tags:
+      karpenter.sh/discovery: karpenter-lab
+
+  blockDeviceMappings:
+  - deviceName: /dev/xvda
+    ebs:
+      volumeSize: 50Gi
+      volumeType: gp3
+      encrypted: true
+
+  metadataOptions:
+    httpEndpoint: enabled
+    httpTokens: required           # IMDSv2 only
+    httpPutResponseHopLimit: 1     # ordinary pods cannot reach the node's credentials
+
+  # propagated to the EC2 resources, for the bill
+  tags:
+    team: shop

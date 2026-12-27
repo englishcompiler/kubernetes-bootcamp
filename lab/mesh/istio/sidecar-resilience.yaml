@@ -1,0 +1,42 @@
+# The older Istio API, used here in sidecar mode. Do not apply it together with ../route.yaml:
+# two objects that route the same Service give unclear results.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: api
+  namespace: shop
+spec:
+  hosts: [api]
+  http:
+  - timeout: 3s
+    retries:
+      attempts: 2
+      perTryTimeout: 1s
+      retryOn: connect-failure,refused-stream,unavailable,503
+    route:
+    - destination: {host: api, subset: v1}
+      weight: 90
+    - destination: {host: api, subset: v2}
+      weight: 10
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: api
+  namespace: shop
+spec:
+  host: api
+  subsets:
+  - name: v1
+    labels: {version: v1}
+  - name: v2
+    labels: {version: v2}
+  trafficPolicy:
+    connectionPool:                  # circuit breaking: hard limits
+      tcp: {maxConnections: 100}
+      http: {http1MaxPendingRequests: 50, http2MaxRequests: 200}
+    outlierDetection:                # eject a pod that keeps failing
+      consecutive5xxErrors: 5
+      interval: 10s
+      baseEjectionTime: 30s
+      maxEjectionPercent: 50

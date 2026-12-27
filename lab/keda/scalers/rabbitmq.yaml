@@ -1,0 +1,11 @@
+# A 'triggers' list for a ScaledObject (spec.triggers). Not an object by itself.
+triggers:
+- type: rabbitmq
+  metadata:
+    protocol: http                   # counts unacknowledged messages too
+    queueName: emails
+    vhostName: /
+    mode: QueueLength                # or MessageRate
+    value: "20"
+  authenticationRef:
+    name: rabbitmq                   # host: http://user:password@rabbitmq:15672/

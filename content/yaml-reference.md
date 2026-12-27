@@ -1168,3 +1168,11 @@ spec:
 | `concurrencyPolicy` on a CronJob | slow runs pile up on each other |
 | a PodDisruptionBudget | a node drain can remove all replicas at once |
 | `topologySpreadConstraints` | all replicas may sit on one node or zone |
+
+## Go deeper
+
+- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/): the official description of every kind and field, for example [Deployment](https://kubernetes.io/docs/reference/kubernetes-api/apps/deployment-v1/) and [Pod](https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/).
+- [Kubernetes configuration good practices](https://kubernetes.io/blog/2025/11/25/configuration-good-practices/): an article on the Kubernetes blog about writing manifests that do not surprise you.
+- [YAML multiline strings](https://yaml-multiline.info/): a small interactive page that shows what `|`, `>` and their variants keep.
+- [kubeconform](https://github.com/yannh/kubeconform): an open-source checker of manifests against the API schemas, made for CI.
+- [KubeLinter](https://docs.kubelinter.io/): an open-source tool that finds missing limits, probes and risky settings in manifests and charts.

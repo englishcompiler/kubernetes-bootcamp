@@ -1,0 +1,19 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: replica-limit
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments]
+  variables:
+    - name: max
+      expression: >-
+        int(namespaceObject.metadata.?labels['example.com/max-replicas'].orValue('10'))
+  validations:
+    - expression: "object.spec.replicas <= variables.max"
+      messageExpression: "'at most ' + string(variables.max) + ' replicas in this namespace'"

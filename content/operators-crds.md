@@ -479,6 +479,9 @@ An **admission webhook** is your own check inside the API server's request path:
 
 ## Operators you will meet
 
+> [!NOTE]
+> The part "Platform tools" is built on operators like these. [[platform-map]] shows which tool fills which gap and in what order to add them.
+
 | Operator | Custom resources | What the controller does |
 |---|---|---|
 | [cert-manager](https://cert-manager.io/) | `Certificate`, `Issuer` | obtains certificates, stores them in Secrets, renews them |
@@ -539,3 +542,13 @@ solution: |
 - The status subresource separates what users write from what the controller writes.
 - A finalizer keeps an object until cleanup is done. A missing controller means stuck `Terminating`.
 - Deleting a CRD deletes all its objects. Write an operator only when nothing simpler will do.
+
+## Go deeper
+
+- [Operator pattern](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/): the Kubernetes documentation. The idea in one page, with a list of frameworks.
+- [Extend the API with CustomResourceDefinitions](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/): the Kubernetes documentation. Every feature of a CRD: validation rules, defaulting, subresources and versions.
+- [The Kubebuilder Book: building CronJob](https://book.kubebuilder.io/cronjob-tutorial/cronjob-tutorial): a free tutorial that writes a real controller in Go, step by step.
+- [The Kubebuilder Book: good practices](https://book.kubebuilder.io/reference/good-practices): why reconciliation must be idempotent, how to report status conditions and how to split controllers.
+- [Operator SDK overview](https://sdk.operatorframework.io/docs/overview/): the other common toolkit, including operators built from Helm charts or Ansible, and the capability levels.
+- [CNCF Operator White Paper](https://github.com/cncf/tag-app-delivery/blob/main/operator-wg/whitepaper/Operator-WhitePaper_v1-0.md): a vendor-neutral paper from the CNCF on operator design, capabilities and security.
+- [sample-controller](https://github.com/kubernetes/sample-controller): the Kubernetes project's small controller written without a framework, to see what Kubebuilder hides.

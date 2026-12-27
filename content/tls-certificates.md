@@ -102,6 +102,9 @@ flowchart LR
 
 ### mTLS and service meshes
 
+> [!NOTE]
+> [[service-mesh]] covers meshes in depth: how mutual TLS between pods works, Istio, Linkerd and Cilium, and how to decide whether you need one.
+
 In normal TLS only the server proves who it is. In **mutual TLS** (mTLS) the client shows a certificate too. Both sides know each other.
 
 Managing a certificate for every service by hand is too much work. A **service mesh** (Istio, Linkerd, Cilium) does it for you: it issues short-lived certificates to every workload and encrypts traffic between them, usually without changes to your code. A mesh is one more system to run. Adopt it when you need identity between many services.
@@ -196,6 +199,9 @@ kubectl create secret tls shop-tls --cert=tls.crt --key=tls.key
 An Ingress or Gateway names this Secret to terminate TLS. Put the full chain in `tls.crt`: server certificate first, then intermediates. A Secret is only encoded, not encrypted, so limit who can read it (see [[rbac]] and [[config]]).
 
 ## cert-manager: certificates on autopilot
+
+> [!NOTE]
+> cert-manager is one of the add-ons most clusters run. [[platform-addons]] shows it next to ExternalDNS, the External Secrets Operator and the others, and how to install and upgrade them all through Git.
 
 **cert-manager** is an add-on that requests certificates, stores them in Secrets and renews them before they expire. You describe what you want:
 
@@ -349,3 +355,13 @@ solution: |
 - cert-manager issues and renews. HTTP-01 needs a reachable port 80; DNS-01 allows wildcards.
 - Debug with `openssl s_client` and `curl -v`: check expiry, names, chain, then the clock.
 - Expiry is the most predictable outage there is. Alert on it.
+
+## Go deeper
+
+- [Secrets: TLS Secrets](https://kubernetes.io/docs/concepts/configuration/secret/#tls-secrets): the Kubernetes documentation on the exact format of the `kubernetes.io/tls` Secret.
+- [Troubleshooting](https://cert-manager.io/docs/troubleshooting/): the cert-manager documentation. How to walk from `Certificate` to `CertificateRequest`, issuer, order and challenge when nothing is issued.
+- [Annotated Gateway resource](https://cert-manager.io/docs/usage/gateway/): the cert-manager documentation. Getting certificates for a Gateway's listeners automatically.
+- [Challenge Types](https://letsencrypt.org/docs/challenge-types/): Let's Encrypt. The trade-offs of HTTP-01, DNS-01 and TLS-ALPN-01, from the certificate authority itself.
+- [Everything you should know about certificates and PKI but are too afraid to ask](https://smallstep.com/blog/everything-pki/): Mike Malone, Smallstep. A long, clear explanation of keys, certificates, chains and how to run your own CA.
+- [Certificate Management with kubeadm](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/): the Kubernetes documentation. Expiry checks, manual renewal and what to restart afterwards.
+- [The Illustrated TLS 1.3 Connection](https://tls13.xargs.org/): a deep dive that explains every byte of a real handshake.

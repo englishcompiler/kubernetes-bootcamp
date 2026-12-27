@@ -71,6 +71,26 @@ The generator (`scripts/build.mjs`, about 500 lines, one dependency: markdown-it
 > [!WHY]
 > A general site generator would have rendered the Markdown, but the special blocks, the lint rules and the list of steps for the tests are the actual work. A small generator of its own keeps all three in one place and has nothing to upgrade.
 
+## The look of a page
+
+A chapter is long, so the page is built to be scanned first and read second.
+
+| Part of the look | What it does |
+|---|---|
+| A thick band above every section, in one of five colours | Says what kind of section follows: blue explains, green is your turn, red is what goes wrong, amber leads outside the page, black is the summary. The generator picks the colour from the section's title. |
+| A counter such as `3 / 9` under the band | Shows where you are in the chapter. |
+| The facts under the title | Reading time, and the number of tasks, command blocks, diagrams and sections. |
+| "In this chapter" | Every section as a link, numbered in its colour. |
+| Soft grey panels | Hold code, contents and setup steps. The coloured left edge of a code block says where it runs: blue here, amber on your machine. |
+| Boxes with a strong outline | Mark what must not be missed: tasks (green), mistakes (red), your own machine and predictions (amber), "What to remember" (black). |
+| Text at most 70 characters wide, tables and diagrams wider | Lines stay easy to follow while wide content gets room. |
+| One typeface in two weights | Figtree: heavy for headings, regular for text. It is served by the site itself, so nothing is loaded from elsewhere. |
+
+The colours come in a light and a dark set with the same meanings, and each pair was chosen so that text stays readable against its background. Diagrams take their colours from the same variables and are drawn again when you switch theme.
+
+> [!WHY]
+> Colour carries meaning only if it is used sparingly and always for the same thing. Four colours and black are few enough to learn in a minute.
+
 ## The cluster in the page
 
 The engine is [Tabernetes](https://github.com/jkroepke/tabernetes), used as published. It contains the real Kubernetes programs compiled to WebAssembly:
@@ -162,12 +182,13 @@ Progress is one small JSON object in the browser's local storage: the ids of pas
 
 ## How the site is checked
 
-A course that teaches commands must not contain a command that fails. Four checks run before publishing, from fast to slow.
+A course that teaches commands must not contain a command that fails. Five checks run before publishing, from fast to slow.
 
 | Check | Command | What it proves |
 |---|---|---|
 | Lint | `node scripts/build.mjs --lint` | Every block is well formed and uses only tools and images that exist in the browser cluster. Every link has a target. |
 | Diagrams | `node scripts/diagrams.mjs` | Every diagram parses with the same Mermaid that the site ships, and none is too wide. |
+| Links | `node scripts/links.mjs` | Every link to another site in the text answers. Sites that refuse automated requests are listed separately, to be opened by hand. |
 | Chapters | `node scripts/test.mjs` | For each chapter, in a fresh cluster in a headless browser: every prepare step works, every command exits successfully (or fails where the text says it will), every task's test fails before its solution and passes after it. |
 | Site | `node scripts/ui.mjs` | The page loads without errors, the cluster starts, **Run** types, the Visualize tab reports the change under the right command, a hand-typed command is noticed, moving to another chapter keeps the cluster, search and reset work, and the phone layout does not overflow. |
 
@@ -215,3 +236,11 @@ node scripts/lab.mjs -c 'kubectl get nodes'   # any commands, in a fresh cluster
 ```
 
 To add a chapter: add its slug and title to `content/course.json`, write `content/<slug>.md` following `docs/AUTHORING.md`, and run the lint and the chapter test for it.
+
+## Go deeper
+
+- [Tabernetes: architecture](https://github.com/jkroepke/tabernetes/wiki/Architecture): the engine's wiki. Follows `kubectl run` to a running pod and lists the changes made to Kubernetes.
+- [Tabernetes: pods](https://github.com/jkroepke/tabernetes/wiki/Pods): how each pod gets its own WebAssembly Linux kernel, and how images and volumes work.
+- [WebAssembly concepts](https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Concepts): MDN. What WebAssembly is and how it runs next to JavaScript.
+- [Mermaid flowchart syntax](https://mermaid.js.org/syntax/flowchart.html): the Mermaid documentation, for drawing diagrams like the ones in this course.
+- [markdown-it](https://github.com/markdown-it/markdown-it): the Markdown parser behind the generator, with its rules for writing plugins.

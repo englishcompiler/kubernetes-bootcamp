@@ -76,6 +76,9 @@ shop-config/
 
 ## Argo CD
 
+> [!NOTE]
+> This section is the short version. [[argo-cd]] goes through Argo CD in depth: projects and access, sync waves and hooks, ApplicationSets, many clusters, and how to run it day to day.
+
 [Argo CD](https://argo-cd.readthedocs.io/) has a web interface and two main objects (both are custom resources, see [[operators-crds]]):
 
 - **Application**: "take this folder of this repository and keep that namespace of that cluster equal to it".
@@ -479,3 +482,13 @@ text: |
 - Self-heal reverts manual changes, so fix in Git or pause the agent first.
 - Promotion is a reviewed commit of the same digest. Rollback is `git revert`.
 - One owner per object, and order CRDs before the objects that use them.
+
+## Go deeper
+
+- [GitOps principles](https://opengitops.dev/): the OpenGitOps project. The four principles that any GitOps tool should meet, in a few lines.
+- [Argo CD: best practices](https://argo-cd.readthedocs.io/en/stable/user-guide/best_practices/): the project's guide. Why to separate configuration from code, what to leave out of Git and how to keep a revision immutable.
+- [Argo CD: sync phases and waves](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/): the full ordering rules, hook clean-up and an example database migration.
+- [Argo CD: ApplicationSet](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/): how to generate many Applications from one definition.
+- [Flux: ways of structuring your repositories](https://fluxcd.io/flux/guides/repository-structure/): the Flux guide. Compares one repository with several (per environment, team or application); useful with any agent.
+- [Flux: get started](https://fluxcd.io/flux/get-started/): a hands-on tutorial that installs Flux and syncs a sample application; needs a cluster and a Git account.
+- [DevOps and Workflow Management with Argo (LFS256)](https://training.linuxfoundation.org/training/devops-and-workflow-management-with-argo-lfs256/): a Linux Foundation online course on the Argo tools, including Argo CD and Rollouts; paid.

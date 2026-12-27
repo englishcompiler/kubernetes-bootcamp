@@ -623,3 +623,12 @@ solution: |
 - Debug in order: status, describe and events, logs, exec.
 - No container started means read the events. A program that exits means read its logs.
 - A bare pod is never replaced. Let a controller such as a Deployment own your pods.
+
+## Go deeper
+
+- [Pod Lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/): the official page on phases, container states, conditions and restart behaviour. It is the reference behind the STATUS column.
+- [Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/): how sidecars start, stop and count against resources, and how they differ from init containers.
+- [Debug Running Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/): the next step after this chapter: ephemeral debug containers for images with no shell, copies of a pod, and a shell on the node.
+- [A visual guide on troubleshooting Kubernetes deployments](https://learnkube.com/troubleshooting-deployments): LearnKube's flowchart and article that walk from a pending or crashing pod on to Services and Ingress.
+- [Killercoda: CKAD practice](https://killercoda.com/ckad): free tasks on a real cluster, checked automatically (sign-in needed), in the style of the application developer exam.
+- [Kubernetes for the Absolute Beginners](https://kodekloud.com/courses/kubernetes-for-the-absolute-beginners-hands-on-tutorial): a video course by KodeKloud with browser labs on pods, YAML and Deployments (paid).

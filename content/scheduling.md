@@ -639,3 +639,13 @@ solution: |
 - Use topology spread constraints to keep replicas even across nodes and zones.
 - `cordon` closes a node, `drain` empties it through evictions, `uncordon` opens it again.
 - A PDB limits voluntary disruption only. If it allows zero disruptions, a drain never finishes.
+
+## Go deeper
+
+- [Assigning Pods to Nodes](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/): the Kubernetes documentation. Read "Inter-pod affinity and anti-affinity" for the YAML that this chapter only describes, and "Operators" for the full list.
+- [Pod Topology Spread Constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/): the Kubernetes documentation. The examples with two constraints and with conflicting constraints show why a pod can stay Pending under a spread rule; also read "Known limitations".
+- [Specifying a Disruption Budget for your Application](https://kubernetes.io/docs/tasks/run-application/configure-pdb/): the Kubernetes documentation. It adds how percentages are rounded and the "Unhealthy Pod Eviction Policy", which matters when broken pods block a drain.
+- [Choosing a worker node size](https://learnkube.com/kubernetes-node-size): LearnKube (formerly Learnk8s). How much of a node is reserved and not available to pods, and how node size affects resilience and scaling.
+- [Descheduler](https://github.com/kubernetes-sigs/descheduler): a Kubernetes SIG project for the gap this chapter points out: the scheduler never rebalances. The README explains the strategies that evict badly placed pods so that they are scheduled again.
+- [Kubernetes playground](https://killercoda.com/playgrounds/scenario/kubernetes): Killercoda, a kubeadm cluster in the browser (needs an account). Use it to repeat the taint and drain steps on a cluster with a real control-plane node.
+- [Certified Kubernetes Administrator (CKA) course](https://kodekloud.com/courses/cka-certification-course-certified-kubernetes-administrator/): KodeKloud (paid), with practice labs. The "Scheduling" and "Cluster Maintenance" sections drill this chapter's skills for the exam.

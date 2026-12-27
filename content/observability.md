@@ -684,3 +684,13 @@ text: |
 - Traces join only if every service passes the `traceparent` context on.
 - An SLO gives you an error budget, and burn-rate alerts page only when it drains too fast.
 - Page on symptoms, with a runbook link, and also alert when the monitoring itself goes silent.
+
+## Go deeper
+
+- [Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/): a chapter of Google's Site Reliability Engineering book, free to read online. The source of the four golden signals, with the reasoning for alerting on symptoms.
+- [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/): from Google's free Site Reliability Workbook. It builds burn-rate alerts step by step and shows what each simpler design gets wrong.
+- [Histograms and summaries](https://prometheus.io/docs/practices/histograms/): the Prometheus project's guide to buckets and percentiles. Read it before you choose bucket edges for your own latency metric.
+- [PromQL cheat sheet](https://promlabs.com/promql-cheat-sheet/): by PromLabs, the company of a Prometheus co-founder. Short, correct examples to copy; the same company sells [training courses](https://training.promlabs.com/) (paid).
+- [Loki: understand labels](https://grafana.com/docs/loki/latest/get-started/labels/): Grafana Labs on which labels to use in Loki and why high cardinality hurts.
+- [OpenTelemetry: sampling](https://opentelemetry.io/docs/concepts/sampling/): the OpenTelemetry project's explanation of head and tail sampling and when you need neither.
+- [OpenTelemetry demo](https://opentelemetry.io/docs/demo/): a small online shop made of many services, already instrumented. Run it on your own cluster to see metrics, logs and traces working together.

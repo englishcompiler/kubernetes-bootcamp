@@ -468,3 +468,13 @@ solution: |
 - Nothing checks a backend name when you create an Ingress. Read `describe` or the route's `status`.
 - 404: no rule. 502: the backend broke the connection. 503: no ready backend. 504: no answer in time.
 - Debug from the pod outwards, one hop at a time.
+
+## Go deeper
+
+- [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/): the Kubernetes documentation. The reference for host wildcards, default backends and the default IngressClass.
+- [HTTP routing](https://gateway-api.sigs.k8s.io/guides/user-guides/http-routing/): the Gateway API project. A worked example of matching on host, header and path.
+- [Migrating from Ingress](https://gateway-api.sigs.k8s.io/guides/getting-started/migrating-from-ingress/): the Gateway API project. Maps each Ingress feature to its Gateway API counterpart. Read it if you have existing Ingress objects.
+- [ingress2gateway](https://github.com/kubernetes-sigs/ingress2gateway): a Kubernetes SIG tool that converts Ingress resources, including some controller annotations, into Gateway API objects. Review what it produces before you apply it.
+- [Envoy Gateway quickstart](https://gateway.envoyproxy.io/docs/tasks/quickstart/): the Envoy Gateway project, the implementation used in this chapter. Start here, then follow its task pages for TLS, timeouts and rate limits.
+- [Ingress NGINX retirement: what you need to know](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/): the Kubernetes blog. The official announcement behind the warning above, with the reasons and the advice for people who still run it.
+- [A visual guide on troubleshooting Kubernetes deployments](https://learnkube.com/troubleshooting-deployments): LearnKube. Checks the chain pod, Service, Ingress in order, with the port names that must match at each step.

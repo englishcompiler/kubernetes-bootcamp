@@ -1,0 +1,20 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker
+  namespace: keda-demo
+spec:
+  scaleTargetRef:
+    name: worker
+  pollingInterval: 5
+  cooldownPeriod: 30
+  minReplicaCount: 0
+  maxReplicaCount: 8
+  triggers:
+  - type: redis
+    metadata:
+      address: queue.keda-demo.svc.cluster.local:6379
+      listName: jobs
+      listLength: "10"
+    authenticationRef:
+      name: queue-auth

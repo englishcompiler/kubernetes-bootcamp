@@ -645,3 +645,13 @@ Nothing happens after you create it. A custom object is only data until a contro
 - A replica is not a backup. Only a restore that you timed proves a backup.
 - Run migrations as a Job, with lock timeouts, in expand and contract steps.
 - Alert on disk space, connections, replication lag and the age of the last good backup.
+
+## Go deeper
+
+- [CloudNativePG documentation](https://cloudnative-pg.io/docs/current/quickstart): the operator's own quickstart for a PostgreSQL cluster on a local machine. Continue with [automated failover](https://cloudnative-pg.io/docs/current/failover) and [recovery](https://cloudnative-pg.io/docs/current/recovery).
+- [PostgreSQL: continuous archiving and point-in-time recovery](https://www.postgresql.org/docs/current/continuous-archiving.html): the PostgreSQL manual on what a WAL archive really does, worth knowing even if an operator runs it for you.
+- [PostgreSQL: using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html): the manual's guide to reading a query plan.
+- [Zero-downtime migrations: lock_timeout and retries](https://postgres.ai/blog/20210923-zero-downtime-postgres-schema-migrations-lock-timeout-and-retries): an article by PostgresAI that shows how one waiting `ALTER TABLE` blocks a whole table, and how to prevent it.
+- [Valkey persistence](https://valkey.io/topics/persistence/): the Valkey project on RDB and AOF, what each can lose and how to combine them.
+- [Valkey Sentinel](https://valkey.io/topics/sentinel/): how failover is decided, and what a client must do to follow it.
+- [Data integrity](https://sre.google/sre-book/data-integrity/): from Google's free SRE book. Why the goal is restoring, not backing up.

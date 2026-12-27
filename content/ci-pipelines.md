@@ -629,3 +629,13 @@ text: |
 - Keep the logic in a Makefile or scripts, and let the CI file say when to run it.
 - Wait for the rollout, smoke test, and roll back automatically when either fails.
 - A rollback restores code and manifests, not data.
+
+## Go deeper
+
+- [OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect): the GitHub documentation. What is inside the token and how a cloud provider decides to trust it.
+- [Secure use reference for GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use): the GitHub documentation. Script injection, third-party actions, untrusted pull requests and runner hardening.
+- [Jenkins Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/): the Jenkins handbook. Every section and directive of a declarative `Jenkinsfile`.
+- [Docker build in GitHub Actions](https://docs.docker.com/build/ci/github-actions/): the Docker documentation. The official actions for building and publishing images.
+- [Continuous integration](https://martinfowler.com/articles/continuousIntegration.html): Martin Fowler's article on the practices behind the tool, such as small frequent merges and fixing a broken build first.
+- [Continuous delivery](https://dora.dev/capabilities/continuous-delivery/): the DORA research programme. How to practise it, the common mistakes and how to measure progress.
+- [Hello GitHub Actions](https://github.com/skills/hello-github-actions): a free GitHub Skills exercise that you do in your own copy of a repository; needs a GitHub account.

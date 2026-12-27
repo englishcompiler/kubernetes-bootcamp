@@ -1,0 +1,9 @@
+# A 'triggers' list for a ScaledObject (spec.triggers). Not an object by itself.
+triggers:
+- type: postgresql
+  authenticationRef:
+    name: pg-reporting               # parameter: connection
+  metadata:
+    query: "SELECT count(*) FROM outbox WHERE sent_at IS NULL"
+    targetQueryValue: "100"
+    activationTargetQueryValue: "0"

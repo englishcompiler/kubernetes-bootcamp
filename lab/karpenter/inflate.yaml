@@ -1,0 +1,20 @@
+# Pods that do nothing but ask for one CPU each. Scale it to make Karpenter act:
+#   kubectl scale deployment inflate --replicas=5
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inflate
+spec:
+  replicas: 0
+  selector:
+    matchLabels: {app: inflate}
+  template:
+    metadata:
+      labels: {app: inflate}
+    spec:
+      terminationGracePeriodSeconds: 0
+      containers:
+      - name: inflate
+        image: public.ecr.aws/eks-distro/kubernetes/pause:3.7
+        resources:
+          requests: {cpu: "1"}

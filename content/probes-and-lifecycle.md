@@ -505,3 +505,12 @@ solution: |
 - `CrashLoopBackOff` means "waiting before the next try". The cause is in the exit code, events and logs.
 - Exit 137 is SIGKILL, 143 is SIGTERM.
 - On delete, endpoint removal and SIGTERM happen in parallel. A short `preStop` sleep covers the gap, inside the grace period.
+
+## Go deeper
+
+- [Configure Liveness, Readiness and Startup Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/): the official how-to with a manifest for every handler, including gRPC probes and named ports.
+- [Container Lifecycle Hooks](https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/): what `postStart` and `preStop` guarantee and what they do not, and how to debug a hook that fails.
+- [Liveness and Readiness Probes: How to Avoid Shooting Yourself in the Foot](https://blog.colinbreck.com/kubernetes-liveness-and-readiness-probes-how-to-avoid-shooting-yourself-in-the-foot/): an article by Colin Breck on how probes turn a slow service into an outage, and how to design them so they do not.
+- [Graceful shutdown in Kubernetes](https://learnkube.com/graceful-shutdown): LearnKube's illustrated account of what happens when a pod is deleted, with `preStop`, long-running tasks and long-lived connections.
+- [Kubernetes best practices: terminating with grace](https://cloud.google.com/blog/products/containers-kubernetes/kubernetes-best-practices-terminating-with-grace): a short Google Cloud article that lists the termination steps in order.
+- [Killercoda: CKAD practice](https://killercoda.com/ckad): free, automatically checked tasks on a real cluster (sign-in needed), where you can watch a real grace period.

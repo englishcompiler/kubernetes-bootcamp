@@ -1,0 +1,62 @@
+# Namespace, password, Valkey with a Service, and the TriggerAuthentication.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: keda-demo
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: queue-auth
+  namespace: keda-demo
+type: Opaque
+stringData:
+  password: change-me-in-the-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: queue
+  namespace: keda-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: queue}
+  template:
+    metadata:
+      labels: {app: queue}
+    spec:
+      containers:
+      - name: valkey
+        image: valkey/valkey:9
+        args: ["--requirepass", "$(REDISCLI_AUTH)"]
+        env:
+        - name: REDISCLI_AUTH          # the server password, and what valkey-cli uses
+          valueFrom:
+            secretKeyRef: {name: queue-auth, key: password}
+        ports: [{containerPort: 6379}]
+        readinessProbe:
+          exec: {command: ["valkey-cli", "ping"]}
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: queue
+  namespace: keda-demo
+spec:
+  selector: {app: queue}
+  ports: [{port: 6379}]
+---
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: queue-auth
+  namespace: keda-demo
+spec:
+  secretTargetRef:
+  - parameter: password
+    name: queue-auth
+    key: password

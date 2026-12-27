@@ -601,6 +601,29 @@ Replace the words `ACCOUNT` and `BUCKET` with your own values before use. Note h
 
 `rbac.yaml` binds rights to **group names**. AWS puts the group on the request; these bindings give it a meaning. `db-setup.yaml` exists so that the application never uses the database administrator's password. Delete the `db-admin` Secret and the Job as soon as the Job has completed.
 
+## Part A: the platform tool labs
+
+The part "Platform tools" has one folder per tool under `lab/`. Each folder is small and stands alone: a `README.md` that lists the files and the order to apply them, a script that creates the cluster, and the manifests the chapter shows.
+
+| Folder | What it sets up | Runs on | Chapter |
+|---|---|---|---|
+| `lab/argocd/` | Argo CD from its Helm chart, a project, Applications, an ApplicationSet, a Kustomize base with overlays, and sync hooks | kind on Docker Desktop | [[argo-cd]] |
+| `lab/rollouts/` | Argo Rollouts with a Gateway, Prometheus, an AnalysisTemplate, a canary Rollout with a good and a bad release, and a blue-green Rollout | kind on Docker Desktop | [[argo-rollouts]] |
+| `lab/karpenter/` | An EKS cluster with Karpenter, an EC2NodeClass, a NodePool, a workload that forces new nodes, and headroom pods | AWS: costs money | [[karpenter]] |
+| `lab/keda/` | KEDA, a queue, a worker, a ScaledObject, a ScaledJob, the HTTP add-on, and one example per common scaler | kind on Docker Desktop | [[keda]] |
+| `lab/policy/` | Admission policies, Kyverno and Gatekeeper with a starter set of rules and their tests | kind on Docker Desktop | [[policy-as-code]] |
+| `lab/addons/` | cert-manager, the External Secrets Operator, Reloader and metrics-server with a small example of each | kind on Docker Desktop | [[platform-addons]] |
+| `lab/mesh/` | Istio, Linkerd or Cilium, each on its own cluster, with a demo app, a route and a traffic generator | kind on Docker Desktop | [[service-mesh]] |
+
+Three habits are the same in every folder, and they are worth copying into your own scripts:
+
+1. **A cluster of its own, with a kubeconfig file of its own.** Each script creates a named kind cluster and writes its access file to a separate path, so a command can never land on another cluster by accident.
+2. **Pinned versions.** Every chart and every tool has an exact version in the script, and the README says which versions the files were checked against.
+3. **A guard before anything that costs money.** `lab/karpenter/env.sh` refuses to continue until you name your sandbox account and are signed in to exactly that account, and `destroy.sh` removes Karpenter's nodes before it deletes the cluster.
+
+> [!WARNING]
+> None of these folders is run by the course's checks: the scripts and manifests were checked for syntax only. Read a script before you run it, as you would with any script from the internet.
+
 ## Part B: the automations of this site
 
 The website is a set of static files. There is no server program behind it, and yet its pages run a real cluster. These scripts make that possible and keep the chapters honest.
@@ -803,6 +826,24 @@ It also warns when a diagram is wider than 1500 pixels, because it would be shru
 
 `npm run serve` serves `dist/` on `127.0.0.1` under the same path prefix the published site uses. A link that works here works there. It listens on your machine only, and it refuses paths that lead outside the folder. The lab runner uses the same function, so tests load the site the way a reader does.
 
+### links.mjs: every link to another site answers
+
+The chapters end with reading lists, and a dead link there wastes the reader's time. This script collects every link to another site from the text (not from code blocks), asks each address once, and fails on anything that does not answer.
+
+```sh local
+node scripts/links.mjs                 # all chapters
+node scripts/links.mjs argo-cd keda    # only these
+node scripts/links.mjs --list          # print the links, ask nothing
+```
+
+| Result | Meaning |
+|---|---|
+| answers | The site returned the page. |
+| could not check | The site refuses automated requests (it answered 401, 403 or 429). Open these by hand once; they do not fail the run. |
+| broken | Not found, gone, a server error or no answer after a second try. The run fails and names the chapter and line. |
+
+Good answers are remembered for a day in `.cache/links.json`, so a second run only asks for what failed or is new.
+
 ### ui.mjs: the site, tested as a reader uses it
 
 The chapter checker proves the commands. This script proves the page. It builds the site into a folder of its own, serves it, and drives a headless Chrome through what a reader does:
@@ -822,6 +863,7 @@ node scripts/ui.mjs
 | Search, then **Reset** | Results appear; the cluster is empty again |
 | Click through a whole chapter and solve its first task | The check passes and the chapter list shows 1 of 2 |
 | Open a chapter that needs three nodes | Three nodes are ready and drawn |
+| Open a chapter and look at its layout | Every section has its coloured band, the facts and the contents are there, the typeface is loaded, the open chapter is visible in the chapter list, and a contents link jumps to its section |
 | Phone-sized window | The page is not wider than the screen |
 
 Each step either passes or adds a line to a list of problems, with a screenshot in `.cache/ui/`. Any problem makes the script exit with 1.
@@ -848,3 +890,11 @@ It builds the site in strict mode (a missing chapter or any lint problem stops i
 - Fault injection is practice: change one thing, find it from the evidence, and repair from the files.
 - A load test needs an arrival rate and pass or fail thresholds, and you must know which limit you are really testing.
 - This site is static files: the registry, the pages and the cluster. Its checks replay each chapter against a real cluster.
+
+## Go deeper
+
+- [Shell Style Guide](https://google.github.io/styleguide/shellguide.html): Google's rules for shell scripts, including quoting, error handling and when to use another language.
+- [ShellCheck](https://www.shellcheck.net/): a free tool that finds bugs in shell scripts. Run it on scripts like `up.sh` before you change them.
+- [kind configuration](https://kind.sigs.k8s.io/docs/user/configuration/): the kind documentation. Every setting of the cluster file, such as nodes, port mappings and versions.
+- [Docker building best practices](https://docs.docker.com/build/building/best-practices/): the Docker documentation. Multi-stage builds, base images, cache and pinning, to compare with the lab's Dockerfile.
+- [k6 thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/): the Grafana k6 documentation. How a load test decides pass or fail, as `load.js` does.

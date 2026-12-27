@@ -404,3 +404,13 @@ solution: |
 - Rehearse destructive commands with `--dry-run=server` and name the namespace.
 - `port-forward` is for testing, not for serving users.
 - On your machine, use completion, context switching tools and k9s.
+
+## Go deeper
+
+- [kubectl Quick Reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/): the official list of everyday commands: completion, contexts, patching, output formats and verbosity levels.
+- [JSONPath Support](https://kubernetes.io/docs/reference/kubectl/jsonpath/): the reference for `-o jsonpath`, with ranges, filters and examples of each function.
+- [Configure Access to Multiple Clusters](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/): an official walk-through of clusters, users and contexts across several kubeconfig files and `KUBECONFIG`.
+- [kubectx and kubens](https://github.com/ahmetb/kubectx): Ahmet Alp Balkan's small tools for switching context and namespace quickly.
+- [K9s](https://k9scli.io/): a terminal interface for looking around a cluster. Learn it after the commands, so that you know what it does for you.
+- [Krew](https://krew.sigs.k8s.io/docs/): the plugin manager for kubectl, a Kubernetes SIG project. Plugins run with your permissions, so check who wrote one before you install it.
+- [Killercoda: CKA practice](https://killercoda.com/cka): free tasks on real clusters, checked automatically (sign-in needed), in the style of the administrator exam. Good for building speed.

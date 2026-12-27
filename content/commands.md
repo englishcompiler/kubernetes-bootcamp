@@ -338,3 +338,11 @@ On your machine, against an AWS account. Some create billable resources. See [[e
 - When something fails, read `describe` and the events before you change anything.
 
 See [[troubleshooting]] for the order of work and [[failure-catalogue]] for symptoms.
+
+## Go deeper
+
+- [kubectl quick reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/): the official cheat sheet, including shell completion.
+- [kubectl reference](https://kubernetes.io/docs/reference/kubectl/generated/): every command and flag, generated from the program itself.
+- [JSONPath support](https://kubernetes.io/docs/reference/kubectl/jsonpath/): the official rules and examples for picking fields out of an answer.
+- [kind quick start](https://kind.sigs.k8s.io/docs/user/quick-start/): the project's guide to every way of creating and configuring a local cluster.
+- [K9s](https://k9scli.io/) and [stern](https://github.com/stern/stern): two open-source tools, a full-screen view of a cluster and a log tail across many pods.

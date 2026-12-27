@@ -459,3 +459,13 @@ solution: |
 - A ClusterIP is a set of rules on every node, not a machine.
 - No answer? Check endpoints, then selector and readiness, then call the pod IP directly.
 - Load is balanced per connection, so long-lived connections can be uneven.
+
+## Go deeper
+
+- [Service](https://kubernetes.io/docs/concepts/services-networking/service/): the Kubernetes documentation. Read "Services without selectors", "Traffic policies" and "Traffic distribution control", which go beyond this chapter.
+- [Virtual IPs and Service Proxies](https://kubernetes.io/docs/reference/networking/virtual-ips/): the Kubernetes reference. How the iptables, IPVS and nftables modes of kube-proxy work, and how ClusterIPs are allocated.
+- [Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/): the Kubernetes documentation. A longer checklist than the one here, down to whether kube-proxy wrote its rules.
+- [Load balancing and scaling long-lived connections](https://learnkube.com/kubernetes-long-lived-connections): LearnKube. Why HTTP/2, gRPC and database connections stick to one pod, and what to do about it.
+- [Kubernetes 101: exposing the application with a Service](https://labs.iximiuz.com/courses/kubernetes-101-975b3f87/red/service): a free lab by Javier Vela Aylón on iximiuz Labs (needs a free account to run). ClusterIP, DNS from a client pod and a NodePort, which the browser cluster cannot show.
+- [kube-proxy](https://labs.iximiuz.com/courses/kubernetes-the-very-hard-way-0cbfd997/cluster/kube-proxy): a lesson of "Kubernetes the (Very) Hard Way" by Márk Sági-Kazár on iximiuz Labs (needs a free account to run). You install kube-proxy yourself and see what changes for Services.
+- [Life of a Packet](https://www.youtube.com/watch?v=0Omvgd7Hg1I): a talk by Michael Rubin of Google on the CNCF channel. It traces network traffic in Kubernetes, shows how API objects map to what really runs, and covers common problems. It is an older talk, so read the proxy modes above for what has changed.

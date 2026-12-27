@@ -1,0 +1,18 @@
+# Layer 7, enforced by the waypoint: the client may only send GET to the api Service.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: api-read-only
+  namespace: shop
+spec:
+  targetRefs:
+  - {group: "", kind: Service, name: api}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - cluster.local/ns/shop/sa/client
+    to:
+    - operation:
+        methods: ["GET"]

@@ -604,3 +604,12 @@ solution: |
 - `apply` with files is declarative; server-side apply tracks who owns each field.
 - Errors tell you the stage: parsing, schema (`unknown field`, `cannot unmarshal`), or rules (`is invalid`).
 - Labels and selectors connect objects; a selector that matches nothing fails silently.
+
+## Go deeper
+
+- [Objects in Kubernetes](https://kubernetes.io/docs/concepts/overview/working-with-objects/): the official description of the object model: `spec`, `status`, required fields and server-side field validation. The pages around it cover names, labels and namespaces.
+- [Server-Side Apply](https://kubernetes.io/docs/reference/using-api/server-side-apply/): the reference for field ownership and conflicts. Read "Field management" and "Conflicts" when two tools change the same object.
+- [Deprecated API Migration Guide](https://kubernetes.io/docs/reference/using-api/deprecation-guide/): which API versions were removed in which release, and what replaces them. Check it before a cluster upgrade.
+- [Kubernetes Configuration Good Practices](https://kubernetes.io/blog/2025/11/25/configuration-good-practices/): an article on the project's blog about writing manifests that last: version control, labels, annotations and YAML traps.
+- [Learn X in Y minutes: YAML](https://learnxinyminutes.com/yaml/): a community cheat sheet that shows the whole syntax, including anchors and multi-line strings, in one commented file.
+- [YAML 1.2.2 specification](https://yaml.org/spec/1.2.2/): the standard itself, for settling an argument about how a value is read. Note that tools may still follow the older 1.1 rules for words like `yes` and `on`.

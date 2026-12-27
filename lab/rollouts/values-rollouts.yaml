@@ -1,0 +1,5 @@
+# The Gateway API plugin. install.sh replaces the architecture for you.
+controller:
+  trafficRouterPlugins:
+    - name: argoproj-labs/gatewayAPI
+      location: https://github.com/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi/releases/download/v0.18.0/gatewayapi-plugin-linux-arm64

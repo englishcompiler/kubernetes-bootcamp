@@ -410,3 +410,12 @@ text: |
 - Healthy pods do not prove a healthy system.
 - Make the first change small, recorded and reversible.
 - Leave a map, a runbook and a risk list. Write "unknown" where it is true.
+
+## Go deeper
+
+- [Accelerating SREs to on-call and beyond](https://sre.google/sre-book/accelerating-sre-on-call/): from Google's free SRE book. How to learn an unfamiliar system, including taking it apart from the outside in.
+- [The service lifecycle and SRE engagement](https://sre.google/workbook/engagement-model/): from the free workbook. What to check when a team takes responsibility for a service that already runs.
+- [The C4 model](https://c4model.com/): Simon Brown's simple way to draw a system at four levels, for your one-page map.
+- [The twelve-factor app](https://12factor.net/): a classic checklist of where configuration, state and logs should live. Each broken factor is a candidate for your risk list.
+- [Architectural decision records](https://adr.github.io/): templates for writing down why something is the way it is, so the next person does not have to guess.
+- [Pluto](https://pluto.docs.fairwinds.com/): Fairwinds' open-source scanner for deprecated APIs, a quick first audit of an old cluster.

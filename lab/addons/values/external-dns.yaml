@@ -1,0 +1,8 @@
+# Example for AWS Route 53. Needs cloud credentials; not usable on kind.
+provider:
+  name: aws
+sources: [service, ingress, gateway-httproute]
+domainFilters: [shop.example.com]
+policy: upsert-only          # never delete records. Change to sync when you trust it
+registry: txt
+txtOwnerId: cluster-prod-1   # unique per cluster

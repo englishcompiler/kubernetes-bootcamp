@@ -302,3 +302,12 @@ solution: |
 - A Deployment makes a ReplicaSet, which makes pods. Each controller does one small job.
 - Kubernetes is not a build tool, not a fix for bugs and not free to operate. A single server is often enough.
 - When something does not happen, look at events.
+
+## Go deeper
+
+- [Kubernetes: Overview](https://kubernetes.io/docs/concepts/overview/): the project's own answer to "why". Read "What Kubernetes is not", which marks the edges of what it will do for you, and "Historical context".
+- [Controllers](https://kubernetes.io/docs/concepts/architecture/controller/): the official page on the control loop, the one idea behind self-healing. It explains desired and current state with a thermostat.
+- [The Twelve-Factor App](https://12factor.net/): a short, free method for writing applications that run well on platforms like this, first written by developers at Heroku. "Config", "Processes" and "Disposability" matter most here.
+- [10 Years of Kubernetes](https://kubernetes.io/blog/2024/06/06/10-years-of-kubernetes/): the project's blog on where Kubernetes came from and how it grew, for the background to the design.
+- [Phippy & Friends: The Illustrated Children's Guide to Kubernetes](https://www.cncf.io/phippy/): picture books from the Cloud Native Computing Foundation. The guide tells the problem as a story, handy when you have to explain it to someone else.
+- [Introduction to Kubernetes (LFS158)](https://training.linuxfoundation.org/training/introduction-to-kubernetes/): a free Linux Foundation course (needs an account) that places Kubernetes next to the older ways of running software.

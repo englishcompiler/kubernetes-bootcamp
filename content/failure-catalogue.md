@@ -230,3 +230,12 @@ flowchart TD
 ```
 
 Also check the causes that are not Kubernetes: a full disk, an expired certificate or token, a wrong clock, DNS, and a change somebody made by hand.
+
+## Go deeper
+
+- [Kubernetes failure stories](https://k8s.af/): a public collection, started by Henning Jacobs, of real outages told by the people who had them. Read a few and add the missing symptoms to your own list.
+- [Post-mortems](https://github.com/danluu/post-mortems): Dan Luu's list of published incident reports, grouped by cause. Not only Kubernetes.
+- [Pod lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/): the official meaning of every phase, state and restart rule behind the pod symptoms above.
+- [Node-pressure eviction](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/): the official thresholds and the order in which pods are evicted.
+- [Troubleshooting clusters](https://kubernetes.io/docs/tasks/debug/debug-cluster/): the official page for node and control plane faults and where their logs are.
+- [Debugging nodes with crictl](https://kubernetes.io/docs/tasks/debug/debug-cluster/crictl/): how to look at containers on a node when the API cannot tell you enough.

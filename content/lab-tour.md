@@ -437,3 +437,12 @@ When you are done for the day, `kind delete cluster --name bootcamp` removes it 
 - A Service is the fixed address in front of pods that come and go.
 - Only the images this site serves can run here, and pods have no internet access.
 - Parts marked *Your machine* need Docker Desktop and a `kind` cluster. Check the current context before you change anything.
+
+## Go deeper
+
+- [Learn Kubernetes Basics](https://kubernetes.io/docs/tutorials/kubernetes-basics/): the official tutorial of the Kubernetes project. It goes through deploying, exposing, scaling and updating an app in short modules, a second pass over what you did here.
+- [kubectl Quick Reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/): the Kubernetes documentation's one-page list of everyday commands. Start with "Viewing and finding resources" and the autocomplete setup for your own shell.
+- [kind: Quick Start](https://kind.sigs.k8s.io/docs/user/quick-start/): the kind project's guide to running a cluster on your own machine, for what the browser cluster cannot do. See "Loading an Image Into Your Cluster" and "Settings for Docker Desktop".
+- [Introduction to Kubernetes (LFS158)](https://training.linuxfoundation.org/training/introduction-to-kubernetes/): a free online course from the Linux Foundation (needs an account). It covers the same ground from the start, with more on the history and the parts of a cluster.
+- [Killercoda: Kubernetes scenarios and playground](https://killercoda.com/kubernetes): free guided exercises and a throwaway cluster on real Linux machines in the browser (sign-in needed). Useful when you want to see a server cluster without installing one.
+- [iximiuz Labs playgrounds](https://labs.iximiuz.com/playgrounds): remote Linux, Docker and multi-node Kubernetes machines by iximiuz Labs (needs an account; some content is paid). The "Kubernetes Cluster" playground is built with kubeadm, so you can look at the nodes themselves.

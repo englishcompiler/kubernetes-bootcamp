@@ -1,0 +1,35 @@
+# Only the client identity may call port 9898 of the api pods.
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata:
+  name: api-http
+  namespace: shop
+spec:
+  podSelector:
+    matchLabels: {app: api}
+  port: 9898
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata:
+  name: client-only
+  namespace: shop
+spec:
+  identities:
+  - "client.shop.serviceaccount.identity.linkerd.cluster.local"
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: api-callers
+  namespace: shop
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: api-http
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: MeshTLSAuthentication
+    name: client-only

@@ -493,3 +493,13 @@ solution: |
 - To apply a change, roll the pods: restart, checksum annotation or a new name.
 - `CreateContainerConfigError` names the missing key or object in its events.
 - The downward API gives a pod facts about itself.
+
+## Go deeper
+
+- [ConfigMaps](https://kubernetes.io/docs/concepts/configuration/configmap/): the official page on every way to use a ConfigMap and on immutable ones.
+- [Updating Configuration via a ConfigMap](https://kubernetes.io/docs/tutorials/configuration/updating-configuration-via-a-configmap/): an official tutorial that shows what changes and what does not, for files, variables and sidecars.
+- [Good practices for Kubernetes Secrets](https://kubernetes.io/docs/concepts/security/secrets-good-practices/): the Kubernetes project's advice for cluster administrators and developers: least privilege, encryption and external stores.
+- [Encrypting Confidential Data at Rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/): how to have the API server encrypt Secrets before they reach etcd, and how to verify it. Managed clusters do this in their own way.
+- [The Twelve-Factor App: Config](https://12factor.net/config): the short argument for keeping settings outside the build.
+- [External Secrets Operator: Overview](https://external-secrets.io/latest/introduction/overview/): the project's own account of copying values from a cloud secret manager or vault into Kubernetes Secrets.
+- [Sealed Secrets](https://github.com/bitnami/sealed-secrets): a controller and command line tool that encrypt a Secret so the encrypted form can be kept in Git.

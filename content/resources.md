@@ -453,3 +453,12 @@ solution: |
 - `Pending` with `FailedScheduling` means no node has room by requests, or by pod count.
 - LimitRange sets per-container defaults; ResourceQuota caps a namespace. A refused pod is never created, so read the ReplicaSet.
 - Measure first, then set requests from real usage.
+
+## Go deeper
+
+- [Resource Management for Pods and Containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/): the reference for units, scheduling by requests, how limits are applied, local disk and in-place resizing.
+- [Node-pressure Eviction](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/): the full rules behind "Eviction, briefly": signals, thresholds and the order in which pods are chosen.
+- [Setting the right requests and limits in Kubernetes](https://learnkube.com/setting-cpu-memory-limits-requests): LearnKube's article that follows both numbers down to Linux cgroups, throttling and the out-of-memory killer.
+- [For the Love of God, Stop Using CPU Limits on Kubernetes](https://home.robusta.dev/blog/stop-using-cpu-limits): an opinion piece by Robusta that argues one side of a real debate. Weigh it against your own need for predictable performance.
+- [Vertical Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/): the official page on the add-on that recommends or sets requests from observed use. Start with the "Off" update mode.
+- [Goldilocks](https://goldilocks.docs.fairwinds.com/): an open source tool by Fairwinds that shows suggested requests and limits for your workloads, built on those recommendations.

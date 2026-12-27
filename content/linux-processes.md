@@ -470,3 +470,13 @@ solution: |
 - Log to stdout and stderr. Configuration often arrives in environment variables, read at start.
 - Listening on `127.0.0.1` is private to the pod; `0.0.0.0` accepts others.
 - `/proc` and `ps` show what is really there.
+
+## Go deeper
+
+- [signal(7)](https://man7.org/linux/man-pages/man7/signal.7.html): the Linux manual page on signals. Look up each signal's number and default action, and which two cannot be caught or ignored.
+- [proc(5)](https://man7.org/linux/man-pages/man5/proc.5.html): the manual page for `/proc`, where the facts you read in this chapter come from. Use it as a lookup, not to read through.
+- [credentials(7)](https://man7.org/linux/man-pages/man7/credentials.7.html): the manual page that defines process IDs, parent IDs, user IDs and group IDs, and how a child inherits them.
+- [The Linux Command Line](https://linuxcommand.org/tlcl.php): a book by William Shotts, free to download as a PDF. Read the parts on permissions, processes and the environment if the shell still feels new.
+- [PID 1 Signal Handling in Docker](https://petermalmgren.com/signal-handling-docker/): an article by Peter Malmgren that shows why a program as PID 1 can ignore SIGTERM, and fixes it with `exec`, dumb-init and tini.
+- [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/): a free university textbook by Remzi and Andrea Arpaci-Dusseau. The first chapters on virtualization explain what a process is from the kernel's side.
+- [Killercoda: Linux scenarios](https://killercoda.com/linux): free exercises on a real Linux machine in the browser (sign-in needed), written by community authors.

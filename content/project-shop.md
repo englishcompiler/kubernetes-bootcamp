@@ -841,3 +841,12 @@ solution: |
 - Two replicas are only useful when they are spread and protected.
 - A readiness probe plus a rolling update turns a broken release into a stalled one.
 - A variant of the system should be a short overlay, never a copy.
+
+## Go deeper
+
+- [Kubernetes configuration good practices](https://kubernetes.io/blog/2025/11/25/configuration-good-practices/): the Kubernetes blog. Compare its advice on labels, workloads and Services with your manifests.
+- [The Twelve-Factor App](https://12factor.net/): a short classic on how to write applications that are easy to configure, scale and replace. It explains why `shop` is shaped this way.
+- [Kubernetes Patterns: examples](https://github.com/k8spatterns/examples): runnable examples from the book by Bilgin Ibryam and Roland Huss. The repository is free; the book is paid.
+- [Kubernetes tutorials](https://kubernetes.io/docs/tutorials/): the Kubernetes documentation. Further builds, including stateful applications with replicas.
+- [Kubernetes playground](https://killercoda.com/playgrounds/scenario/kubernetes): a Killercoda cluster in the browser, set up with kubeadm, to build `shop` again on a second kind of cluster; needs an account.
+- [iximiuz Labs challenges](https://labs.iximiuz.com/challenges): practical Linux, container and Kubernetes tasks with automated checks; needs an account.

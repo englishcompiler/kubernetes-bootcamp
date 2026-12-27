@@ -538,3 +538,13 @@ text: |
 - A controller turns your Service or Ingress into a load balancer; subnet tags tell it where.
 - For "it does not connect", name the journey, then check each hop.
 - NAT gateways, load balancers and idle clusters cost money. Delete sandbox resources the same day.
+
+## Go deeper
+
+- [VPC and subnet considerations](https://docs.aws.amazon.com/eks/latest/best-practices/subnets.html): the Amazon EKS Best Practices Guide. Endpoint modes, private nodes, security groups and one NAT gateway per zone, with the reasons.
+- [View Amazon EKS networking requirements for VPC and subnets](https://docs.aws.amazon.com/eks/latest/userguide/network-reqs.html): the Amazon EKS user guide. The exact requirements to check before you create a cluster.
+- [Optimizing IP address utilization](https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html): the Best Practices Guide. What to do when addresses run short, including IPv6 and custom networking.
+- [Load balancing](https://docs.aws.amazon.com/eks/latest/best-practices/load-balancing.html): the Best Practices Guide. Choosing ALB or NLB and target types, and how to avoid errors during rollouts.
+- [AWS Load Balancer Controller](https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/): the project's documentation: installation and every annotation for Services and Ingresses.
+- [Reachability Analyzer](https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html): the Amazon VPC documentation on the path checker used in "Break it", including what each analysis costs.
+- [EKS Workshop: Amazon VPC CNI](https://www.eksworkshop.com/docs/networking/vpc-cni/): AWS's hands-on labs for network policies, security groups for pods, custom networking and prefix delegation. Running them in your own account costs money.

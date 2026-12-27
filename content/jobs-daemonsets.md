@@ -520,3 +520,13 @@ solution: |
 - A CronJob only creates Jobs. Test it with `kubectl create job --from=cronjob/...`.
 - `concurrencyPolicy` decides what happens when runs overlap.
 - A DaemonSet runs one pod per matching node. Taints can silently leave a node out.
+
+## Go deeper
+
+- [Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/job/): the reference page. Read "Handling Pod and container failures" and "Job termination and cleanup", then the indexed completion mode.
+- [Handling retriable and non-retriable pod failures](https://kubernetes.io/docs/tasks/job/pod-failure-policy/): an official walk-through of a Pod failure policy, so that a Job stops early on a real bug and does not count disruptions against you.
+- [CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/): schedule syntax, time zones, starting deadlines and the documented limitations.
+- [Perform a Rolling Update on a DaemonSet](https://kubernetes.io/docs/tasks/manage-daemon/update-daemon-set/): how a change reaches every node, and what to check when the rollout is stuck.
+- [crontab.guru](https://crontab.guru/): a small editor that says in words what a schedule means. Use it before you save one.
+- [Argo Workflows](https://argo-workflows.readthedocs.io/en/latest/): the project's documentation for running steps that depend on each other, which a single Job cannot express.
+- [Kueue: Overview](https://kueue.sigs.k8s.io/docs/overview/): a Kubernetes SIG project that queues Jobs and shares capacity between teams, for when batch work outgrows the cluster.

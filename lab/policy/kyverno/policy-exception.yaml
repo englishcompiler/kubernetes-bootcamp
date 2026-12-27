@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: policy-exceptions
+---
+# Lets Kyverno delete the exception when its TTL label runs out.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kyverno-expire-exceptions
+  labels:
+    rbac.kyverno.io/aggregate-to-cleanup-controller: "true"
+rules:
+  - apiGroups: [policies.kyverno.io]
+    resources: [policyexceptions]
+    verbs: [get, list, watch, delete]
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: legacy-importer-latest-tag
+  namespace: policy-exceptions
+  labels:
+    cleanup.kyverno.io/ttl: "2027-03-31"      # Kyverno deletes the exception then
+  annotations:
+    example.com/owner: team-data
+    example.com/reason: the vendor publishes only a latest tag; ticket in the team board
+spec:
+  policyRefs:
+    - name: disallow-latest
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: only-the-importer
+      expression: >-
+        object.metadata.namespace == 'data' &&
+        object.metadata.name.startsWith('legacy-importer')

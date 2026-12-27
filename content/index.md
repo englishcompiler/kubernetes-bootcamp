@@ -93,9 +93,21 @@ The small coloured notes have fixed meanings too:
 > [!LAB]
 > What is special about the cluster in this page.
 
+Every section starts with a thick coloured band and a counter such as `3 / 9`. The colour tells you what kind of section it is before you read a word, so you can scan a long chapter and jump to what you need. The same four colours are used for the boxes inside a section.
+
+| Colour | A section in this colour | A box in this colour |
+|---|---|---|
+| Blue | explains how something works | a command you can run here, with its **Run** button |
+| Green | is your turn: tasks and reviews | a task that is checked against your cluster |
+| Red | shows what goes wrong | a common mistake, or a drill with a fault to find |
+| Amber | leads outside this page | something for your own machine, a question to predict, a reading list |
+| Black | is the summary: "What to remember" | the list to keep |
+
+Under each chapter title you see how long it takes and how many tasks, command blocks and diagrams it has, followed by the list of its sections in their colours.
+
 ## The course map
 
-Ten parts. Each one needs the ones above it. Read the diagram from the top.
+Eleven parts. Each one needs the ones above it. Read the diagram from the top.
 
 ```mermaid
 flowchart TD
@@ -105,7 +117,8 @@ flowchart TD
   core --> sec["Security<br/>identity, RBAC, pod security, secrets"]
   net --> deliver["Delivery and automation<br/>Helm, Kustomize, CI, GitOps, IaC, operators"]
   sec --> deliver
-  deliver --> ops["Operations<br/>observe, tune, upgrade, repair"]
+  deliver --> platform["Platform tools<br/>Argo CD, Rollouts, Karpenter, KEDA, policy, add-ons, mesh"]
+  platform --> ops["Operations<br/>observe, tune, upgrade, repair"]
   ops --> cloud["Cloud<br/>AWS and EKS"]
   ops --> projects["Projects<br/>build, break, final assessment"]
 ```
@@ -118,10 +131,11 @@ flowchart TD
 | Networking | [[services]], [[ingress-gateway]], [[network-policy]], [[tls-certificates]] | get a request from the internet to a pod, and block the ones that should not arrive |
 | Security | [[rbac]], [[pod-security]], [[secrets-supply-chain]] | give people and programs exactly the access they need, and trust the images you run |
 | Delivery and automation | [[helm]], [[kustomize]], [[ci-pipelines]], [[gitops]], [[release-strategies]], [[infrastructure-as-code]], [[operators-crds]] | take a commit to production without typing commands by hand, and undo it |
+| Platform tools | [[platform-map]], [[argo-cd]], [[argo-rollouts]], [[karpenter]], [[keda]], [[policy-as-code]], [[platform-addons]], [[service-mesh]] | choose, install and run the tools that production clusters add: GitOps, progressive delivery, node and event autoscaling, policy, the usual add-ons and a mesh |
 | Operations | [[observability]], [[performance-capacity]], [[data-services]], [[cluster-operations]], [[troubleshooting]], [[failure-catalogue]], [[incidents]], [[taking-over]] | watch a system, size it, upgrade it, find a fault in minutes, and take over one you have never seen |
 | Cloud | [[eks-networking]], [[eks-identity]], [[eks-production]] | design the network, the access and a safe release for a cluster on AWS |
-| Projects | [[project-shop]], [[break-fix-drills]], [[capstone]] | build a whole system from nothing, repair twelve broken ones, and pass the final assessment |
-| Reference | [[commands]], [[yaml-reference]], [[decisions]], [[glossary]], [[automation-index]], [[site-design]] | look things up quickly |
+| Projects | [[project-shop]], [[break-fix-drills]], [[platform-drills]], [[capstone]] | build a whole system from nothing, repair twelve broken ones, do by hand what the platform tools do, and pass the final assessment |
+| Reference | [[commands]], [[yaml-reference]], [[decisions]], [[glossary]], [[further-learning]], [[automation-index]], [[site-design]] | look things up quickly, and find the best guides, courses and practice for what comes next |
 
 ## If you are in a hurry
 
@@ -141,6 +155,8 @@ The whole course is long. These fourteen chapters carry most of daily work. Do t
 12. [[helm]]: how real applications are packaged.
 13. [[troubleshooting]]: a method that works on any fault.
 14. [[break-fix-drills]]: prove it.
+
+When those are done and you work on a cluster that others depend on, the next step is the part "Platform tools". Start with [[platform-map]], which shows which tool fills which gap, then read the chapter of the tool your team uses first: [[argo-cd]] for delivery, [[karpenter]] and [[keda]] for scaling, [[policy-as-code]] for rules.
 
 When something is broken at work and you need an answer now, go straight to the [[failure-catalogue]] or the [[commands|command cheatsheet]]. The search box at the top looks through every chapter.
 

@@ -480,3 +480,13 @@ solution: |
 - 4xx blames the request, 5xx the server side, 502 and 504 the thing behind a proxy.
 - A Service balances connections, not requests.
 - Every network call needs a timeout; retry carefully and only what is safe to repeat.
+
+## Go deeper
+
+- [DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/): the official rules for cluster names, search domains and each pod's DNS policy.
+- [Debugging DNS Resolution](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/): the Kubernetes documentation's step by step checks for "name not found" in a cluster, from the resolver file to the DNS pods.
+- [Overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview): MDN's introduction to requests, responses, headers and proxies. Its HTTP section is also the place to look up status codes.
+- [High Performance Browser Networking](https://hpbn.co/): a free online book by Ilya Grigorik. "Networking 101" explains latency, TCP and TLS, and why a new connection costs time.
+- [Computer Networking Fundamentals](https://labs.iximiuz.com/courses/computer-networking-fundamentals): an illustrated course by Ivan Velichko on Ethernet and IP, the layers under this chapter (needs an account; some content may be paid).
+- [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/): a chapter of Google's free SRE book. Read "Retries" and "Latency and Deadlines" for why careless retries make an outage worse.
+- [Kubernetes pods, ndots:5 and application performance](https://pracucci.com/kubernetes-dns-resolution-ndots-options-and-why-it-may-affect-application-performances.html): an article by Marco Pracucci (2018) that traces the extra DNS queries caused by search domains and shows two ways to avoid them.

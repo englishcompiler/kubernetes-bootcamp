@@ -1,0 +1,31 @@
+# An example to read and adapt: the image and the RabbitMQ credentials are yours to provide.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledJob
+metadata:
+  name: transcode
+spec:
+  pollingInterval: 10
+  maxReplicaCount: 20               # most Jobs at once
+  successfulJobsHistoryLimit: 3     # default is 100 of each
+  failedJobsHistoryLimit: 5
+  rollout:
+    strategy: gradual               # a changed template does not kill running Jobs
+  jobTargetRef:
+    backoffLimit: 2
+    activeDeadlineSeconds: 14400
+    template:
+      spec:
+        restartPolicy: Never
+        containers:
+        - name: worker
+          image: example.com/shop/transcode:1.0
+          resources:
+            requests: {cpu: "1", memory: 1Gi}
+  triggers:
+  - type: rabbitmq
+    metadata:
+      queueName: videos
+      mode: QueueLength
+      value: "1"                    # one Job per message
+    authenticationRef:
+      name: rabbitmq

@@ -393,3 +393,13 @@ solution: |
 - Pods carry short-lived tokens. Turn the token off where it is not needed.
 - `secrets` list, pod creation, `pods/exec`, `bind`, `escalate`, `impersonate` and `*` deserve suspicion.
 - Test with `--as` and `auth can-i --list`, both for what must work and what must not.
+
+## Go deeper
+
+- [Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/): the Kubernetes reference. Read "Aggregated ClusterRoles", "User-facing roles" and "Privilege escalation prevention and bootstrapping".
+- [Role Based Access Control Good Practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/): the Kubernetes documentation. Each dangerous permission explained, including ones not listed here, such as creating persistent volumes and token requests.
+- [The mechanics of Kubernetes RBAC](https://learnkube.com/rbac-kubernetes): LearnKube. Builds Roles and bindings scenario by scenario, which helps if the four combinations still blur.
+- [Authentication between microservices using Kubernetes identities](https://learnkube.com/microservices-authentication-kubernetes): LearnKube. Goes beyond this chapter: use projected ServiceAccount tokens with an audience to prove one service's identity to another.
+- [OWASP Kubernetes Top Ten](https://kubernetes-top10.owasp.org/): the OWASP Foundation. Read "Overly Permissive Authorization Configurations" (K02 in the 2025 list) and then the rest as a threat list.
+- [Killer Shell CKS scenarios](https://killercoda.com/killer-shell-cks): free practice scenarios on Killercoda (needs an account), written for the security exam.
+- [Certified Kubernetes Security Specialist (CKS)](https://www.cncf.io/training/certification/cks/): CNCF. The exam (paid) and its curriculum, a useful study map for this chapter and the next. It requires the CKA first.

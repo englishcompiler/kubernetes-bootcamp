@@ -1,0 +1,19 @@
+# Mesh routing with the Gateway API (GAMMA): the parent is a Service, not a Gateway.
+# 90% of calls to "api" go to version 1 and 10% to version 2. Works in all three meshes.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: api
+  namespace: shop
+spec:
+  parentRefs:
+  - group: ""
+    kind: Service
+    name: api
+    port: 9898
+  rules:
+  - timeouts:
+      request: 2s
+    backendRefs:
+    - {name: api-v1, port: 9898, weight: 90}
+    - {name: api-v2, port: 9898, weight: 10}

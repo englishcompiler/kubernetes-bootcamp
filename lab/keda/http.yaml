@@ -1,0 +1,24 @@
+apiVersion: http.keda.sh/v1beta1
+kind: InterceptorRoute
+metadata:
+  name: preview
+spec:
+  target: {service: preview, port: 80}
+  rules:
+  - hosts: [preview.example.com]
+  scalingMetric:
+    concurrency: {targetValue: 50}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: preview
+spec:
+  scaleTargetRef: {name: preview}
+  minReplicaCount: 0
+  maxReplicaCount: 10
+  triggers:
+  - type: external-push
+    metadata:
+      scalerAddress: keda-add-ons-http-external-scaler.keda:9090
+      interceptorRoute: preview

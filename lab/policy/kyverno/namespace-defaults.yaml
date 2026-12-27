@@ -1,0 +1,46 @@
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
+metadata:
+  name: namespace-defaults
+spec:
+  evaluation:
+    synchronize:
+      enabled: true          # put the objects back if someone edits or deletes them
+    generateExisting:
+      enabled: false         # true would also change namespaces that already exist
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [namespaces]
+  matchConditions:
+    - name: only-team-namespaces
+      expression: "'team' in object.metadata.?labels.orValue({})"
+  variables:
+    - name: ns
+      expression: object.metadata.name
+  generate:
+    - template:
+        interpolate: cel
+        value: |
+          apiVersion: networking.k8s.io/v1
+          kind: NetworkPolicy
+          metadata:
+            name: default-deny
+            namespace: (( variables.ns ))
+          spec:
+            podSelector: {}
+            policyTypes: [Ingress, Egress]
+          ---
+          apiVersion: v1
+          kind: ResourceQuota
+          metadata:
+            name: team-quota
+            namespace: (( variables.ns ))
+          spec:
+            hard:
+              requests.cpu: "4"
+              requests.memory: 8Gi
+              limits.memory: 8Gi
+              pods: "40"

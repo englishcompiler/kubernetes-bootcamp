@@ -1,0 +1,18 @@
+kind: Suite
+apiVersion: test.gatekeeper.sh/v1alpha1
+metadata:
+  name: required-labels
+tests:
+  - name: deployments-need-team
+    template: template-required-labels.yaml
+    constraint: constraint-team-label.yaml
+    cases:
+      - name: with-team-label
+        object: samples/allowed.yaml
+        assertions:
+          - violations: no
+      - name: without-team-label
+        object: samples/disallowed.yaml
+        assertions:
+          - violations: yes
+            message: team

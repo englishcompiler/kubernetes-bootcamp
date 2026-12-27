@@ -389,3 +389,13 @@ solution: |
 - Refused means nothing listens; timeout means something drops the packets.
 - Exit code 137 is a kill, 1 is the program's own error.
 - A stuck rollout keeps the old pods serving. Use that time well.
+
+## Go deeper
+
+- [Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/): the Kubernetes documentation walks the whole path from DNS to kube-proxy, one check at a time.
+- [Debug running pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/): the official page on `describe`, logs, ephemeral containers and node shells.
+- [Debugging DNS resolution](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/): the official steps when names do not resolve.
+- [A visual guide on troubleshooting Kubernetes deployments](https://learnkube.com/troubleshooting-deployments): LearnKube's flow chart from a pending pod to a silent Ingress.
+- [Effective troubleshooting](https://sre.google/sre-book/effective-troubleshooting/): from Google's free SRE book. The method behind the method, with a worked case.
+- [netshoot](https://github.com/nicolaka/netshoot): a community-maintained image full of network tools, made for `kubectl debug`.
+- [iximiuz Labs challenges](https://labs.iximiuz.com/challenges): faults to solve on real machines in the browser, by Ivan Velichko and other authors. Needs an account; part is free, part paid.

@@ -1,0 +1,36 @@
+# No 'replicas' field: KEDA decides the number.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: keda-demo
+spec:
+  selector:
+    matchLabels: {app: worker}
+  template:
+    metadata:
+      labels: {app: worker}
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+      - name: worker
+        image: valkey/valkey:9
+        command: ["sh", "-c"]
+        args:
+        - |
+          trap 'stop=1' TERM
+          while [ -z "$stop" ]; do
+            job=$(valkey-cli -h queue RPOP jobs)
+            if [ -n "$job" ]; then
+              echo "working on $job"; sleep 4; valkey-cli -h queue INCR done >/dev/null
+            else
+              sleep 1
+            fi
+          done
+        env:
+        - name: REDISCLI_AUTH
+          valueFrom:
+            secretKeyRef: {name: queue-auth, key: password}
+        resources:
+          requests: {cpu: 20m, memory: 32Mi}
+          limits: {memory: 64Mi}

@@ -134,6 +134,9 @@ A snapshot file contains every Secret. Store it encrypted and away from the clus
 
 ### Workloads and volumes: Velero
 
+> [!NOTE]
+> Velero is covered with the other cluster add-ons in [[platform-addons]]: schedules, restores, and what it does not back up.
+
 **Velero** is a common tool that backs up Kubernetes objects to object storage and can snapshot volumes. You choose what to include by namespace or label, and you can restore into another cluster.
 
 ```yaml file=velero-schedule.yaml local
@@ -436,3 +439,14 @@ text: |
 - Drain respects PodDisruptionBudgets; node-pressure eviction does not; uncordon moves nothing back.
 - etcd needs a majority, so run 3 or 5 members, spread over zones.
 - A recovery plan names RPO, RTO, order and owner, and is practised.
+
+## Go deeper
+
+- [Upgrading kubeadm clusters](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/): the official procedure, command by command, for the version you are moving to.
+- [Deprecated API migration guide](https://kubernetes.io/docs/reference/using-api/deprecation-guide/): the official list of APIs removed in each release. Read it before every upgrade.
+- [Operating etcd clusters](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/): the Kubernetes page on running, backing up and restoring etcd; the [etcd project's recovery guide](https://etcd.io/docs/v3.6/op-guide/recovery/) covers several members.
+- [Certificate management with kubeadm](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/): how to check, renew and replace cluster certificates.
+- [Amazon EKS: best practices for cluster upgrades](https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html): AWS's checklist, useful for any managed cluster.
+- [GKE cluster upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades) and [AKS upgrade options](https://learn.microsoft.com/en-us/azure/aks/upgrade-options): Google's and Microsoft's own guides for their managed services.
+- [Velero documentation](https://velero.io/docs/): the project's guide to backing up and restoring objects and volumes.
+- [Kubernetes The Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way): Kelsey Hightower's free tutorial that builds a cluster by hand, so that each certificate and component stops being a mystery.

@@ -328,3 +328,13 @@ text: |
 - A runbook is short, has commands, says how to verify and undo, and is tested.
 - Postmortems look for system causes, usually several, and produce actions with owners.
 - Too many pages is a fault in itself. Fix the alerts.
+
+## Go deeper
+
+- [Managing incidents](https://sre.google/sre-book/managing-incidents/): from Google's free SRE book. One incident told twice, without and with roles.
+- [PagerDuty incident response guide](https://docs.pagerduty.com/ops-guides/incident-response-guide): PagerDuty's published process, free to read, with what each role does before, during and after.
+- [Postmortem culture](https://sre.google/workbook/postmortem-culture/): from Google's free workbook. A bad postmortem and a good one side by side.
+- [Being on-call](https://sre.google/sre-book/being-on-call/) and [On-call](https://sre.google/workbook/on-call/): Google's two chapters on rotations, load and alert fatigue.
+- [How complex systems fail](https://how.complexsystems.fail/): Richard Cook's short essay on why one root cause is rarely the truth.
+- [Principles of chaos engineering](https://principlesofchaos.org/): the short statement of what an experiment needs before you break something.
+- [Chaos Mesh](https://chaos-mesh.org/docs/): the documentation of an open-source tool that injects faults into a cluster, for game days.

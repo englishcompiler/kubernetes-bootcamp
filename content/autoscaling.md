@@ -329,6 +329,9 @@ Do not let HPA and VPA act on the same metric. The HPA adds pods because usage i
 
 ## More nodes: Cluster Autoscaler and Karpenter
 
+> [!NOTE]
+> This section is the short version. [[karpenter]] covers node autoscaling in depth: NodePools, consolidation, Spot capacity, disruption budgets and what goes wrong.
+
 Pods are only useful if a node has room. A **node autoscaler** watches for the one clear signal of "not enough machines": a pod that is `Pending` because it does not fit (see [[scheduling]]).
 
 ```predict
@@ -394,6 +397,9 @@ flowchart TD
 Both evict pods when they remove a node. Set PodDisruptionBudgets first, and make your apps shut down cleanly (see [[probes-and-lifecycle]]).
 
 ## KEDA and scaling to zero
+
+> [!NOTE]
+> This section is the short version. [[keda]] covers event-driven scaling in depth: every part of a ScaledObject, the common scalers, credentials, ScaledJobs and scale to zero.
 
 **KEDA** (Kubernetes Event-Driven Autoscaling) is an add-on that scales on events: messages in a queue, a schedule, a Prometheus query and many more. You write a `ScaledObject`; KEDA creates and drives an HPA for you.
 
@@ -483,3 +489,13 @@ solution: |
 - Node autoscalers react to Pending pods, so requests drive your bill.
 - KEDA scales on events and can go to zero.
 - Autoscaling is slow compared with a traffic spike: keep headroom and have a way to refuse work.
+
+## Go deeper
+
+- [Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/): the Kubernetes documentation. Read "Algorithm details" for how unready pods and missing metrics change the formula, and "Configurable scaling behavior" for every field of `behavior`.
+- [Node Autoscaling](https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/): the Kubernetes documentation. Provisioning, consolidation and the two autoscalers, and how they combine with workload autoscaling.
+- [Karpenter: disruption](https://karpenter.sh/docs/concepts/disruption/): the Karpenter project. How consolidation, drift and expiry remove nodes, and how NodePool disruption budgets and pod annotations hold it back.
+- [Scaling Deployments, StatefulSets and Custom Resources](https://keda.sh/docs/latest/concepts/scaling-deployments/): the KEDA documentation. Every field of a `ScaledObject`, including activation thresholds, pausing and taking over an existing HPA.
+- [Kubernetes autoscaling strategies](https://learnkube.com/kubernetes-autoscaling-strategies): LearnKube. It measures the lead time from load to a running pod and shows headroom with placeholder pods, a good next step after "Under load".
+- [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/): a chapter of Google's Site Reliability Engineering book, free online. Read "Load Shedding and Graceful Degradation" and "Retries" for what to do while new capacity is still on its way.
+- [Kubernetes Autoscaling course](https://kodekloud.com/courses/kubernetes-autoscaling): KodeKloud (paid). Hands-on sections on HPA, VPA, the Cluster Proportional Autoscaler and KEDA.

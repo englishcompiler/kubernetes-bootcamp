@@ -1,0 +1,8 @@
+# A 'triggers' list for a ScaledObject (spec.triggers). Not an object by itself.
+triggers:
+- type: cron
+  metadata:
+    timezone: Europe/London
+    start: 0 8 * * mon-fri
+    end: 0 19 * * mon-fri
+    desiredReplicas: "4"

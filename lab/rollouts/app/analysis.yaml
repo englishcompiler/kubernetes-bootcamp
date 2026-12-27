@@ -1,0 +1,29 @@
+# Success rate of the canary pods only, health checks left out.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: success-rate
+spec:
+  args:
+    - name: namespace
+    - name: canary-hash
+  metrics:
+    - name: success-rate
+      initialDelay: 45s
+      interval: 15s
+      count: 8
+      successCondition: len(result) > 0 && !isNaN(result[0]) && result[0] >= 0.95
+      failureLimit: 1
+      provider:
+        prometheus:
+          address: http://prometheus-server.monitoring.svc:80
+          query: |
+            sum(rate(http_request_duration_seconds_count{
+              namespace="{{args.namespace}}",
+              rollouts_pod_template_hash="{{args.canary-hash}}",
+              path="root", status!~"5.."}[1m]))
+            /
+            sum(rate(http_request_duration_seconds_count{
+              namespace="{{args.namespace}}",
+              rollouts_pod_template_hash="{{args.canary-hash}}",
+              path="root"}[1m]))

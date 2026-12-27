@@ -528,3 +528,12 @@ solution: |
 - Use strategic merge patches to change fields, JSON 6902 patches for exact list or removal operations.
 - `apply` does not delete: old ConfigMaps and removed objects stay until something prunes them.
 - Helm suits packaged software with many options. Kustomize suits your own few differences.
+
+## Go deeper
+
+- [Declarative management using Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/): the Kubernetes documentation. Walks through generators, cross-cutting fields, patches and overlays, with a table of every feature.
+- [kustomization file reference](https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/): the SIG CLI reference. Look up each field of `kustomization.yaml`.
+- [Components](https://kubectl.docs.kubernetes.io/guides/config_management/components/): the SIG CLI guide. A worked example of optional features that several overlays can switch on.
+- [Kustomize examples](https://github.com/kubernetes-sigs/kustomize/tree/master/examples): the maintainers' repository of small, focused examples.
+- [Templating YAML in Kubernetes with real code](https://learnkube.com/templating-yaml-with-code): a LearnKube article. Compares Kustomize with other ways to produce YAML, including generating it from code.
+- [Kustomize](https://kodekloud.com/courses/kustomize): a KodeKloud course with practice labs; paid.

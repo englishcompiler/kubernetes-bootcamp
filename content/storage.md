@@ -513,3 +513,12 @@ solution: |
 - StatefulSet pods have stable names, ordered start, one claim each and DNS names through a headless Service.
 - A StatefulSet does not replicate or back up your data.
 - For a Pending claim, read `describe pvc`.
+
+## Go deeper
+
+- [Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/): the reference for binding, access modes, reclaim policy and growing a claim. Read "Reclaiming" before you delete anything that matters.
+- [Storage Classes](https://kubernetes.io/docs/concepts/storage/storage-classes/): how volumes are provisioned: provisioners, binding mode, expansion and parameters for common disk types.
+- [StatefulSet Basics](https://kubernetes.io/docs/tutorials/stateful-application/basic-stateful-set/): an official tutorial that goes further than this chapter into update strategies, deletion and pod management policy.
+- [Volume Snapshots](https://kubernetes.io/docs/concepts/storage/volume-snapshots/): point-in-time copies of a volume and how to create a new claim from one. It needs a storage driver that supports them.
+- [Velero documentation](https://velero.io/docs/): the open source tool for backing up and restoring cluster objects and volume data. Read it for the restore as much as the backup.
+- [CloudNativePG documentation](https://cloudnative-pg.io/docs/): an operator that runs PostgreSQL with replication, failover and backups, the work a StatefulSet alone does not do.

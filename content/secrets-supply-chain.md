@@ -40,6 +40,9 @@ Git also never forgets. Deleting the file in a new commit leaves it in the histo
 
 ### The options
 
+> [!NOTE]
+> The External Secrets Operator, Sealed Secrets and the other tools named here are installed and operated in [[platform-addons]].
+
 You still want Git to describe your whole system ([[gitops]]). There are two families of answers: put an **encrypted** secret in Git, or put only a **reference** in Git and keep the value in a secret store.
 
 ```mermaid
@@ -449,6 +452,9 @@ With a key pair instead: `cosign generate-key-pair`, then `cosign sign --key cos
 
 ### Admission: make the cluster refuse
 
+> [!NOTE]
+> [[policy-as-code]] covers these policies in depth, including image signature checks with Kyverno and how to roll a policy out without breaking deployments.
+
 Signing is useless until something checks. **Admission control** is the step where the API server may reject an object before saving it.
 
 - [[pod-security|Pod Security Admission]] checks how a pod is allowed to run.
@@ -503,7 +509,7 @@ The pods "web" is invalid: : ValidatingAdmissionPolicy 'require-digest' with bin
 
 A real policy also covers `initContainers`, and starts with `validationActions: ["Warn"]` so you see who would be blocked before you block them.
 
-A signature policy with Kyverno looks like this. Kyverno is changing its policy types, so take the current form from its documentation.
+A signature policy with Kyverno looks like this in its older policy kind, `ClusterPolicy`, which many clusters and articles still use. Kyverno deprecated that kind in version 1.19, and its migration guide names version 1.20 for the removal. For a current cluster, write the same rule as an `ImageValidatingPolicy`: [[policy-as-code]] shows it in full, next to the other new policy kinds.
 
 ```yaml file=verify-signature.yaml local
 apiVersion: kyverno.io/v1
@@ -615,3 +621,13 @@ solution: |
 - `list` on Secrets reveals values, and the right to create pods reveals every Secret in the namespace.
 - Use small base images, pin them by digest, scan them, and let a bot propose updates.
 - A signature matters only when admission verifies it, and says who must have signed.
+
+## Go deeper
+
+- [Good practices for Kubernetes Secrets](https://kubernetes.io/docs/concepts/security/secrets-good-practices/): the Kubernetes documentation. A short checklist split between cluster administrators and developers.
+- [Encrypting confidential data at rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/): the Kubernetes documentation. The full procedure behind encryption at rest, including how to verify it and rotate the key.
+- [External Secrets Operator: API overview](https://external-secrets.io/latest/introduction/overview/): the project's own guide. Explains `SecretStore` and `ExternalSecret`, and who should be allowed to edit each.
+- [Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html): OWASP. Best practice beyond Kubernetes: the life of a secret, auditing, CI/CD and emergency access.
+- [Verifying signatures](https://docs.sigstore.dev/cosign/verifying/verify/): the Sigstore documentation. Every form of `cosign verify`, including attestations and keyless identity checks.
+- [SLSA build track](https://slsa.dev/spec/v1.2/build-track-basics): the SLSA specification. What each build level asks of your build system, in one page.
+- [Securing Your Software Supply Chain with Sigstore (LFS182)](https://training.linuxfoundation.org/training/securing-your-software-supply-chain-with-sigstore-lfs182/): a free online course from the Linux Foundation with hands-on labs; needs an account.

@@ -605,3 +605,14 @@ text: |
 - Give each pod its own role (Pod Identity, or IRSA) and keep pods away from the node role.
 - Pin the exact ServiceAccount in IRSA trust policies (`sub` and `aud`).
 - Permission to create pods includes the AWS rights of every ServiceAccount in that namespace.
+
+## Go deeper
+
+- [Identity and access management](https://docs.aws.amazon.com/eks/latest/best-practices/identity-and-access-management.html): the Amazon EKS Best Practices Guide. Recommendations for cluster access and pod identities, including how to protect the node role.
+- [Policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html): the AWS IAM user guide. The full decision order, with permissions boundaries and organization policies that this chapter leaves out.
+- [Grant IAM users access with EKS access entries](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html): the Amazon EKS user guide on entries, access policies and groups, with the considerations to read before you switch modes.
+- [EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html): the Amazon EKS user guide. Setup steps, limits and where Pod Identity is not available.
+- [IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html): the Amazon EKS user guide for IRSA, with the OpenID Connect background.
+- [EKS Workshop: Cluster Access Management API](https://www.eksworkshop.com/docs/security/cluster-access-management/): AWS's hands-on lab, including moving away from `aws-auth`. The same security section has labs for IRSA and Pod Identity. Running them in your own account costs money.
+- [External Secrets Operator](https://external-secrets.io/latest/introduction/overview/): the project's overview of `SecretStore` and `ExternalSecret`, and who should be allowed to write each.
+- [AWS IAM course](https://kodekloud.com/courses/aws-iam): KodeKloud (paid). Policies, federation, STS and multi-factor authentication from the beginning, if IAM is new to you.

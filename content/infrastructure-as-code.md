@@ -464,3 +464,13 @@ text: |
 - Delete cloud objects that Kubernetes created before destroying a cluster, and destroy test clusters the same day.
 - Managed services run the control plane. Nodes, add-ons, access and cost stay yours.
 - Bootstrap in order: network, cluster, CNI, ingress, certificates, GitOps agent, applications.
+
+## Go deeper
+
+- [Terraform on AWS: get started](https://developer.hashicorp.com/terraform/tutorials/aws-get-started): HashiCorp's step-by-step tutorials. Create, change and destroy real resources; an AWS account can cost money.
+- [Terraform style guide](https://developer.hashicorp.com/terraform/language/style): HashiCorp's conventions for file layout, naming, modules, environments and version pinning.
+- [OpenTofu documentation](https://opentofu.org/docs/intro/): the open-source fork of Terraform, with its own language and command reference.
+- [Terraform Best Practices](https://www.terraform-best-practices.com/): a free community book by Anton Babenko and contributors. How to structure code from a small project to a large one.
+- [Amazon EKS best practices guide](https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html): AWS. What to configure after the cluster exists: security, reliability, scaling, networking and cost.
+- [Creating a cluster with kubeadm](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/): the Kubernetes documentation. The complete version of the outline above.
+- [Kubernetes The Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way): Kelsey Hightower's free lab that builds a cluster by hand, so you see what a managed service does for you.

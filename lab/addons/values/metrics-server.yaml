@@ -1,0 +1,3 @@
+# kind kubelets use self-signed certificates. Do not copy this flag to production.
+args:
+  - --kubelet-insecure-tls

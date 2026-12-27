@@ -1,0 +1,30 @@
+# Placeholder pods: they hold room that real pods can take at once.
+# This keeps about 2 x 2 CPUs free, and you pay for it all the time.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: placeholder
+value: -10
+globalDefault: false
+description: Pods that any real pod may push out.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: headroom
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: headroom}
+  template:
+    metadata:
+      labels: {app: headroom}
+    spec:
+      priorityClassName: placeholder
+      terminationGracePeriodSeconds: 0
+      containers:
+      - name: pause
+        image: public.ecr.aws/eks-distro/kubernetes/pause:3.7
+        resources:
+          requests: {cpu: "2", memory: 4Gi}
+          limits: {memory: 4Gi}

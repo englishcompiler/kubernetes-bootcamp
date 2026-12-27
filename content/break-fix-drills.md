@@ -1048,3 +1048,13 @@ Redo a drill that needed a hint after a few days, without looking at your line. 
 - "Refused" means nothing listens there. A timeout means something drops the traffic. 403 means identified and not allowed.
 - Fix the cause, not the check: do not remove a probe, a limit, a policy or a security level to make an error go away.
 - After the fix, prove the original symptom is gone.
+
+## Go deeper
+
+- [Debug pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/): the Kubernetes documentation. What to check for a pod that is pending, waiting or crashing.
+- [Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/): the Kubernetes documentation. A step-by-step path from DNS to endpoints for a Service that does not answer.
+- [A visual guide on troubleshooting Kubernetes deployments](https://learnkube.com/troubleshooting-deployments): a LearnKube flowchart from pod to Service to Ingress. Good to keep open during a drill.
+- [Kubernetes failure stories](https://k8s.af/): a public list of real incident reports and talks. Read one and name the drill it resembles.
+- [Killer Shell CKS scenarios](https://killercoda.com/killer-shell-cks): security tasks on real clusters in the browser; needs an account.
+- [SadServers](https://sadservers.com/): broken Linux and DevOps servers to repair, for the skills below Kubernetes. Some are free, others paid.
+- [iximiuz Labs challenges](https://labs.iximiuz.com/challenges): hands-on problems with automated checks, filtered by Kubernetes, networking or containers; needs an account.

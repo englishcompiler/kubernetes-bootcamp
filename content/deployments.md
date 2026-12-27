@@ -457,3 +457,12 @@ solution: |
 - `rollout undo` goes back. Fix your files too.
 - The selector cannot be changed.
 - `Recreate` means downtime, and is for versions that cannot run side by side.
+
+## Go deeper
+
+- [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/): the reference page. Read "Updating a Deployment" for `maxSurge` and `maxUnavailable`, and "Deployment status" for how a stuck rollout is reported.
+- [Disruptions](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/): the next thing that threatens availability: node drains and upgrades, and how a PodDisruptionBudget limits them.
+- [Performing a Rolling Update](https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/): a short official tutorial that repeats update and rollback on a cluster of your own.
+- [Argo Rollouts: Concepts](https://argo-rollouts.readthedocs.io/en/stable/concepts/): the Argo project's explanation of canary and blue-green releases, which a plain Deployment does not do for you, and when to choose each.
+- [Blue Green Deployment](https://martinfowler.com/bliki/BlueGreenDeployment.html): Martin Fowler's short article on the idea behind releasing into a second environment, including the database question.
+- [Kubernetes production readiness checklist](https://learnkube.com/production-best-practices): LearnKube's checklist for an application about to go live. Use the parts on your application and your manifests.
