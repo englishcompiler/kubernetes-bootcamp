@@ -4,7 +4,10 @@ A complete Kubernetes course as a notes-style website, with **a real Kubernetes 
 
 **Read it here: https://englishcompiler.github.io/kubernetes-bootcamp/**
 
-- **From the beginning.** Starts at processes and containers, ends with releases, operations, incident handling and a production set-up on AWS. 53 chapters in 10 parts.
+- **From the beginning.** Starts at processes and containers, ends with releases, operations, incident handling and a production set-up on AWS. 63 chapters in 11 parts.
+- **The modern toolbox, in depth.** A part of its own for the tools production clusters add: Argo CD, Argo Rollouts, Karpenter, KEDA, policy as code (admission policies, Kyverno, Gatekeeper), the usual add-ons (cert-manager, External Secrets, ExternalDNS, Velero and more) and service meshes (Istio, Linkerd, Cilium). Each chapter teaches the mechanism by hand in the browser cluster and the real tool on your own machine.
+- **Easy to scan.** Every section starts with a coloured band that says what kind of section it is (how it works, your turn, what goes wrong, outside this page, remember), and every chapter opens with its facts and contents.
+- **Where to go next.** Every chapter ends with a checked reading list, and one page collects the best guides, courses, books and practice sites.
 - **A cluster in the page.** The Kubernetes API server, controllers, scheduler and `kubectl` run in your tab as WebAssembly, and pods run real container images. Nothing to install, no account, no server.
 - **A Visualize tab.** After each command it shows what was created, changed and deleted, which component did it (API server, controllers, scheduler, kubelet), and the state of the cluster now.
 - **Checked tasks and a skill map.** A task passes when your cluster is in the state it asks for. Each topic has a level from 0 to 5 that only goes up through checks, later review tasks and break-fix drills.
@@ -19,7 +22,7 @@ A complete Kubernetes course as a notes-style website, with **a real Kubernetes 
 | Page | `src/` | Navigation, Run buttons, progress, the cluster panel (`app.js`) and the Visualize tab (`viz.js`). No framework. |
 | Cluster | [Tabernetes](https://github.com/jkroepke/tabernetes) 2.2.0 | Used as published, from npm. |
 | Images | `scripts/registry.mjs`, `images.json` | Copies public `linux/arm64` images into a folder that any static host can serve as a read-only registry, and builds the demo app (`images/app`) without Docker. |
-| Checks | `scripts/test.mjs`, `diagrams.mjs`, `ui.mjs` | Every command and every task of every chapter is run against a real cluster in a headless browser. |
+| Checks | `scripts/test.mjs`, `diagrams.mjs`, `links.mjs`, `ui.mjs` | Every command and every task of every chapter is run against a real cluster in a headless browser. |
 
 The chapter [How this site works](https://englishcompiler.github.io/kubernetes-bootcamp/site-design/) explains the design and the reasons in detail.
 
@@ -39,6 +42,7 @@ Checks:
 ```sh
 node scripts/build.mjs --lint          # every chapter: blocks, tools, images, links
 node scripts/diagrams.mjs              # every diagram parses
+node scripts/links.mjs                 # every link to another site answers
 node scripts/test.mjs                  # every chapter against a real cluster (slow); or: node scripts/test.mjs pods
 node scripts/ui.mjs                    # the site itself in a browser
 node scripts/lab.mjs -c 'kubectl get nodes'    # any commands in a fresh cluster

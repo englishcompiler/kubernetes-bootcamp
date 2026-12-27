@@ -40,7 +40,7 @@ skills: deployments
 - `skills` is the id of the chapter's skill from `course.json` (comma-separated if two). Required if the chapter has tasks.
 - Do not write a `#` title: it comes from `course.json`. Use `##` for sections and `###` inside them. No deeper headings.
 - Links to other chapters: `[[pods]]`, `[[pods|the Pods chapter]]`, `[[services#headless-services|headless Services]]`.
-- External links: only to primary documentation (kubernetes.io, the project's own docs). Few, and only where they help.
+- External links: inside the text only to primary documentation, where it helps at that point. The reading list goes into the last section, `## Go deeper` (see below).
 
 ## Blocks
 
@@ -219,6 +219,62 @@ run: |
 
 Tables are welcome for comparisons and for symptom → cause → fix lists.
 
+### Adding a node without wiping the cluster
+
+A `setup` block without `reset: true` keeps everything and only changes the number of nodes. Use it to let the reader "be the autoscaler":
+
+````markdown
+```setup
+title: A third node joins
+text: This adds the node tab-3 to the running cluster. Nothing is deleted.
+button: Add a node
+nodes: 3
+```
+````
+
+A later setup block without `nodes:` goes back to two nodes (the extra node disappears, and its pods with it).
+
+## Go deeper: the reading list
+
+Every chapter ends with a section `## Go deeper`, after "What to remember". It holds four to eight links to the best material for the next step, each with one line that says who wrote it and what it is good for:
+
+```markdown
+## Go deeper
+
+- [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/): the reference page of the Kubernetes documentation. Read "Rolling Update Deployment" for every field of the strategy.
+- [Argo CD: sync waves and hooks](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/): the project's own guide, with the ordering rules in full.
+```
+
+- Order: official documentation first, then a guide or book that explains it better than the documentation, then a hands-on course or lab, then one talk or deep dive if an excellent one exists.
+- Only pages you opened and can describe. Prefer stable addresses (documentation pages, project guides, books) over blog posts that may vanish.
+- Say when something costs money ("paid") or needs an account. No affiliate or tracking parameters in the address.
+- Every link must pass `node scripts/links.mjs <slug>`. A link listed as "could not check" may stay only if you opened it another way and it works.
+
+## Tools that change fast
+
+Chapters about a tool (Argo CD, Karpenter, KEDA, Kyverno and so on) must match the tool **as it is today**:
+
+- Read the tool's official documentation before you write, and take API versions, kinds, field names and install commands from there, not from memory.
+- Get the current release with `gh api repos/OWNER/REPO/releases/latest --jq .tag_name` and put a note near the top: `> [!NOTE]` "Checked against Argo CD 3.2 in December 2026. Field names change between major versions: compare with the documentation of your version."
+- When two generations of an API exist (for example `v1beta1` and `v1`), teach the current one and name the old one in one sentence, because readers meet it in old clusters.
+- Requests to outside services carry nothing about this project or its author.
+
+Files that a chapter needs on the reader's machine (manifests, values files, scripts) also go into `lab/<tool>/`, with a short `lab/<tool>/README.md` that lists them and the order to apply them in. Show the important ones in the chapter as `local` file blocks.
+
+## Section colours
+
+Every `##` section gets a coloured band. The generator chooses the colour from the title, so name sections for what they are:
+
+| Title contains | Colour | Meaning |
+|---|---|---|
+| "Tasks", "Review", "Practice", "Drill", "Exercise" | green | the reader's turn |
+| "goes wrong", "broken", "fails", "trap", "pitfall", "mistake", "anti-pattern" | red | failure modes |
+| "your machine", "on kind", "real cluster", and "Go deeper" | amber | outside this page |
+| "What to remember" | black | the summary, shown as a boxed list |
+| anything else | blue | how it works |
+
+Give a section with failure modes a title such as "What goes wrong" so it can be found by its colour.
+
 ## The shape of a chapter
 
 1. Two or three sentences: the problem this chapter solves and what the reader will be able to do.
@@ -227,6 +283,7 @@ Tables are welcome for comparisons and for symptom → cause → fix lists.
 4. **Break it**: cause the typical failure on purpose, read the evidence (`kubectl describe`, events, logs), repair it.
 5. **In production**: what a real cluster adds or does differently, the usual settings and why, with `local` blocks.
 6. **Tasks** in place, then `## Review` with the review task, then `## What to remember`: five to eight bullet points.
+7. `## Go deeper`: the reading list.
 
 Reference chapters (cheatsheet, glossary, catalogue, decision guide) are tables and short entries instead.
 

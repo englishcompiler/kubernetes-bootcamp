@@ -14,6 +14,7 @@
     "deploy": "node scripts/deploy.mjs"
   },
   "devDependencies": {
+    "@fontsource-variable/figtree": "6.0.0",
     "@jkroepke/tabernetes": "2.2.0",
     "markdown-it": "15.2.1",
     "mermaid": "13.0.0",

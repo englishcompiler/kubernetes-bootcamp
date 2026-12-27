@@ -141,6 +141,11 @@ export async function openBrowser({ dir = labSite() } = {}) {
     // two is the default here as well.
     async function setNodes(n) {
       const have = await page.evaluate(() => document.querySelectorAll("iframe[data-node]").length + 1);
+      // Fewer nodes: close the newest sessions, as the site does. Their nodes leave the cluster.
+      if (have > n) {
+        await page.evaluate((extra) => { for (const frame of [...document.querySelectorAll("iframe[data-node]")].slice(-extra)) frame.remove(); }, have - n);
+        await exec(`i=0; while [ "$(kubectl get nodes --no-headers 2>/dev/null | grep -c ' Ready')" -gt ${n} ] && [ $i -lt 40 ]; do sleep 1; i=$((i+1)); done`, 60);
+      }
       for (let i = have; i < n; i++) {
         await page.evaluate((src) => new Promise((resolve, reject) => {
           const frame = document.createElement("iframe");

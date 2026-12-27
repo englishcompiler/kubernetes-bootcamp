@@ -154,24 +154,25 @@ function themeVariables() {
     probe.remove();
     return color;
   };
+  // Boxes in the page colour with a strong blue edge, on soft grey groups.
   return {
     background: "transparent",
     fontFamily: css.getPropertyValue("--sans"),
-    fontSize: "14px",
-    primaryColor: v("--accent-soft"),
+    fontSize: "15px",
+    primaryColor: v("--paper"),
     primaryTextColor: v("--ink"),
-    primaryBorderColor: v("--accent"),
+    primaryBorderColor: v("--b"),
     lineColor: v("--muted"),
     secondaryColor: v("--sunk"),
-    tertiaryColor: v("--surface"),
+    tertiaryColor: v("--sunk"),
     textColor: v("--ink"),
-    mainBkg: v("--accent-soft"),
-    nodeBorder: v("--accent"),
+    mainBkg: v("--paper"),
+    nodeBorder: v("--b"),
     clusterBkg: v("--sunk"),
-    clusterBorder: v("--line"),
-    edgeLabelBackground: v("--surface"),
-    actorBkg: v("--accent-soft"),
-    actorBorder: v("--accent"),
+    clusterBorder: v("--sunk"),
+    edgeLabelBackground: v("--paper"),
+    actorBkg: v("--paper"),
+    actorBorder: v("--b"),
     actorTextColor: v("--ink"),
     signalColor: v("--ink"),
     signalTextColor: v("--ink"),
@@ -180,7 +181,7 @@ function themeVariables() {
     labelTextColor: v("--ink"),
     loopTextColor: v("--ink"),
     noteBkgColor: v("--warn-soft"),
-    noteBorderColor: v("--warn"),
+    noteBorderColor: v("--a"),
     noteTextColor: v("--ink"),
     activationBkgColor: v("--sunk"),
     activationBorderColor: v("--muted"),
@@ -206,6 +207,8 @@ async function drawDiagrams(scope = document) {
   } catch {
     return; // the source text of the diagram stays readable
   }
+  // Labels are measured when a diagram is drawn, so the typeface must be there first.
+  await Promise.race([document.fonts.load("600 15px Figtree"), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
   mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "base", themeVariables: themeVariables(), flowchart: { useMaxWidth: true, htmlLabels: true, curve: "basis" }, sequence: { useMaxWidth: true, mirrorActors: false } });
   for (const block of blocks) {
     const code = block.dataset.code || block.textContent;
@@ -215,6 +218,10 @@ async function drawDiagrams(scope = document) {
       out.className = "mermaid-out";
       out.dataset.code = code;
       out.innerHTML = svg;
+      // On a narrow screen a wide diagram scrolls sideways instead of shrinking until it cannot be read.
+      const drawn = out.querySelector("svg");
+      const natural = drawn?.viewBox?.baseVal?.width;
+      if (natural) drawn.style.minWidth = `${Math.round(Math.min(natural * 0.72, 620))}px`;
       block.replaceWith(out);
     } catch {
       block.removeAttribute("data-stale");
@@ -241,6 +248,13 @@ function enhance() {
   for (const section of $$(".task")) markTask(section);
   drawDiagrams($("#content"));
   courseReady.then(drawProgress);
+  // keep the open chapter in view in the chapter list (without moving the page itself)
+  const nav = $("#nav");
+  const here = $('#nav a[aria-current="page"]');
+  if (nav && here) {
+    const top = here.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+    if (top < 0 || top > nav.clientHeight - 120) nav.scrollTop += top - nav.clientHeight / 3;
+  }
   // which section is on screen: mark it in the chapter list
   spy?.disconnect();
   const links = new Map($$("#nav .sub a").map((a) => [decodeURIComponent(a.hash.slice(1)), a]));

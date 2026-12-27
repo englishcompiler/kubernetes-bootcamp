@@ -398,6 +398,8 @@ export async function compile({ base } = {}) {
     // A chapter link that was not understood stays in the text as "[[".
     if (/\[\[[a-z]/.test(ch.html.replace(/<(pre|code)[\s\S]*?<\/\1>/g, ""))) problems.push({ file: ch.file, msg: 'a [[link]] was not understood. Inside a table write the bar of [[slug|text]] as \\|' });
     Object.assign(ch, { sections: ctx.sections, tasks: ctx.tasks, steps: ctx.steps, diagrams: ctx.diagrams });
+    // every chapter ends with its reading list (the start page, the skill map and the page of links itself do not need one)
+    if (!["index", "progress", "further-learning"].includes(ch.slug) && !ctx.sections.some((x) => /^go deeper$/i.test(x.title))) problems.push({ file: ch.file, msg: 'has no "## Go deeper" section: the reading list that ends every chapter' });
     ch.lab = ch.steps.length > 0;
     if (ch.tasks.length && !ch.skills.length) problems.push({ file: ch.file, msg: "a chapter with tasks needs skills: in the front matter" });
     // one search entry per section
@@ -411,6 +413,33 @@ export async function compile({ base } = {}) {
 }
 
 // ---------------------------------------------------------------- pages
+// The colour of a section's band says what kind of section it is:
+// b how it works, g your turn, r what goes wrong, a outside this page, k remember.
+export function tone(title) {
+  const t = title.toLowerCase();
+  if (/^what to remember|^remember\b|^key points|^in short/.test(t)) return "k";
+  if (/^go deeper|^further reading|^read next/.test(t)) return "a";
+  if (/\btasks?\b|^review\b|^practice\b|^your turn|\bdrills?\b|\bexercises?\b|^final assessment/.test(t)) return "g";
+  if (/go(es)? wrong|went wrong|\bbroken\b|what breaks|\bfail(s|ed|ing|ure|ures)?\b|\btraps?\b|pitfalls?|mistakes?|\bdanger|does not work|anti-patterns?/.test(t)) return "r";
+  if (/your (own )?machine|\bon kind\b|real cluster/.test(t)) return "a";
+  return "b";
+}
+
+// Wraps each "##" section of a chapter in a band, so the page can be scanned.
+function bands(html, sections, toc = "") {
+  const parts = html.split(/(?=<h2 id=")/);
+  const total = sections.length;
+  let n = 0;
+  return parts.map((part) => {
+    const id = /^<h2 id="([^"]+)"/.exec(part)?.[1];
+    if (!id) return (part.trim() ? `<div class="intro">\n${part}</div>\n` : "") + toc; // the contents come after the opening words
+    const title = sections.find((s) => s.id === id)?.title || "";
+    const t = tone(title);
+    const kind = /^go deeper/i.test(title) ? " deeper" : t === "k" ? " remember" : "";
+    return `<section class="band${kind}" data-tone="${t}" data-n="${++n} / ${total}" aria-labelledby="${id}">\n${part}</section>\n`;
+  }).join("");
+}
+
 export async function build({ base, out = path.join(root, "dist"), strict = false, link = false, quiet = false } = {}) {
   const c = await compile({ base });
   const { course, order, chapters, problems } = c;
@@ -439,11 +468,14 @@ export async function build({ base, out = path.join(root, "dist"), strict = fals
     const i = shown.indexOf(ch.slug);
     const prev = i > 0 ? chapters.get(shown[i - 1]) : null;
     const next = i >= 0 ? chapters.get(shown[i + 1]) : null;
-    const meta = [ch.part, ch.time && `about ${ch.time}`, ch.tasks.length && `${ch.tasks.length} ${ch.tasks.length === 1 ? "task" : "tasks"}`].filter(Boolean).join(" · ");
+    const runs = (ch.steps || []).filter((s) => s.type === "run").length;
+    const count = (n, one, many) => (n ? `<li><b>${n}</b> ${n === 1 ? one : many}</li>` : "");
+    const facts = [ch.time && `<li><b>about ${esc(ch.time)}</b></li>`, count(ch.tasks.length, "task", "tasks"), count(runs, "command block to run", "command blocks to run"), count(ch.diagrams || 0, "diagram", "diagrams"), count(ch.sections.length, "section", "sections")].filter(Boolean).join("");
+    const toc = ch.sections.length > 2 ? `<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol>${ch.sections.map((s) => `<li><a href="#${s.id}" data-tone="${tone(s.title)}">${esc(s.title)}</a></li>`).join("")}</ol></nav>\n` : "";
     const article = `<article data-slug="${ch.slug}" data-lab="${ch.lab ? "yes" : "no"}">
-<header class="title">${meta ? `<p class="crumb">${esc(meta)}</p>` : ""}<h1>${esc(ch.title)}</h1>${ch.summary ? `<p class="lede">${esc(ch.summary)}</p>` : ""}</header>
-${ch.html}
-<nav class="pager" aria-label="Previous and next chapter">${prev ? `<a rel="prev" href="${href(prev.slug)}"><span>Previous</span>${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a rel="next" href="${href(next.slug)}"><span>Next</span>${esc(next.title)}</a>` : "<span></span>"}</nav>
+<header class="title">${ch.part ? `<p class="crumb">${esc(ch.part)}</p>` : ""}<h1>${esc(ch.title)}</h1>${ch.summary ? `<p class="lede">${esc(ch.summary)}</p>` : ""}${facts ? `<ul class="facts">${facts}</ul>` : ""}</header>
+${bands(ch.html, ch.sections, toc)}
+${prev || next ? `<nav class="pager" aria-label="Previous and next chapter">${prev ? `<a rel="prev" href="${href(prev.slug)}"><span>Previous</span>${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a rel="next" href="${href(next.slug)}"><span>Next</span>${esc(next.title)}</a>` : "<span></span>"}</nav>` : ""}
 </article>`;
     return template
       .replaceAll("{{base}}", BASE)
@@ -467,6 +499,10 @@ ${ch.html}
     if (f !== "template.html") await cp(path.join(root, "src", f), path.join(out, "assets", f), { recursive: true });
   }
   await cp(path.join(root, "node_modules", "mermaid", "dist", "mermaid.min.js"), path.join(out, "assets", "vendor", "mermaid.min.js"));
+  const font = path.join(root, "node_modules", "@fontsource-variable", "figtree");
+  await cp(path.join(font, "files", "figtree-latin-wght-normal.woff2"), path.join(out, "assets", "vendor", "figtree.woff2"));
+  await cp(path.join(font, "files", "figtree-latin-wght-italic.woff2"), path.join(out, "assets", "vendor", "figtree-italic.woff2"));
+  await cp(path.join(font, "LICENSE"), path.join(out, "assets", "vendor", "figtree-LICENSE.txt"));
   await writeFile(path.join(out, "assets", "course.json"), JSON.stringify({
     title: course.title,
     base: BASE,

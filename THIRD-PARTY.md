@@ -36,6 +36,7 @@ lists each one with its digest.
 | What | Version | License | Use |
 | --- | --- | --- | --- |
 | [Mermaid](https://github.com/mermaid-js/mermaid) | 13.0.0 | MIT | Draws the diagrams in the browser. `assets/vendor/mermaid.min.js` on the site. |
+| [Figtree](https://github.com/erikdkennedy/figtree) (through `@fontsource-variable/figtree`) | 6.0.0 | SIL Open Font License 1.1 | The typeface of the site. `assets/vendor/figtree.woff2` and `figtree-italic.woff2`, with the license text beside them. |
 | [markdown-it](https://github.com/markdown-it/markdown-it) | 15.2.1 | MIT | Turns the chapters into HTML at build time. Not shipped to the browser. |
 | [puppeteer-core](https://github.com/puppeteer/puppeteer) | 26.3.0 | Apache-2.0 | Drives a browser for the checks. Not shipped. |
 

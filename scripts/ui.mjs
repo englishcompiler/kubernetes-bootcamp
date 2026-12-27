@@ -6,6 +6,7 @@
 //
 //   node scripts/ui.mjs            run the checks, screenshots in .cache/ui/
 //   node scripts/ui.mjs --shots    only take screenshots of a few chapters
+//                                  (--light, --y=<pixels> or --at=<selector> choose what is shown)
 //   node scripts/ui.mjs --url=https://englishcompiler.github.io/kubernetes-bootcamp/
 //                                  the same checks against the published site
 
@@ -57,6 +58,8 @@ try {
       await new Promise((r) => setTimeout(r, 1200));
       const at = Number((args.find((x) => x.startsWith("--y=")) || "--y=0").slice(4));
       if (at) await page.evaluate((y) => scrollTo(0, y), at);
+      const sel = (args.find((x) => x.startsWith("--at=")) || "").slice(5); // --at=<selector>: show that element
+      if (sel) await page.evaluate((q) => { document.querySelector(q)?.scrollIntoView({ block: "start" }); scrollBy(0, -90); }, sel);
       await new Promise((r) => setTimeout(r, 300));
       await shot(`page-${slug || "index"}`);
       await page.setViewport({ width: 390, height: 844 });
@@ -185,9 +188,9 @@ try {
       await page.waitForFunction(() => window.lab, { timeout: 10000 });
       await page.click(".setup button[data-act=setup]");
       await page.waitForFunction(() => /Ready|did not/.test(document.querySelector(".setup .result").innerText), { timeout: 180000 });
-      const blocks = await page.$$eval("article > figure.code.run button[data-act=run]", (b) => b.length);
+      const blocks = await page.$$eval("article :is(.intro, .band) > figure.code.run button[data-act=run]", (b) => b.length);
       for (let i = 0; i < blocks; i++) {
-        await page.evaluate((i) => document.querySelectorAll("article > figure.code.run button[data-act=run]")[i].click(), i);
+        await page.evaluate((i) => document.querySelectorAll("article :is(.intro, .band) > figure.code.run button[data-act=run]")[i].click(), i);
         await new Promise((r) => setTimeout(r, 200));
         await page.evaluate(() => window.lab.idle());
       }
@@ -224,6 +227,29 @@ try {
       return `${await text("#lab-state")}, three node cards`;
     });
     await shot("8-three-nodes");
+    await step("the look: bands, facts, contents, typeface", async () => {
+      await page.goto(`${server.url}deployments/`, { waitUntil: "networkidle0" });
+      const info = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const h2 = document.querySelectorAll("article h2[id]").length;
+        const bands = [...document.querySelectorAll("article .band[data-tone]")];
+        const h1 = getComputedStyle(document.querySelector("h1"));
+        return {
+          h2, bands: bands.length, tones: [...new Set(bands.map((b) => b.dataset.tone))].sort().join(""),
+          top: getComputedStyle(bands[0]).borderTopWidth, facts: document.querySelectorAll(".facts li").length, toc: document.querySelectorAll(".toc a").length,
+          font: document.fonts.check("800 30px Figtree"), family: h1.fontFamily.split(",")[0], weight: h1.fontWeight,
+          current: (() => { const a = document.querySelector('#nav a[aria-current="page"]').getBoundingClientRect(); return a.top > 0 && a.bottom < innerHeight; })(),
+        };
+      });
+      if (info.bands !== info.h2 || info.toc !== info.h2) throw new Error(`sections ${info.h2}, bands ${info.bands}, contents ${info.toc}`);
+      if (info.top !== "10px" || !info.font || info.weight !== "800" || info.facts < 3) throw new Error(JSON.stringify(info));
+      if (!info.current) throw new Error("the open chapter is not visible in the chapter list");
+      await page.click('.toc a[href="#review"]');
+      await new Promise((r) => setTimeout(r, 500));
+      const y = await page.evaluate(() => Math.round(document.querySelector("#review").getBoundingClientRect().top));
+      if (y < 0 || y > 220) throw new Error(`the contents link did not jump to its section (the heading is at ${y}px)`);
+      return `${info.bands} sections in the colours ${info.tones}, ${info.facts} facts, ${info.family} ${info.weight}`;
+    });
     await step("skill map", async () => {
       await page.click("#lab-close");
       await page.goto(`${server.url}progress/`, { waitUntil: "networkidle0" });
