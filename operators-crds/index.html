@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRDs and operators · Kubernetes Bootcamp</title>
+<meta name="description" content="Add your own object types to Kubernetes, validate them, and understand the controllers that act on them.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds" aria-current="page"><span class="n">33</span><span class="t">CRDs and operators</span></a><ol class="sub"><li><a href="#the-model">The model</a></li><li><a href="#define-a-new-kind">Define a new kind</a></li><li><a href="#create-objects">Create objects</a></li><li><a href="#break-it-invalid-objects">Break it: invalid objects</a></li><li><a href="#status-and-subresources">Status and subresources</a></li><li><a href="#the-reconcile-loop">The reconcile loop</a></li><li><a href="#finalizers-and-why-deletion-hangs">Finalizers, and why deletion hangs</a></li><li><a href="#versions-conversion-and-admission-webhooks">Versions, conversion and admission webhooks</a></li><li><a href="#operators-you-will-meet">Operators you will meet</a></li><li><a href="#should-you-write-one">Should you write one?</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="operators-crds" data-lab="yes">
+<header class="title"><p class="crumb">Delivery and automation</p><h1>CRDs and operators</h1><p class="lede">Add your own object types to Kubernetes, validate them, and understand the controllers that act on them.</p><ul class="facts"><li><b>about 75 min</b></li><li><b>4</b> tasks</li><li><b>8</b> command blocks to run</li><li><b>4</b> diagrams</li><li><b>13</b> sections</li></ul></header>
+<div class="intro">
+<p>Kubernetes knows about Pods and Services. It does not know what a &quot;database backup&quot; or a &quot;certificate&quot; is. You can teach it: define a new kind of object, and run a program that does the work when such an object appears. This is how much of the software installed on real clusters works.</p>
+<p>After this chapter you can write a CustomResourceDefinition with validation, read its errors, explain the operator pattern and finalizers, and say when writing an operator is a bad idea.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model" data-tone="b">The model</a></li><li><a href="#define-a-new-kind" data-tone="b">Define a new kind</a></li><li><a href="#create-objects" data-tone="b">Create objects</a></li><li><a href="#break-it-invalid-objects" data-tone="b">Break it: invalid objects</a></li><li><a href="#status-and-subresources" data-tone="b">Status and subresources</a></li><li><a href="#the-reconcile-loop" data-tone="b">The reconcile loop</a></li><li><a href="#finalizers-and-why-deletion-hangs" data-tone="b">Finalizers, and why deletion hangs</a></li><li><a href="#versions-conversion-and-admission-webhooks" data-tone="b">Versions, conversion and admission webhooks</a></li><li><a href="#operators-you-will-meet" data-tone="b">Operators you will meet</a></li><li><a href="#should-you-write-one" data-tone="b">Should you write one?</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 13" aria-labelledby="the-model">
+<h2 id="the-model">The model <a class="anchor" href="#the-model" aria-label="Link to this section">#</a></h2>
+<p>A <strong>CustomResourceDefinition</strong> (CRD) adds a new kind to the API. An object of that kind is a <strong>custom resource</strong>. The API server stores and validates it like any other object. On its own, nothing happens. A <strong>controller</strong> watches those objects and makes the world match them. CRD plus controller is called an <strong>operator</strong>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  you[&quot;You: kubectl apply&quot;] --&gt; api[&quot;API server&quot;]
+  crd[&quot;CRD&lt;br/&gt;defines the kind&quot;] -.-&gt; api
+  api --&gt; etcd[(&quot;etcd&quot;)]
+  ctl[&quot;Your controller&quot;] --&gt;|&quot;watch&quot;| api
+  ctl --&gt;|&quot;create Jobs, call services&quot;| world[&quot;Real work&quot;]
+  ctl --&gt;|&quot;write status&quot;| api</pre></figure>
+<p>Why do it this way, instead of a script or your own web service? You get storage, authentication, <a href="/kubernetes-bootcamp/rbac/">RBAC</a>, validation, <code>kubectl</code>, watching and GitOps for free. Users describe <strong>what</strong> they want in YAML, and the controller knows <strong>how</strong>.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 13" aria-labelledby="define-a-new-kind">
+<h2 id="define-a-new-kind">Define a new kind <a class="anchor" href="#define-a-new-kind" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>This CRD adds the kind <code>Backup</code> in the group <code>bootcamp.dev</code>.</p>
+<figure class="code file" data-file="backup-crd.yaml"><figcaption><span class="where"><span class="fname">backup-crd.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apiextensions.k8s.io/v1
+<span class="k">kind</span>: CustomResourceDefinition
+<span class="k">metadata</span>:
+  <span class="k">name</span>: backups.bootcamp.dev         <span class="c"> # must be &lt;plural&gt;.&lt;group&gt;</span>
+<span class="k">spec</span>:
+  <span class="k">group</span>: bootcamp.dev
+  <span class="k">scope</span>: Namespaced
+  <span class="k">names</span>:
+    <span class="k">plural</span>: backups
+    <span class="k">singular</span>: backup
+    <span class="k">kind</span>: Backup
+    <span class="k">shortNames</span>: [bk]
+  <span class="k">versions</span>:
+  - <span class="k">name</span>: v1
+    <span class="k">served</span>: true                     <span class="c"> # the API answers for this version</span>
+    <span class="k">storage</span>: true                    <span class="c"> # objects are saved in this version</span>
+    <span class="k">additionalPrinterColumns</span>:
+    - {name: Database, type: string, jsonPath: .spec.database}
+    - {name: Schedule, type: string, jsonPath: .spec.schedule}
+    - {name: Phase, type: string, jsonPath: .status.phase}
+    <span class="k">schema</span>:
+      <span class="k">openAPIV3Schema</span>:
+        <span class="k">type</span>: object
+        <span class="k">required</span>: [spec]
+        <span class="k">properties</span>:
+          <span class="k">spec</span>:
+            <span class="k">type</span>: object
+            <span class="k">required</span>: [database, schedule]
+            <span class="k">properties</span>:
+              <span class="k">database</span>:
+                <span class="k">type</span>: string
+                <span class="k">minLength</span>: 1
+              <span class="k">schedule</span>:
+                <span class="k">type</span>: string
+                <span class="k">description</span>: Five cron fields, such as &quot;0 2 * * *&quot;.
+                <span class="k">pattern</span>: '^[^ ]+( [^ ]+){4}$'
+              <span class="k">retentionDays</span>:
+                <span class="k">type</span>: integer
+                <span class="k">minimum</span>: 1
+                <span class="k">maximum</span>: 365
+                <span class="k">default</span>: 7
+              <span class="k">target</span>:
+                <span class="k">type</span>: string
+                <span class="k">enum</span>: [local, object-store]
+                <span class="k">default</span>: local
+            <span class="k">x-kubernetes-validations</span>:
+            - <span class="k">rule</span>: &quot;self.target != 'object-store' || self.retentionDays &gt;= 30&quot;
+              <span class="k">message</span>: object-store backups must be kept for at least 30 days
+          <span class="k">status</span>:
+            <span class="k">type</span>: object
+            <span class="k">properties</span>:
+              <span class="k">phase</span>: {type: string}
+              <span class="k">lastBackup</span>: {type: string}</code></pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group</code>, <code>names</code>, <code>versions</code></td>
+<td>together they form <code>apiVersion: bootcamp.dev/v1</code>, <code>kind: Backup</code></td>
+</tr>
+<tr>
+<td><code>scope</code></td>
+<td><code>Namespaced</code>, or <code>Cluster</code> for objects that belong to no namespace</td>
+</tr>
+<tr>
+<td><code>schema</code></td>
+<td>which fields exist, their types and limits. Required in <code>apiextensions.k8s.io/v1</code></td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>filled in by the API server when you leave the field out</td>
+</tr>
+<tr>
+<td><code>x-kubernetes-validations</code></td>
+<td>a rule in the CEL language, for conditions across several fields</td>
+</tr>
+<tr>
+<td><code>additionalPrinterColumns</code></td>
+<td>what <code>kubectl get</code> shows</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> backup-crd.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Established crd/backups.bootcamp.dev <span class="f">--timeout</span>=30s
+<span class="k">kubectl</span> api-resources <span class="f">--api-group</span>=bootcamp.dev</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME      SHORTNAMES   APIVERSION        NAMESPACED   KIND
+backups   bk           bootcamp.dev/v1   true         Backup</code></pre></figure>
+<p>The API server now has a new endpoint. <code>kubectl explain</code> reads it from your schema. The published description can lag a few seconds behind, hence the wait:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 10
+<span class="k">kubectl</span> explain backup.spec</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="3 / 13" aria-labelledby="create-objects">
+<h2 id="create-objects">Create objects <a class="anchor" href="#create-objects" aria-label="Link to this section">#</a></h2>
+<figure class="code file" data-file="backup-ok.yaml"><figcaption><span class="where"><span class="fname">backup-ok.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: bootcamp.dev/v1
+<span class="k">kind</span>: Backup
+<span class="k">metadata</span>:
+  <span class="k">name</span>: orders
+<span class="k">spec</span>:
+  <span class="k">database</span>: orders
+  <span class="k">schedule</span>: &quot;0 2 * * *&quot;</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The file leaves out <code>retentionDays</code> and <code>target</code>. What will the stored object contain? And will a backup run at 2 o'clock?</summary><p>It contains <code>retentionDays: 7</code> and <code>target: local</code>, filled in from the schema. No backup runs: the object is only data, because no controller watches Backups.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> backup-ok.yaml
+<span class="k">kubectl</span> get backups
+<span class="k">kubectl</span> get bk orders <span class="f">-o</span> jsonpath='{.spec}'; echo
+<span class="k">kubectl</span> get events</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME     DATABASE   SCHEDULE    PHASE
+orders   orders     0 2 * * *</code></pre></figure>
+<p>No events about the Backup, no Jobs, an empty Phase column. You created a record that nobody has read. The <strong>Visualize</strong> tab shows the same: the object is stored, and no component reacts.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 13" aria-labelledby="break-it-invalid-objects">
+<h2 id="break-it-invalid-objects">Break it: invalid objects <a class="anchor" href="#break-it-invalid-objects" aria-label="Link to this section">#</a></h2>
+<p>The schema is your first line of defence. Errors reach the person at <code>kubectl apply</code>, not an hour later in a controller's log.</p>
+<figure class="code file" data-file="backup-bad.yaml"><figcaption><span class="where"><span class="fname">backup-bad.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: bootcamp.dev/v1
+<span class="k">kind</span>: Backup
+<span class="k">metadata</span>:
+  <span class="k">name</span>: bad
+<span class="k">spec</span>:
+  <span class="k">database</span>: orders
+  <span class="k">schedule</span>: nightly
+  <span class="k">retentionDays</span>: 1000
+  <span class="k">target</span>: tape</code></pre></figure>
+<figure class="code file" data-file="backup-typo.yaml"><figcaption><span class="where"><span class="fname">backup-typo.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: bootcamp.dev/v1
+<span class="k">kind</span>: Backup
+<span class="k">metadata</span>:
+  <span class="k">name</span>: typo
+<span class="k">spec</span>:
+  <span class="k">database</span>: orders
+  <span class="k">schedule</span>: &quot;0 2 * * *&quot;
+  <span class="k">retention</span>: 3</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> <code>backup-typo.yaml</code> has a misspelled field, <code>retention</code>. Is it silently ignored, so that you believe you keep 3 days and really keep 7?</summary><p>No. <code>kubectl</code> asks for strict field checking, so the request is refused as an unknown field. (A client that does not ask would have the field dropped with at most a warning.)</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> backup-bad.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> backup-typo.yaml</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>The Backup &quot;bad&quot; is invalid: 
+* spec.retentionDays: Invalid value: 1000: spec.retentionDays in body should be less than or equal to 365
+* spec.schedule: Invalid value: &quot;nightly&quot;: spec.schedule in body should match '^[^ ]+( [^ ]+){4}$'
+* spec.target: Unsupported value: &quot;tape&quot;: supported values: &quot;local&quot;, &quot;object-store&quot;
+* &lt;nil&gt;: Invalid value: null: some validation rules were not checked because the object was invalid; correct the existing errors to complete validation
+Error from server (BadRequest): error when creating &quot;backup-typo.yaml&quot;: Backup in version &quot;v1&quot; cannot be handled as a Backup: strict decoding error: unknown field &quot;spec.retention&quot;</code></pre></figure>
+<p>Now the cross-field rule:</p>
+<figure class="code file" data-file="backup-short.yaml"><figcaption><span class="where"><span class="fname">backup-short.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: bootcamp.dev/v1
+<span class="k">kind</span>: Backup
+<span class="k">metadata</span>:
+  <span class="k">name</span>: short
+<span class="k">spec</span>:
+  <span class="k">database</span>: orders
+  <span class="k">schedule</span>: &quot;0 2 * * *&quot;
+  <span class="k">target</span>: object-store</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> backup-short.yaml</code></pre></figure>
+<p>The default <code>retentionDays: 7</code> is applied first, then the rule rejects it.</p>
+<section class="task" data-task="crd-create" data-kind="normal" data-test="[ &quot;$(kubectl get backup nightly-payments -o jsonpath='{.spec.database}')&quot; = &quot;payments&quot; ] &amp;&amp;
+[ &quot;$(kubectl get backup nightly-payments -o jsonpath='{.spec.target}')&quot; = &quot;object-store&quot; ] &amp;&amp;
+[ &quot;$(kubectl get backup nightly-payments -o jsonpath='{.spec.schedule}')&quot; = &quot;0 1 * * *&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-crd-create">Create a valid Backup</h3>
+<p>Create a Backup named <code>nightly-payments</code> in <code>default</code>, for the database <code>payments</code>, at 01:00 every day, sent to the object store.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Copy <code>backup-ok.yaml</code> with <code>vi</code>. Remember the rule about object-store backups.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: bootcamp.dev/v1' 'kind: Backup' 'metadata:' '  name: nightly-payments' 'spec:' '  database: payments' '  schedule: &quot;0 1 * * *&quot;' '  target: object-store' '  retentionDays: 30' &gt; payments.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> payments.yaml</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="5 / 13" aria-labelledby="status-and-subresources">
+<h2 id="status-and-subresources">Status and subresources <a class="anchor" href="#status-and-subresources" aria-label="Link to this section">#</a></h2>
+<p>By convention <code>spec</code> is what the user wants, and <code>status</code> is what the controller observed. A <strong>subresource</strong> is a separate door on an object. With the <strong>status subresource</strong> turned on:</p>
+<ul>
+<li>writes to the object <strong>ignore</strong> <code>status</code></li>
+<li>writes to <code>/status</code> <strong>ignore</strong> everything else</li>
+<li><code>metadata.generation</code> increases only when the spec changes</li>
+</ul>
+<p>So RBAC can let users edit <code>backups</code> while only the controller may edit <code>backups/status</code>. Turn it on:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch crd backups.bootcamp.dev <span class="f">--type</span>=json <span class="f">-p</span> '[{&quot;op&quot;:&quot;add&quot;,&quot;path&quot;:&quot;/spec/versions/0/subresources&quot;,&quot;value&quot;:{&quot;status&quot;:{}}}]'
+sleep 3</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> You patch <code>status.phase</code> with a normal patch, then with <code>--subresource=status</code>. Which one changes the object?</summary><p>Only the second. The normal patch reports &quot;no change&quot; because its status part is thrown away.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch backup orders <span class="f">--type</span>=merge <span class="f">-p</span> '{&quot;status&quot;:{&quot;phase&quot;:&quot;Done by hand&quot;}}'
+<span class="k">kubectl</span> patch backup orders <span class="f">--type</span>=merge <span class="f">--subresource</span>=status <span class="f">-p</span> '{&quot;status&quot;:{&quot;phase&quot;:&quot;Pending&quot;}}'
+<span class="k">kubectl</span> get bk</code></pre></figure>
+<p>The other subresource is <strong>scale</strong>. It tells Kubernetes which fields hold the replica count, so that <code>kubectl scale</code> and the HorizontalPodAutoscaler work on your kind:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">scale-subresource.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">subresources</span>:
+  <span class="k">status</span>: {}
+  <span class="k">scale</span>:
+    <span class="k">specReplicasPath</span>: .spec.replicas
+    <span class="k">statusReplicasPath</span>: .status.replicas
+    <span class="k">labelSelectorPath</span>: .status.selector</code></pre></figure>
+<section class="task" data-task="crd-status" data-kind="normal" data-test="[ &quot;$(kubectl get backup orders -o jsonpath='{.status.phase}')&quot; = &quot;Completed&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-crd-status">Play the controller</h3>
+<p>Pretend you are the controller and report that the backup <code>orders</code> finished: set its status phase to <code>Completed</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Status is written through its subresource.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch backup orders <span class="f">--type</span>=merge <span class="f">--subresource</span>=status <span class="f">-p</span> '{&quot;status&quot;:{&quot;phase&quot;:&quot;Completed&quot;}}'</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="6 / 13" aria-labelledby="the-reconcile-loop">
+<h2 id="the-reconcile-loop">The reconcile loop <a class="anchor" href="#the-reconcile-loop" aria-label="Link to this section">#</a></h2>
+<p>A controller repeats one question for each object: <strong>does reality match the spec?</strong> If not, it makes one step towards it. This is called <strong>reconciling</strong>.</p>
+<figure class="diagram"><pre class="mermaid">stateDiagram-v2
+  [*] --&gt; read: object changed or timer
+  read --&gt; cleanup: being deleted
+  read --&gt; compare: exists
+  compare --&gt; act: something missing
+  compare --&gt; report: matches
+  act --&gt; report
+  cleanup --&gt; [*]: remove finalizer
+  report --&gt; [*]: wait for the next event</pre></figure>
+<p>In pseudocode:</p>
+<figure class="code plain"><figcaption><span class="where">Text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>reconcile(name):
+    backup = get Backup name          # gone? nothing to do
+    if backup is being deleted:
+        remove outside things, then remove our finalizer
+        return
+    want = a CronJob built from backup.spec
+    have = get CronJob name
+    if have is missing:  create want (owned by backup)
+    else if differs:     update have
+    update backup.status from the CronJob's last run</code></pre></figure>
+<p>Good controllers follow these rules:</p>
+<ul>
+<li><strong>Level based, not edge based.</strong> Do not react to &quot;a create happened&quot;. Look at the current state and fix it. Events can be missed or repeated.</li>
+<li><strong>Idempotent.</strong> Running it twice changes nothing the second time.</li>
+<li><strong>Set owner references</strong> on what you create, so deleting the Backup deletes the CronJob.</li>
+<li><strong>Return errors</strong> and let the library retry with growing delays. Never sleep and loop inside.</li>
+<li><strong>Report in status</strong>, with conditions a person can read.</li>
+</ul>
+<p>Here is the same loop in Go with <a href="https://pkg.go.dev/sigs.k8s.io/controller-runtime" rel="noopener">controller-runtime</a>, the library behind the usual tools (Kubebuilder and Operator SDK generate the project around it). It assumes a generated <code>Backup</code> type in <code>api/v1</code>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">backup_controller.go</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">package</span> controller
+
+<span class="k">import</span> (
+	&quot;context&quot;
+
+	batchv1 &quot;k8s.io/api/batch/v1&quot;
+	corev1 &quot;k8s.io/api/core/v1&quot;
+	metav1 &quot;k8s.io/apimachinery/pkg/apis/meta/v1&quot;
+	&quot;k8s.io/apimachinery/pkg/runtime&quot;
+	ctrl &quot;sigs.k8s.io/controller-runtime&quot;
+	&quot;sigs.k8s.io/controller-runtime/pkg/client&quot;
+	&quot;sigs.k8s.io/controller-runtime/pkg/controller/controllerutil&quot;
+
+	backupv1 &quot;example.com/backup-operator/api/v1&quot;
+)
+
+<span class="k">type</span> BackupReconciler struct {
+	client.Client
+	Scheme *runtime.Scheme
+}
+
+<span class="k">func</span> (r *BackupReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
+	var backup backupv1.Backup
+	if err := r.Get(ctx, req.NamespacedName, &amp;backup); err != nil {
+		return ctrl.Result{}, client.IgnoreNotFound(err) // deleted: done
+	}
+
+	cron := &amp;batchv1.CronJob{
+		ObjectMeta: metav1.ObjectMeta{Name: backup.Name, Namespace: backup.Namespace},
+	}
+<span class="c">	// create it if missing, update it if different</span>
+	_, err := controllerutil.CreateOrUpdate(ctx, r.Client, cron, func() error {
+		cron.Spec.Schedule = backup.Spec.Schedule
+		cron.Spec.ConcurrencyPolicy = batchv1.ForbidConcurrent
+		pod := &amp;cron.Spec.JobTemplate.Spec.Template.Spec
+		pod.RestartPolicy = corev1.RestartPolicyNever
+		if len(pod.Containers) == 0 {
+			pod.Containers = []corev1.Container{{Name: &quot;backup&quot;}}
+		}
+		pod.Containers[0].Image = &quot;registry.example.com/shop/backup:1.0&quot;
+		pod.Containers[0].Args = []string{&quot;--database&quot;, backup.Spec.Database}
+		return controllerutil.SetControllerReference(&amp;backup, cron, r.Scheme)
+	})
+	if err != nil {
+		return ctrl.Result{}, err // retried with backoff
+	}
+
+	phase := &quot;Scheduled&quot;
+	if cron.Status.LastSuccessfulTime != nil {
+		phase = &quot;Completed&quot;
+		backup.Status.LastBackup = cron.Status.LastSuccessfulTime.UTC().Format(&quot;2006-01-02T15:04:05Z&quot;)
+	}
+	backup.Status.Phase = phase
+	return ctrl.Result{}, r.Status().Update(ctx, &amp;backup)
+}
+
+<span class="k">func</span> (r *BackupReconciler) SetupWithManager(mgr ctrl.Manager) error {
+	return ctrl.NewControllerManagedBy(mgr).
+		For(&amp;backupv1.Backup{}).   // reconcile when a Backup changes
+		Owns(&amp;batchv1.CronJob{}). // and when a CronJob it owns changes
+		Complete(r)
+}</code></pre></figure>
+<p>The controller runs as an ordinary Deployment with a ServiceAccount, and RBAC that allows exactly these objects. With several replicas, <strong>leader election</strong> makes only one act at a time.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 13" aria-labelledby="finalizers-and-why-deletion-hangs">
+<h2 id="finalizers-and-why-deletion-hangs">Finalizers, and why deletion hangs <a class="anchor" href="#finalizers-and-why-deletion-hangs" aria-label="Link to this section">#</a></h2>
+<p>Deleting a Backup in the cluster does not delete the files in an object store. A <strong>finalizer</strong> is a name in <code>metadata.finalizers</code> that means &quot;do not remove me yet&quot;. Deleting such an object only sets <code>deletionTimestamp</code>. The controller cleans up and then removes its finalizer, and only then does the object disappear.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant U as You
+  participant A as API server
+  participant C as Controller
+  U-&gt;&gt;A: delete backup
+  A-&gt;&gt;A: set deletionTimestamp, keep object
+  A--&gt;&gt;C: object changed
+  C-&gt;&gt;C: delete files outside the cluster
+  C-&gt;&gt;A: remove finalizer
+  A-&gt;&gt;A: delete the object</pre></figure>
+<p>If the controller is not running, nobody removes the finalizer, and the object stays <code>Terminating</code> for ever. So does the namespace around it, and so does the CRD. This creates exactly that state:</p>
+<figure class="code file" data-file="held.yaml"><figcaption><span class="where"><span class="fname">held.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: bootcamp.dev/v1
+<span class="k">kind</span>: Backup
+<span class="k">metadata</span>:
+  <span class="k">name</span>: held
+  <span class="k">namespace</span>: stuck
+  <span class="k">finalizers</span>: [bootcamp.dev/cleanup]
+<span class="k">spec</span>:
+  <span class="k">database</span>: orders
+  <span class="k">schedule</span>: &quot;0 2 * * *&quot;</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace stuck
+<span class="k">kubectl</span> apply <span class="f">-f</span> held.yaml
+<span class="k">kubectl</span> delete namespace stuck <span class="f">--wait</span>=false
+sleep 5
+<span class="k">kubectl</span> get namespace stuck <span class="f">-o</span> jsonpath='{.status.phase} {.status.conditions[?(@.type==&quot;NamespaceFinalizersRemaining&quot;)].message}'; echo</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Terminating Some content in the namespace has finalizers remaining: bootcamp.dev/cleanup in 1 resource instances</code></pre></figure>
+<p>The message names the finalizer, which tells you <strong>which controller</strong> should be doing the work. The right repair is to get that controller running again. Removing the finalizer by hand is the last resort: the cleanup never happens, and you may leave disks or files behind.</p>
+<section class="task" data-task="crd-unstick" data-kind="normal" data-test="! kubectl get namespace stuck">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-crd-unstick">Free the stuck namespace</h3>
+<p>No controller will ever handle <code>bootcamp.dev/cleanup</code> here. Make the namespace <code>stuck</code> finish deleting.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Find the object that carries the finalizer (<code>kubectl -n stuck get backups</code>) and clear its <code>metadata.finalizers</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> stuck patch backup held <span class="f">--type</span>=merge <span class="f">-p</span> '{&quot;metadata&quot;:{&quot;finalizers&quot;:null}}'</code></pre></figure>
+</details>
+</section>
+<aside class="callout trap" data-label="Common mistake">
+<p>Uninstalling an operator before deleting its custom resources leaves their finalizers with no owner. Delete the resources first, wait until they are gone, then remove the operator, then the CRDs. <strong>Deleting a CRD deletes every object of that kind</strong>, which for a database operator can mean the databases.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="8 / 13" aria-labelledby="versions-conversion-and-admission-webhooks">
+<h2 id="versions-conversion-and-admission-webhooks">Versions, conversion and admission webhooks <a class="anchor" href="#versions-conversion-and-admission-webhooks" aria-label="Link to this section">#</a></h2>
+<p>Your API will change. A CRD can list several versions. Exactly one is the <strong>storage</strong> version, and others can be <strong>served</strong> next to it.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">two-versions.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">spec</span>:
+  <span class="k">conversion</span>:
+    <span class="k">strategy</span>: Webhook           <span class="c"> # &quot;None&quot; only changes apiVersion, fields must be identical</span>
+    <span class="k">webhook</span>:
+      <span class="k">conversionReviewVersions</span>: [&quot;v1&quot;]
+      <span class="k">clientConfig</span>:
+        <span class="k">service</span>: {name: backup-webhook, namespace: backup-system, path: /convert}
+        <span class="k">caBundle</span>: &lt;base64 CA certificate&gt;
+  <span class="k">versions</span>:
+    - <span class="k">name</span>: v1
+      <span class="k">served</span>: true
+      <span class="k">storage</span>: false
+      <span class="k">deprecated</span>: true
+      <span class="k">schema</span>: {openAPIV3Schema: {type: object, x-kubernetes-preserve-unknown-fields: true}}
+    - <span class="k">name</span>: v2
+      <span class="k">served</span>: true
+      <span class="k">storage</span>: true
+      <span class="k">schema</span>: {openAPIV3Schema: {type: object, x-kubernetes-preserve-unknown-fields: true}}</code></pre></figure>
+<p>(Real versions have full schemas.) A <strong>conversion webhook</strong> translates between versions, for example when <code>schedule</code> becomes an object. Old objects stay in the old form in etcd until something writes them again, so migrate them before you stop serving a version.</p>
+<p>An <strong>admission webhook</strong> is your own check inside the API server's request path: a <strong>mutating</strong> one may change the object (add defaults, inject a sidecar), a <strong>validating</strong> one may refuse it, using information a schema cannot see. Try the schema and CEL first. A webhook that is down can block every write it covers, and it needs a certificate that will expire (<a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a>).</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 13" aria-labelledby="operators-you-will-meet">
+<h2 id="operators-you-will-meet">Operators you will meet <a class="anchor" href="#operators-you-will-meet" aria-label="Link to this section">#</a></h2>
+<aside class="callout note" data-label="Note">
+<p>The part &quot;Platform tools&quot; is built on operators like these. <a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a> shows which tool fills which gap and in what order to add them.</p>
+</aside>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Operator</th>
+<th>Custom resources</th>
+<th>What the controller does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://cert-manager.io/" rel="noopener">cert-manager</a></td>
+<td><code>Certificate</code>, <code>Issuer</code></td>
+<td>obtains certificates, stores them in Secrets, renews them</td>
+</tr>
+<tr>
+<td><a href="https://prometheus-operator.dev/" rel="noopener">Prometheus Operator</a></td>
+<td><code>ServiceMonitor</code>, <code>PrometheusRule</code></td>
+<td>writes Prometheus configuration and runs the servers (<a href="/kubernetes-bootcamp/observability/">Observability</a>)</td>
+</tr>
+<tr>
+<td><a href="https://cloudnative-pg.io/" rel="noopener">CloudNativePG</a></td>
+<td><code>Cluster</code>, <code>Backup</code></td>
+<td>runs PostgreSQL with replicas, failover and backups</td>
+</tr>
+<tr>
+<td><a href="https://strimzi.io/" rel="noopener">Strimzi</a></td>
+<td><code>Kafka</code>, <code>KafkaTopic</code></td>
+<td>runs Kafka brokers and manages topics</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>Operator Lifecycle Manager</strong> (OLM) installs and upgrades operators from a catalogue, and tracks which versions and permissions they need. It is built into OpenShift. Elsewhere most operators are installed with <a href="/kubernetes-bootcamp/helm/">Helm</a> or plain manifests through <a href="/kubernetes-bootcamp/gitops/">GitOps</a>. Helm does not upgrade CRDs in its <code>crds/</code> folder, so check each operator's upgrade notes.</p>
+<p>Before installing one, ask: which cluster-wide permissions does it want, is it maintained, how is it upgraded, and what happens to my data if it is down or removed?</p>
+</section>
+<section class="band" data-tone="b" data-n="10 / 13" aria-labelledby="should-you-write-one">
+<h2 id="should-you-write-one">Should you write one? <a class="anchor" href="#should-you-write-one" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a{&quot;Can a chart, a Job or a&lt;br/&gt;CronJob do it?&quot;} --&gt;|yes| no1[&quot;do that&quot;]
+  a --&gt;|no| b{&quot;Does it need continuous&lt;br/&gt;watching and repair?&quot;}
+  b --&gt;|no| no2[&quot;a pipeline step&quot;]
+  b --&gt;|yes| c{&quot;Does a maintained&lt;br/&gt;operator exist?&quot;}
+  c --&gt;|yes| use[&quot;use it&quot;]
+  c --&gt;|no| d{&quot;Can your team own it&lt;br/&gt;for years?&quot;}
+  d --&gt;|no| no3[&quot;use a managed service&lt;br/&gt;or simplify&quot;]
+  d --&gt;|yes| write[&quot;write one&quot;]</pre></figure>
+<p>An operator is production software with broad permissions. It needs tests, upgrades, monitoring and someone on call. It pays off when operating something takes repeated expert steps, such as database failover, and you do them often.</p>
+</section>
+<section class="band" data-tone="g" data-n="11 / 13" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="crd-review-canary" data-kind="review" data-test="list=$(kubectl get pods -l service=pay -o jsonpath='{range .items[*]}{.spec.containers[0].image} {.status.containerStatuses[0].ready}{&quot;\n&quot;}{end}') &amp;&amp;
+[ &quot;$(echo &quot;$list&quot; | grep -c 'app:v1 true')&quot; = &quot;3&quot; ] &amp;&amp;
+[ &quot;$(echo &quot;$list&quot; | grep -c 'app:v2 true')&quot; = &quot;1&quot; ] &amp;&amp;
+[ &quot;$(kubectl get svc pay -o jsonpath='{.spec.selector.service}')&quot; = &quot;pay&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-crd-review-canary">A canary by pod ratio</h3>
+<p>In <code>default</code>, serve <code>pay</code> so that about one request in four reaches the new version: a Deployment with <code>bootcamp/app:v1</code>, another with <code>bootcamp/app:v2</code>, and one Service named <code>pay</code> on port 80 that reaches both. All four pods must carry the label <code>service=pay</code> and be ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The share of traffic follows the number of pods. Give both pod templates the same extra label and select it in the Service.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment pay <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=3
+<span class="k">kubectl</span> create deployment pay-canary <span class="f">--image</span>=bootcamp/app:v2
+<span class="k">kubectl</span> patch deployment pay <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;metadata&quot;:{&quot;labels&quot;:{&quot;service&quot;:&quot;pay&quot;}}}}}'
+<span class="k">kubectl</span> patch deployment pay-canary <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;metadata&quot;:{&quot;labels&quot;:{&quot;service&quot;:&quot;pay&quot;}}}}}'
+<span class="k">kubectl</span> expose deployment pay <span class="f">--name</span>=pay <span class="f">--selector</span>=service=pay <span class="f">--port</span>=80 <span class="f">--target-port</span>=8080
+<span class="k">kubectl</span> rollout status deployment/pay <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> rollout status deployment/pay-canary <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="12 / 13" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A CRD adds a kind to the API. It stores and validates. It does nothing by itself.</li>
+<li>An operator is a CRD plus a controller that reconciles: compare wanted with real, act, report in status.</li>
+<li>Put limits, defaults and cross-field rules in the schema, so errors appear at apply time.</li>
+<li>The status subresource separates what users write from what the controller writes.</li>
+<li>A finalizer keeps an object until cleanup is done. A missing controller means stuck <code>Terminating</code>.</li>
+<li>Deleting a CRD deletes all its objects. Write an operator only when nothing simpler will do.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="13 / 13" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/extend-kubernetes/operator/" rel="noopener">Operator pattern</a>: the Kubernetes documentation. The idea in one page, with a list of frameworks.</li>
+<li><a href="https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/" rel="noopener">Extend the API with CustomResourceDefinitions</a>: the Kubernetes documentation. Every feature of a CRD: validation rules, defaulting, subresources and versions.</li>
+<li><a href="https://book.kubebuilder.io/cronjob-tutorial/cronjob-tutorial" rel="noopener">The Kubebuilder Book: building CronJob</a>: a free tutorial that writes a real controller in Go, step by step.</li>
+<li><a href="https://book.kubebuilder.io/reference/good-practices" rel="noopener">The Kubebuilder Book: good practices</a>: why reconciliation must be idempotent, how to report status conditions and how to split controllers.</li>
+<li><a href="https://sdk.operatorframework.io/docs/overview/" rel="noopener">Operator SDK overview</a>: the other common toolkit, including operators built from Helm charts or Ansible, and the capability levels.</li>
+<li><a href="https://github.com/cncf/tag-app-delivery/blob/main/operator-wg/whitepaper/Operator-WhitePaper_v1-0.md" rel="noopener">CNCF Operator White Paper</a>: a vendor-neutral paper from the CNCF on operator design, capabilities and security.</li>
+<li><a href="https://github.com/kubernetes/sample-controller" rel="noopener">sample-controller</a>: the Kubernetes project's small controller written without a framework, to see what Kubebuilder hides.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/infrastructure-as-code/"><span>Previous</span>Infrastructure as code</a><a rel="next" href="/kubernetes-bootcamp/platform-map/"><span>Next</span>The modern toolbox: what to add, and when</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

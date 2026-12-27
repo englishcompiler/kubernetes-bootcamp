@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision guide · Kubernetes Bootcamp</title>
+<meta name="description" content="Choose between the usual options in Kubernetes by knowing when each one wins and what it costs you.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions" aria-current="page"><span class="n">59</span><span class="t">Decision guide</span></a><ol class="sub"><li><a href="#four-questions-that-settle-most-choices">Four questions that settle most choices</a></li><li><a href="#which-workload-object">Which workload object?</a></li><li><a href="#configmap-secret-or-an-external-secret-store">ConfigMap, Secret or an external secret store?</a></li><li><a href="#environment-variable-or-mounted-file">Environment variable or mounted file?</a></li><li><a href="#how-is-it-reached-clusterip-nodeport-loadbalancer-ingress-or-gateway">How is it reached: ClusterIP, NodePort, LoadBalancer, Ingress or Gateway?</a></li><li><a href="#which-probes">Which probes?</a></li><li><a href="#requests-and-limits-what-policy">Requests and limits: what policy?</a></li><li><a href="#more-pods-bigger-pods-or-more-nodes">More pods, bigger pods, or more nodes?</a></li><li><a href="#helm-kustomize-or-plain-yaml">Helm, Kustomize or plain YAML?</a></li><li><a href="#push-from-ci-or-pull-with-gitops">Push from CI or pull with GitOps?</a></li><li><a href="#rolling-blue-green-or-canary">Rolling, blue-green or canary?</a></li><li><a href="#database-in-the-cluster-or-managed">Database in the cluster or managed?</a></li><li><a href="#one-cluster-or-many-namespaces-or-clusters">One cluster or many? Namespaces or clusters?</a></li><li><a href="#managed-kubernetes-your-own-or-none">Managed Kubernetes, your own, or none?</a></li><li><a href="#what-networkpolicy-default">What NetworkPolicy default?</a></li><li><a href="#where-does-tls-end">Where does TLS end?</a></li><li><a href="#irsa-or-pod-identity-on-aws">IRSA or Pod Identity (on AWS)?</a></li><li><a href="#spot-or-on-demand">Spot or on-demand?</a></li><li><a href="#one-chart-or-route-for-everything-or-one-per-service">One chart or route for everything, or one per service?</a></li><li><a href="#a-service-mesh-or-not">A service mesh or not?</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="decisions" data-lab="no">
+<header class="title"><p class="crumb">Reference</p><h1>Decision guide</h1><p class="lede">Choose between the usual options in Kubernetes by knowing when each one wins and what it costs you.</p><ul class="facts"><li><b>about 30 min</b></li><li><b>4</b> diagrams</li><li><b>21</b> sections</li></ul></header>
+<div class="intro">
+<p>Most questions in Kubernetes have several right answers. This page gives each recurring choice as a table or a short flow: the options, when to take each, and the price. Follow the links to learn the subject.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#four-questions-that-settle-most-choices" data-tone="b">Four questions that settle most choices</a></li><li><a href="#which-workload-object" data-tone="b">Which workload object?</a></li><li><a href="#configmap-secret-or-an-external-secret-store" data-tone="b">ConfigMap, Secret or an external secret store?</a></li><li><a href="#environment-variable-or-mounted-file" data-tone="b">Environment variable or mounted file?</a></li><li><a href="#how-is-it-reached-clusterip-nodeport-loadbalancer-ingress-or-gateway" data-tone="b">How is it reached: ClusterIP, NodePort, LoadBalancer, Ingress or Gateway?</a></li><li><a href="#which-probes" data-tone="b">Which probes?</a></li><li><a href="#requests-and-limits-what-policy" data-tone="b">Requests and limits: what policy?</a></li><li><a href="#more-pods-bigger-pods-or-more-nodes" data-tone="b">More pods, bigger pods, or more nodes?</a></li><li><a href="#helm-kustomize-or-plain-yaml" data-tone="b">Helm, Kustomize or plain YAML?</a></li><li><a href="#push-from-ci-or-pull-with-gitops" data-tone="b">Push from CI or pull with GitOps?</a></li><li><a href="#rolling-blue-green-or-canary" data-tone="b">Rolling, blue-green or canary?</a></li><li><a href="#database-in-the-cluster-or-managed" data-tone="b">Database in the cluster or managed?</a></li><li><a href="#one-cluster-or-many-namespaces-or-clusters" data-tone="b">One cluster or many? Namespaces or clusters?</a></li><li><a href="#managed-kubernetes-your-own-or-none" data-tone="b">Managed Kubernetes, your own, or none?</a></li><li><a href="#what-networkpolicy-default" data-tone="b">What NetworkPolicy default?</a></li><li><a href="#where-does-tls-end" data-tone="b">Where does TLS end?</a></li><li><a href="#irsa-or-pod-identity-on-aws" data-tone="b">IRSA or Pod Identity (on AWS)?</a></li><li><a href="#spot-or-on-demand" data-tone="b">Spot or on-demand?</a></li><li><a href="#one-chart-or-route-for-everything-or-one-per-service" data-tone="b">One chart or route for everything, or one per service?</a></li><li><a href="#a-service-mesh-or-not" data-tone="b">A service mesh or not?</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 21" aria-labelledby="four-questions-that-settle-most-choices">
+<h2 id="four-questions-that-settle-most-choices">Four questions that settle most choices <a class="anchor" href="#four-questions-that-settle-most-choices" aria-label="Link to this section">#</a></h2>
+<ol>
+<li><strong>What fails, and who notices?</strong> Prefer the option whose failure is loud and small.</li>
+<li><strong>How many moving parts does it add?</strong> Every extra controller must be upgraded, watched and debugged.</li>
+<li><strong>Can I undo it in one step?</strong></li>
+<li><strong>Does the team's size justify it?</strong> Much popular tooling assumes many services and several teams.</li>
+</ol>
+</section>
+<section class="band" data-tone="b" data-n="2 / 21" aria-labelledby="which-workload-object">
+<h2 id="which-workload-object">Which workload object? <a class="anchor" href="#which-workload-object" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a>, <a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a> and <a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  q{&quot;Does it run forever?&quot;} --&gt;|no| j{&quot;On a schedule?&quot;}
+  j --&gt;|yes| cj[&quot;CronJob&quot;]
+  j --&gt;|no| job[&quot;Job&quot;]
+  q --&gt;|yes| n{&quot;One copy on every node?&quot;}
+  n --&gt;|yes| ds[&quot;DaemonSet&quot;]
+  n --&gt;|no| s{&quot;Stable name or own disk per copy?&quot;}
+  s --&gt;|yes| sts[&quot;StatefulSet&quot;]
+  s --&gt;|no| dep[&quot;Deployment&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deployment</td>
+<td>copies are interchangeable</td>
+<td>no stable identity or per-copy disk</td>
+</tr>
+<tr>
+<td>StatefulSet</td>
+<td>each copy needs its own name and volume</td>
+<td>slower, ordered updates; disks remain after deletion</td>
+</tr>
+<tr>
+<td>DaemonSet</td>
+<td>log collectors, network agents, one per node</td>
+<td>capacity cost grows with node count</td>
+</tr>
+<tr>
+<td>Job / CronJob</td>
+<td>work that ends</td>
+<td>you must handle retries and running twice</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="3 / 21" aria-labelledby="configmap-secret-or-an-external-secret-store">
+<h2 id="configmap-secret-or-an-external-secret-store">ConfigMap, Secret or an external secret store? <a class="anchor" href="#configmap-secret-or-an-external-secret-store" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a> and <a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ConfigMap</td>
+<td>the value could be printed in a log without harm</td>
+<td>anyone with read access sees it</td>
+</tr>
+<tr>
+<td>Secret</td>
+<td>passwords, tokens, keys, in a small setup</td>
+<td>only base64 in the API; protect with RBAC and encryption at rest</td>
+</tr>
+<tr>
+<td>Encrypted files in Git (for example SOPS)</td>
+<td>GitOps, few secrets, no extra service</td>
+<td>you manage the decryption keys</td>
+</tr>
+<tr>
+<td>External store (Vault, AWS Secrets Manager) with an operator or CSI driver</td>
+<td>many secrets, rotation, central audit</td>
+<td>another system that must be up; setup work</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="4 / 21" aria-labelledby="environment-variable-or-mounted-file">
+<h2 id="environment-variable-or-mounted-file">Environment variable or mounted file? <a class="anchor" href="#environment-variable-or-mounted-file" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Environment variable</td>
+<td>a few simple values the app reads at start</td>
+<td>changes need a restart; can leak through dumps and debug pages</td>
+</tr>
+<tr>
+<td>Mounted file</td>
+<td>large or structured config, certificates, or the app can reload</td>
+<td>updates arrive after a delay; a <code>subPath</code> mount never updates</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="5 / 21" aria-labelledby="how-is-it-reached-clusterip-nodeport-loadbalancer-ingress-or-gateway">
+<h2 id="how-is-it-reached-clusterip-nodeport-loadbalancer-ingress-or-gateway">How is it reached: ClusterIP, NodePort, LoadBalancer, Ingress or Gateway? <a class="anchor" href="#how-is-it-reached-clusterip-nodeport-loadbalancer-ingress-or-gateway" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/services/">Services and DNS</a> and <a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  q{&quot;Who calls it?&quot;} --&gt;|&quot;only pods&quot;| c[&quot;ClusterIP Service&quot;]
+  q --&gt;|&quot;outside the cluster&quot;| h{&quot;HTTP or HTTPS?&quot;}
+  h --&gt;|no| lb[&quot;LoadBalancer Service&quot;]
+  h --&gt;|yes| g{&quot;New setup, or routing needs beyond host and path?&quot;}
+  g --&gt;|yes| gw[&quot;Gateway API&quot;]
+  g --&gt;|no| ing[&quot;Ingress&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ClusterIP</td>
+<td>internal traffic</td>
+<td>not reachable from outside</td>
+</tr>
+<tr>
+<td>NodePort</td>
+<td>labs, or behind your own load balancer</td>
+<td>high port numbers, exposes every node</td>
+</tr>
+<tr>
+<td>LoadBalancer</td>
+<td>TCP or UDP from outside</td>
+<td>one cloud load balancer, and its cost, per Service</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>simple host and path routing with a controller you already run</td>
+<td>extras are controller-specific annotations</td>
+</tr>
+<tr>
+<td>Gateway API</td>
+<td>new work, traffic splitting, teams that share one entrance</td>
+<td>newer; needs a controller that supports it</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="6 / 21" aria-labelledby="which-probes">
+<h2 id="which-probes">Which probes? <a class="anchor" href="#which-probes" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Probe</th>
+<th>Add it when</th>
+<th>On failure</th>
+<th>Do not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>readiness</td>
+<td>almost always</td>
+<td>pod gets no traffic</td>
+<td>fail it for something every replica shares, or all leave at once</td>
+</tr>
+<tr>
+<td>liveness</td>
+<td>the process can hang and a restart helps</td>
+<td>container restarts</td>
+<td>check a database or another service</td>
+</tr>
+<tr>
+<td>startup</td>
+<td>the app is slow to start</td>
+<td>restarts after the allowed time</td>
+<td>use a long initial delay in its place</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="7 / 21" aria-labelledby="requests-and-limits-what-policy">
+<h2 id="requests-and-limits-what-policy">Requests and limits: what policy? <a class="anchor" href="#requests-and-limits-what-policy" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a> and <a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Setting</th>
+<th>Recommendation</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU request</td>
+<td>set it from measured use</td>
+<td>the scheduler and autoscaler depend on it</td>
+</tr>
+<tr>
+<td>Memory request</td>
+<td>set it near normal use</td>
+<td>too low gets the pod evicted first</td>
+</tr>
+<tr>
+<td>Memory limit</td>
+<td>set it; equal to the request for critical pods</td>
+<td>a leak is contained; equal values give predictable behaviour</td>
+</tr>
+<tr>
+<td>CPU limit</td>
+<td>often leave out, unless tenants must be contained</td>
+<td>a limit throttles the process and adds latency, even on an idle node</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="8 / 21" aria-labelledby="more-pods-bigger-pods-or-more-nodes">
+<h2 id="more-pods-bigger-pods-or-more-nodes">More pods, bigger pods, or more nodes? <a class="anchor" href="#more-pods-bigger-pods-or-more-nodes" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  q{&quot;What is short?&quot;} --&gt;|&quot;one pod is too small&quot;| v[&quot;Raise requests (VPA can recommend)&quot;]
+  q --&gt;|&quot;too much work for the copies&quot;| h[&quot;HPA: more pods&quot;]
+  h --&gt; p{&quot;Pods Pending?&quot;}
+  p --&gt;|yes| n[&quot;Node autoscaler: more nodes&quot;]
+  q --&gt;|&quot;a database or another dependency&quot;| f[&quot;Fix that: more pods make it worse&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Horizontal Pod Autoscaler</td>
+<td>stateless, more copies help</td>
+<td>needs metrics and requests; adds database connections</td>
+</tr>
+<tr>
+<td>Vertical Pod Autoscaler</td>
+<td>one copy must be bigger, or you want advice</td>
+<td>may restart pods; do not let it and an HPA act on the same metric</td>
+</tr>
+<tr>
+<td>Cluster Autoscaler or Karpenter</td>
+<td>pods are waiting for room</td>
+<td>new nodes take minutes</td>
+</tr>
+<tr>
+<td>Scheduled scaling or spare capacity</td>
+<td>known peaks or sudden spikes</td>
+<td>you pay for idle room</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="9 / 21" aria-labelledby="helm-kustomize-or-plain-yaml">
+<h2 id="helm-kustomize-or-plain-yaml">Helm, Kustomize or plain YAML? <a class="anchor" href="#helm-kustomize-or-plain-yaml" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/helm/">Helm</a> and <a href="/kubernetes-bootcamp/kustomize/">Kustomize</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain YAML</td>
+<td>one environment, a few objects</td>
+<td>copy and paste between environments</td>
+</tr>
+<tr>
+<td>Kustomize</td>
+<td>the same objects with small differences</td>
+<td>no conditions or loops; patches can become hard to follow</td>
+</tr>
+<tr>
+<td>Helm</td>
+<td>you need parameters, packaging, releases and rollback, or install third-party software</td>
+<td>templates are harder to read and debug</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="10 / 21" aria-labelledby="push-from-ci-or-pull-with-gitops">
+<h2 id="push-from-ci-or-pull-with-gitops">Push from CI or pull with GitOps? <a class="anchor" href="#push-from-ci-or-pull-with-gitops" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a> and <a href="/kubernetes-bootcamp/gitops/">GitOps</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CI pushes (<code>helm upgrade</code>, <code>kubectl apply</code>)</td>
+<td>small team, one or two clusters</td>
+<td>CI holds cluster credentials; manual changes go unnoticed</td>
+</tr>
+<tr>
+<td>GitOps agent pulls</td>
+<td>several clusters, audit and drift correction matter</td>
+<td>another component; urgent manual fixes are reverted if self-heal is on</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="11 / 21" aria-labelledby="rolling-blue-green-or-canary">
+<h2 id="rolling-blue-green-or-canary">Rolling, blue-green or canary? <a class="anchor" href="#rolling-blue-green-or-canary" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  q{&quot;Can old and new run side by side?&quot;} --&gt;|no| r[&quot;Recreate: accept downtime&quot;]
+  q --&gt;|yes| c{&quot;Is a bad release very costly?&quot;}
+  c --&gt;|no| ro[&quot;Rolling update&quot;]
+  c --&gt;|yes| m{&quot;Enough traffic and metrics to judge a sample?&quot;}
+  m --&gt;|yes| ca[&quot;Canary&quot;]
+  m --&gt;|no| bg[&quot;Blue-green with a test before switching&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rolling</td>
+<td>the default; good readiness probes</td>
+<td>both versions serve at once; rollback takes as long as a rollout</td>
+</tr>
+<tr>
+<td>Blue-green</td>
+<td>you want to test fully, then switch in one step</td>
+<td>double capacity for a while</td>
+</tr>
+<tr>
+<td>Canary</td>
+<td>you can measure errors on a small share</td>
+<td>needs traffic splitting and good metrics</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="12 / 21" aria-labelledby="database-in-the-cluster-or-managed">
+<h2 id="database-in-the-cluster-or-managed">Database in the cluster or managed? <a class="anchor" href="#database-in-the-cluster-or-managed" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/data-services/">Databases and caches</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Managed service (RDS and similar)</td>
+<td>production data</td>
+<td>higher price, less control</td>
+</tr>
+<tr>
+<td>In cluster with an operator</td>
+<td>the team knows the database well, or no managed one exists</td>
+<td>you own backups, failover and upgrades</td>
+</tr>
+<tr>
+<td>In cluster, a simple StatefulSet</td>
+<td>development and learning</td>
+<td>no failover; losing the disk loses the data</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="13 / 21" aria-labelledby="one-cluster-or-many-namespaces-or-clusters">
+<h2 id="one-cluster-or-many-namespaces-or-clusters">One cluster or many? Namespaces or clusters? <a class="anchor" href="#one-cluster-or-many-namespaces-or-clusters" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Namespaces in one cluster</td>
+<td>teams or environments that trust each other</td>
+<td>shared control plane, nodes and upgrades; isolation needs RBAC, quotas and policies</td>
+</tr>
+<tr>
+<td>Cluster per environment</td>
+<td>production must be isolated</td>
+<td>more to run and pay for</td>
+</tr>
+<tr>
+<td>Cluster per team or customer</td>
+<td>strong isolation, rules, or regions require it</td>
+<td>a fleet needs automation</td>
+</tr>
+</tbody>
+</table></div>
+<p>A namespace is not a security wall by itself: nodes, and cluster-wide objects such as CRDs, are shared.</p>
+</section>
+<section class="band" data-tone="b" data-n="14 / 21" aria-labelledby="managed-kubernetes-your-own-or-none">
+<h2 id="managed-kubernetes-your-own-or-none">Managed Kubernetes, your own, or none? <a class="anchor" href="#managed-kubernetes-your-own-or-none" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a> and <a href="/kubernetes-bootcamp/why-kubernetes/">The problem Kubernetes solves</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Managed (EKS, GKE, AKS)</td>
+<td>you are in a cloud</td>
+<td>a fee, and the provider's upgrade calendar</td>
+</tr>
+<tr>
+<td>Self-managed (kubeadm and others)</td>
+<td>own hardware, special needs</td>
+<td>etcd backups, certificates and upgrades are yours</td>
+</tr>
+<tr>
+<td>No Kubernetes (a VM, Docker Compose, a serverless or app platform)</td>
+<td>few services, small team, little change</td>
+<td>less to learn; you outgrow it when you need scheduling, self-healing and many services</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="15 / 21" aria-labelledby="what-networkpolicy-default">
+<h2 id="what-networkpolicy-default">What NetworkPolicy default? <a class="anchor" href="#what-networkpolicy-default" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default deny, then allow each flow</td>
+<td>application namespaces</td>
+<td>every new dependency needs a rule, and DNS must be allowed</td>
+</tr>
+<tr>
+<td>Default allow (no policies)</td>
+<td>a throwaway cluster</td>
+<td>one broken pod can reach everything</td>
+</tr>
+<tr>
+<td>Deny incoming only</td>
+<td>a first step</td>
+<td>a compromised pod can still call out</td>
+</tr>
+</tbody>
+</table></div>
+<p>Check that your network plugin enforces policies. If it does not, the objects are accepted and ignored.</p>
+</section>
+<section class="band" data-tone="b" data-n="16 / 21" aria-labelledby="where-does-tls-end">
+<h2 id="where-does-tls-end">Where does TLS end? <a class="anchor" href="#where-does-tls-end" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>At the cloud load balancer</td>
+<td>managed certificates, simple setup</td>
+<td>traffic inside the network is plain unless encrypted again</td>
+</tr>
+<tr>
+<td>At the Ingress or Gateway, with cert-manager</td>
+<td>you want the same setup in any cluster</td>
+<td>you run and watch certificate issuing</td>
+</tr>
+<tr>
+<td>In the pod (passthrough)</td>
+<td>the application must see the client's TLS</td>
+<td>no routing by path; every app handles certificates</td>
+</tr>
+<tr>
+<td>Between all services (mesh mTLS)</td>
+<td>strict requirements, many teams</td>
+<td>a large system to operate</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="17 / 21" aria-labelledby="irsa-or-pod-identity-on-aws">
+<h2 id="irsa-or-pod-identity-on-aws">IRSA or Pod Identity (on AWS)? <a class="anchor" href="#irsa-or-pod-identity-on-aws" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pod Identity</td>
+<td>new EKS clusters on EC2 nodes</td>
+<td>needs an agent add-on; not for Fargate or clusters outside EKS</td>
+</tr>
+<tr>
+<td>IRSA</td>
+<td>Fargate, other setups, or it already works</td>
+<td>an OIDC provider per cluster and a trust policy per role</td>
+</tr>
+<tr>
+<td>Node role</td>
+<td>only for what every node needs</td>
+<td>every pod that reaches the metadata service gets it</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="18 / 21" aria-labelledby="spot-or-on-demand">
+<h2 id="spot-or-on-demand">Spot or on-demand? <a class="anchor" href="#spot-or-on-demand" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a> and <a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spot</td>
+<td>stateless, restart-safe work, several instance types allowed</td>
+<td>much cheaper, but can be taken back with about two minutes' warning</td>
+</tr>
+<tr>
+<td>On-demand</td>
+<td>databases, single replicas, slow starters</td>
+<td>full price</td>
+</tr>
+<tr>
+<td>Commitments (Savings Plans)</td>
+<td>a steady baseline</td>
+<td>cheaper only if you keep using it</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="19 / 21" aria-labelledby="one-chart-or-route-for-everything-or-one-per-service">
+<h2 id="one-chart-or-route-for-everything-or-one-per-service">One chart or route for everything, or one per service? <a class="anchor" href="#one-chart-or-route-for-everything-or-one-per-service" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/helm/">Helm</a> and <a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One shared chart, values per service</td>
+<td>services look alike</td>
+<td>a change to the chart touches all of them</td>
+</tr>
+<tr>
+<td>A chart per service</td>
+<td>services differ a lot</td>
+<td>repeated templates drift apart</td>
+</tr>
+<tr>
+<td>One host with paths (<code>/</code>, <code>/api</code>)</td>
+<td>one product, no cross-origin trouble</td>
+<td>routes are coupled</td>
+</tr>
+<tr>
+<td>A host per service</td>
+<td>separate products or teams</td>
+<td>more names and certificates</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="20 / 21" aria-labelledby="a-service-mesh-or-not">
+<h2 id="a-service-mesh-or-not">A service mesh or not? <a class="anchor" href="#a-service-mesh-or-not" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Choose when</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No mesh</td>
+<td>a handful of services and NetworkPolicy is enough</td>
+<td>no automatic encryption or per-call metrics</td>
+</tr>
+<tr>
+<td>Mesh (Istio, Linkerd, Cilium)</td>
+<td>many services, mutual TLS, retries and traffic control needed</td>
+<td>a proxy or agent on the path of every request</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a> and <a href="/kubernetes-bootcamp/observability/">Observability</a>.</p>
+</section>
+<section class="band deeper" data-tone="a" data-n="21 / 21" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://boringtechnology.club/" rel="noopener">Choose boring technology</a>: Dan McKinley's talk on why each new tool has a price, the best single answer to &quot;should we add this&quot;.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html" rel="noopener">Amazon EKS best practices guide</a>: AWS's recommendations with their reasons, on security, networking, reliability and cost.</li>
+<li><a href="https://kubernetes.io/docs/concepts/security/multi-tenancy/" rel="noopener">Multi-tenancy</a>: the official comparison of namespaces, clusters and the isolation each gives.</li>
+<li><a href="https://www.redhat.com/rhdc/managed-files/cl-oreilly-kubernetes-patterns-ebook-399085-202306-en.pdf" rel="noopener">Kubernetes Patterns</a>: the O'Reilly book by Bilgin Ibryam and Roland Huss, as a PDF that Red Hat hosts free. It explains which workload shape fits which problem.</li>
+<li><a href="https://adr.github.io/" rel="noopener">Architectural decision records</a>: how to write down the choice, the other options and the price, so that it can be revisited.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/yaml-reference/"><span>Previous</span>YAML from memory</a><a rel="next" href="/kubernetes-bootcamp/glossary/"><span>Next</span>Glossary</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance, capacity and cost · Kubernetes Bootcamp</title>
+<meta name="description" content="Load-test a service, find what limits it, set requests from measurements and work out how many pods and nodes you need.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity" aria-current="page"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a><ol class="sub"><li><a href="#latency-why-averages-lie">Latency: why averages lie</a></li><li><a href="#throughput-saturation-and-the-knee">Throughput, saturation and the knee</a></li><li><a href="#load-testing">Load testing</a></li><li><a href="#finding-the-bottleneck">Finding the bottleneck</a></li><li><a href="#requests-from-measurements">Requests from measurements</a></li><li><a href="#predict-then-do-what-requests-do-to-packing">Predict, then do: what requests do to packing</a></li><li><a href="#capacity-planning-arithmetic">Capacity planning arithmetic</a></li><li><a href="#connection-pool-maths">Connection pool maths</a></li><li><a href="#cost">Cost</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="performance-capacity" data-lab="yes">
+<header class="title"><p class="crumb">Operations</p><h1>Performance, capacity and cost</h1><p class="lede">Load-test a service, find what limits it, set requests from measurements and work out how many pods and nodes you need.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>3</b> tasks</li><li><b>3</b> command blocks to run</li><li><b>4</b> diagrams</li><li><b>12</b> sections</li></ul></header>
+<div class="intro">
+<p>&quot;Will it survive Monday morning?&quot; and &quot;Why does this cost so much?&quot; are the same question: how much work can each part of the system do, and how much have you bought? This chapter gives you the words for it, a load test you can run, and the arithmetic to turn measurements into pods, nodes and money.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#latency-why-averages-lie" data-tone="b">Latency: why averages lie</a></li><li><a href="#throughput-saturation-and-the-knee" data-tone="b">Throughput, saturation and the knee</a></li><li><a href="#load-testing" data-tone="b">Load testing</a></li><li><a href="#finding-the-bottleneck" data-tone="b">Finding the bottleneck</a></li><li><a href="#requests-from-measurements" data-tone="b">Requests from measurements</a></li><li><a href="#predict-then-do-what-requests-do-to-packing" data-tone="b">Predict, then do: what requests do to packing</a></li><li><a href="#capacity-planning-arithmetic" data-tone="b">Capacity planning arithmetic</a></li><li><a href="#connection-pool-maths" data-tone="b">Connection pool maths</a></li><li><a href="#cost" data-tone="b">Cost</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 12" aria-labelledby="latency-why-averages-lie">
+<h2 id="latency-why-averages-lie">Latency: why averages lie <a class="anchor" href="#latency-why-averages-lie" aria-label="Link to this section">#</a></h2>
+<p><strong>Latency</strong> is the time from sending a request to receiving the answer. A system serves thousands of requests, so you need one number that describes them. The obvious one, the average, is the wrong one.</p>
+<p>Take 100 requests: 90 take 100 ms and 10 take 3,000 ms.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Number</th>
+<th>Value</th>
+<th>What it tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Average</td>
+<td>390 ms</td>
+<td>a time that <strong>no request</strong> took</td>
+</tr>
+<tr>
+<td>p50 (median)</td>
+<td>100 ms</td>
+<td>half of the requests are at least this fast</td>
+</tr>
+<tr>
+<td>p95</td>
+<td>3,000 ms</td>
+<td>5 in 100 are slower than this</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>percentile</strong> <code>p95 = 3,000 ms</code> means that 95% of requests finished within 3,000 ms. The slow end of the distribution is called the <strong>tail</strong>, and users meet it more often than you expect. If one page makes 20 calls and each call is slow 1% of the time, then about 18% of page loads hit at least one slow call (1 - 0.99^20).</p>
+<p>Two rules follow. Report p50, p95 and p99, never only the average. And never average percentiles from several pods: add the histogram buckets first, then compute (see <a href="/kubernetes-bootcamp/observability/">Observability</a>).</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 12" aria-labelledby="throughput-saturation-and-the-knee">
+<h2 id="throughput-saturation-and-the-knee">Throughput, saturation and the knee <a class="anchor" href="#throughput-saturation-and-the-knee" aria-label="Link to this section">#</a></h2>
+<p><strong>Throughput</strong> is the work completed per second (requests per second, or rps). <strong>Saturation</strong> is how full a resource is, shown by work waiting for it.</p>
+<p>A request spends its time either being <strong>served</strong> or <strong>waiting</strong> in a queue. When a resource is mostly idle, there is no queue. As it fills, requests arrive while others are being served, and they wait. The growth is not a straight line. For a simple queue with a service time of 20 ms:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>How busy</th>
+<th>Typical response time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50%</td>
+<td>40 ms</td>
+</tr>
+<tr>
+<td>80%</td>
+<td>100 ms</td>
+</tr>
+<tr>
+<td>90%</td>
+<td>200 ms</td>
+</tr>
+<tr>
+<td>95%</td>
+<td>400 ms</td>
+</tr>
+<tr>
+<td>100%</td>
+<td>grows without end</td>
+</tr>
+</tbody>
+</table></div>
+<p>The formula behind the table is <code>service time / (1 - busy)</code>. Real systems differ in detail, but the shape is the same everywhere. The point where latency bends upward is the <strong>knee</strong>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  low[&quot;Low load&lt;br/&gt;latency flat,&lt;br/&gt;throughput follows demand&quot;] --&gt; knee[&quot;The knee&lt;br/&gt;queues start to grow&quot;]
+  knee --&gt; over[&quot;Past the knee&lt;br/&gt;latency climbs,&lt;br/&gt;throughput stops rising&quot;]
+  over --&gt; collapse[&quot;Overload&lt;br/&gt;timeouts and retries add load,&lt;br/&gt;useful throughput falls&quot;]</pre></figure>
+<aside class="callout why" data-label="Why it is built this way">
+<p>This is why you never plan to run at 100%. A service run at 60 to 70% of its knee has room for a traffic bump, for the loss of one pod, and for the minutes that a new pod needs to start.</p>
+</aside>
+<p>One more formula is worth keeping, <strong>Little's law</strong>: requests in flight = rate x time each takes. At 200 rps and 50 ms, 10 requests are in progress at any moment. If the database slows and each request takes 1 s, then 200 are in progress, and each holds memory, a thread and perhaps a connection. That is how a slow dependency takes down a healthy service.</p>
+<p>The last box of the diagram is made worse by <strong>retries</strong>. Clients that retry at once multiply the load exactly when the system can least take it. Use timeouts, a small retry count and growing pauses between tries (exponential backoff).</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 12" aria-labelledby="load-testing">
+<h2 id="load-testing">Load testing <a class="anchor" href="#load-testing" aria-label="Link to this section">#</a></h2>
+<p>A <strong>load test</strong> sends traffic on purpose and measures what happens. <a href="https://grafana.com/docs/k6/latest/" rel="noopener">k6</a> is a widely used tool: you write the test in JavaScript.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Test</th>
+<th>Shape</th>
+<th>What it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Smoke</strong></td>
+<td>1 to 2 rps for a minute</td>
+<td>does the script work at all?</td>
+</tr>
+<tr>
+<td><strong>Load</strong></td>
+<td>the expected peak, held for 15 minutes or more</td>
+<td>does it meet the target at normal peak?</td>
+</tr>
+<tr>
+<td><strong>Stress</strong></td>
+<td>keep raising until it breaks</td>
+<td>where is the limit, <em>how</em> does it fail, does it recover?</td>
+</tr>
+<tr>
+<td><strong>Spike</strong></td>
+<td>1x to 5x in seconds</td>
+<td>does headroom cover the time new pods need?</td>
+</tr>
+<tr>
+<td><strong>Soak</strong></td>
+<td>normal load for hours</td>
+<td>memory leaks, connection leaks, full disks</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="open-and-closed-models">Open and closed models</h3>
+<p>A tool that runs 50 &quot;virtual users&quot;, each waiting for an answer before sending the next request, is a <strong>closed model</strong>. When your system slows down, the test sends less, so the graphs look calm while real users suffer. Real visitors keep arriving. Use an <strong>arrival-rate</strong> (open) model, where the tool starts a fixed number of requests per second whatever the system does.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">load-test.js</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+const BASE = __ENV.BASE || 'http://localhost:8080';
+
+export const options = {
+  scenarios: {
+    shop: {
+      executor: 'ramping-arrival-rate',   // open model
+      startRate: 5,
+      timeUnit: '1s',
+      preAllocatedVUs: 50,
+      maxVUs: 500,
+      stages: [
+        { target: 50, duration: '2m' },   // ramp up
+        { target: 50, duration: '10m' },  // hold: expected peak
+        { target: 150, duration: '2m' },  // step to 3x
+        { target: 150, duration: '10m' },
+        { target: 0, duration: '1m' },    // ramp down
+      ],
+    },
+  },
+  thresholds: {
+    http_req_failed: ['rate&lt;0.01'],                 // fewer than 1% errors
+    http_req_duration: ['p(95)&lt;300', 'p(99)&lt;1000'], // milliseconds
+    dropped_iterations: ['count&lt;1'],                // the generator kept up
+  },
+};
+
+export default function () {
+  const res = http.get(`${BASE}/`, { tags: { name: 'home' }, timeout: '5s' });
+  check(res, { 'status is 200': (r) =&gt; r.status === 200 });
+  sleep(Math.random());   // &quot;think time&quot;
+}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># run it from a machine close to the system, not over home Wi-Fi</span>
+<span class="k">k6</span> run <span class="f">-e</span> BASE=https://shop.example.com load-test.js</code></pre></figure>
+<p>A <strong>threshold</strong> is a pass or fail rule. If one fails, k6 exits with a non-zero code, so a CI pipeline can stop a release. A summary looks roughly like this (numbers are illustrative):</p>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>  ✗ http_req_duration..: avg=142ms  p(50)=61ms  p(95)=612ms  p(99)=2.1s
+  ✓ http_req_failed....: 0.21%
+    http_reqs..........: 118342   84.5/s
+  ✓ dropped_iterations.: 0</code></pre></figure>
+<p>Read it in this order: did the generator keep up (<code>dropped_iterations</code>)? Were there errors, since fast errors make latency look good? Then the tail: here p95 is 612 ms against a limit of 300, while the average of 142 ms looks fine.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>Tests that lie: one test user (every request hits the same cache), an empty database (every query is fast on 100 rows), only the health endpoint, a load generator that is itself at 100% CPU, or three changes between two runs.</p>
+</aside>
+<h3 id="a-sequence-that-teaches-you-something">A sequence that teaches you something</h3>
+<ol>
+<li>Smoke test.</li>
+<li><strong>One pod</strong>, no autoscaling. Raise the rate until p95 bends. Write down the rps: that is the capacity of one pod.</li>
+<li>Two and four pods. Is throughput twice and four times as high? If not, something shared is the limit, very often the database.</li>
+<li>Autoscaler on, a slow ramp to three times the expected peak.</li>
+<li>A spike.</li>
+<li>At normal load, delete a pod, drain a node, roll out a new version. Count the errors.</li>
+</ol>
+<p>Test against an environment that looks like production and that nobody else is using.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 12" aria-labelledby="finding-the-bottleneck">
+<h2 id="finding-the-bottleneck">Finding the bottleneck <a class="anchor" href="#finding-the-bottleneck" aria-label="Link to this section">#</a></h2>
+<p>A system is as fast as its slowest part. Adding capacity anywhere else changes nothing. The most useful single rule: <strong>when latency rises and CPU does not, requests are waiting</strong> for a connection, a lock, another service or DNS. More pods make that worse.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  slow[&quot;p95 is high&quot;] --&gt; q1{&quot;CPU near the limit,&lt;br/&gt;or throttled?&quot;}
+  q1 --&gt;|yes| cpu[&quot;Raise or remove the CPU limit,&lt;br/&gt;add pods, profile the code&quot;]
+  q1 --&gt;|no| q2{&quot;Memory near the limit,&lt;br/&gt;restarts?&quot;}
+  q2 --&gt;|yes| mem[&quot;Raise the limit, look for a leak&quot;]
+  q2 --&gt;|no| q3{&quot;Waiting for a database&lt;br/&gt;connection or query?&quot;}
+  q3 --&gt;|yes| db[&quot;Look at pool size,&lt;br/&gt;slow queries and locks&quot;]
+  q3 --&gt;|no| net[&quot;Check calls to other services,&lt;br/&gt;DNS and the node&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you see</th>
+<th>Likely cause</th>
+<th>How to confirm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p95 high, CPU low on the node, container still slow</td>
+<td><strong>CPU throttling</strong> by a limit</td>
+<td>share of throttled periods, from cAdvisor</td>
+</tr>
+<tr>
+<td>restarts with exit code 137</td>
+<td>memory limit too low, or a leak</td>
+<td><code>kubectl describe pod</code>, memory graph</td>
+</tr>
+<tr>
+<td>slow requests, idle CPU, &quot;timeout acquiring connection&quot; in logs</td>
+<td><strong>connection pool</strong> too small for the time queries take</td>
+<td>pool wait metric</td>
+</tr>
+<tr>
+<td>everything slow at once, database CPU high</td>
+<td>slow queries or locks</td>
+<td><code>pg_stat_activity</code>, see <a href="/kubernetes-bootcamp/data-services/">Databases and caches</a></td>
+</tr>
+<tr>
+<td>delays of about 5 s, &quot;no such host&quot; now and then</td>
+<td><strong>DNS</strong></td>
+<td>DNS server latency and errors</td>
+</tr>
+<tr>
+<td>only pods on one node are slow</td>
+<td>a noisy neighbour, or a sick node</td>
+<td>group the latency by node</td>
+</tr>
+<tr>
+<td>pods <code>Pending</code> during a ramp</td>
+<td>no room on the nodes</td>
+<td><code>kubectl describe pod</code>, events</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>CPU throttling</strong> deserves a note. A CPU limit of <code>500m</code> means 50 ms of CPU time in every 100 ms period. A request that needs 80 ms of CPU uses 50, waits for the next period, and finishes late, even if the node is idle. The average CPU graph can look low while this happens. Many teams set a CPU request for every container and leave the CPU limit off for latency-sensitive services; memory limits they always set.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 12" aria-labelledby="requests-from-measurements">
+<h2 id="requests-from-measurements">Requests from measurements <a class="anchor" href="#requests-from-measurements" aria-label="Link to this section">#</a></h2>
+<p><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a> explains requests and limits. The request is what the scheduler reserves. You pay for reservations, not for use.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Setting</th>
+<th>Starting point from measurements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU request</td>
+<td>what one pod uses at its planned load (not at peak of the test)</td>
+</tr>
+<tr>
+<td>Memory request</td>
+<td>the steady memory in use, plus a margin</td>
+</tr>
+<tr>
+<td>Memory limit</td>
+<td>above the highest value seen in a soak test; equal to the request for critical services</td>
+</tr>
+<tr>
+<td>CPU limit</td>
+<td>none, or generous; if you set one, watch throttling</td>
+</tr>
+</tbody>
+</table></div>
+<p>On a real cluster the measurements come from Prometheus or <code>kubectl top pod</code>. The <strong>Vertical Pod Autoscaler</strong> in recommendation-only mode will also propose values without changing anything.</p>
+</section>
+<section class="band" data-tone="b" data-n="6 / 12" aria-labelledby="predict-then-do-what-requests-do-to-packing">
+<h2 id="predict-then-do-what-requests-do-to-packing">Predict, then do: what requests do to packing <a class="anchor" href="#predict-then-do-what-requests-do-to-packing" aria-label="Link to this section">#</a></h2>
+<p>The browser cluster does not run real load or show CPU use, but the scheduler behaves like the real one, and it only looks at requests.</p>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>See what one node offers:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get node tab-1 <span class="f">-o</span> jsonpath='cpu={.status.allocatable.cpu} memory={.status.allocatable.memory} pods={.status.allocatable.pods}'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>cpu=10 memory=16Gi pods=8</code></pre></figure>
+<p><strong>Allocatable</strong> is what is left for pods. Now deploy six copies that each reserve 4 CPUs:</p>
+<figure class="code file" data-file="api.yaml"><figcaption><span class="where"><span class="fname">api.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 6
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: api
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        <span class="k">app</span>: api
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: api
+          <span class="k">image</span>: bootcamp/app:v1
+          <span class="k">resources</span>:
+            <span class="k">requests</span>:
+              <span class="k">cpu</span>: &quot;4&quot;
+              <span class="k">memory</span>: 48Mi
+            <span class="k">limits</span>:
+              <span class="k">memory</span>: 64Mi</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> There are two nodes with 10 CPUs each, 20 in total. Six pods ask for 24. The app is idle and uses almost no CPU. How many pods run?</summary><p>Four. Each node holds two pods (8 CPUs). The 2 CPUs left on each node are too few for another pod, so 4 CPUs stay empty and two pods are <code>Pending</code>. Real use does not matter to the scheduler.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pods <span class="f">-o</span> wide
+<span class="k">kubectl</span> get events <span class="f">--field-selector</span> reason=FailedScheduling</code></pre></figure>
+<p>The event says why: <code>Insufficient cpu</code>. In the <strong>Visualize</strong> tab you can see two pods per node and the pods that have no node. Now suppose you measured the app and found that half a CPU is enough:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> set resources deploy/api <span class="f">--requests</span>=cpu=500m,memory=48Mi <span class="f">--limits</span>=memory=64Mi
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide</code></pre></figure>
+<p>All six run on the same two nodes. Nothing was bought; only the reservation changed. This is <strong>bin packing</strong>: fitting pods onto nodes with as little empty space as possible.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 12" aria-labelledby="capacity-planning-arithmetic">
+<h2 id="capacity-planning-arithmetic">Capacity planning arithmetic <a class="anchor" href="#capacity-planning-arithmetic" aria-label="Link to this section">#</a></h2>
+<p>Do it on paper, with numbers from your load test. Here is a worked example for the <code>shop</code> API.</p>
+<p><strong>Inputs</strong></p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Quantity</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expected peak</td>
+<td>900 rps</td>
+</tr>
+<tr>
+<td>One pod at the knee (load test)</td>
+<td>100 rps</td>
+</tr>
+<tr>
+<td>Planned utilisation</td>
+<td>60%</td>
+</tr>
+<tr>
+<td>Zones</td>
+<td>3, and the loss of one must be survived</td>
+</tr>
+<tr>
+<td>CPU request per pod</td>
+<td>500m</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>4 vCPU, about 3.6 CPU left after system pods and DaemonSets</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Step 1: pods for the load.</strong> 900 / (100 x 0.6) = <strong>15 pods</strong>.</p>
+<p><strong>Step 2: survive one zone.</strong> The 15 pods must still exist when one of three zones is gone, so two zones carry them: 15 / 2 = 7.5, round up to 8 per zone, <strong>24 pods</strong>.</p>
+<p><strong>Step 3: nodes.</strong> One node holds 3.6 / 0.5 = 7 pods (round down). Eight pods per zone need 2 nodes per zone, <strong>6 nodes</strong>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  peak[&quot;900 rps at peak&quot;] --&gt; pods[&quot;15 pods&lt;br/&gt;at 60 rps each&quot;]
+  pods --&gt; zones[&quot;24 pods&lt;br/&gt;8 per zone&quot;]
+  zones --&gt; nodes[&quot;6 nodes&lt;br/&gt;2 per zone&quot;]</pre></figure>
+<p><strong>Step 4: check the shared parts.</strong> Can the database take what 24 pods send? That is the next section.</p>
+<p><strong>Step 5: how fast can you grow?</strong> A new pod takes seconds if a node has room and several minutes if a node must be added first. Headroom has to cover the growth in traffic during that time. The <a href="/kubernetes-bootcamp/autoscaling/">autoscaler</a> helps with the daily curve, not with a jump that lasts 30 seconds. Some teams run low-priority placeholder pods that real pods can push out, so that spare room is always ready.</p>
+<aside class="callout note" data-label="Note">
+<p>Spread the replicas on purpose with topology spread constraints (see <a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a>). Without them, &quot;8 per zone&quot; is a hope.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="8 / 12" aria-labelledby="connection-pool-maths">
+<h2 id="connection-pool-maths">Connection pool maths <a class="anchor" href="#connection-pool-maths" aria-label="Link to this section">#</a></h2>
+<p>A database connection is expensive. PostgreSQL starts one operating system process per connection, and <code>max_connections</code> is often 100 to 500. Applications keep a <strong>pool</strong> of open connections and reuse them. The limit that matters is the total:</p>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>connections = pods x pool size per pod  (+ jobs, migrations, admin tools)
+
+24 pods x 20 = 480        but max_connections = 200</code></pre></figure>
+<p>The failure appears exactly when you scale up to handle load: new pods get <code>FATAL: sorry, too many clients already</code>. Choose one or more:</p>
+<ol>
+<li><strong>Smaller pools.</strong> By Little's law, a pod doing 60 rps with 20 ms database time per request needs 60 x 0.02 = 1.2 connections on average. A pool of 5 to 8 is plenty.</li>
+<li><strong>Cap the replicas</strong> so that pods x pool stays under the limit. Set the autoscaler's maximum from the database, not from the node capacity.</li>
+<li><strong>A pooler</strong> such as <strong>PgBouncer</strong> between the two: hundreds of client connections share a few dozen server connections.</li>
+</ol>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  p1[&quot;api pod&lt;br/&gt;pool 10&quot;] --&gt; pgb[&quot;PgBouncer&lt;br/&gt;30 server connections&quot;]
+  p2[&quot;api pod&lt;br/&gt;pool 10&quot;] --&gt; pgb
+  p3[&quot;api pods ...&lt;br/&gt;pool 10&quot;] --&gt; pgb
+  pgb --&gt; pg[(&quot;PostgreSQL&lt;br/&gt;max 100&quot;)]</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">pgbouncer.ini</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>[databases]
+shop = host=postgres-rw port=5432 dbname=shop
+
+[pgbouncer]
+listen_addr = 0.0.0.0
+listen_port = 6432
+pool_mode = transaction
+max_client_conn = 1000
+default_pool_size = 30
+auth_type = scram-sha-256
+auth_file = /etc/pgbouncer/userlist.txt</code></pre></figure>
+<p>In <strong>transaction</strong> mode a server connection is yours only for one transaction. Anything that lives in a session breaks or behaves oddly: <code>SET</code> commands, advisory locks, <code>LISTEN</code>, and in older versions prepared statements. Test your application against the pooler.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 12" aria-labelledby="cost">
+<h2 id="cost">Cost <a class="anchor" href="#cost" aria-label="Link to this section">#</a></h2>
+<p>Cloud bills have four parts: compute that is <strong>reserved</strong>, storage that is <strong>kept</strong>, traffic that <strong>crosses a boundary</strong> (between zones, out to the internet), and things that nobody remembers.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Lever</th>
+<th>Why it works</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Right-size requests</td>
+<td>most clusters reserve two to three times what they use</td>
+<td>do it from measurements, keep a margin</td>
+</tr>
+<tr>
+<td>Better bin packing</td>
+<td>fewer, fuller nodes</td>
+<td>very full nodes leave no room for failover</td>
+</tr>
+<tr>
+<td>Autoscale down at night</td>
+<td>stop paying for idle capacity</td>
+<td>minimum replicas still cover failures</td>
+</tr>
+<tr>
+<td><strong>Spot</strong> (preemptible) nodes</td>
+<td>large discount for spare capacity</td>
+<td>the node can be taken back at short notice: only for work that tolerates it, with several instance types</td>
+</tr>
+<tr>
+<td>Commitments (reserved plans)</td>
+<td>discount for promising steady use</td>
+<td>only after right-sizing</td>
+</tr>
+<tr>
+<td>Delete leftovers</td>
+<td>unattached disks, old snapshots, idle load balancers</td>
+<td>check the owner first</td>
+</tr>
+<tr>
+<td>Retention</td>
+<td>logs and metrics are priced per gigabyte</td>
+<td>keep what someone reads</td>
+</tr>
+</tbody>
+</table></div>
+<p>A small-looking node also loses a fixed part to the kubelet, the operating system and DaemonSets, so many tiny nodes waste more. A few very large nodes pack well but one failure removes much more.</p>
+<p><strong>Cost per request</strong> turns the bill into something a product owner understands. With made-up prices: 6 nodes at $0.20 per hour for 730 hours is $876 a month. At an average of 300 rps that month is about 788 million requests, so <strong>$1.11 per million requests</strong>. Track this over time. If it rises while traffic is flat, something became wasteful.</p>
+</section>
+<section class="band" data-tone="g" data-n="10 / 12" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<p>The <code>api</code> Deployment is still running. You have measured it with a load test:</p>
+<ul>
+<li>one pod reaches its knee at <strong>40 rps</strong>, and you plan to use <strong>60%</strong> of that;</li>
+<li>the peak is <strong>96 rps</strong>;</li>
+<li>you want <strong>one spare pod</strong> so that losing one does not hurt;</li>
+<li>at planned load a pod uses <strong>150m CPU</strong> and about <strong>40Mi</strong> of memory.</li>
+</ul>
+<section class="task" data-task="cap-size-api" data-kind="normal" data-test="[ &quot;$(kubectl get deploy api -o jsonpath='{.spec.replicas} {.status.readyReplicas} {.spec.template.spec.containers[0].resources.requests.cpu} {.spec.template.spec.containers[0].resources.requests.memory}')&quot; = &quot;5 5 150m 48Mi&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-cap-size-api">Size the <code>api</code> Deployment</h3>
+<p>Compute the number of replicas from the numbers above. Set the <code>api</code> Deployment to that number, with a CPU request of <code>150m</code>, a memory request of <code>48Mi</code> and a memory limit of <code>64Mi</code>. All pods must be ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Pods for the load = peak / (knee x 0.6), rounded up, plus the spare.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy api <span class="f">--replicas</span>=5
+<span class="k">kubectl</span> set resources deploy/api <span class="f">--requests</span>=cpu=150m,memory=48Mi <span class="f">--limits</span>=memory=64Mi
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="cap-connections" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-cap-connections">Do the connection arithmetic</h3>
+<p>The autoscaler may run up to 30 <code>api</code> pods, each with a pool of 15. PostgreSQL allows 200 connections, and you keep 20 for jobs and administration. Is it safe? What is the largest pool that is? (Answer: 450 is far over; 180 / 30 = 6.)</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="cap-plan-load-test" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-cap-plan-load-test">Write a load-test plan</h3>
+<p>For a service you know, write down: the target (rps, p95, error rate), the mix of requests, the data size, which test types you would run in which order, what you will watch during the run, and who may stop it. If you cannot fill in the target, that is the first thing to find out.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="11 / 12" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Use percentiles; the average hides the slow requests that users notice.</li>
+<li>Latency rises sharply near full use, so plan for about 60 to 70% of the knee.</li>
+<li>Test with an arrival-rate model, with thresholds, and change one thing between runs.</li>
+<li>Rising latency with low CPU means waiting. Adding pods does not help.</li>
+<li>Set requests from measurements. The scheduler counts requests, not use.</li>
+<li>Pods needed = peak / (per-pod capacity x utilisation), then add room for a lost zone.</li>
+<li>Pods x pool size must stay below the database's connection limit.</li>
+<li>Cost follows reservations: right-size first, discounts last.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="12 / 12" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://www.brendangregg.com/usemethod.html" rel="noopener">The USE method</a>: Brendan Gregg's own description of checking utilisation, saturation and errors for every resource, with a <a href="https://www.brendangregg.com/USEmethod/use-linux.html" rel="noopener">Linux checklist</a> to run on a node.</li>
+<li><a href="https://sre.google/sre-book/addressing-cascading-failures/" rel="noopener">Addressing cascading failures</a>: from Google's free SRE book. What happens past the knee, and how retries, timeouts and load shedding change it.</li>
+<li><a href="https://grafana.com/docs/k6/latest/testing-guides/test-types/" rel="noopener">k6: load test types</a>: the k6 project on smoke, load, stress, spike and soak tests, with a script shape for each.</li>
+<li><a href="https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/" rel="noopener">k6: open and closed models</a>: why a test that waits for answers hides a slow system.</li>
+<li><a href="https://learnkube.com/setting-cpu-memory-limits-requests" rel="noopener">Setting the right requests and limits</a>: a guide by LearnKube that follows a request down to Linux cgroups, throttling and OOM kills.</li>
+<li><a href="https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler" rel="noopener">Vertical Pod Autoscaler</a>: the Kubernetes project's component that proposes requests from real use.</li>
+<li><a href="https://opencost.io/docs/" rel="noopener">OpenCost</a>: the documentation of an open-source tool that splits a cluster's bill by namespace and workload.</li>
+<li><a href="https://www.finops.org/framework/" rel="noopener">FinOps framework</a>: the FinOps Foundation's model of who does what to keep cloud spending under control.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/observability/"><span>Previous</span>Observability</a><a rel="next" href="/kubernetes-bootcamp/data-services/"><span>Next</span>Databases and caches</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

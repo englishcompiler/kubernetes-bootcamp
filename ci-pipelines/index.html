@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI pipelines · Kubernetes Bootcamp</title>
+<meta name="description" content="Design a pipeline that tests, builds, scans, ships and checks every change, and can undo it.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines" aria-current="page"><span class="n">29</span><span class="t">CI pipelines</span></a><ol class="sub"><li><a href="#the-model">The model</a></li><li><a href="#secrets-in-ci-and-oidc">Secrets in CI, and OIDC</a></li><li><a href="#the-service-and-its-repository">The service and its repository</a></li><li><a href="#the-makefile-one-definition-of-every-step">The Makefile: one definition of every step</a></li><li><a href="#pipeline-one-github-actions">Pipeline one: GitHub Actions</a></li><li><a href="#pipeline-two-jenkins">Pipeline two: Jenkins</a></li><li><a href="#caching">Caching</a></li><li><a href="#rolling-back">Rolling back</a></li><li><a href="#when-the-pipeline-fails">When the pipeline fails</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="ci-pipelines" data-lab="no">
+<header class="title"><p class="crumb">Delivery and automation</p><h1>CI pipelines</h1><p class="lede">Design a pipeline that tests, builds, scans, ships and checks every change, and can undo it.</p><ul class="facts"><li><b>about 70 min</b></li><li><b>3</b> tasks</li><li><b>4</b> diagrams</li><li><b>12</b> sections</li></ul></header>
+<div class="intro">
+<p>Building an image and applying it by hand works once. The tenth time, someone skips the tests, builds from a folder with uncommitted changes or deploys to the wrong cluster. A <strong>pipeline</strong> is the same steps written down as code and run by a machine on every change.</p>
+<p>After this chapter you can explain each stage and why it is where it is, read and write a GitHub Actions workflow and a Jenkinsfile, and recover when a release goes wrong.</p>
+<p>The browser cluster cannot build images or run a CI server, so everything here is for your own machine or repository. Tool versions in the files are examples: check the current ones.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model" data-tone="b">The model</a></li><li><a href="#secrets-in-ci-and-oidc" data-tone="b">Secrets in CI, and OIDC</a></li><li><a href="#the-service-and-its-repository" data-tone="b">The service and its repository</a></li><li><a href="#the-makefile-one-definition-of-every-step" data-tone="b">The Makefile: one definition of every step</a></li><li><a href="#pipeline-one-github-actions" data-tone="b">Pipeline one: GitHub Actions</a></li><li><a href="#pipeline-two-jenkins" data-tone="b">Pipeline two: Jenkins</a></li><li><a href="#caching" data-tone="b">Caching</a></li><li><a href="#rolling-back" data-tone="b">Rolling back</a></li><li><a href="#when-the-pipeline-fails" data-tone="r">When the pipeline fails</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 12" aria-labelledby="the-model">
+<h2 id="the-model">The model <a class="anchor" href="#the-model" aria-label="Link to this section">#</a></h2>
+<p><strong>Continuous integration</strong> (CI) checks every change soon after it is pushed. <strong>Continuous delivery</strong> (CD) takes a checked change to an environment. One pipeline usually does both.</p>
+<p>Read the stages from top to bottom. Each one protects the next, and the cheap, fast checks come first so that you hear about mistakes early.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;1 checkout&quot;] --&gt; b[&quot;2 lint and unit tests&quot;]
+  b --&gt; c[&quot;3 build image&quot;]
+  c --&gt; d[&quot;4 scan&quot;]
+  d --&gt; e[&quot;5 push, tagged with the commit id&quot;]
+  e --&gt; f[&quot;6 deploy&quot;]
+  f --&gt; g[&quot;7 smoke test&quot;]
+  g --&gt;|pass| h[&quot;8 notify&quot;]
+  g --&gt;|fail| r[&quot;roll back&quot;]
+  r --&gt; h</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Stage</th>
+<th>What it does</th>
+<th>Why it exists</th>
+<th>If it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Checkout</td>
+<td>gets exactly one commit</td>
+<td>the result must be traceable to source, never to someone's laptop</td>
+<td>wrong branch or missing access</td>
+</tr>
+<tr>
+<td>Lint and unit tests</td>
+<td>static checks and tests without a cluster</td>
+<td>finds most mistakes in seconds, before any image exists</td>
+<td>fix the code. Nothing was built</td>
+</tr>
+<tr>
+<td>Build</td>
+<td>makes the image</td>
+<td>the thing you test must be the thing you run</td>
+<td>broken Dockerfile or dependency</td>
+</tr>
+<tr>
+<td>Scan</td>
+<td>looks for known vulnerabilities and leaked secrets</td>
+<td>stop before the image is published</td>
+<td>update the base or dependency</td>
+</tr>
+<tr>
+<td>Push</td>
+<td>uploads to the registry under the commit id</td>
+<td>a permanent name for this exact build</td>
+<td>missing registry permission</td>
+</tr>
+<tr>
+<td>Deploy</td>
+<td>changes what an environment runs</td>
+<td>the only step that touches users</td>
+<td>the old version keeps serving, if rollouts are set up well</td>
+</tr>
+<tr>
+<td>Smoke test</td>
+<td>a few real requests to the new version</td>
+<td>&quot;rolled out&quot; does not mean &quot;works&quot;</td>
+<td>roll back</td>
+</tr>
+<tr>
+<td>Notify</td>
+<td>tells people the result</td>
+<td>a silent failure is found by customers</td>
+<td>check the webhook</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="tags-why-the-commit-id">Tags: why the commit id</h3>
+<p>A tag like <code>latest</code> or <code>staging</code> moves. You cannot tell which code is running, two pipelines overwrite each other, and &quot;roll back&quot; has no target. Tag each image with the <strong>git commit id</strong> (SHA), never reuse a tag, and turn on immutable tags in the registry. Deploy by <strong>digest</strong> (<a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a>).</p>
+<h3 id="build-once-promote">Build once, promote</h3>
+<p>Build one image per commit. Move <strong>that same image</strong> from staging to production. A rebuild for production may pick up a newer base image or library, and then production runs something nobody tested.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  c[&quot;commit 3f9c2ab&quot;] --&gt; i[&quot;image :3f9c2ab&lt;br/&gt;digest sha256:ab12&quot;]
+  i --&gt; s[&quot;staging&quot;]
+  s --&gt;|&quot;approve&quot;| p[&quot;production&lt;br/&gt;same digest&quot;]</pre></figure>
+<p>So everything that differs between environments (URLs, replica counts, passwords) is configuration outside the image, as in <a href="/kubernetes-bootcamp/kustomize/">Kustomize</a>. Build arguments are for facts about the build, such as a version number.</p>
+<h3 id="which-events-run-what">Which events run what</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Event</th>
+<th>Runs</th>
+<th>Never does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pull request</td>
+<td>lint, tests, build, scan</td>
+<td>push release images, use deploy rights, read production secrets</td>
+</tr>
+<tr>
+<td>Merge to <code>main</code></td>
+<td>all of the above, push, deploy to staging, smoke test</td>
+<td>deploy to production without a decision</td>
+</tr>
+<tr>
+<td>Tag <code>v1.4.2</code></td>
+<td>no rebuild: give the existing image the version tag, deploy to production after approval</td>
+<td>build a new image</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout warning" data-label="Warning">
+<p>A pull request can change the pipeline file and the tests, and both run code. Do not give pull request builds any secret, above all for pull requests from forks. In GitHub Actions, the trigger <code>pull_request_target</code> runs with secrets and must not build the contributor's code.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="2 / 12" aria-labelledby="secrets-in-ci-and-oidc">
+<h2 id="secrets-in-ci-and-oidc">Secrets in CI, and OIDC <a class="anchor" href="#secrets-in-ci-and-oidc" aria-label="Link to this section">#</a></h2>
+<p>A pipeline needs rights: push to a registry, change a cluster. The old way is to store a long-lived access key in the CI system. It works for years, so a leak works for years.</p>
+<p>The better way is <strong>OIDC</strong> (OpenID Connect). The CI system signs a short-lived token that says &quot;I am the workflow of repository X for environment Y&quot;. The cloud checks the signature and hands back credentials that expire within an hour. Nothing long-lived is stored.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant J as CI job
+  participant G as CI token issuer
+  participant C as Cloud identity service
+  participant R as Registry and cluster
+  J-&gt;&gt;G: give me a token for this job
+  G--&gt;&gt;J: signed token with repo and environment
+  J-&gt;&gt;C: swap it for a role
+  C-&gt;&gt;C: does the trust rule allow this repo?
+  C--&gt;&gt;J: credentials for one hour
+  J-&gt;&gt;R: push and deploy</pre></figure>
+<p>The <strong>trust rule</strong> is the important part. On AWS it is the role's trust policy. This one accepts only the <code>staging</code> environment of one repository:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">trust-staging.json</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [{
+    &quot;Effect&quot;: &quot;Allow&quot;,
+    &quot;Principal&quot;: {&quot;Federated&quot;: &quot;arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com&quot;},
+    &quot;Action&quot;: &quot;sts:AssumeRoleWithWebIdentity&quot;,
+    &quot;Condition&quot;: {
+      &quot;StringEquals&quot;: {
+        &quot;token.actions.githubusercontent.com:aud&quot;: &quot;sts.amazonaws.com&quot;,
+        &quot;token.actions.githubusercontent.com:sub&quot;: &quot;repo:example-org/shop-api:environment:staging&quot;
+      }
+    }
+  }]
+}</code></pre></figure>
+<p>A rule that accepts <code>repo:example-org/*</code> lets any repository in the organisation deploy. Give each environment its own role.</p>
+<p>Where a tool cannot use OIDC, keep the secret in the CI system's secret store, pass it through environment variables, and never print it. Masking in logs is a safety net, not a guarantee.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 12" aria-labelledby="the-service-and-its-repository">
+<h2 id="the-service-and-its-repository">The service and its repository <a class="anchor" href="#the-service-and-its-repository" aria-label="Link to this section">#</a></h2>
+<p>The examples ship the <code>shop</code> sample service <code>api</code>, written in Go.</p>
+<figure class="code plain"><figcaption><span class="where">Text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>shop-api/
+  cmd/api/main.go           the program, with tests beside it
+  go.mod  go.sum
+  Dockerfile
+  Makefile                  every pipeline step, runnable by hand
+  scripts/smoke.sh
+  deploy/base/              Deployment and Service named api
+  deploy/overlays/staging/  kustomization.yaml
+  deploy/overlays/prod/     kustomization.yaml
+  .github/workflows/release.yml
+  Jenkinsfile</code></pre></figure>
+<p>The image build uses two stages and orders the steps so the cache works: dependency files change rarely, so they are copied and downloaded <strong>before</strong> the source code.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">Dockerfile</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">FROM</span> golang:1.24 AS build
+<span class="k">WORKDIR</span> /src
+<span class="k">COPY</span> go.mod go.sum ./
+<span class="k">RUN</span> go mod download
+<span class="k">COPY</span> . .
+<span class="k">ARG</span> VERSION=dev
+<span class="k">RUN</span> CGO_ENABLED=0 go build -ldflags &quot;-X main.version=${VERSION}&quot; -o /out/api ./cmd/api
+
+<span class="k">FROM</span> gcr.io/distroless/static-debian12:nonroot
+<span class="k">COPY</span> --from=build /out/api /api
+<span class="k">USER</span> 65532
+<span class="k">ENTRYPOINT</span> [&quot;/api&quot;]</code></pre></figure>
+<p>The overlay refers to the image by a placeholder name that the pipeline replaces:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">deploy/overlays/staging/kustomization.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kustomize.config.k8s.io/v1beta1
+<span class="k">kind</span>: Kustomization
+<span class="k">namespace</span>: shop-staging
+<span class="k">resources</span>:
+  - ../../base         <span class="c"> # the Deployment there says: image: shop-api</span>
+<span class="k">images</span>:
+  - <span class="k">name</span>: shop-api
+    <span class="k">newName</span>: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/shop/api
+    <span class="k">newTag</span>: initial</code></pre></figure>
+<p>The base it builds on, and the production overlay:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">deploy/base/deployment.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">strategy</span>:
+    <span class="k">rollingUpdate</span>: {maxSurge: 1, maxUnavailable: 0}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api}
+    <span class="k">spec</span>:
+      <span class="k">securityContext</span>:
+        <span class="k">runAsNonRoot</span>: true
+        <span class="k">seccompProfile</span>: {type: RuntimeDefault}
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: api
+          <span class="k">image</span>: shop-api
+          <span class="k">ports</span>:
+            - {name: http, containerPort: 8080}
+          <span class="k">readinessProbe</span>:
+            <span class="k">httpGet</span>: {path: /readyz, port: http}
+          <span class="k">livenessProbe</span>:
+            <span class="k">httpGet</span>: {path: /healthz, port: http}
+          <span class="k">resources</span>:
+            <span class="k">requests</span>: {cpu: 50m, memory: 64Mi}
+            <span class="k">limits</span>: {memory: 128Mi}
+          <span class="k">securityContext</span>:
+            <span class="k">allowPrivilegeEscalation</span>: false
+            <span class="k">readOnlyRootFilesystem</span>: true
+            <span class="k">capabilities</span>: {drop: [&quot;ALL&quot;]}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: api}
+  <span class="k">ports</span>:
+    - {port: 80, targetPort: http}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">deploy/base/kustomization.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kustomize.config.k8s.io/v1beta1
+<span class="k">kind</span>: Kustomization
+<span class="k">resources</span>:
+  - deployment.yaml</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">deploy/overlays/prod/kustomization.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kustomize.config.k8s.io/v1beta1
+<span class="k">kind</span>: Kustomization
+<span class="k">namespace</span>: shop-prod
+<span class="k">resources</span>:
+  - ../../base
+<span class="k">replicas</span>:
+  - <span class="k">name</span>: api
+    <span class="k">count</span>: 3
+<span class="k">images</span>:
+  - <span class="k">name</span>: shop-api
+    <span class="k">newName</span>: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/shop/api
+    <span class="k">newTag</span>: initial</code></pre></figure>
+<p>The namespaces <code>shop-staging</code> and <code>shop-prod</code> are created once, with the cluster, not by the pipeline.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 12" aria-labelledby="the-makefile-one-definition-of-every-step">
+<h2 id="the-makefile-one-definition-of-every-step">The Makefile: one definition of every step <a class="anchor" href="#the-makefile-one-definition-of-every-step" aria-label="Link to this section">#</a></h2>
+<p>If the pipeline logic lives in the CI system's own language, you can only test it by pushing. Put the logic in a Makefile and let the CI file only say <strong>when</strong> to run <strong>which</strong> target. Then you can run the same steps on your machine, and moving to another CI system is easy.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">Makefile</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>SHELL := /bin/bash
+.SHELLFLAGS := -euo pipefail -c
+
+REGISTRY ?= 123456789012.dkr.ecr.eu-west-1.amazonaws.com
+IMAGE    ?= $(REGISTRY)/shop/api
+TAG      ?= $(shell git rev-parse --short=12 HEAD)
+ENV      ?= staging
+NS       := shop-$(ENV)
+CACHE    ?=
+TRIVY    ?= aquasec/trivy:0.70.0
+
+.PHONY: lint test build scan push promote deploy smoke rollback ci
+
+lint:
+	test -z &quot;$$(gofmt -l .)&quot;
+	go vet ./...
+	kubectl kustomize deploy/overlays/staging &gt;/dev/null
+	kubectl kustomize deploy/overlays/prod &gt;/dev/null
+
+test:
+	go test ./...
+
+build:
+	docker buildx build --load $(CACHE) \
+	  --build-arg VERSION=$(TAG) \
+	  --label org.opencontainers.image.revision=$(TAG) \
+	  -t $(IMAGE):$(TAG) .
+
+scan:
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock $(TRIVY) \
+	  image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed $(IMAGE):$(TAG)
+
+push:
+	docker push $(IMAGE):$(TAG)
+
+# give an image that already exists a release name, without rebuilding it
+promote:
+	test -n &quot;$(VERSION)&quot;
+	docker buildx imagetools create -t $(IMAGE):$(VERSION) $(IMAGE):$(TAG)
+
+deploy:
+	digest=$$(docker buildx imagetools inspect $(IMAGE):$(TAG) --format '{{.Manifest.Digest}}'); \
+	cd deploy/overlays/$(ENV); \
+	kustomize edit set image shop-api=$(IMAGE)@$$digest
+	kubectl apply -k deploy/overlays/$(ENV)
+	kubectl -n $(NS) rollout status deploy/api --timeout=180s
+
+smoke:
+	./scripts/smoke.sh $(NS)
+
+rollback:
+	kubectl -n $(NS) rollout undo deploy/api
+	kubectl -n $(NS) rollout status deploy/api --timeout=180s
+
+ci: lint test build scan</code></pre></figure>
+<p>Recipe lines in a Makefile must start with a <strong>tab</strong>, not spaces.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Target</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lint</code></td>
+<td>renders both overlays, so a broken patch fails in the pull request</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td><code>--load</code> keeps the image locally so <code>scan</code> can look before anything is published. <code>CACHE</code> lets the pipeline add cache flags</td>
+</tr>
+<tr>
+<td><code>scan</code></td>
+<td><code>--exit-code 1</code> turns a finding into a failed step</td>
+</tr>
+<tr>
+<td><code>deploy</code></td>
+<td>looks up the digest of the tag, so the cluster runs exactly those bytes. <code>rollout status</code> makes the step fail when the pods do not become ready</td>
+</tr>
+<tr>
+<td><code>rollback</code></td>
+<td>returns to the previous ReplicaSet</td>
+</tr>
+</tbody>
+</table></div>
+<p>Try it before any CI system is involved:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">make</span> ci                        # lint, test, build, scan
+<span class="k">make</span> push ENV=staging
+<span class="k">make</span> deploy ENV=staging &amp;&amp; <span class="k">make</span> smoke ENV=staging</code></pre></figure>
+<p>The smoke test is short. It proves the new pods answer real requests through the Service.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">scripts/smoke.sh</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="c"># usage: smoke.sh &lt;namespace&gt;. Exit 0 means the new version answers.</span>
+set <span class="f">-euo</span> pipefail
+ns=$1
+
+<span class="k">kubectl</span> <span class="f">-n</span> &quot;$ns&quot; port-forward svc/api 18080:80 &gt;/dev/null &amp;
+pf=$!
+trap 'kill &quot;$pf&quot; 2&gt;/dev/null || true' EXIT
+
+for path in /healthz /readyz /api/orders; do
+  curl <span class="f">--fail</span> <span class="f">--silent</span> <span class="f">--show-error</span> <span class="f">--max-time</span> 5 \
+    <span class="f">--retry</span> 10 <span class="f">--retry-delay</span> 1 <span class="f">--retry-connrefused</span> \
+    &quot;http://127.0.0.1:18080$path&quot; &gt;/dev/null
+  echo &quot;ok $path&quot;
+done</code></pre></figure>
+<p>Test what matters to users: one read that reaches the database says far more than <code>/healthz</code>. Do not create data in production unless you can mark and remove it.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 12" aria-labelledby="pipeline-one-github-actions">
+<h2 id="pipeline-one-github-actions">Pipeline one: GitHub Actions <a class="anchor" href="#pipeline-one-github-actions" aria-label="Link to this section">#</a></h2>
+<p>A <strong>workflow</strong> has <strong>jobs</strong>, each on a fresh machine, made of <strong>steps</strong>. Save this as <code>.github/workflows/release.yml</code>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">.github/workflows/release.yml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">name</span>: release
+
+<span class="k">on</span>:
+  <span class="k">pull_request</span>:
+  <span class="k">push</span>:
+    <span class="k">branches</span>: [main]
+    <span class="k">tags</span>: [&quot;v*&quot;]
+
+<span class="k">permissions</span>:
+  <span class="k">contents</span>: read
+
+<span class="k">env</span>:
+  <span class="k">AWS_REGION</span>: eu-west-1
+  <span class="k">CLUSTER</span>: shop
+
+<span class="k">jobs</span>:
+  <span class="k">check</span>:                                  <span class="c"> # pull requests: no cloud rights at all</span>
+    <span class="k">if</span>: github.event_name == 'pull_request'
+    <span class="k">runs-on</span>: ubuntu-latest
+    <span class="k">steps</span>:
+      - <span class="k">uses</span>: actions/checkout@v4
+      - <span class="k">uses</span>: actions/setup-go@v5
+        <span class="k">with</span>: {go-version-file: go.mod}
+      - <span class="k">uses</span>: docker/setup-buildx-action@v3
+      - <span class="k">run</span>: make ci TAG=${{ github.sha }}
+
+  <span class="k">build</span>:                                  <span class="c"> # main only</span>
+    <span class="k">if</span>: github.ref == 'refs/heads/main'
+    <span class="k">runs-on</span>: ubuntu-latest
+    <span class="k">environment</span>: staging
+    <span class="k">permissions</span>:
+      <span class="k">contents</span>: read
+      <span class="k">id-token</span>: write                     <span class="c"> # allows asking for an OIDC token</span>
+    <span class="k">steps</span>:
+      - <span class="k">uses</span>: actions/checkout@v4
+      - <span class="k">uses</span>: actions/setup-go@v5
+        <span class="k">with</span>: {go-version-file: go.mod}
+      - <span class="k">uses</span>: docker/setup-buildx-action@v3
+      - <span class="k">uses</span>: aws-actions/configure-aws-credentials@v4
+        <span class="k">with</span>:
+          <span class="k">role-to-assume</span>: arn:aws:iam::123456789012:role/shop-ci-staging
+          <span class="k">aws-region</span>: ${{ env.AWS_REGION }}
+      - <span class="k">uses</span>: aws-actions/amazon-ecr-login@v2
+      - <span class="k">name</span>: Lint, test, build, scan
+        <span class="k">run</span>: |
+          cache=123456789012.dkr.ecr.${AWS_REGION}.amazonaws.com/shop/api-cache:buildcache
+          make ci TAG=${GITHUB_SHA} \
+            CACHE=&quot;--cache-from type=registry,ref=$cache --cache-to type=registry,ref=$cache,mode=max,image-manifest=true,oci-mediatypes=true&quot;
+      - <span class="k">run</span>: make push TAG=${GITHUB_SHA}
+
+  <span class="k">staging</span>:
+    <span class="k">needs</span>: build
+    <span class="k">runs-on</span>: ubuntu-latest
+    <span class="k">environment</span>: staging
+    <span class="k">concurrency</span>: deploy-staging           <span class="c"> # one deploy at a time</span>
+    <span class="k">permissions</span>:
+      <span class="k">contents</span>: read
+      <span class="k">id-token</span>: write
+    <span class="k">steps</span>:
+      - <span class="k">uses</span>: actions/checkout@v4
+      - <span class="k">uses</span>: aws-actions/configure-aws-credentials@v4
+        <span class="k">with</span>:
+          <span class="k">role-to-assume</span>: arn:aws:iam::123456789012:role/shop-ci-staging
+          <span class="k">aws-region</span>: ${{ env.AWS_REGION }}
+      - <span class="k">uses</span>: aws-actions/amazon-ecr-login@v2
+      - <span class="k">run</span>: aws eks update-kubeconfig --name &quot;$CLUSTER&quot;
+      - <span class="k">run</span>: make deploy ENV=staging TAG=${GITHUB_SHA}
+      - <span class="k">run</span>: make smoke ENV=staging
+      - <span class="k">name</span>: Roll back
+        <span class="k">if</span>: failure()
+        <span class="k">run</span>: make rollback ENV=staging
+
+  <span class="k">production</span>:                             <span class="c"> # tags only, and a person approves</span>
+    <span class="k">if</span>: startsWith(github.ref, 'refs/tags/v')
+    <span class="k">runs-on</span>: ubuntu-latest
+    <span class="k">environment</span>: production
+    <span class="k">concurrency</span>: deploy-prod
+    <span class="k">permissions</span>:
+      <span class="k">contents</span>: read
+      <span class="k">id-token</span>: write
+    <span class="k">steps</span>:
+      - <span class="k">uses</span>: actions/checkout@v4
+      - <span class="k">uses</span>: docker/setup-buildx-action@v3
+      - <span class="k">uses</span>: aws-actions/configure-aws-credentials@v4
+        <span class="k">with</span>:
+          <span class="k">role-to-assume</span>: arn:aws:iam::123456789012:role/shop-ci-prod
+          <span class="k">aws-region</span>: ${{ env.AWS_REGION }}
+      - <span class="k">uses</span>: aws-actions/amazon-ecr-login@v2
+      - <span class="k">run</span>: make promote TAG=${GITHUB_SHA} VERSION=${GITHUB_REF_NAME}
+      - <span class="k">run</span>: aws eks update-kubeconfig --name &quot;$CLUSTER&quot;
+      - <span class="k">run</span>: make deploy ENV=prod TAG=${GITHUB_SHA}
+      - <span class="k">run</span>: make smoke ENV=prod
+      - <span class="k">name</span>: Roll back
+        <span class="k">if</span>: failure()
+        <span class="k">run</span>: make rollback ENV=prod
+      - <span class="k">name</span>: Notify
+        <span class="k">if</span>: always()
+        <span class="k">env</span>:
+          <span class="k">WEBHOOK</span>: ${{ secrets.CHAT_WEBHOOK }}
+        <span class="k">run</span>: |
+          curl -fsS -X POST -H 'Content-Type: application/json' \
+            -d &quot;{\&quot;text\&quot;:\&quot;shop-api ${GITHUB_REF_NAME} to prod: ${{ job.status }}\&quot;}&quot; &quot;$WEBHOOK&quot;</code></pre></figure>
+<p>Step by step:</p>
+<ol>
+<li><strong><code>on</code></strong> picks the three events. Each job's <code>if</code> decides which of them it serves.</li>
+<li><strong><code>permissions</code></strong> starts with read-only. Only jobs that need the cloud get <code>id-token: write</code>.</li>
+<li><strong><code>check</code></strong> runs for pull requests and has no credentials, so a hostile change has nothing to steal.</li>
+<li><strong><code>build</code></strong> logs in with OIDC, runs the same <code>make ci</code> you run by hand, keeps the build cache in the registry (a fresh runner has no local cache), and pushes only after the scan passed. The cache lives in its own repository, because the image repository has immutable tags and the cache tag changes.</li>
+<li><strong><code>staging</code></strong> is a separate job so it can be run again without rebuilding. <code>concurrency</code> stops two deploys from overlapping.</li>
+<li><strong><code>production</code></strong> runs for a tag. In the repository settings, give the <code>production</code> environment <strong>required reviewers</strong>: the job then waits for a person. It builds nothing. <code>promote</code> and <code>deploy</code> use the image that commit already produced, so tag a commit that is already on <code>main</code>.</li>
+</ol>
+<aside class="callout tip" data-label="Tip">
+<p>Third-party actions are code that runs with your credentials. Pin each to a full commit id, with the version in a comment (<code>uses: owner/action@&lt;40-hex-id&gt;  # v4</code>), and let a bot update them.</p>
+</aside>
+<p><code>deploy</code> edits the overlay only inside the runner, so Git does not record what is running. <a href="/kubernetes-bootcamp/gitops/">GitOps</a> fixes that: the pipeline commits the new digest to a configuration repository and an agent in the cluster applies it.</p>
+</section>
+<section class="band" data-tone="b" data-n="6 / 12" aria-labelledby="pipeline-two-jenkins">
+<h2 id="pipeline-two-jenkins">Pipeline two: Jenkins <a class="anchor" href="#pipeline-two-jenkins" aria-label="Link to this section">#</a></h2>
+<p><strong>Jenkins</strong> is a CI server you run yourself. A <strong>Jenkinsfile</strong> in the repository describes the pipeline. The <strong>declarative</strong> form has <code>pipeline</code>, <code>agent</code>, <code>stages</code> and <code>post</code>. This one expects a multibranch job (so that <code>branch</code> and tag conditions work) and an agent with Docker, Go, kubectl, kustomize and the AWS command line. The agent gets its cloud rights from the machine's role, so no keys are stored in Jenkins.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">Jenkinsfile</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">pipeline</span> {
+  agent { label 'docker' }
+
+  options {
+    disableConcurrentBuilds()          // two runs must not deploy at once
+    timeout(time: 45, unit: 'MINUTES') // nothing waits forever
+    buildDiscarder(logRotator(numToKeepStr: '30'))
+  }
+
+  environment {
+    AWS_REGION = 'eu-west-1'
+    <span class="k">REGISTRY</span>   = '123456789012.dkr.ecr.eu-west-1.amazonaws.com'
+    <span class="k">CLUSTER</span>    = 'shop'
+    <span class="k">TAG</span>        = &quot;${env.GIT_COMMIT}&quot;
+  }
+
+  stages {
+    stage('Lint and test') {
+      <span class="k">steps</span> { sh 'make lint test' }
+    }
+
+    stage('Build and scan') {
+      <span class="k">steps</span> { sh 'make build scan' }
+    }
+
+    stage('Push') {
+      when { branch 'main' }
+      <span class="k">steps</span> {
+        sh '''
+          aws ecr get-login-password --region &quot;$AWS_REGION&quot; |
+            docker login --username AWS --password-stdin &quot;$REGISTRY&quot;
+          make push
+        '''
+      }
+    }
+
+    stage('Deploy to staging') {
+      when { branch 'main' }
+      <span class="k">steps</span> {
+        sh '''
+          aws eks update-kubeconfig --name &quot;$CLUSTER&quot; --region &quot;$AWS_REGION&quot;
+          make deploy ENV=staging
+          make smoke  ENV=staging
+        '''
+      }
+      post {
+        failure { sh 'make rollback ENV=staging' }
+      }
+    }
+
+    stage('Deploy to production') {
+      when {
+        beforeInput true
+        buildingTag()
+      }
+      input {
+        message 'Deploy this version to production?'
+        ok 'Deploy'
+      }
+      <span class="k">steps</span> {
+        sh '''
+          aws ecr get-login-password --region &quot;$AWS_REGION&quot; |
+            docker login --username AWS --password-stdin &quot;$REGISTRY&quot;
+          aws eks update-kubeconfig --name &quot;$CLUSTER&quot; --region &quot;$AWS_REGION&quot;
+          make promote VERSION=&quot;$TAG_NAME&quot;
+          make deploy ENV=prod
+          make smoke  ENV=prod
+        '''
+      }
+      post {
+        failure { sh 'make rollback ENV=prod' }
+      }
+    }
+  }
+
+  post {
+    always {
+      withCredentials([string(credentialsId: 'chat-webhook', variable: 'WEBHOOK')]) {
+        sh '''
+          curl -fsS -X POST -H 'Content-Type: application/json' \
+            -d &quot;{\\&quot;text\\&quot;:\\&quot;$JOB_NAME #$BUILD_NUMBER finished\\&quot;}&quot; &quot;$WEBHOOK&quot; || true
+        '''
+      }
+    }
+    cleanup { sh 'docker image prune -f --filter until=168h' }
+  }
+}</code></pre></figure>
+<p>Points that are special to Jenkins:</p>
+<ul>
+<li><strong>Single quotes around shell scripts.</strong> In <code>sh '...'</code> the shell reads <code>$WEBHOOK</code> from the environment. In <code>sh &quot;...&quot;</code> Groovy puts the secret into the command text first, where it can end up in logs.</li>
+<li><strong><code>when</code></strong> skips stages for pull requests. <strong><code>input</code></strong> pauses for approval. <code>beforeInput true</code> avoids asking when the stage would be skipped anyway.</li>
+<li><strong><code>post</code></strong> inside a stage reacts to that stage's failure. The outer <code>post</code> runs for the whole pipeline.</li>
+<li>The agent is not thrown away after a run, so it keeps the build cache, and also fills its disk. Prune old images.</li>
+<li>Waiting for <code>input</code> keeps the agent busy. On a busy server, move the approval into its own stage with <code>agent none</code>.</li>
+</ul>
+</section>
+<section class="band" data-tone="b" data-n="7 / 12" aria-labelledby="caching">
+<h2 id="caching">Caching <a class="anchor" href="#caching" aria-label="Link to this section">#</a></h2>
+<p>A cache reuses the result of work whose inputs did not change.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Cache</th>
+<th>Key</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image layers</td>
+<td>the instruction and the files it copies</td>
+<td>one changed layer rebuilds everything after it</td>
+</tr>
+<tr>
+<td>Dependency downloads</td>
+<td>hash of <code>go.sum</code>, <code>package-lock.json</code></td>
+<td>never cache build outputs under the same key</td>
+</tr>
+<tr>
+<td>Registry build cache</td>
+<td>a separate repository or tag</td>
+<td>grows without a clean-up rule</td>
+</tr>
+</tbody>
+</table></div>
+<p>A build that suddenly takes much longer usually means an early layer changed: a new base image, or <code>COPY . .</code> moved above the dependency step. Sometimes a cache hides a problem, so rebuild without it now and then (<code>--no-cache</code>), which also picks up system package fixes.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 12" aria-labelledby="rolling-back">
+<h2 id="rolling-back">Rolling back <a class="anchor" href="#rolling-back" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  bad[&quot;release is bad&quot;] --&gt; q{&quot;did the schema or data change&lt;br/&gt;in a way old code cannot read?&quot;}
+  q --&gt;|no| q2{&quot;how fast must it be?&quot;}
+  q --&gt;|yes| fwd[&quot;fix forward:&lt;br/&gt;a new release&quot;]
+  q2 --&gt;|&quot;now&quot;| undo[&quot;rollout undo&quot;]
+  q2 --&gt;|&quot;minutes are fine&quot;| redeploy[&quot;deploy the previous&lt;br/&gt;commit id&quot;]</pre></figure>
+<ul>
+<li><code>make rollback ENV=prod</code> uses the Deployment's history. It is fastest.</li>
+<li><code>make deploy ENV=prod TAG=&lt;previous commit id&gt;</code> returns to a known image and the current manifests. It works because old images are kept, so set registry clean-up rules that protect released tags.</li>
+<li>Either way, fix the branch afterwards (<code>git revert</code>). Otherwise the next pipeline ships the fault again.</li>
+<li>A rollback does not undo database changes. <a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a> shows how to keep them compatible.</li>
+</ul>
+</section>
+<section class="band" data-tone="r" data-n="9 / 12" aria-labelledby="when-the-pipeline-fails">
+<h2 id="when-the-pipeline-fails">When the pipeline fails <a class="anchor" href="#when-the-pipeline-fails" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>passes locally, fails in CI</td>
+<td>different tool versions, a file that is not committed, a different CPU type</td>
+</tr>
+<tr>
+<td><code>denied</code> or <code>no basic auth credentials</code> on push</td>
+<td>not logged in to the registry, or the role lacks push rights</td>
+</tr>
+<tr>
+<td><code>Not authorized to perform sts:AssumeRoleWithWebIdentity</code></td>
+<td>the trust rule's <code>sub</code> does not match, or <code>id-token: write</code> is missing</td>
+</tr>
+<tr>
+<td><code>tag is immutable</code></td>
+<td>a re-run tries to push the same commit again: skip the push when the image exists</td>
+</tr>
+<tr>
+<td>deploy step times out</td>
+<td>the pods are not ready: <code>kubectl describe pod</code>, events, logs</td>
+</tr>
+<tr>
+<td><code>exec format error</code> in the pod</td>
+<td>image built for another CPU type: use <code>--platform</code></td>
+</tr>
+<tr>
+<td>secret visible in a log</td>
+<td>Groovy interpolation or <code>set -x</code>. Replace the secret</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="g" data-n="10 / 12" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="ci-make-local" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-ci-make-local">Run the steps with make</h3>
+<p>In a project of your own (or a small &quot;hello&quot; service), write a Makefile with <code>lint</code>, <code>test</code> and <code>build</code> targets and run <code>make lint test build</code>. Check that the image tag is the commit id.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="ci-first-workflow" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-ci-first-workflow">A pull request check</h3>
+<p>Put the <code>check</code> job into a repository of your own and open a pull request with a failing test. See the pipeline turn red, fix it, see it turn green. Then make the check required before merging, in the branch protection settings.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="ci-explain" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-ci-explain">Explain the design without looking</h3>
+<p>On paper, list the stages in order with one reason each. Then answer: why is nothing rebuilt for production, why does the pull request job have no credentials, and what would a rollback not undo? Compare with the sections above.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="11 / 12" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Cheap checks first. Publish an image only after tests and scan pass.</li>
+<li>Tag with the commit id, deploy by digest, build once and promote the same image.</li>
+<li>Pull requests get no secrets. Cloud access comes from OIDC with a narrow trust rule.</li>
+<li>Keep the logic in a Makefile or scripts, and let the CI file say when to run it.</li>
+<li>Wait for the rollout, smoke test, and roll back automatically when either fails.</li>
+<li>A rollback restores code and manifests, not data.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="12 / 12" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://docs.github.com/en/actions/concepts/security/openid-connect" rel="noopener">OpenID Connect</a>: the GitHub documentation. What is inside the token and how a cloud provider decides to trust it.</li>
+<li><a href="https://docs.github.com/en/actions/reference/security/secure-use" rel="noopener">Secure use reference for GitHub Actions</a>: the GitHub documentation. Script injection, third-party actions, untrusted pull requests and runner hardening.</li>
+<li><a href="https://www.jenkins.io/doc/book/pipeline/syntax/" rel="noopener">Jenkins Pipeline syntax</a>: the Jenkins handbook. Every section and directive of a declarative <code>Jenkinsfile</code>.</li>
+<li><a href="https://docs.docker.com/build/ci/github-actions/" rel="noopener">Docker build in GitHub Actions</a>: the Docker documentation. The official actions for building and publishing images.</li>
+<li><a href="https://martinfowler.com/articles/continuousIntegration.html" rel="noopener">Continuous integration</a>: Martin Fowler's article on the practices behind the tool, such as small frequent merges and fixing a broken build first.</li>
+<li><a href="https://dora.dev/capabilities/continuous-delivery/" rel="noopener">Continuous delivery</a>: the DORA research programme. How to practise it, the common mistakes and how to measure progress.</li>
+<li><a href="https://github.com/skills/hello-github-actions" rel="noopener">Hello GitHub Actions</a>: a free GitHub Skills exercise that you do in your own copy of a repository; needs a GitHub account.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/kustomize/"><span>Previous</span>Kustomize</a><a rel="next" href="/kubernetes-bootcamp/gitops/"><span>Next</span>GitOps</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

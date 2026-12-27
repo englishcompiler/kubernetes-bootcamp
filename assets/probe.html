@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Cluster session</title>
+<!-- A second, invisible session of the cluster in the page. The course page
+     loads it in a hidden frame. It reads the state of the cluster for the
+     Visualize tab and runs the task checks, so that these never wait for a
+     command that is running in the visible terminal.
+
+     Every page that opens the cluster is also one of its nodes, so this frame
+     is the second node (tab-2). More frames of it are more nodes. -->
+<div id="t" style="width:800px;height:300px"></div>
+<script type="module">
+  const base = new URL("..", location.href).pathname;
+  const role = new URLSearchParams(location.search).get("role") || "helper";
+  const tell = (message) => parent !== window && parent.postMessage({ lab: role, ...message }, location.origin);
+  try {
+    const { createCluster } = await import(`${base}tabernetes/index.js`);
+    const cluster = createCluster(document.getElementById("t"), {
+      assets: `${base}tabernetes/assets/`,
+      registry: `${location.origin}${base}registry`,
+      hostname: "bootcamp",
+      proxy: false,
+      css: false,
+    });
+    window.cluster = cluster;
+    await cluster.ready;
+    window.ready = true;
+    tell({ state: "ready" });
+  } catch (error) {
+    window.failed = String(error && error.message || error);
+    tell({ state: "failed", message: window.failed });
+  }
+</script>
+</html>

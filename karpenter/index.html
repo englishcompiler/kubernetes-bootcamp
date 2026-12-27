@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karpenter: nodes on demand · Kubernetes Bootcamp</title>
+<meta name="description" content="Explain how Karpenter turns waiting pods into the right machines, write its NodePool and NodeClass, and run it safely without surprise bills or outages.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter" aria-current="page"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a><ol class="sub"><li><a href="#why-node-autoscaling-exists">Why node autoscaling exists</a></li><li><a href="#cluster-autoscaler-and-karpenter">Cluster Autoscaler and Karpenter</a></li><li><a href="#how-karpenter-works-step-by-step">How Karpenter works, step by step</a></li><li><a href="#be-karpenter">Be Karpenter</a></li><li><a href="#nodepool-the-rules-for-new-nodes">NodePool: the rules for new nodes</a></li><li><a href="#ec2nodeclass-the-aws-details">EC2NodeClass: the AWS details</a></li><li><a href="#nodeclaim-one-node-from-wish-to-machine">NodeClaim: one node, from wish to machine</a></li><li><a href="#disruption-how-nodes-leave">Disruption: how nodes leave</a></li><li><a href="#what-limits-disruption">What limits disruption</a></li><li><a href="#be-the-consolidator">Be the consolidator</a></li><li><a href="#spot-and-on-demand">Spot and on-demand</a></li><li><a href="#design-choices">Design choices</a></li><li><a href="#installing-on-eks">Installing on EKS</a></li><li><a href="#operating-karpenter">Operating Karpenter</a></li><li><a href="#what-goes-wrong">What goes wrong</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="karpenter" data-lab="yes">
+<header class="title"><p class="crumb">Platform tools</p><h1>Karpenter: nodes on demand</h1><p class="lede">Explain how Karpenter turns waiting pods into the right machines, write its NodePool and NodeClass, and run it safely without surprise bills or outages.</p><ul class="facts"><li><b>about 100 min</b></li><li><b>5</b> tasks</li><li><b>15</b> command blocks to run</li><li><b>12</b> diagrams</li><li><b>18</b> sections</li></ul></header>
+<div class="intro">
+<p>A pod that fits on no node waits forever, and a node with nothing on it costs money every hour. <strong>Karpenter</strong> is a controller that fixes both: it starts machines chosen for the pods that are waiting, and removes or swaps machines that are no longer worth their price.</p>
+<p><a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a> introduced node autoscalers in a few paragraphs. This chapter is for the person who will run one: how it decides, every object you write, how it takes nodes away, and what to look at when it does something you did not expect.</p>
+<aside class="callout note" data-label="Note">
+<p>Checked against Karpenter 1.16 (with the AWS provider) in December 2026. The APIs are <code>karpenter.sh/v1</code> for <code>NodePool</code> and <code>NodeClaim</code> and <code>karpenter.k8s.aws/v1</code> for <code>EC2NodeClass</code>. Clusters that have not been upgraded for a long time may still show the older <code>v1beta1</code> objects (and even older ones called <code>Provisioner</code>). Compare with the documentation of your version.</p>
+</aside>
+<aside class="callout warning" data-label="Warning">
+<p>Karpenter creates real machines, so it needs a cloud. The browser cluster cannot run it, and this course never runs it for you. In the browser you do its work by hand, which is the best way to understand it. The commands for AWS are marked &quot;Your machine&quot; and <strong>cost money</strong>.</p>
+</aside>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#why-node-autoscaling-exists" data-tone="b">Why node autoscaling exists</a></li><li><a href="#cluster-autoscaler-and-karpenter" data-tone="b">Cluster Autoscaler and Karpenter</a></li><li><a href="#how-karpenter-works-step-by-step" data-tone="b">How Karpenter works, step by step</a></li><li><a href="#be-karpenter" data-tone="b">Be Karpenter</a></li><li><a href="#nodepool-the-rules-for-new-nodes" data-tone="b">NodePool: the rules for new nodes</a></li><li><a href="#ec2nodeclass-the-aws-details" data-tone="b">EC2NodeClass: the AWS details</a></li><li><a href="#nodeclaim-one-node-from-wish-to-machine" data-tone="b">NodeClaim: one node, from wish to machine</a></li><li><a href="#disruption-how-nodes-leave" data-tone="b">Disruption: how nodes leave</a></li><li><a href="#what-limits-disruption" data-tone="b">What limits disruption</a></li><li><a href="#be-the-consolidator" data-tone="b">Be the consolidator</a></li><li><a href="#spot-and-on-demand" data-tone="b">Spot and on-demand</a></li><li><a href="#design-choices" data-tone="b">Design choices</a></li><li><a href="#installing-on-eks" data-tone="b">Installing on EKS</a></li><li><a href="#operating-karpenter" data-tone="b">Operating Karpenter</a></li><li><a href="#what-goes-wrong" data-tone="r">What goes wrong</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 18" aria-labelledby="why-node-autoscaling-exists">
+<h2 id="why-node-autoscaling-exists">Why node autoscaling exists <a class="anchor" href="#why-node-autoscaling-exists" aria-label="Link to this section">#</a></h2>
+<p>The scheduler places pods on nodes that already exist (see <a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a>). It never creates a node. When the pod autoscaler adds copies of your app and no node has room, the new pods stay <code>Pending</code>, and the extra load has nowhere to go.</p>
+<p>Follow the chain in the diagram. Each step is done by a different program.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  load[&quot;More load&quot;] --&gt; hpa[&quot;HPA or KEDA&lt;br/&gt;asks for more pods&quot;]
+  hpa --&gt; pending[&quot;Scheduler: no room,&lt;br/&gt;pods Pending&quot;]
+  pending --&gt; na[&quot;Node autoscaler&lt;br/&gt;starts machines&quot;]
+  na --&gt; run[&quot;Pods are scheduled&lt;br/&gt;and serve&quot;]</pre></figure>
+<p>A <strong>node autoscaler</strong> is the program in the fourth box. It reacts to one signal: a pod that the scheduler marked <strong>unschedulable</strong>. It does not watch CPU graphs. A cluster can be at 100% real CPU use and get no new node, because no pod is waiting. A cluster can be idle and get ten new nodes, because pods <em>ask</em> for a lot.</p>
+<aside class="callout why" data-label="Why it is built this way">
+<p>The request is the only promise the scheduler can plan with. Real use changes every second; a request is a number written in the pod. So requests decide what you pay for.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="2 / 18" aria-labelledby="cluster-autoscaler-and-karpenter">
+<h2 id="cluster-autoscaler-and-karpenter">Cluster Autoscaler and Karpenter <a class="anchor" href="#cluster-autoscaler-and-karpenter" aria-label="Link to this section">#</a></h2>
+<p>Two node autoscalers are common.</p>
+<p>The <strong>Cluster Autoscaler</strong> works with <strong>node groups</strong>. A node group is a set of identical machines that the cloud keeps at a size you choose (on AWS, an Auto Scaling group). Every group has one machine shape (or a few of the same CPU and memory size), a minimum and a maximum. When a pod is pending, the Cluster Autoscaler asks: &quot;would a new machine of group A help? Of group B?&quot; and raises the size of one group by one or more.</p>
+<p><strong>Karpenter</strong> has no node groups. You describe the machines you are willing to accept (&quot;compute, general or memory families, generation 3 or newer, AMD or ARM, Spot or on-demand&quot;). For each batch of pending pods it looks across hundreds of <strong>instance types</strong> (the cloud's machine models) and launches the ones that fit those pods at a good price.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  pods[&quot;Pending pods:&lt;br/&gt;3 x 3 CPU, 1 x 12 CPU&quot;] --&gt; ca[&quot;Cluster Autoscaler&quot;]
+  pods --&gt; kp[&quot;Karpenter&quot;]
+  ca --&gt; g[&quot;Which node group?&lt;br/&gt;Add machines of that group's fixed size&quot;]
+  kp --&gt; t[&quot;Which instance types fit these pods?&lt;br/&gt;Ask the cloud for the best offer&quot;]
+  g --&gt; j[&quot;Nodes join&quot;]
+  t --&gt; j</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Cluster Autoscaler</th>
+<th>Karpenter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You manage</td>
+<td>node groups, one for each shape, zone or purpose</td>
+<td>a few <code>NodePool</code> rules</td>
+</tr>
+<tr>
+<td>Choice of machine</td>
+<td>fixed per group</td>
+<td>per batch of pending pods</td>
+</tr>
+<tr>
+<td>How it launches</td>
+<td>changes the group's desired size</td>
+<td>calls the cloud's fleet API itself</td>
+</tr>
+<tr>
+<td>Time to add capacity</td>
+<td>often minutes</td>
+<td>usually shorter: no group to resize (booting the machine takes most of the time in both)</td>
+</tr>
+<tr>
+<td>Scale down</td>
+<td>removes underused nodes whose pods fit elsewhere</td>
+<td>removes, merges and <strong>replaces</strong> nodes with cheaper ones</td>
+</tr>
+<tr>
+<td>Keeping nodes fresh</td>
+<td>your own process for upgrading groups</td>
+<td>built in: drift and expiry replace nodes</td>
+</tr>
+<tr>
+<td>Clouds</td>
+<td>very many</td>
+<td>AWS and Azure are the mature ones; several other providers exist</td>
+</tr>
+<tr>
+<td>Kubernetes version</td>
+<td>release matched to your cluster's version</td>
+<td>its own releases, with a compatibility table</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Bin packing</strong> means fitting pods onto machines with as little empty space as possible. With fixed groups, the packing is as good as the shapes you guessed months ago. Karpenter picks the shape after it has seen the pods.</p>
+<p>Choose the <strong>Cluster Autoscaler</strong> when your cloud has no good Karpenter provider, when your workloads are steady and similar, or when policy requires fixed, pre-approved groups. Choose <strong>Karpenter</strong> when pod sizes vary, when you use Spot, when you maintain many node groups, or when node upgrades take too much of your time.</p>
+<p>Do not let both manage the same pods. They would each add a node for one pending pod.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 18" aria-labelledby="how-karpenter-works-step-by-step">
+<h2 id="how-karpenter-works-step-by-step">How Karpenter works, step by step <a class="anchor" href="#how-karpenter-works-step-by-step" aria-label="Link to this section">#</a></h2>
+<p>Read the diagram from top to bottom. Note who binds the pod at the end: not Karpenter.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant S as kube-scheduler
+  participant A as API server
+  participant K as Karpenter
+  participant C as Cloud (EC2)
+  participant N as New node
+  S-&gt;&gt;A: pod is Unschedulable
+  A-&gt;&gt;K: watch: a pod cannot be placed
+  K-&gt;&gt;K: batch pods, simulate placement
+  K-&gt;&gt;A: create NodeClaim
+  K-&gt;&gt;C: launch one of these instance types
+  C-&gt;&gt;N: machine boots with your image
+  N-&gt;&gt;A: kubelet registers the node
+  S-&gt;&gt;A: bind the pods to the node</pre></figure>
+<ol>
+<li><strong>The scheduler fails.</strong> It tries to place a pod, finds no node, and sets the pod's condition <code>PodScheduled=False</code> with reason <code>Unschedulable</code>.</li>
+<li><strong>Karpenter batches.</strong> It waits a short moment so that pods created together are handled together. The window closes after one second without a new pod, and after ten seconds at most (the <code>BATCH_IDLE_DURATION</code> and <code>BATCH_MAX_DURATION</code> settings).</li>
+<li><strong>Scheduling simulation.</strong> Karpenter runs its own copy of the scheduling rules: requests, node selectors, affinity, spread, taints, volume zones, plus the DaemonSets a new node would carry. It first checks whether existing or already starting nodes can take the pods. Only what is left needs a new node.</li>
+<li><strong>NodeClaim.</strong> For each node it wants, it creates a <code>NodeClaim</code> object: &quot;I need one node with these constraints, from this list of instance types&quot;.</li>
+<li><strong>Launch.</strong> The cloud provider part of Karpenter asks EC2 for one instance from that list. EC2 picks using price and availability.</li>
+<li><strong>Register.</strong> The machine boots, its kubelet joins the cluster, and Karpenter links the Node object to the NodeClaim.</li>
+<li><strong>Bind.</strong> The ordinary scheduler places the pods. Karpenter never binds a pod itself.</li>
+</ol>
+<p>Step 7 matters when you debug. Karpenter <em>simulates</em> where pods will go, but the scheduler decides. Another pod can take the space first, and then Karpenter computes again.</p>
+<p>A NodeClaim moves through conditions you can read.</p>
+<figure class="diagram"><pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Created
+  Created --&gt; Launched: instance exists
+  Launched --&gt; Registered: node object appeared
+  Registered --&gt; Initialized: node Ready, resources reported, startup taints gone
+  Initialized --&gt; Draining: disruption chosen
+  Draining --&gt; Terminated: pods gone, instance deleted
+  Terminated --&gt; [*]</pre></figure>
+<p>If a claim stops at <code>Launched</code> and never reaches <code>Registered</code>, the machine started but could not join: think network, IAM role or a broken image. Karpenter deletes such claims after a timeout and tries again.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 18" aria-labelledby="be-karpenter">
+<h2 id="be-karpenter">Be Karpenter <a class="anchor" href="#be-karpenter" aria-label="Link to this section">#</a></h2>
+<p>Now do the steps yourself. The browser cluster has two nodes, each with 10 CPUs and room for eight pods.</p>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 4
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>:
+          <span class="k">requests</span>: {cpu: &quot;4&quot;, memory: 48Mi}
+          <span class="k">limits</span>: {memory: 64Mi}</code></pre></figure>
+<p>Each pod asks for 4 CPUs. The app uses almost nothing, but the scheduler only looks at the request.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide</code></pre></figure>
+<p>Two pods per node. Each node has 2 CPUs left over.</p>
+<details class="predict"><summary><span>Predict first</span> Load rises and the autoscaler asks for 6 replicas. How many of the new pods start, and why?</summary><p>None. A new pod needs 4 free CPUs on one node, and each node has only 2. The free 4 CPUs of the cluster are split in two pieces, and a pod cannot be split.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy web <span class="f">--replicas</span>=6
+sleep 8
+<span class="k">kubectl</span> get pods
+<span class="k">kubectl</span> get events <span class="f">--field-selector</span> reason=FailedScheduling</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>web-675bdf86b4-ht58z   0/1     Pending   0          8s
+web-675bdf86b4-slgzb   0/1     Pending   0          8s
+...
+0/2 nodes are available: 2 Insufficient cpu. preemption: 0/2 nodes are available: 2 No preemption victims found for incoming pod.</code></pre></figure>
+<p>Read the pending pods the way Karpenter does: what does each one need, and why is it waiting?</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pods <span class="f">--field-selector</span>=status.phase=Pending <span class="f">-o</span> jsonpath='{range .items[*]}{.metadata.name}{&quot;  cpu=&quot;}{.spec.containers[0].resources.requests.cpu}{&quot;  memory=&quot;}{.spec.containers[0].resources.requests.memory}{&quot;  &quot;}{.status.conditions[?(@.type==&quot;PodScheduled&quot;)].reason}{&quot;\n&quot;}{end}'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>web-675bdf86b4-ht58z  cpu=4  memory=48Mi  Unschedulable
+web-675bdf86b4-slgzb  cpu=4  memory=48Mi  Unschedulable</code></pre></figure>
+<p>Now do the simulation. Two pods need 8 CPUs together. One 10 CPU node holds both. So one <code>NodeClaim</code>, not two. Add the node: this is the &quot;launch and register&quot; step.</p>
+<section class="setup" data-nodes="3" data-run="">
+<p><strong>A third node joins</strong><br>This adds the node tab-3 to the running cluster. Nothing is deleted.</p>
+<p class="acts"><button type="button" data-act="setup">Add a node</button><span class="result" role="status"></span></p>
+</section>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide</code></pre></figure>
+<p>Both waiting pods landed on <code>tab-3</code>. You did not move them: the scheduler noticed the new node and bound them. Open the <strong>Visualize</strong> tab to see the pods spread over three nodes.</p>
+<p>Karpenter labels every node it makes, so that you can tell where it came from. Do the same:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> label node tab-3 karpenter.sh/nodepool=default
+<span class="k">kubectl</span> get nodes <span class="f">-L</span> karpenter.sh/nodepool</code></pre></figure>
+<h3 id="what-karpenter-reads-from-a-pod">What Karpenter reads from a pod</h3>
+<p>Karpenter never looks inside your program. Everything it knows about a pod is in the pod's fields.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Pod field</th>
+<th>Effect on the node Karpenter launches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>resources.requests</code> (CPU, memory, ephemeral storage, GPUs)</td>
+<td>the size. All containers are added up</td>
+</tr>
+<tr>
+<td><code>nodeSelector</code></td>
+<td>the node must carry these labels, for example an architecture or a zone</td>
+</tr>
+<tr>
+<td><code>affinity.nodeAffinity</code></td>
+<td>the same, with more operators. <em>Preferred</em> rules are tried first and dropped if impossible</td>
+</tr>
+<tr>
+<td><code>affinity.podAffinity</code> and <code>podAntiAffinity</code></td>
+<td>how many nodes, and in which zones</td>
+</tr>
+<tr>
+<td><code>topologySpreadConstraints</code></td>
+<td>nodes in several zones or hosts, to keep the spread</td>
+</tr>
+<tr>
+<td><code>tolerations</code></td>
+<td>which tainted NodePools may be used</td>
+</tr>
+<tr>
+<td>PersistentVolumeClaims</td>
+<td>the zone of an existing disk</td>
+</tr>
+<tr>
+<td><code>priorityClassName</code></td>
+<td>what may be pushed out to make room (by the scheduler)</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can ask for these yourself. This prints the constraints of every pod:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pods <span class="f">-o</span> jsonpath='{range .items[*]}{.metadata.name}{&quot;  requests=&quot;}{.spec.containers[*].resources.requests}{&quot;  selector=&quot;}{.spec.nodeSelector}{&quot;  spread=&quot;}{.spec.topologySpreadConstraints}{&quot;\n&quot;}{end}'</code></pre></figure>
+<p><strong>Missing requests break everything.</strong> A pod with no CPU or memory request counts as zero. Karpenter believes a hundred of them fit on a tiny node. The node then runs out of memory, pods are killed, and no new node is added because nothing is Pending. Set requests on every container, and use a <code>LimitRange</code> (see <a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>) to give a default to the ones people forget.</p>
+<p><strong>DaemonSet overhead.</strong> A <strong>DaemonSet</strong> runs one pod on every node (log agent, network agent). Their requests are used up before your pods arrive. Karpenter adds them to its size calculation. This favours fewer, larger nodes when the agents are heavy: ten small nodes pay the agents ten times.</p>
+<h3 id="a-selector-that-nothing-matches">A selector that nothing matches</h3>
+<p>Some pods ask for a particular kind of node. Here, one wants cheap interruptible capacity:</p>
+<figure class="code file" data-file="picky.yaml"><figcaption><span class="where"><span class="fname">picky.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: picky
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: picky}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: picky}
+    <span class="k">spec</span>:
+      <span class="k">nodeSelector</span>:
+        <span class="k">karpenter.sh/capacity-type</span>: spot
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>:
+          <span class="k">requests</span>: {cpu: &quot;1&quot;, memory: 48Mi}
+          <span class="k">limits</span>: {memory: 64Mi}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> picky.yaml
+sleep 8
+<span class="k">kubectl</span> get pods <span class="f">-l</span> app=picky
+<span class="k">kubectl</span> get events <span class="f">--field-selector</span> reason=FailedScheduling</code></pre></figure>
+<p>The event for the <code>picky</code> pod says it did not match the node selector. There is plenty of CPU free. No node carries the label <code>karpenter.sh/capacity-type=spot</code>. Karpenter would launch a Spot node, because it knows that label and can satisfy it. You play that part in this task.</p>
+<section class="task" data-task="kp-spot" data-kind="normal" data-test="[ &quot;$(kubectl get node tab-3 -o jsonpath='{.metadata.labels.karpenter\.sh/capacity-type}')&quot; = &quot;spot&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy picky -o jsonpath='{.status.readyReplicas}')&quot; = &quot;1&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-kp-spot">Provide Spot capacity for <code>picky</code></h3>
+<p>Treat <code>tab-3</code> as the Spot node that Karpenter just launched: give it the label that the pod <code>picky</code> asks for, so that it runs there. Do not change the Deployment.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl label node</code> with the key and value from the pod's <code>nodeSelector</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> label node tab-3 karpenter.sh/capacity-type=spot
+<span class="k">kubectl</span> rollout status deploy/picky <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<h3 id="break-it-a-pod-that-no-machine-can-hold">Break it: a pod that no machine can hold</h3>
+<details class="predict"><summary><span>Predict first</span> A pod asks for 12 CPUs. Your nodes have 10. You keep adding 10 CPU nodes. When does it start?</summary><p>Never. More of the same size does not help. Karpenter would log that no instance type met the requirements, and it would launch nothing.</p>
+</details>
+<figure class="code file" data-file="whale.yaml"><figcaption><span class="where"><span class="fname">whale.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: whale
+  <span class="k">labels</span>: {app: whale}
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: app
+    <span class="k">image</span>: bootcamp/app:v1
+    <span class="k">resources</span>:
+      <span class="k">requests</span>: {cpu: &quot;12&quot;, memory: 48Mi}
+      <span class="k">limits</span>: {memory: 64Mi}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> whale.yaml
+sleep 8
+<span class="k">kubectl</span> get pods <span class="f">-l</span> app=whale
+<span class="k">kubectl</span> get events <span class="f">--field-selector</span> reason=FailedScheduling
+<span class="k">kubectl</span> delete pod whale</code></pre></figure>
+<p>The event for <code>whale</code> counts three nodes, all with <code>Insufficient cpu</code>. In a real cluster the same happens when a NodePool allows only sizes that are too small, or when a pod's selector and the NodePool contradict each other. The pod stays Pending and you pay nothing, which makes it easy to miss. Alert on pods that are Pending for more than a few minutes.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 18" aria-labelledby="nodepool-the-rules-for-new-nodes">
+<h2 id="nodepool-the-rules-for-new-nodes">NodePool: the rules for new nodes <a class="anchor" href="#nodepool-the-rules-for-new-nodes" aria-label="Link to this section">#</a></h2>
+<p>A <strong>NodePool</strong> says which nodes Karpenter may create for you and how it may treat them. Without at least one NodePool, Karpenter does nothing.</p>
+<p>The diagram shows how the three objects you will meet point at each other.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  np[&quot;NodePool&lt;br/&gt;what and how much&quot;] --&gt;|nodeClassRef| nc[&quot;EC2NodeClass&lt;br/&gt;cloud details&quot;]
+  np --&gt;|creates| claim[&quot;NodeClaim&lt;br/&gt;one wanted node&quot;]
+  claim --&gt; inst[&quot;Instance&quot;]
+  claim --&gt; node[&quot;Node&quot;]</pre></figure>
+<p>The browser cluster has no Karpenter, so it does not know the kind <code>NodePool</code>. A <strong>CustomResourceDefinition</strong> (CRD, see <a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a>) can teach the API server the name. This one checks nothing, and no controller acts on it. It lets you practise writing and reading the object.</p>
+<figure class="code file" data-file="nodepool-crd.yaml"><figcaption><span class="where"><span class="fname">nodepool-crd.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apiextensions.k8s.io/v1
+<span class="k">kind</span>: CustomResourceDefinition
+<span class="k">metadata</span>:
+  <span class="k">name</span>: nodepools.karpenter.sh
+<span class="k">spec</span>:
+  <span class="k">group</span>: karpenter.sh
+  <span class="k">scope</span>: Cluster
+  <span class="k">names</span>: {plural: nodepools, singular: nodepool, kind: NodePool}
+  <span class="k">versions</span>:
+  - <span class="k">name</span>: v1
+    <span class="k">served</span>: true
+    <span class="k">storage</span>: true
+    <span class="k">schema</span>:
+      <span class="k">openAPIV3Schema</span>:
+        <span class="k">type</span>: object
+        <span class="k">x-kubernetes-preserve-unknown-fields</span>: true
+    <span class="k">additionalPrinterColumns</span>:
+    - {name: CPU-Limit, type: string, jsonPath: .spec.limits.cpu}
+    - {name: Weight, type: integer, jsonPath: .spec.weight}</code></pre></figure>
+<p>The NodePool below has the shape of the real one. Read it before you apply it; the tables after it explain each part.</p>
+<figure class="code file" data-file="nodepool.yaml"><figcaption><span class="where"><span class="fname">nodepool.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: karpenter.sh/v1
+<span class="k">kind</span>: NodePool
+<span class="k">metadata</span>:
+  <span class="k">name</span>: default
+<span class="k">spec</span>:
+  <span class="k">weight</span>: 10                      <span class="c"> # higher is tried first</span>
+  <span class="k">limits</span>:                         <span class="c"> # stop creating nodes past these totals</span>
+    <span class="k">cpu</span>: &quot;100&quot;
+    <span class="k">memory</span>: 400Gi
+  <span class="k">disruption</span>:
+    <span class="k">consolidationPolicy</span>: WhenEmptyOrUnderutilized
+    <span class="k">consolidateAfter</span>: 5m          <span class="c"> # leave a node alone for 5m after its pods change</span>
+    <span class="k">budgets</span>:
+    - <span class="k">nodes</span>: &quot;10%&quot;                <span class="c"> # at most 10% of nodes disrupted at once</span>
+    - <span class="k">nodes</span>: &quot;0&quot;                  <span class="c"> # none at all during working hours (UTC)</span>
+      <span class="k">schedule</span>: &quot;0 9 * * mon-fri&quot;
+      <span class="k">duration</span>: 8h
+      <span class="k">reasons</span>: [&quot;Drifted&quot;, &quot;Underutilized&quot;]
+  <span class="k">template</span>:                       <span class="c"> # every node from this pool looks like this</span>
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        <span class="k">billing-team</span>: shop
+    <span class="k">spec</span>:
+      <span class="k">nodeClassRef</span>:
+        <span class="k">group</span>: karpenter.k8s.aws
+        <span class="k">kind</span>: EC2NodeClass
+        <span class="k">name</span>: default
+      <span class="k">expireAfter</span>: 720h           <span class="c"> # replace a node after 30 days</span>
+      <span class="k">terminationGracePeriod</span>: 24h <span class="c"> # the longest a drain may take</span>
+      <span class="k">requirements</span>:
+      - <span class="k">key</span>: karpenter.k8s.aws/instance-category
+        <span class="k">operator</span>: In
+        <span class="k">values</span>: [&quot;c&quot;, &quot;m&quot;, &quot;r&quot;]
+      - <span class="k">key</span>: karpenter.k8s.aws/instance-generation
+        <span class="k">operator</span>: Gt
+        <span class="k">values</span>: [&quot;3&quot;]
+      - <span class="k">key</span>: kubernetes.io/arch
+        <span class="k">operator</span>: In
+        <span class="k">values</span>: [&quot;amd64&quot;, &quot;arm64&quot;]
+      - <span class="k">key</span>: kubernetes.io/os
+        <span class="k">operator</span>: In
+        <span class="k">values</span>: [&quot;linux&quot;]
+      - <span class="k">key</span>: karpenter.sh/capacity-type
+        <span class="k">operator</span>: In
+        <span class="k">values</span>: [&quot;spot&quot;, &quot;on-demand&quot;]
+      - <span class="k">key</span>: topology.kubernetes.io/zone
+        <span class="k">operator</span>: In
+        <span class="k">values</span>: [&quot;eu-west-1a&quot;, &quot;eu-west-1b&quot;, &quot;eu-west-1c&quot;]</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Established crd/nodepools.karpenter.sh <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> apply <span class="f">-f</span> nodepool.yaml
+<span class="k">kubectl</span> get nodepools</code></pre></figure>
+<h3 id="requirements">Requirements</h3>
+<p>A <strong>requirement</strong> is a label key, an operator and values. The operators are <code>In</code>, <code>NotIn</code>, <code>Exists</code>, <code>DoesNotExist</code>, <code>Gt</code>, <code>Lt</code>, <code>Gte</code> and <code>Lte</code>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+<th>Example values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>karpenter.k8s.aws/instance-category</code></td>
+<td>the letter of the family</td>
+<td><code>c</code> compute, <code>m</code> general, <code>r</code> memory</td>
+</tr>
+<tr>
+<td><code>karpenter.k8s.aws/instance-family</code></td>
+<td>family</td>
+<td><code>m6i</code>, <code>c7g</code></td>
+</tr>
+<tr>
+<td><code>karpenter.k8s.aws/instance-generation</code></td>
+<td>newer is usually better value</td>
+<td><code>Gt 3</code></td>
+</tr>
+<tr>
+<td><code>karpenter.k8s.aws/instance-cpu</code></td>
+<td>number of vCPUs</td>
+<td><code>4</code>, <code>8</code>, <code>16</code></td>
+</tr>
+<tr>
+<td><code>node.kubernetes.io/instance-type</code></td>
+<td>exact type</td>
+<td><code>m6i.xlarge</code></td>
+</tr>
+<tr>
+<td><code>kubernetes.io/arch</code></td>
+<td>processor architecture</td>
+<td><code>amd64</code>, <code>arm64</code></td>
+</tr>
+<tr>
+<td><code>karpenter.sh/capacity-type</code></td>
+<td>how you buy it</td>
+<td><code>spot</code>, <code>on-demand</code>, <code>reserved</code></td>
+</tr>
+<tr>
+<td><code>topology.kubernetes.io/zone</code></td>
+<td>availability zone</td>
+<td><code>eu-west-1a</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A pod's own constraints are <strong>added</strong> to these. A node is possible only where the two overlap. If a pod asks for <code>eu-west-1d</code> and the pool lists only a, b and c, nothing is launched.</p>
+<aside class="callout tip" data-label="Tip">
+<p>Restrict as little as you can. Every excluded type removes a chance to find capacity or a better price. Exclude what you have a reason to exclude: very old generations, sizes too small to hold your DaemonSets, architectures you have not built images for.</p>
+</aside>
+<p>Requirements may also carry <code>minValues</code>, which demands a minimum variety (&quot;consider at least 5 families&quot;). It keeps Spot launches flexible.</p>
+<p><code>arm64</code> needs images built for both architectures (see <a href="/kubernetes-bootcamp/containers/">Containers and images</a>). If you allow <code>arm64</code> and ship an <code>amd64</code>-only image, the pod lands on an ARM node and fails to start. Karpenter cannot read your image.</p>
+<h3 id="template-settings">Template settings</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>metadata.labels</code>, <code>annotations</code></td>
+<td>copied to every node of the pool</td>
+</tr>
+<tr>
+<td><code>taints</code></td>
+<td>only pods that tolerate them may use these nodes, and only such pods cause a launch</td>
+</tr>
+<tr>
+<td><code>startupTaints</code></td>
+<td>temporary taints that an agent removes when the node is ready (for example a network agent). Pods need not tolerate them</td>
+</tr>
+<tr>
+<td><code>expireAfter</code></td>
+<td>maximum age of a node. Default <code>720h</code>; <code>Never</code> switches it off</td>
+</tr>
+<tr>
+<td><code>terminationGracePeriod</code></td>
+<td>after this long in draining, remaining pods are deleted anyway</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="limits-and-weight">Limits and weight</h3>
+<p><code>limits</code> is a cost brake. Karpenter adds up the CPU and memory of the pool's nodes and stops launching when a new node would pass the limit. There is <strong>no limit by default</strong>: a bug that creates thousands of pods then creates hundreds of machines. When the limit is reached, pods stay Pending, and the NodePool status and Karpenter's events say why.</p>
+<p>When several pools could take a pod, the highest <code>weight</code> is tried first, and the next one if it cannot serve (for example, its limit is reached). Either give pools weights or make them exclusive with taints and requirements, so that you can predict which one is used.</p>
+<section class="task" data-task="kp-nodepool" data-kind="normal" data-test="[ &quot;$(kubectl get nodepool batch -o jsonpath='{.spec.limits.cpu}')&quot; = &quot;40&quot; ] &amp;&amp; [ &quot;$(kubectl get nodepool batch -o jsonpath='{.spec.template.spec.taints[?(@.key==&quot;workload&quot;)].effect}')&quot; = &quot;NoSchedule&quot; ] &amp;&amp; [ &quot;$(kubectl get nodepool batch -o jsonpath='{.spec.template.spec.requirements[?(@.key==&quot;karpenter.sh/capacity-type&quot;)].values[*]}')&quot; = &quot;spot&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-kp-nodepool">A NodePool for batch work</h3>
+<p>Write and apply a NodePool named <code>batch</code> (any NodeClass name). It must allow only <code>spot</code> capacity, taint its nodes <code>workload=batch:NoSchedule</code>, and stop at 40 CPUs in total.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Copy <code>nodepool.yaml</code> in <code>vi</code> and keep what you need: <code>limits</code>, <code>template.spec.taints</code> and one requirement.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: karpenter.sh/v1' 'kind: NodePool' 'metadata: {name: batch}' 'spec:' '  limits: {cpu: &quot;40&quot;}' '  template:' '    spec:' '      nodeClassRef: {group: karpenter.k8s.aws, kind: EC2NodeClass, name: default}' '      taints: [{key: workload, value: batch, effect: NoSchedule}]' '      requirements:' '      - {key: karpenter.sh/capacity-type, operator: In, values: [&quot;spot&quot;]}' &gt; batch.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> batch.yaml</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="6 / 18" aria-labelledby="ec2nodeclass-the-aws-details">
+<h2 id="ec2nodeclass-the-aws-details">EC2NodeClass: the AWS details <a class="anchor" href="#ec2nodeclass-the-aws-details" aria-label="Link to this section">#</a></h2>
+<p>The NodePool is cloud neutral. The <strong>EC2NodeClass</strong> holds what only AWS knows: which disk image, which network, which IAM role. Several NodePools may share one.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">nodeclass.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: karpenter.k8s.aws/v1
+<span class="k">kind</span>: EC2NodeClass
+<span class="k">metadata</span>:
+  <span class="k">name</span>: default
+<span class="k">spec</span>:
+ <span class="c"> # the IAM role the machines run with</span>
+  <span class="k">role</span>: KarpenterNodeRole-karpenter-lab
+
+ <span class="c"> # which disk image (AMI). Pin a version in production.</span>
+  <span class="k">amiSelectorTerms</span>:
+  - <span class="k">alias</span>: al2023@v20260101       <span class="c"> # replace with a version that exists in your region</span>
+
+ <span class="c"> # where the machines go, found by tags</span>
+  <span class="k">subnetSelectorTerms</span>:
+  - <span class="k">tags</span>:
+      <span class="k">karpenter.sh/discovery</span>: karpenter-lab
+  <span class="k">securityGroupSelectorTerms</span>:
+  - <span class="k">tags</span>:
+      <span class="k">karpenter.sh/discovery</span>: karpenter-lab
+
+  <span class="k">blockDeviceMappings</span>:
+  - <span class="k">deviceName</span>: /dev/xvda
+    <span class="k">ebs</span>:
+      <span class="k">volumeSize</span>: 50Gi
+      <span class="k">volumeType</span>: gp3
+      <span class="k">encrypted</span>: true
+
+  <span class="k">metadataOptions</span>:
+    <span class="k">httpEndpoint</span>: enabled
+    <span class="k">httpTokens</span>: required          <span class="c"> # IMDSv2 only</span>
+    <span class="k">httpPutResponseHopLimit</span>: 1    <span class="c"> # ordinary pods cannot reach the node's credentials</span>
+
+ <span class="c"> # propagated to the EC2 resources, for the bill</span>
+  <span class="k">tags</span>:
+    <span class="k">team</span>: shop</code></pre></figure>
+<p><strong>AMI selection.</strong> An <strong>AMI</strong> (Amazon Machine Image) is the disk a machine boots from. <code>amiSelectorTerms</code> finds it by <code>alias</code> (an EKS image family and version, such as <code>al2023@...</code> or <code>bottlerocket@...</code>), by <code>id</code>, by <code>name</code> or by <code>tags</code>. <code>alias: al2023@latest</code> works, but then a new image from AWS replaces your nodes on a day you did not choose, without having been tested. Pin a version, test the next one in a staging cluster, then change the value. Changing it replaces the nodes, gradually (see drift below).</p>
+<p><strong>Subnets and security groups</strong> are chosen by tags or IDs. Within one term all conditions must match; several terms are alternatives. Among the subnets of a zone, Karpenter takes the one with most free IP addresses. All matching security groups are attached.</p>
+<p><strong>Role or instance profile.</strong> Give <code>role</code> and Karpenter creates the instance profile. Give <code>instanceProfile</code> if you manage it yourself (needed in VPCs without internet access). Set exactly one.</p>
+<p><strong>Block devices.</strong> The default root volume for Amazon Linux 2023 is 20 GiB. Container images and logs fill that quickly, and a full disk makes the kubelet evict pods.</p>
+<p><strong>Metadata options.</strong> The <strong>instance metadata service</strong> hands out the node role's credentials to anything on the machine that can reach it. A hop limit of 1 keeps ordinary pods out. These are also the defaults; write them so that nobody changes them by accident.</p>
+<p><strong>User data</strong> is a script or configuration run at boot (<code>spec.userData</code>). Karpenter merges it with the bootstrap settings it generates. Use it sparingly: it is untested code that runs on every new node. There is also <code>spec.kubelet</code> for kubelet settings such as <code>maxPods</code> and reserved resources.</p>
+<p>Check that the class resolved what you meant before you rely on it:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get ec2nodeclass default <span class="f">-o</span> jsonpath='{.status.subnets}{&quot;\n&quot;}{.status.securityGroups}{&quot;\n&quot;}{.status.amis}{&quot;\n&quot;}'
+<span class="k">kubectl</span> get ec2nodeclass default <span class="f">-o</span> jsonpath='{range .status.conditions[*]}{.type}={.status} {.message}{&quot;\n&quot;}{end}'</code></pre></figure>
+<p>A NodeClass that is not <code>Ready</code> launches nothing.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 18" aria-labelledby="nodeclaim-one-node-from-wish-to-machine">
+<h2 id="nodeclaim-one-node-from-wish-to-machine">NodeClaim: one node, from wish to machine <a class="anchor" href="#nodeclaim-one-node-from-wish-to-machine" aria-label="Link to this section">#</a></h2>
+<p>You do not write <strong>NodeClaims</strong>. Karpenter creates one for each node, and you read them to debug. Its <code>spec</code> is immutable.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get nodeclaims
+<span class="k">kubectl</span> describe nodeclaim default-abcde</code></pre></figure>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>NAME            TYPE          ZONE         NODE                                   READY   AGE
+default-abcde   c7g.2xlarge   eu-west-1b   ip-192-0-2-10.eu-west-1.compute.internal   True    7m</code></pre></figure>
+<p>In the description, look for these:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Part</th>
+<th>Tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spec.requirements</code></td>
+<td>the final constraints, with the list of instance types Karpenter offered to EC2</td>
+</tr>
+<tr>
+<td><code>spec.resources.requests</code></td>
+<td>what the pods it was made for ask</td>
+</tr>
+<tr>
+<td><code>status.providerID</code></td>
+<td>the EC2 instance</td>
+</tr>
+<tr>
+<td><code>status.conditions</code></td>
+<td><code>Launched</code>, <code>Registered</code>, <code>Initialized</code>, <code>Ready</code>, and later <code>Drifted</code> or <code>Consolidatable</code></td>
+</tr>
+<tr>
+<td>Events</td>
+<td><code>DisruptionBlocked</code> and its reason</td>
+</tr>
+</tbody>
+</table></div>
+<p>Deleting a NodeClaim (or its Node) makes Karpenter drain the node and terminate the instance. That is the clean way to remove one by hand.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 18" aria-labelledby="disruption-how-nodes-leave">
+<h2 id="disruption-how-nodes-leave">Disruption: how nodes leave <a class="anchor" href="#disruption-how-nodes-leave" aria-label="Link to this section">#</a></h2>
+<p>Karpenter calls removing or replacing a node <strong>disruption</strong>. It is where the savings come from and where most production surprises come from.</p>
+<p>Some methods are <strong>graceful</strong>: Karpenter chooses the moment, starts a replacement first when one is needed, and obeys your budgets. Others are <strong>forceful</strong>: something is going to happen whether you like it or not.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Method</th>
+<th>Trigger</th>
+<th>Kind</th>
+<th>Limited by budgets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consolidation</td>
+<td>the node is empty or could be replaced by something cheaper</td>
+<td>graceful</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Drift</td>
+<td>the node no longer matches the NodePool or NodeClass</td>
+<td>graceful</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Node auto repair (alpha)</td>
+<td>the node reports it is unhealthy</td>
+<td>graceful</td>
+<td>yes (reason <code>Unhealthy</code>)</td>
+</tr>
+<tr>
+<td>Expiration</td>
+<td>the node is older than <code>expireAfter</code></td>
+<td>forceful</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Interruption</td>
+<td>AWS will take the instance away</td>
+<td>forceful</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Manual delete</td>
+<td>you delete the Node or NodeClaim</td>
+<td>forceful</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every one of them drains the node in the same way. Follow the path.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  pick[&quot;Pick a node&quot;] --&gt; sim[&quot;Simulate: where do its pods go?&quot;]
+  sim --&gt; taint[&quot;Taint it:&lt;br/&gt;karpenter.sh/disrupted:NoSchedule&quot;]
+  taint --&gt; repl[&quot;Launch a replacement if needed,&lt;br/&gt;wait until ready&quot;]
+  repl --&gt; drain[&quot;Evict pods&lt;br/&gt;(PDBs respected)&quot;]
+  drain --&gt; del[&quot;Terminate instance,&lt;br/&gt;remove Node object&quot;]</pre></figure>
+<h3 id="consolidation">Consolidation</h3>
+<p>Three settings of <code>consolidationPolicy</code>:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Policy</th>
+<th>Considers</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WhenEmpty</code></td>
+<td>only nodes with no pods of yours (DaemonSet pods do not count)</td>
+<td>moving pods is expensive</td>
+</tr>
+<tr>
+<td><code>Balanced</code></td>
+<td>nodes where the saving is large compared with the pods moved</td>
+<td>you want most of the saving with less churn</td>
+</tr>
+<tr>
+<td><code>WhenEmptyOrUnderutilized</code> (default)</td>
+<td>any node that could be removed or made cheaper</td>
+<td>cost matters most and apps restart well</td>
+</tr>
+</tbody>
+</table></div>
+<p>It acts in two ways. <strong>Delete</strong>: the pods fit in the free room of other nodes, so the node just goes. <strong>Replace</strong>: the pods would fit on the others plus one cheaper node, so Karpenter starts that node and then drains the old one. It can merge several nodes into one.</p>
+<p><code>consolidateAfter</code> is a quiet period: the timer restarts whenever a pod is added to or removed from the node. The default is <code>0s</code>, which is eager. Workloads that scale up and down every few minutes then cause constant node churn. Start with some minutes. <code>Never</code> switches consolidation off.</p>
+<p>Why is that half empty node still there? Karpenter tells you with <code>Unconsolidatable</code> events: a PDB, a <code>do-not-disrupt</code> pod, no cheaper option, or pods that cannot move because of affinity or spread. <strong>Preferred</strong> anti-affinity and spread also hold nodes back, because Karpenter tries to keep satisfying them.</p>
+<p>When choosing between nodes, Karpenter prefers the ones whose removal disrupts least: fewer pods, lower priority, closer to expiry, lower disruption cost. You can set the cost per pod with the annotation <code>karpenter.sh/disruption-cost</code> (alpha): higher means &quot;move me last&quot;.</p>
+<p>For Spot nodes, Karpenter deletes by default but does not <em>replace</em> a Spot node with a cheaper Spot node unless you enable the <code>SpotToSpotConsolidation</code> feature, and even then it wants at least 15 candidate types for a one-to-one swap. Always chasing the cheapest Spot machine leads to the one most likely to be taken back.</p>
+<h3 id="drift">Drift</h3>
+<p>A node <strong>drifts</strong> when what it was built from no longer matches what you ask for now. It is the same idea as a Deployment whose pod template changed (see <a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a>).</p>
+<p>Examples: you change a taint, label or requirement in the NodePool so that the node no longer complies; you change the AMI, subnets or security groups in the NodeClass; <code>alias: ...@latest</code> resolves to a newer image. Karpenter marks the NodeClaim <code>Drifted</code> and replaces the nodes, as fast as the budgets allow.</p>
+<p>Changing <code>weight</code>, <code>limits</code> or <code>disruption</code> does <strong>not</strong> drift nodes: they guide Karpenter's decisions and are not properties of a machine.</p>
+<aside class="callout tip" data-label="Tip">
+<p>Drift is your node upgrade tool. To patch the operating system or move to a new Kubernetes version's image, change the AMI version and let drift roll through, one budgeted batch at a time. See <a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a>.</p>
+</aside>
+<h3 id="expiration">Expiration</h3>
+<p>After <code>expireAfter</code>, the node is drained. This limits how long a machine can carry old packages or a slow leak. It is <strong>forceful</strong>: budgets do not delay it, and Karpenter does not wait for a replacement before it starts draining. Nodes created together expire together, so spread your workloads and give them disruption budgets.</p>
+<h3 id="interruption">Interruption</h3>
+<p>A <strong>Spot instance</strong> is spare capacity that AWS sells at a large discount and takes back with about <strong>two minutes</strong> of warning. AWS also announces maintenance of hardware and instances that are stopping.</p>
+<p>Karpenter learns of these through an <strong>SQS queue</strong> (a message queue of AWS): AWS sends the events to EventBridge, which forwards them into the queue, which Karpenter reads.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant E as EC2
+  participant Q as SQS queue
+  participant K as Karpenter
+  participant N as Old node
+  participant R as New node
+  E-&gt;&gt;Q: Spot interruption warning (2 min)
+  K-&gt;&gt;Q: read message
+  K-&gt;&gt;N: taint and drain
+  K-&gt;&gt;E: launch replacement
+  E-&gt;&gt;R: boot and join
+  E-&gt;&gt;N: instance reclaimed</pre></figure>
+<p>Without the queue (the <code>interruptionQueue</code> setting), nodes simply disappear and pods die without a drain. Two minutes is the budget for everything: your app's <code>terminationGracePeriodSeconds</code> should be well below it (see <a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a>). AWS also sends earlier &quot;rebalance recommendations&quot;; Karpenter reports them as events but does not drain for them.</p>
+<h3 id="node-auto-repair">Node auto repair</h3>
+<p>With the alpha feature gate <code>NodeRepair</code>, Karpenter replaces nodes whose conditions say they are broken (not ready for too long, failing hardware). The conditions come from the kubelet and from a node monitoring agent that you install. A safety rule stops repair when more than 20% of a pool is unhealthy, because then the cause is shared (a bad image, a zone problem) and new nodes would not help.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 18" aria-labelledby="what-limits-disruption">
+<h2 id="what-limits-disruption">What limits disruption <a class="anchor" href="#what-limits-disruption" aria-label="Link to this section">#</a></h2>
+<p>Four tools. Use them together.</p>
+<p><strong>1. PodDisruptionBudget (PDB).</strong> It states how many pods of a set must stay available (see <a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a>). Karpenter drains through the eviction API, so it obeys PDBs, and it does not even choose a node where a PDB allows zero evictions. A PDB with <code>maxUnavailable: 0</code>, or <code>minAvailable</code> equal to the replica count, pins its nodes forever.</p>
+<p><strong>2. <code>karpenter.sh/do-not-disrupt</code>.</strong> An annotation on a pod, a node or a NodeClaim. On a pod it blocks consolidation of that pod's node, and drift too unless a <code>terminationGracePeriod</code> is set. The value may be <code>&quot;true&quot;</code> or a duration such as <code>&quot;4h&quot;</code> counted from the pod's start, which suits batch jobs:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">metadata</span>:
+  <span class="k">annotations</span>:
+    <span class="k">karpenter.sh/do-not-disrupt</span>: &quot;4h&quot;</code></pre></figure>
+<p>It does <strong>not</strong> stop expiration, interruption or manual deletion from happening. It does make an expired node wait in a half drained state.</p>
+<p><strong>3. <code>terminationGracePeriod</code></strong> on the NodePool is the upper bound that beats the two above. After it, remaining pods are deleted. It also makes drift go ahead on nodes with blocking PDBs, so that a security patch cannot be blocked forever. The longest a node can live is about <code>expireAfter</code> plus <code>terminationGracePeriod</code>. Set it whenever you use <code>do-not-disrupt</code> with expiry.</p>
+<p><strong>4. Disruption budgets</strong> on the NodePool limit how many nodes are disrupted at once by the graceful methods. The default is <code>10%</code>.</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">disruption</span>:
+  <span class="k">budgets</span>:
+  - <span class="k">nodes</span>: &quot;20%&quot;
+    <span class="k">reasons</span>: [&quot;Empty&quot;, &quot;Drifted&quot;]
+  - <span class="k">nodes</span>: &quot;5&quot;                     <span class="c"> # never more than 5 nodes, for any of the default reasons</span>
+  - <span class="k">nodes</span>: &quot;0&quot;                     <span class="c"> # freeze during business hours, UTC</span>
+    <span class="k">schedule</span>: &quot;0 9 * * mon-fri&quot;
+    <span class="k">duration</span>: 8h
+    <span class="k">reasons</span>: [&quot;Underutilized&quot;, &quot;Drifted&quot;]</code></pre></figure>
+<p>All budgets that are active at a moment apply, and the <strong>smallest</strong> wins. Percentages round up. <code>schedule</code> is a cron expression in UTC and needs a <code>duration</code>. Since 1.16, a budget without <code>reasons</code> covers <code>Empty</code>, <code>Drifted</code> and <code>Underutilized</code>, and no longer node repair; add <code>Unhealthy</code> to limit that too. Budgets do not hold back expiration or interruption.</p>
+</section>
+<section class="band" data-tone="b" data-n="10 / 18" aria-labelledby="be-the-consolidator">
+<h2 id="be-the-consolidator">Be the consolidator <a class="anchor" href="#be-the-consolidator" aria-label="Link to this section">#</a></h2>
+<p>The load is over. Scale down, then remove the node you no longer need. <code>picky</code> goes too.</p>
+<details class="predict"><summary><span>Predict first</span> <code>web</code> has 6 replicas on 3 nodes. You scale to 3. Which nodes can you now remove?</summary><p>Three pods need 12 CPUs, so two nodes are enough (two pods fit on each). But the pods left are probably spread one per node. Nothing is empty: to free a node, a pod must be moved.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete deploy picky
+<span class="k">kubectl</span> scale deploy web <span class="f">--replicas</span>=3
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide</code></pre></figure>
+<p>A careless team protects the app like this:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create poddisruptionbudget web <span class="f">--selector</span>=app=web <span class="f">--min-available</span>=3
+<span class="k">kubectl</span> get pdb</code></pre></figure>
+<p><code>ALLOWED DISRUPTIONS</code> is 0. Now try to empty <code>tab-3</code>, the newest node.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> drain tab-3 <span class="f">--ignore-daemonsets</span> <span class="f">--timeout</span>=20s</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>node/tab-3 cordoned
+evicting pod default/web-675bdf86b4-ls8s8
+error when evicting pods/&quot;web-675bdf86b4-ls8s8&quot; -n &quot;default&quot; (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+...</code></pre></figure>
+<p><code>drain</code> first <strong>cordons</strong> the node (no new pods), then asks to evict each pod. The API refuses. Karpenter would not even have chosen this node: it would leave you paying for it and record an <code>Unconsolidatable</code> event.</p>
+<section class="task" data-task="kp-consolidate" data-kind="normal" data-test="[ &quot;$(kubectl get pdb web -o jsonpath='{.spec.minAvailable}')&quot; = &quot;2&quot; ] &amp;&amp; [ &quot;$(kubectl get node tab-3 -o jsonpath='{.spec.unschedulable}')&quot; = &quot;true&quot; ] &amp;&amp; [ &quot;$(kubectl get pods -l app=web -o jsonpath='{range .items[*]}{.spec.nodeName}{&quot;\n&quot;}{end}' | grep -c tab-3)&quot; = &quot;0&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.status.readyReplicas}')&quot; = &quot;3&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-kp-consolidate">Empty <code>tab-3</code> without dropping below two pods</h3>
+<p>Change the budget so that <code>web</code> must keep at least 2 pods available, then drain <code>tab-3</code>. All 3 <code>web</code> pods must be ready again on the other nodes.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl patch pdb web</code> on <code>spec.minAvailable</code>, then the same drain command.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch pdb web <span class="f">-p</span> '{&quot;spec&quot;:{&quot;minAvailable&quot;:2}}'
+<span class="k">kubectl</span> drain tab-3 <span class="f">--ignore-daemonsets</span> <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<p>The node is empty. Karpenter would now terminate the instance and delete the Node object. Do the same:</p>
+<section class="setup" data-nodes="2" data-run="">
+<p><strong>The instance is terminated</strong><br>This removes the node tab-3. The rest of the cluster stays.</p>
+<p class="acts"><button type="button" data-act="setup">Remove the node</button><span class="result" role="status"></span></p>
+</section>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get nodes
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide</code></pre></figure>
+<p>You just did consolidation: simulate, cordon, drain with budgets respected, terminate.</p>
+</section>
+<section class="band" data-tone="b" data-n="11 / 18" aria-labelledby="spot-and-on-demand">
+<h2 id="spot-and-on-demand">Spot and on-demand <a class="anchor" href="#spot-and-on-demand" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Capacity type</th>
+<th>What it is</th>
+<th>Price</th>
+<th>Can be taken away</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on-demand</code></td>
+<td>pay per second, no promise from you</td>
+<td>full</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>spot</code></td>
+<td>spare capacity</td>
+<td>usually much cheaper</td>
+<td>yes, with about 2 minutes of notice</td>
+</tr>
+<tr>
+<td><code>reserved</code></td>
+<td>capacity you reserved in advance (capacity reservations and blocks)</td>
+<td>paid whether used or not</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p>A savings plan or reserved instance is a billing discount, not a capacity type: it applies by itself to matching on-demand machines.</p>
+<p>When a pool allows several types, Karpenter tries <code>reserved</code> first, then <code>spot</code>, then <code>on-demand</code>. If EC2 says a type and zone has no capacity, Karpenter remembers that for a few minutes and picks another offer.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  pending[&quot;Pending pods&quot;] --&gt; res{&quot;Reserved&lt;br/&gt;capacity free?&quot;}
+  res --&gt;|yes| useR[&quot;Use the reservation&quot;]
+  res --&gt;|no| spot{&quot;Spot offer&lt;br/&gt;available?&quot;}
+  spot --&gt;|yes| useS[&quot;Launch Spot&quot;]
+  spot --&gt;|no| od{&quot;Pool allows&lt;br/&gt;on-demand?&quot;}
+  od --&gt;|yes| useO[&quot;Launch on-demand&quot;]
+  od --&gt;|no| wait[&quot;Pods stay Pending&quot;]</pre></figure>
+<p><strong>Diversify.</strong> Each instance type in each zone is its own pool of spare capacity. A request that lists many types and several zones rarely fails and rarely loses everything at once. A pool that allows only one type gives up the main protection Spot has. EC2 chooses by a mix of price and how likely interruption is (<code>price-capacity-optimized</code>), so it is not always the very cheapest.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Suits Spot</th>
+<th>Keep on on-demand</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stateless services with several replicas</td>
+<td>a single replica of anything</td>
+</tr>
+<tr>
+<td>queue workers that retry a message (<a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a>)</td>
+<td>databases and other stateful sets</td>
+</tr>
+<tr>
+<td>CI jobs, batch work with checkpoints</td>
+<td>long jobs that cannot resume</td>
+</tr>
+<tr>
+<td>test environments</td>
+<td>your cluster's critical add-ons</td>
+</tr>
+</tbody>
+</table></div>
+<p>To keep some replicas on on-demand, spread over the capacity type:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">topologySpreadConstraints</span>:
+- <span class="k">maxSkew</span>: 1
+  <span class="k">topologyKey</span>: karpenter.sh/capacity-type
+  <span class="k">whenUnsatisfiable</span>: DoNotSchedule
+  <span class="k">labelSelector</span>:
+    <span class="k">matchLabels</span>: {app: api}</code></pre></figure>
+<p>This gives about half and half. Other ratios need two NodePools that carry an extra label of your own, with more values in the Spot pool, and a spread over that label.</p>
+</section>
+<section class="band" data-tone="b" data-n="12 / 18" aria-labelledby="design-choices">
+<h2 id="design-choices">Design choices <a class="anchor" href="#design-choices" aria-label="Link to this section">#</a></h2>
+<h3 id="one-nodepool-or-several">One NodePool or several</h3>
+<p>Start with <strong>one</strong>. A single broad pool packs better than many narrow ones, because any pod can share any node. Add a pool only for a real difference:</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  pods[&quot;Pending pods&quot;] --&gt; gen[&quot;general&lt;br/&gt;weight 10, Spot and on-demand&quot;]
+  pods --&gt;|&quot;tolerates gpu taint&quot;| gpu[&quot;gpu&lt;br/&gt;GPU families, tainted&quot;]
+  pods --&gt;|&quot;tolerates team taint&quot;| team[&quot;payments&lt;br/&gt;own limit, on-demand only&quot;]
+  gen --&gt; cls[&quot;EC2NodeClass default&quot;]
+  gpu --&gt; cls2[&quot;EC2NodeClass gpu&quot;]
+  team --&gt; cls</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Reason</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPU machines are costly</td>
+<td>a tainted pool, so that only pods that tolerate it can cause one</td>
+</tr>
+<tr>
+<td>A team needs its own cost cap or isolation</td>
+<td>a tainted pool with its own <code>limits</code> and <code>tags</code></td>
+</tr>
+<tr>
+<td>ARM for some services</td>
+<td>allow <code>arm64</code> in the pool; services with multi-arch images pick it up, or select it with <code>nodeSelector</code></td>
+</tr>
+<tr>
+<td>Critical add-ons must not move</td>
+<td>a pool with <code>on-demand</code> and <code>WhenEmpty</code>, or a small fixed node group</td>
+</tr>
+<tr>
+<td>Use a discount you already bought</td>
+<td>a high <code>weight</code> pool limited to the types it covers, capped by <code>limits</code>, with a general pool below</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="where-karpenter-itself-runs">Where Karpenter itself runs</h3>
+<p>Karpenter is a Deployment (two replicas by default, one active). It must not run on a node it manages: it could consolidate its own node, and if all its nodes are gone, nothing can create new ones. Run it on a small <strong>managed node group</strong> (for example two machines in two zones) or on Fargate (AWS's way to run a pod without managing a node). The chart's default node affinity already keeps it off Karpenter nodes.</p>
+<h3 id="headroom-spare-room-on-purpose">Headroom: spare room on purpose</h3>
+<p>A new node takes a minute or more to become useful. <strong>Headroom</strong> is capacity that is already there. The common trick is <strong>placeholder pods</strong>: pods that do nothing, request the size you want to keep free, and have a priority lower than everything else. A real pod that needs the room <strong>preempts</strong> them (the scheduler removes the lower priority pod). The placeholder becomes Pending, and Karpenter adds a node for it, ahead of the next need.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  full[&quot;Node holds real pods&lt;br/&gt;and one placeholder&quot;] --&gt; need[&quot;A real pod arrives&quot;]
+  need --&gt; pre[&quot;Scheduler preempts&lt;br/&gt;the placeholder&quot;]
+  pre --&gt; now[&quot;Real pod starts at once&quot;]
+  pre --&gt; pend[&quot;Placeholder is Pending&quot;]
+  pend --&gt; kp[&quot;Karpenter adds a node&quot;]
+  kp --&gt; refill[&quot;Headroom is back&quot;]</pre></figure>
+<p>Right now <code>web</code> has 3 pods on 2 nodes, so there is room for exactly one more pod of that size.</p>
+<section class="task" data-task="kp-headroom" data-kind="normal" data-test="[ &quot;$(kubectl get priorityclass placeholder -o jsonpath='{.value}')&quot; = &quot;-10&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy headroom -o jsonpath='{.spec.template.spec.priorityClassName} {.spec.template.spec.containers[0].resources.requests.cpu} {.status.readyReplicas}')&quot; = &quot;placeholder 4 1&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-kp-headroom">Hold room for one pod with a placeholder</h3>
+<p>Create a PriorityClass <code>placeholder</code> with value <code>-10</code>. Create a Deployment <code>headroom</code> with one replica of <code>busybox:1.37</code> that only sleeps, uses that priority class, and requests 4 CPUs and 16Mi of memory (limit 48Mi). It must be running.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create priorityclass placeholder --value=-10</code>. Create the Deployment with <code>-- sleep 1000000</code>, then patch <code>priorityClassName</code> and set the resources.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create priorityclass placeholder <span class="f">--value</span>=-10
+<span class="k">kubectl</span> create deployment headroom <span class="f">--image</span>=busybox:1.37 -- sleep 1000000
+<span class="k">kubectl</span> patch deploy headroom <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;spec&quot;:{&quot;priorityClassName&quot;:&quot;placeholder&quot;}}}}'
+<span class="k">kubectl</span> set resources deploy/headroom <span class="f">--requests</span>=cpu=4,memory=16Mi <span class="f">--limits</span>=memory=48Mi
+<span class="k">kubectl</span> rollout status deploy/headroom <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> You scale <code>web</code> from 3 to 4. Which pod is pushed out, and what would Karpenter do next?</summary><p>The placeholder. Its priority is -10, lower than the default of 0. <code>web</code> gets its room at once, the new placeholder is Pending, and Karpenter would add a node for it.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy web <span class="f">--replicas</span>=4
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods
+<span class="k">kubectl</span> get events <span class="f">--field-selector</span> reason=Preempted</code></pre></figure>
+<p>Headroom costs money all the time. Size it from how fast your load grows during the minute or two a node needs. Karpenter also has an alpha or beta <code>CapacityBuffer</code> feature, depending on your version, that keeps spare room without real pods; check its status before you rely on it.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete deploy web headroom
+<span class="k">kubectl</span> delete pdb web
+<span class="k">kubectl</span> delete priorityclass placeholder</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="13 / 18" aria-labelledby="installing-on-eks">
+<h2 id="installing-on-eks">Installing on EKS <a class="anchor" href="#installing-on-eks" aria-label="Link to this section">#</a></h2>
+<p>This section follows the official &quot;Getting Started&quot; guide. Its files are in the <code>lab/karpenter/</code> folder of the course repository.</p>
+<aside class="callout warning" data-label="Warning">
+<p><strong>This costs money from the first command.</strong> An EKS control plane, two EC2 machines, a NAT gateway and every node Karpenter launches are billed by the hour. Left running for a month, such a lab costs a few hundred US dollars. Use a sandbox account, set a budget alert first, and delete everything the same day. These commands are never run by the course's checks.</p>
+</aside>
+<p>Karpenter needs five things from AWS. The diagram shows who uses which.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  kp[&quot;Karpenter pod&quot;] --&gt;|&quot;Pod Identity&quot;| crole[&quot;Controller IAM role&quot;]
+  crole --&gt;|&quot;launch, terminate&quot;| ec2[&quot;EC2 instances&quot;]
+  crole --&gt;|read| q[&quot;Interruption queue (SQS)&quot;]
+  ec2 --&gt;|assume| nrole[&quot;Node IAM role&quot;]
+  nrole --&gt;|&quot;access entry or aws-auth&quot;| api[&quot;Cluster API&quot;]
+  kp --&gt;|&quot;tag discovery&quot;| net[&quot;Subnets and&lt;br/&gt;security groups&quot;]</pre></figure>
+<ol>
+<li><strong>A node role.</strong> What the machines run as: the usual worker node policies.</li>
+<li><strong>A way for those nodes to join.</strong> An EKS access entry of type <code>EC2_LINUX</code>, or a mapping in the <code>aws-auth</code> ConfigMap (the guide uses the latter through <code>eksctl</code>).</li>
+<li><strong>A controller role.</strong> Permission to launch and delete instances, limited by tags. The pod gets it through <strong>EKS Pod Identity</strong> (an EKS feature that gives a ServiceAccount an IAM role), or through <strong>IRSA</strong> (IAM Roles for Service Accounts, the older way, using the cluster's OIDC provider). See <a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a>.</li>
+<li><strong>Discovery tags</strong> <code>karpenter.sh/discovery: &lt;cluster&gt;</code> on the subnets and security groups.</li>
+<li><strong>The interruption queue</strong> and the EventBridge rules that feed it.</li>
+</ol>
+<p>The guide creates the roles, policies and queue with one CloudFormation template (AWS's own way to declare resources), and the cluster with <code>eksctl</code>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>export CLUSTER_NAME=karpenter-lab
+export AWS_DEFAULT_REGION=eu-west-1
+export KARPENTER_VERSION=1.16.0
+export KUBECONFIG=&quot;$HOME/.kube/karpenter-lab.conf&quot;    # keep your other clusters out of reach
+
+<span class="k">curl</span> <span class="f">-fsSL</span> &quot;https://raw.githubusercontent.com/aws/karpenter-provider-aws/v${KARPENTER_VERSION}/website/content/en/preview/getting-started/getting-started-with-karpenter/cloudformation.yaml&quot; <span class="f">-o</span> cloudformation.yaml
+<span class="k">aws</span> cloudformation deploy <span class="f">--stack-name</span> &quot;Karpenter-${CLUSTER_NAME}&quot; \
+  <span class="f">--template-file</span> cloudformation.yaml <span class="f">--capabilities</span> CAPABILITY_NAMED_IAM \
+  <span class="f">--parameter-overrides</span> &quot;ClusterName=${CLUSTER_NAME}&quot;
+
+./create-cluster.sh     # eksctl, with the Pod Identity association; see lab/karpenter/
+<span class="k">aws</span> iam create-service-linked-role <span class="f">--aws-service-name</span> spot.amazonaws.com || true   # once per account</code></pre></figure>
+<p>The Spot line fails with &quot;already taken&quot; if the account has used Spot before; that is fine. Then install the chart from AWS's public registry:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> registry logout public.ecr.aws || true
+<span class="k">helm</span> upgrade <span class="f">--install</span> karpenter oci://public.ecr.aws/karpenter/karpenter \
+  <span class="f">--version</span> &quot;${KARPENTER_VERSION}&quot; <span class="f">--namespace</span> kube-system \
+  <span class="f">--set</span> &quot;settings.clusterName=${CLUSTER_NAME}&quot; \
+  <span class="f">--set</span> &quot;settings.interruptionQueue=${CLUSTER_NAME}&quot; \
+  <span class="f">--set</span> controller.resources.requests.cpu=1 \
+  <span class="f">--set</span> controller.resources.requests.memory=1Gi \
+  <span class="f">--set</span> controller.resources.limits.cpu=1 \
+  <span class="f">--set</span> controller.resources.limits.memory=1Gi \
+  <span class="f">--wait</span></code></pre></figure>
+<p>Then apply the NodeClass and NodePool, and try it:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> nodeclass.yaml <span class="f">-f</span> nodepool-default.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> inflate.yaml            # pause pods that each request 1 CPU
+<span class="k">kubectl</span> scale deployment inflate <span class="f">--replicas</span>=5
+<span class="k">kubectl</span> get nodeclaims <span class="f">-w</span>                # Ctrl-C to leave
+<span class="k">kubectl</span> logs <span class="f">-f</span> <span class="f">-n</span> kube-system <span class="f">-l</span> app.kubernetes.io/name=karpenter <span class="f">-c</span> controller
+<span class="k">kubectl</span> scale deployment inflate <span class="f">--replicas</span>=0    # watch consolidation remove the node</code></pre></figure>
+<p>Delete the lab in the right order: Karpenter's nodes first, while Karpenter still runs, then the rest. <code>lab/karpenter/destroy.sh</code> does this.</p>
+<aside class="callout tip" data-label="Tip">
+<p>Set the kube-scheduler to prefer full nodes (the <code>MostAllocated</code> scoring strategy) if your EKS setup allows it. The default spreads pods out, which leaves half empty nodes for Karpenter to clean up afterwards.</p>
+</aside>
+<h3 id="eks-auto-mode-karpenter-run-for-you">EKS Auto Mode: Karpenter run for you</h3>
+<p><strong>EKS Auto Mode</strong> is a cluster option in which AWS runs the node autoscaling (built on Karpenter), and also manages networking, load balancing and storage drivers. You still write <code>NodePool</code> objects, but the class is <code>NodeClass</code> in the group <code>eks.amazonaws.com</code>, and the instance labels start with <code>eks.amazonaws.com/</code>. Nodes live at most 21 days, and you cannot log in to them.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Karpenter you install</th>
+<th>EKS Auto Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who upgrades the controller</td>
+<td>you</td>
+<td>AWS</td>
+</tr>
+<tr>
+<td>Node image and access</td>
+<td>your choice</td>
+<td>fixed by AWS</td>
+</tr>
+<tr>
+<td>Built-in pools</td>
+<td>none</td>
+<td><code>system</code> and <code>general-purpose</code>, which you can only turn on or off</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>EC2 only</td>
+<td>EC2 plus a management fee per instance</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pick it when you want less to operate and can accept AWS's choices. See <a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a>.</p>
+<h3 id="other-clouds">Other clouds</h3>
+<p>On Azure, AKS offers <strong>node auto-provisioning</strong>, built on Karpenter, with its own <code>AKSNodeClass</code>. Providers for other clouds and for Cluster API exist, with differing maturity. The <code>NodePool</code> and <code>NodeClaim</code> objects are the same everywhere; only the NodeClass differs.</p>
+</section>
+<section class="band" data-tone="b" data-n="14 / 18" aria-labelledby="operating-karpenter">
+<h2 id="operating-karpenter">Operating Karpenter <a class="anchor" href="#operating-karpenter" aria-label="Link to this section">#</a></h2>
+<h3 id="what-to-watch">What to watch</h3>
+<p>Karpenter serves Prometheus metrics on port 8080 (see <a href="/kubernetes-bootcamp/observability/">Observability</a>).</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Question</th>
+<th>Metric or event</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How long do pods wait to run?</td>
+<td><code>karpenter_pods_startup_duration_seconds</code></td>
+</tr>
+<tr>
+<td>Are pods stuck?</td>
+<td><code>karpenter_scheduler_unschedulable_pods_count</code></td>
+</tr>
+<tr>
+<td>How many nodes are made and removed?</td>
+<td><code>karpenter_nodeclaims_created_total</code>, <code>karpenter_nodeclaims_terminated_total</code></td>
+</tr>
+<tr>
+<td>Why are they disrupted?</td>
+<td><code>karpenter_voluntary_disruption_decisions_total</code></td>
+</tr>
+<tr>
+<td>Are we near a limit?</td>
+<td><code>karpenter_nodepools_usage</code> against <code>karpenter_nodepools_limit</code></td>
+</tr>
+<tr>
+<td>Is the cloud refusing?</td>
+<td><code>karpenter_cloudprovider_errors_total</code></td>
+</tr>
+<tr>
+<td>Are interruptions handled?</td>
+<td><code>karpenter_interruption_received_messages_total</code></td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get events <span class="f">-A</span> <span class="f">--field-selector</span> source=karpenter <span class="f">--sort-by</span>=.lastTimestamp
+<span class="k">kubectl</span> describe node &lt;name&gt;        # look for Unconsolidatable and DisruptionBlocked
+<span class="k">kubectl</span> logs <span class="f">-n</span> kube-system <span class="f">-l</span> app.kubernetes.io/name=karpenter <span class="f">-c</span> controller <span class="f">--tail</span>=100</code></pre></figure>
+<p>Good alerts: pods Pending longer than 10 minutes, a pool above 80% of its limit, cloud provider errors rising, and a sudden jump in nodes created per hour (churn).</p>
+<h3 id="upgrades">Upgrades</h3>
+<ol>
+<li>Read the upgrade guide for every version you pass. Minor releases can change defaults.</li>
+<li>Check the compatibility table: your Kubernetes version may require a newer Karpenter. Upgrade Karpenter <strong>before</strong> the cluster.</li>
+<li>Upgrade the CRDs too. Helm does not update CRDs that it installed from the <code>crds</code> folder of a chart, so the project publishes a separate <code>karpenter-crd</code> chart.</li>
+<li>Compare the new controller IAM policy with yours. New features need new permissions.</li>
+<li>Use <code>helm upgrade --reset-then-reuse-values</code>. With <code>--reuse-values</code> the old image version is kept.</li>
+<li>Try it in staging, then freeze disruption (<code>nodes: &quot;0&quot;</code>) if you want to upgrade at a quiet time.</li>
+</ol>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> upgrade <span class="f">--install</span> karpenter-crd oci://public.ecr.aws/karpenter/karpenter-crd <span class="f">--version</span> 1.16.0 <span class="f">-n</span> kube-system
+<span class="k">helm</span> upgrade karpenter oci://public.ecr.aws/karpenter/karpenter <span class="f">--version</span> 1.16.0 <span class="f">-n</span> kube-system <span class="f">--reset-then-reuse-values</span> <span class="f">--wait</span></code></pre></figure>
+<h3 id="moving-from-the-cluster-autoscaler">Moving from the Cluster Autoscaler</h3>
+<p>Do it without a big switch:</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;Set PDBs and requests&lt;br/&gt;on every workload&quot;] --&gt; b[&quot;Install Karpenter&lt;br/&gt;beside the node groups&quot;]
+  b --&gt; c[&quot;Keep a small group for&lt;br/&gt;Karpenter and critical add-ons&quot;]
+  c --&gt; d[&quot;Scale the Cluster Autoscaler to 0&quot;]
+  d --&gt; e[&quot;Shrink old node groups&lt;br/&gt;a few nodes at a time&quot;]
+  e --&gt; f[&quot;Watch: pods move to&lt;br/&gt;Karpenter nodes&quot;]</pre></figure>
+<p>The pods drained from the old groups become Pending, and Karpenter provides for them. Without PDBs, shrinking a group can take down every replica at once. Keep the old groups at their minimum until you have run a full busy day.</p>
+<h3 id="reading-the-cost">Reading the cost</h3>
+<p>Node cost is the requests of your pods divided by how well you pack them, times the price of the capacity. Check in this order:</p>
+<ol>
+<li><strong>Requests against real use.</strong> This is usually the largest waste, and no autoscaler fixes it (<a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a>).</li>
+<li><strong>Allocation</strong>: requested CPU and memory divided by allocatable, per NodePool. Low numbers point at blocked consolidation.</li>
+<li><strong>Mix</strong>: how many nodes are Spot, on-demand or reserved.</li>
+<li><strong>Churn</strong>: many short-lived nodes pay for boot time without doing work.</li>
+</ol>
+<p>Tag nodes through the NodeClass <code>tags</code> so that the bill can be split by team.</p>
+</section>
+<section class="band" data-tone="r" data-n="15 / 18" aria-labelledby="what-goes-wrong">
+<h2 id="what-goes-wrong">What goes wrong <a class="anchor" href="#what-goes-wrong" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>How to confirm</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pods Pending, no NodeClaim</td>
+<td>no NodePool matches: taint not tolerated, contradicting selector, size too large</td>
+<td>Karpenter log: &quot;no instance type met the scheduling requirements&quot;</td>
+<td>widen the requirements or fix the pod</td>
+</tr>
+<tr>
+<td>Pods Pending, pool silent</td>
+<td><code>limits</code> reached</td>
+<td><code>kubectl describe nodepool</code>, usage metric</td>
+<td>raise the limit on purpose, or find the runaway</td>
+</tr>
+<tr>
+<td>NodeClaim stuck at <code>Launched</code></td>
+<td>instance cannot join: node role not mapped, no route to the API, wrong security group</td>
+<td>EC2 console output, <code>describe nodeclaim</code></td>
+<td>fix access entry or network</td>
+</tr>
+<tr>
+<td>NodeClaim disappears and returns</td>
+<td>launch fails: no Spot capacity, a missing permission, subnet out of IP addresses</td>
+<td>Karpenter log, <code>cloudprovider_errors</code></td>
+<td>more types and zones, fix IAM, bigger subnets</td>
+</tr>
+<tr>
+<td>NodeClass not <code>Ready</code></td>
+<td>selector matches nothing, or invalid AMI version or kubelet setting</td>
+<td><code>status.conditions</code></td>
+<td>correct the tags or version</td>
+</tr>
+<tr>
+<td>Half empty nodes stay</td>
+<td>PDB, <code>do-not-disrupt</code>, spread or affinity, <code>consolidateAfter</code></td>
+<td>node events <code>Unconsolidatable</code></td>
+<td>loosen the one that blocks</td>
+</tr>
+<tr>
+<td>Nodes come and go constantly</td>
+<td><code>consolidateAfter</code> too short, workloads that scale often, requests far from use</td>
+<td>NodeClaim ages, decisions metric</td>
+<td>longer quiet period, <code>Balanced</code> policy</td>
+</tr>
+<tr>
+<td>Nodes run out of memory</td>
+<td>pods without memory requests</td>
+<td><code>kubectl describe node</code>, evictions</td>
+<td>set requests and a LimitRange</td>
+</tr>
+<tr>
+<td>Outage when Spot is reclaimed</td>
+<td>few replicas, no interruption queue, slow shutdown</td>
+<td>events, queue metrics</td>
+<td>queue, replicas, spread, on-demand share</td>
+</tr>
+<tr>
+<td>All nodes replaced one morning</td>
+<td><code>alias: ...@latest</code> picked up a new image</td>
+<td>NodeClaims <code>Drifted</code></td>
+<td>pin the AMI version</td>
+</tr>
+<tr>
+<td>Node will not finish draining</td>
+<td><code>do-not-disrupt</code> or a strict PDB with expiry</td>
+<td>events, the pods left on the node</td>
+<td>set <code>terminationGracePeriod</code>, fix the PDB</td>
+</tr>
+<tr>
+<td>Uninstalled Karpenter, nodes cannot be deleted</td>
+<td>finalizers with no controller left</td>
+<td>node's <code>metadata.finalizers</code></td>
+<td>delete NodePools before uninstalling</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="g" data-n="16 / 18" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="kp-review-capacity" data-kind="review" data-test="[ &quot;$(kubectl get deploy quote -o jsonpath='{.spec.replicas} {.status.readyReplicas} {.spec.template.spec.containers[0].resources.requests.cpu} {.spec.template.spec.containers[0].resources.requests.memory} {.spec.template.spec.containers[0].resources.limits.memory}')&quot; = &quot;6 6 200m 48Mi 64Mi&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-kp-review-capacity">Size a service from measurements</h3>
+<p>A load test shows that one pod of the service <code>quote</code> reaches its limit at 50 requests per second. You plan to use 60% of that. The peak is 150 requests per second, and you want one spare pod. At planned load a pod uses 200m CPU and about 40Mi of memory.
+Create a Deployment <code>quote</code> (image <code>bootcamp/app:v1</code>) with the right number of replicas, a CPU request of <code>200m</code>, a memory request of <code>48Mi</code> and a memory limit of <code>64Mi</code>, and get all pods ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Pods = peak / (limit per pod x 0.6), rounded up, plus the spare.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment quote <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=6
+<span class="k">kubectl</span> set resources deploy/quote <span class="f">--requests</span>=cpu=200m,memory=48Mi <span class="f">--limits</span>=memory=64Mi
+<span class="k">kubectl</span> rollout status deploy/quote <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="17 / 18" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A node autoscaler reacts to unschedulable pods. Requests, not real use, decide what it buys.</li>
+<li>Karpenter picks instance types per batch of pods; the Cluster Autoscaler grows fixed groups.</li>
+<li><code>NodePool</code> says what is allowed and how nodes may be disrupted; <code>EC2NodeClass</code> says how to build them; <code>NodeClaim</code> is one node's record.</li>
+<li>Set <code>limits</code> on every pool, pin the AMI version, keep Karpenter off its own nodes, and configure the interruption queue.</li>
+<li>Consolidation, drift and repair obey budgets; expiration and interruption do not.</li>
+<li>PDBs and <code>do-not-disrupt</code> protect pods, and <code>terminationGracePeriod</code> puts an end to the protection.</li>
+<li>Spot needs several types, several zones, several replicas and fast shutdown.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="18 / 18" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://karpenter.sh/docs/" rel="noopener">Karpenter documentation</a>: the project's reference. Start with the concepts pages and keep the version selector on your release.</li>
+<li><a href="https://karpenter.sh/docs/concepts/disruption/" rel="noopener">Disruption</a>: the official page on consolidation, drift, expiry, interruption and every control. Read it before you run Karpenter in production.</li>
+<li><a href="https://karpenter.sh/docs/concepts/scheduling/" rel="noopener">Scheduling</a>: which pod constraints Karpenter understands, with fallback and capacity spread examples.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html" rel="noopener">EKS best practices: Karpenter</a>: AWS's advice on NodePool design, Spot, limits and availability.</li>
+<li><a href="https://www.eksworkshop.com/docs/fundamentals/compute/karpenter/" rel="noopener">EKS Workshop: Karpenter</a>: AWS's hands-on lab. It needs an AWS account and costs money.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/automode.html" rel="noopener">EKS Auto Mode</a>: what AWS manages for you and where it differs.</li>
+<li><a href="https://karpenter.sh/docs/troubleshooting/" rel="noopener">Troubleshooting</a>: the project's list of known failures with the log lines they produce.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/argo-rollouts/"><span>Previous</span>Progressive delivery with Argo Rollouts</a><a rel="next" href="/kubernetes-bootcamp/keda/"><span>Next</span>KEDA: scaling on events, and to zero</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

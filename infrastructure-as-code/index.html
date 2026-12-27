@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infrastructure as code · Kubernetes Bootcamp</title>
+<meta name="description" content="Describe networks and clusters as reviewed files with Terraform, and bootstrap a new cluster in the right order.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code" aria-current="page"><span class="n">32</span><span class="t">Infrastructure as code</span></a><ol class="sub"><li><a href="#why-infrastructure-as-code">Why infrastructure as code</a></li><li><a href="#the-model-files-state-reality">The model: files, state, reality</a></li><li><a href="#state">State</a></li><li><a href="#a-complete-example-a-network-and-an-eks-cluster">A complete example: a network and an EKS cluster</a></li><li><a href="#modules-environments-import-and-drift">Modules, environments, import and drift</a></li><li><a href="#how-clusters-are-made">How clusters are made</a></li><li><a href="#the-bootstrap-order-of-a-new-cluster">The bootstrap order of a new cluster</a></li><li><a href="#a-bootstrap-script-for-kind">A bootstrap script for kind</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="infrastructure-as-code" data-lab="no">
+<header class="title"><p class="crumb">Delivery and automation</p><h1>Infrastructure as code</h1><p class="lede">Describe networks and clusters as reviewed files with Terraform, and bootstrap a new cluster in the right order.</p><ul class="facts"><li><b>about 75 min</b></li><li><b>3</b> tasks</li><li><b>4</b> diagrams</li><li><b>11</b> sections</li></ul></header>
+<div class="intro">
+<p>Kubernetes objects are already files. But the cluster itself, its network, its database and its permissions are often made by clicking in a web console. Nobody remembers every click, so the second environment differs from the first. <strong>Infrastructure as code</strong> (IaC) puts all of that in files too.</p>
+<p>After this chapter you can explain how Terraform works, read a configuration that creates a cloud cluster, know the other ways clusters are made, and bootstrap a local cluster with one script.</p>
+<p>None of this runs in the browser cluster: the commands are for your own machine.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#why-infrastructure-as-code" data-tone="b">Why infrastructure as code</a></li><li><a href="#the-model-files-state-reality" data-tone="b">The model: files, state, reality</a></li><li><a href="#state" data-tone="b">State</a></li><li><a href="#a-complete-example-a-network-and-an-eks-cluster" data-tone="b">A complete example: a network and an EKS cluster</a></li><li><a href="#modules-environments-import-and-drift" data-tone="b">Modules, environments, import and drift</a></li><li><a href="#how-clusters-are-made" data-tone="b">How clusters are made</a></li><li><a href="#the-bootstrap-order-of-a-new-cluster" data-tone="b">The bootstrap order of a new cluster</a></li><li><a href="#a-bootstrap-script-for-kind" data-tone="b">A bootstrap script for kind</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 11" aria-labelledby="why-infrastructure-as-code">
+<h2 id="why-infrastructure-as-code">Why infrastructure as code <a class="anchor" href="#why-infrastructure-as-code" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Repeatable</strong>: a new environment is the same files with different values.</li>
+<li><strong>Reviewable</strong>: a change is a pull request, and you see its effect before it happens.</li>
+<li><strong>Recoverable</strong>: if a region or an account is lost, you can rebuild (the data still needs its own backups).</li>
+<li><strong>Documented</strong>: the files say what exists. A console does not say why.</li>
+</ul>
+<p>There are two styles. A <strong>script</strong> lists steps (&quot;create this, then that&quot;). A <strong>declarative</strong> tool is given the wanted end state and works out the steps, like Kubernetes itself. <a href="https://developer.hashicorp.com/terraform" rel="noopener">Terraform</a> is the most used declarative tool; OpenTofu is its open-source fork with the same language.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 11" aria-labelledby="the-model-files-state-reality">
+<h2 id="the-model-files-state-reality">The model: files, state, reality <a class="anchor" href="#the-model-files-state-reality" aria-label="Link to this section">#</a></h2>
+<p>Terraform compares three things. Keep this picture in mind for every problem you meet.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  files[&quot;Configuration&lt;br/&gt;what you want&quot;] --&gt; tf[&quot;terraform plan&quot;]
+  state[(&quot;State&lt;br/&gt;what Terraform made&quot;)] --&gt; tf
+  cloud[&quot;Cloud&lt;br/&gt;what exists&quot;] --&gt; tf
+  tf --&gt; plan[&quot;Plan&lt;br/&gt;create, change, destroy&quot;]
+  plan --&gt;|&quot;terraform apply&quot;| cloud
+  plan --&gt;|&quot;records the result&quot;| state</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>provider</strong></td>
+<td>a plugin that talks to one system (AWS, Google, Kubernetes, GitHub)</td>
+</tr>
+<tr>
+<td><strong>resource</strong></td>
+<td>one thing Terraform creates and manages</td>
+</tr>
+<tr>
+<td><strong>data source</strong></td>
+<td>something that exists already and is only read</td>
+</tr>
+<tr>
+<td><strong>state</strong></td>
+<td>the record that links each resource in your files to a real object</td>
+</tr>
+<tr>
+<td><strong>module</strong></td>
+<td>a folder of resources used as one unit, with inputs and outputs</td>
+</tr>
+<tr>
+<td><strong>variable</strong>, <strong>output</strong></td>
+<td>the inputs and results of a configuration or module</td>
+</tr>
+</tbody>
+</table></div>
+<p>The everyday cycle:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">terraform</span> init        # download providers and modules, connect to the state
+<span class="k">terraform</span> fmt <span class="f">-recursive</span> &amp;&amp; <span class="k">terraform</span> validate
+<span class="k">terraform</span> plan <span class="f">-out</span>=tfplan
+<span class="k">terraform</span> apply tfplan   # applies exactly what you read
+<span class="k">terraform</span> destroy        # removes everything in this state</code></pre></figure>
+<p><strong>Read every plan.</strong> The signs: <code>+</code> create, <code>~</code> change in place, <code>-</code> destroy, and <code>-/+</code> <strong>destroy and create again</strong>. The last one on a database or a cluster means data loss or an outage. The plan line <code># forces replacement</code> says which setting causes it.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 11" aria-labelledby="state">
+<h2 id="state">State <a class="anchor" href="#state" aria-label="Link to this section">#</a></h2>
+<p>Without state, Terraform could not know that the VPC in your file is the VPC with id <code>vpc-0abc</code> in the cloud. State also holds attribute values, <strong>including passwords</strong>, in plain text.</p>
+<p>On your laptop the state is a file, <code>terraform.tfstate</code>. A team needs <strong>remote state</strong>: one shared, encrypted, versioned copy, with <strong>locking</strong> so that two people cannot apply at the same time.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant A as Alice
+  participant S as Remote state
+  participant B as Bob
+  A-&gt;&gt;S: take the lock
+  B-&gt;&gt;S: take the lock
+  S--&gt;&gt;B: refused, Alice holds it
+  A-&gt;&gt;S: write new state, release
+  B-&gt;&gt;S: take the lock, read the new state</pre></figure>
+<p>Never commit state to Git, never edit it by hand, and turn on versioning for the bucket so you can get an earlier one back. If a run is killed and the lock stays, make sure nobody is applying, then <code>terraform force-unlock &lt;id&gt;</code>.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 11" aria-labelledby="a-complete-example-a-network-and-an-eks-cluster">
+<h2 id="a-complete-example-a-network-and-an-eks-cluster">A complete example: a network and an EKS cluster <a class="anchor" href="#a-complete-example-a-network-and-an-eks-cluster" aria-label="Link to this section">#</a></h2>
+<p>This creates a <strong>VPC</strong> (a private network in AWS) across three zones and an <strong>EKS</strong> cluster (managed Kubernetes) with a <strong>managed node group</strong> (virtual machines that AWS creates and replaces for you). It uses the public community modules <a href="https://registry.terraform.io/modules/terraform-aws-modules/vpc/aws" rel="noopener">vpc</a> and <a href="https://registry.terraform.io/modules/terraform-aws-modules/eks/aws" rel="noopener">eks</a>.</p>
+<aside class="callout warning" data-label="Warning">
+<p>Applying this <strong>costs real money</strong>: the EKS control plane, a NAT gateway and the nodes are billed by the hour. Use a test account, set a budget alert, and run <code>terraform destroy</code> <strong>the same day</strong>.</p>
+</aside>
+<p>Versions are examples. Check the current module documentation, because major versions rename inputs.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">eks/versions.tf</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>terraform {
+  required_version = &quot;&gt;= 1.11&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+
+  backend &quot;s3&quot; {
+    bucket       = &quot;example-terraform-state-123456789012&quot; # must exist already
+    key          = &quot;shop/dev/eks.tfstate&quot;
+    region       = &quot;eu-west-1&quot;
+    encrypt      = true
+    use_lockfile = true # locking, stored next to the state
+  }
+}
+
+<span class="k">provider</span> &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = {
+      project     = &quot;shop&quot;
+      environment = var.environment
+      managed_by  = &quot;terraform&quot;
+    }
+  }
+}</code></pre></figure>
+<p><strong>What it does.</strong> <code>required_providers</code> pins which plugin and which major version. <code>backend &quot;s3&quot;</code> is the remote state: the bucket is made once, by hand or by a separate small configuration, because it must exist before <code>init</code>. The <code>key</code> differs per environment. <code>default_tags</code> labels every resource, so you can find it and its cost.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">eks/variables.tf</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">variable</span> &quot;region&quot; {
+  <span class="k">type</span>    = string
+  default = &quot;eu-west-1&quot;
+}
+
+<span class="k">variable</span> &quot;environment&quot; {
+  <span class="k">type</span> = string
+  validation {
+    condition     = contains([&quot;dev&quot;, &quot;staging&quot;, &quot;prod&quot;], var.environment)
+    error_message = &quot;environment must be dev, staging or prod.&quot;
+  }
+}
+
+<span class="k">variable</span> &quot;kubernetes_version&quot; {
+  <span class="k">type</span>    = string
+  default = &quot;1.34&quot; # an example: pick a version your provider currently supports
+}
+
+<span class="k">variable</span> &quot;admin_cidrs&quot; {
+  <span class="k">type</span>        = list(string)
+  description = &quot;Addresses allowed to reach the API server, for example [\&quot;203.0.113.5/32\&quot;].&quot;
+}</code></pre></figure>
+<p><strong>What it does.</strong> Variables are the inputs. <code>validation</code> stops a typo before anything is created. <code>admin_cidrs</code> has no default on purpose, so you must decide who can reach your cluster.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">eks/main.tf</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>data &quot;aws_availability_zones&quot; &quot;available&quot; {
+  state = &quot;available&quot;
+}
+
+locals {
+  name = &quot;shop-${var.environment}&quot;
+  azs  = slice(data.aws_availability_zones.available.names, 0, 3)
+}
+
+<span class="k">module</span> &quot;vpc&quot; {
+  source  = &quot;terraform-aws-modules/vpc/aws&quot;
+  version = &quot;~&gt; 6.0&quot;
+
+  name = local.name
+  cidr = &quot;10.0.0.0/16&quot;
+  azs  = local.azs
+
+  private_subnets = [&quot;10.0.0.0/19&quot;, &quot;10.0.32.0/19&quot;, &quot;10.0.64.0/19&quot;]
+  public_subnets  = [&quot;10.0.96.0/22&quot;, &quot;10.0.100.0/22&quot;, &quot;10.0.104.0/22&quot;]
+
+  enable_nat_gateway = true
+  single_nat_gateway = var.environment != &quot;prod&quot;
+
+  public_subnet_tags  = { &quot;kubernetes.io/role/elb&quot; = 1 }
+  private_subnet_tags = { &quot;kubernetes.io/role/internal-elb&quot; = 1 }
+}
+
+<span class="k">module</span> &quot;eks&quot; {
+  source  = &quot;terraform-aws-modules/eks/aws&quot;
+  version = &quot;~&gt; 21.0&quot;
+
+  name               = local.name
+  kubernetes_version = var.kubernetes_version
+
+  vpc_id     = module.vpc.vpc_id
+  subnet_ids = module.vpc.private_subnets
+
+  endpoint_public_access       = true
+  endpoint_public_access_cidrs = var.admin_cidrs
+
+  enable_cluster_creator_admin_permissions = true
+
+  addons = {
+    vpc-cni                = { before_compute = true }
+    eks-pod-identity-agent = { before_compute = true }
+    kube-proxy             = {}
+    coredns                = {}
+  }
+
+  eks_managed_node_groups = {
+    default = {
+      instance_types = [&quot;t3.large&quot;]
+      min_size       = 2
+      max_size       = 4
+      desired_size   = 2
+    }
+  }
+}</code></pre></figure>
+<p>Block by block:</p>
+<ul>
+<li><code>data</code> reads the zones of the region instead of hard-coding them. <code>locals</code> are named values used more than once.</li>
+<li><strong>VPC</strong>: private subnets are large, because every pod takes an address from them. Nodes live there and have no public address. They reach the internet through a <strong>NAT gateway</strong>. One gateway is cheaper; production uses one per zone so that losing a zone does not cut the others off. The subnet tags tell the load balancer controller where to put load balancers.</li>
+<li><strong>EKS</strong>: <code>vpc_id = module.vpc.vpc_id</code> connects the two modules, and also tells Terraform the order. The API server is public but only for your addresses.</li>
+<li><code>enable_cluster_creator_admin_permissions</code> gives whoever applies this admin access. Real setups grant named roles instead.</li>
+<li><code>addons</code> are the cluster's own components. The network plugin must exist <strong>before</strong> the nodes, or they never become Ready.</li>
+<li>The node group keeps 2 to 4 machines. The number changes only if something, such as a cluster autoscaler, changes it.</li>
+</ul>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">eks/outputs.tf</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">output</span> &quot;cluster_name&quot; {
+  value = module.eks.cluster_name
+}
+
+<span class="k">output</span> &quot;configure_kubectl&quot; {
+  value = &quot;aws eks update-kubeconfig --region ${var.region} --name ${module.eks.cluster_name}&quot;
+}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>cd eks
+<span class="k">terraform</span> init
+<span class="k">terraform</span> plan <span class="f">-var</span> environment=dev <span class="f">-var</span> 'admin_cidrs=[&quot;203.0.113.5/32&quot;]' <span class="f">-out</span>=tfplan
+<span class="k">terraform</span> apply tfplan          # about 15 to 20 minutes
+<span class="k">terraform</span> output <span class="f">-raw</span> configure_kubectl
+<span class="k">kubectl</span> get nodes
+<span class="c"># the same day:</span>
+<span class="k">terraform</span> destroy <span class="f">-var</span> environment=dev <span class="f">-var</span> 'admin_cidrs=[&quot;203.0.113.5/32&quot;]'</code></pre></figure>
+<p>Delete Services of type <code>LoadBalancer</code>, Ingresses and volumes <strong>before</strong> destroying. Kubernetes controllers created cloud objects that Terraform does not know about, and they keep costing money and block the VPC from being deleted. Commit <code>.terraform.lock.hcl</code>, which pins the exact provider versions.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 11" aria-labelledby="modules-environments-import-and-drift">
+<h2 id="modules-environments-import-and-drift">Modules, environments, import and drift <a class="anchor" href="#modules-environments-import-and-drift" aria-label="Link to this section">#</a></h2>
+<p><strong>Modules</strong> hide detail behind a few inputs. Pin their versions. Write your own when you repeat a group of resources, not before.</p>
+<p>For several environments there are two common layouts:</p>
+<figure class="code plain"><figcaption><span class="where">Text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>folders per environment                 workspaces
+  modules/platform/                       one folder
+  envs/dev/   main.tf  backend  tfvars    terraform workspace select dev
+  envs/prod/  main.tf  backend  tfvars    terraform workspace select prod</code></pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Folders</th>
+<th>Workspaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State</td>
+<td>separate backend settings, can be separate accounts</td>
+<td>same backend, one state per workspace</td>
+</tr>
+<tr>
+<td>What you are about to change</td>
+<td>visible from the folder you are in</td>
+<td>depends on a hidden current setting</td>
+</tr>
+<tr>
+<td>Differences between environments</td>
+<td>explicit</td>
+<td><code>terraform.workspace</code> conditions</td>
+</tr>
+</tbody>
+</table></div>
+<p>Prefer folders for long-lived environments: applying to production by mistake is much harder. Workspaces suit short-lived copies of the same thing.</p>
+<p><strong>Import</strong> adopts something that already exists. Describe it, add an <code>import</code> block, and check that the plan shows no changes:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">eks/import.tf</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">import</span> {
+  to = aws_ecr_repository.api
+  id = &quot;shop/api&quot;
+}
+
+<span class="k">resource</span> &quot;aws_ecr_repository&quot; &quot;api&quot; {
+  name                 = &quot;shop/api&quot;
+  image_tag_mutability = &quot;IMMUTABLE&quot;
+  lifecycle {
+    prevent_destroy = true # a plan that would delete it fails
+  }
+}</code></pre></figure>
+<p>If you rename a resource in the files, add a <code>moved</code> block (<code>from</code>, <code>to</code>). Without it Terraform destroys the old one and creates a new one.</p>
+<p><strong>Drift</strong> is a difference between state and reality, usually from a console change. <code>terraform plan</code> shows it and would undo it. Run <code>terraform plan -detailed-exitcode</code> on a schedule (exit code 2 means there are changes) so drift is found within a day. If a field is meant to be changed by something else, such as the node count, list it in <code>lifecycle { ignore_changes = [...] }</code>.</p>
+<p>In a pipeline (<a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a>): run <code>plan</code> on the pull request and post it, run <code>apply</code> of that saved plan after merge and approval, and let only one run at a time.</p>
+</section>
+<section class="band" data-tone="b" data-n="6 / 11" aria-labelledby="how-clusters-are-made">
+<h2 id="how-clusters-are-made">How clusters are made <a class="anchor" href="#how-clusters-are-made" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  q{&quot;What is the cluster for?&quot;}
+  q --&gt;|&quot;learning, CI tests&quot;| kind[&quot;kind or k3d&lt;br/&gt;nodes are containers&quot;]
+  q --&gt;|&quot;production in a cloud&quot;| managed[&quot;EKS, GKE, AKS&lt;br/&gt;provider runs the control plane&quot;]
+  q --&gt;|&quot;your own machines&quot;| kubeadm[&quot;kubeadm or a distribution&lt;br/&gt;you run everything&quot;]</pre></figure>
+<h3 id="kind-on-a-laptop">kind on a laptop</h3>
+<p><strong>kind</strong> (&quot;Kubernetes in Docker&quot;) runs each node as a container on Docker Desktop or Docker Engine. This config makes one control plane and two workers, and publishes ports 80 and 443 of the first node as 8080 and 8443 on your machine:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">kind.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span>: Cluster
+<span class="k">apiVersion</span>: kind.x-k8s.io/v1alpha4
+<span class="k">name</span>: shop
+<span class="k">nodes</span>:
+  - <span class="k">role</span>: control-plane
+    <span class="k">labels</span>:
+      <span class="k">ingress-ready</span>: &quot;true&quot;       <span class="c"> # the ingress controller is placed here</span>
+    <span class="k">extraPortMappings</span>:
+      - {containerPort: 80, hostPort: 8080, listenAddress: 127.0.0.1, protocol: TCP}
+      - {containerPort: 443, hostPort: 8443, listenAddress: 127.0.0.1, protocol: TCP}
+  - <span class="k">role</span>: worker
+  - <span class="k">role</span>: worker</code></pre></figure>
+<p>Port mappings can only be set when the cluster is created. To change them, delete and recreate it, which is cheap if a script does it.</p>
+<h3 id="kubeadm-in-outline">kubeadm in outline</h3>
+<p><code>kubeadm</code> turns machines you already have into a cluster. You prepare each machine (container runtime, kubelet), then:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sudo kubeadm init <span class="f">--control-plane-endpoint</span> k8s.example.com:6443 <span class="f">--pod-network-cidr</span> 10.244.0.0/16
+<span class="c"># install a network plugin, then run the printed join command on each worker:</span>
+sudo kubeadm join k8s.example.com:6443 <span class="f">--token</span> &lt;token&gt; <span class="f">--discovery-token-ca-cert-hash</span> sha256:&lt;hash&gt;</code></pre></figure>
+<p>You then own etcd backups, certificate renewal and upgrades (<a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a>).</p>
+<h3 id="managed-services">Managed services</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>They manage</th>
+<th>You still manage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EKS</strong> (AWS), <strong>GKE</strong> (Google), <strong>AKS</strong> (Azure)</td>
+<td>API server, etcd and its backups, control plane upgrades you trigger or schedule, high availability</td>
+<td>node sizes and upgrades, add-on versions, networking design, RBAC, your workloads, cost</td>
+</tr>
+<tr>
+<td>&quot;Autopilot&quot; or &quot;auto&quot; modes</td>
+<td>also the nodes</td>
+<td>workloads, access, cost</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="7 / 11" aria-labelledby="the-bootstrap-order-of-a-new-cluster">
+<h2 id="the-bootstrap-order-of-a-new-cluster">The bootstrap order of a new cluster <a class="anchor" href="#the-bootstrap-order-of-a-new-cluster" aria-label="Link to this section">#</a></h2>
+<p>A new cluster is empty. The pieces depend on each other, so the order matters.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  n[&quot;1 network&quot;] --&gt; c[&quot;2 cluster&quot;]
+  c --&gt; cni[&quot;3 CNI: pod network&quot;]
+  cni --&gt; ing[&quot;4 ingress or gateway&quot;]
+  ing --&gt; cm[&quot;5 cert-manager&quot;]
+  cm --&gt; git[&quot;6 GitOps agent&quot;]
+  git --&gt; apps[&quot;7 applications&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Step</th>
+<th>Why here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Network, then cluster</td>
+<td>the cluster is placed into the network</td>
+</tr>
+<tr>
+<td>CNI</td>
+<td>without a pod network, nodes stay <code>NotReady</code> and nothing runs</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>the front door needs the pod network</td>
+</tr>
+<tr>
+<td>cert-manager</td>
+<td>issues the certificates the front door serves (<a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a>)</td>
+</tr>
+<tr>
+<td>GitOps agent</td>
+<td>from here on, Git installs the rest</td>
+</tr>
+<tr>
+<td>Applications</td>
+<td>need all of the above, plus their namespaces and secrets</td>
+</tr>
+</tbody>
+</table></div>
+<p>A common split: Terraform does steps 1 and 2 and installs the agent; <a href="/kubernetes-bootcamp/gitops/">GitOps</a> does everything after. Terraform and GitOps must not both manage the same object.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 11" aria-labelledby="a-bootstrap-script-for-kind">
+<h2 id="a-bootstrap-script-for-kind">A bootstrap script for kind <a class="anchor" href="#a-bootstrap-script-for-kind" aria-label="Link to this section">#</a></h2>
+<p><code>up.sh</code> performs the same order on a laptop. Put it beside <code>kind.yaml</code>. It can be run again safely: every step creates only what is missing.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">up.sh</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="c"># Build the local shop cluster from nothing. Safe to run again.</span>
+set <span class="f">-euo</span> pipefail
+cd &quot;$(dirname &quot;$0&quot;)&quot;
+
+CLUSTER=shop
+CTX=&quot;kind-$CLUSTER&quot;
+step() { printf '\n== %s\n' &quot;$*&quot;; }
+
+for tool in kind kubectl helm docker; do
+  command <span class="f">-v</span> &quot;$tool&quot; &gt;/dev/null || { echo &quot;missing: $tool&quot; &gt;&amp;2; exit 1; }
+done
+
+step &quot;cluster&quot;
+if ! kind get clusters | grep <span class="f">-qx</span> &quot;$CLUSTER&quot;; then
+  kind create cluster <span class="f">--config</span> kind.yaml
+fi
+k() { kubectl <span class="f">--context</span> &quot;$CTX&quot; &quot;$@&quot;; }
+h() { helm <span class="f">--kube-context</span> &quot;$CTX&quot; &quot;$@&quot;; }
+k wait node <span class="f">--all</span> <span class="f">--for</span>=condition=Ready <span class="f">--timeout</span>=180s
+
+step &quot;ingress controller&quot;
+h upgrade <span class="f">--install</span> traefik traefik <span class="f">--repo</span> https://traefik.github.io/charts \
+  <span class="f">-n</span> traefik <span class="f">--create-namespace</span> <span class="f">--wait</span> <span class="f">--timeout</span> 5m \
+  <span class="f">--set</span> ports.web.hostPort=80 \
+  <span class="f">--set</span> ports.websecure.hostPort=443 \
+  <span class="f">--set</span> service.spec.type=ClusterIP \
+  <span class="f">--set</span> updateStrategy.rollingUpdate.maxSurge=0 \
+  <span class="f">--set</span> updateStrategy.rollingUpdate.maxUnavailable=1 \
+  <span class="f">--set-string</span> 'nodeSelector.ingress-ready=true' \
+  <span class="f">--set</span> 'tolerations[0].key=node-role.kubernetes.io/control-plane' \
+  <span class="f">--set</span> 'tolerations[0].operator=Exists' \
+  <span class="f">--set</span> 'tolerations[0].effect=NoSchedule'
+
+step &quot;cert-manager&quot;
+h upgrade <span class="f">--install</span> cert-manager cert-manager <span class="f">--repo</span> https://charts.jetstack.io \
+  <span class="f">-n</span> cert-manager <span class="f">--create-namespace</span> <span class="f">--wait</span> <span class="f">--timeout</span> 5m \
+  <span class="f">--set</span> crds.enabled=true
+
+step &quot;GitOps agent&quot;
+k create namespace argocd <span class="f">--dry-run</span>=client <span class="f">-o</span> yaml | k apply <span class="f">-f</span> -
+k apply <span class="f">-n</span> argocd <span class="f">--server-side</span> <span class="f">--force-conflicts</span> \
+  <span class="f">-f</span> https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+k <span class="f">-n</span> argocd rollout status deploy/argocd-server <span class="f">--timeout</span>=300s
+
+step &quot;applications&quot;
+if [ <span class="f">-f</span> argocd/root.yaml ]; then
+  k apply <span class="f">-f</span> argocd/root.yaml
+else
+  echo &quot;no argocd/root.yaml yet: add it to let Git install the applications&quot;
+fi
+
+step &quot;done. http://localhost:8080 reaches the ingress controller&quot;</code></pre></figure>
+<p>Line by line:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Lines</th>
+<th>What and why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>set -euo pipefail</code></td>
+<td>stop at the first failing command, unset variable or broken pipe</td>
+</tr>
+<tr>
+<td><code>cd &quot;$(dirname &quot;$0&quot;)&quot;</code></td>
+<td>relative paths work from wherever you call the script</td>
+</tr>
+<tr>
+<td>the <code>for</code> loop</td>
+<td>fail at once with a clear message if a tool is missing</td>
+</tr>
+<tr>
+<td><code>kind get clusters | grep -qx</code></td>
+<td>create only if it does not exist</td>
+</tr>
+<tr>
+<td><code>k()</code> and <code>h()</code></td>
+<td><strong>always name the context</strong>, so the script can never act on another cluster that happens to be current</td>
+</tr>
+<tr>
+<td><code>k wait node</code></td>
+<td>do not install anything before nodes are Ready (kind brings its own network plugin)</td>
+</tr>
+<tr>
+<td><code>helm upgrade --install --wait</code></td>
+<td>same command for first and later runs, and continue only when ready</td>
+</tr>
+<tr>
+<td>the <code>--set</code> lines</td>
+<td>the controller listens on the node's ports 80 and 443, on the labelled node, although it is a control plane node. No surge, because two pods cannot share a host port</td>
+</tr>
+<tr>
+<td><code>create namespace --dry-run | apply</code></td>
+<td>the idempotent way to create</td>
+</tr>
+<tr>
+<td><code>--server-side</code></td>
+<td>these objects are too large for the annotation that client-side apply writes</td>
+</tr>
+<tr>
+<td>the last <code>if</code></td>
+<td>hand over to Git when there is something to hand over</td>
+</tr>
+</tbody>
+</table></div>
+<p>Install pinned chart versions (<code>--version</code>) and a fixed Argo CD release, not <code>stable</code>, once it matters that two runs give the same result. When a step fails, read its message, fix the cause and run the script again. When the cluster is in a bad state, <code>kind delete cluster --name shop</code> and start over: that is the benefit of having the script.</p>
+</section>
+<section class="band" data-tone="g" data-n="9 / 11" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="iac-up" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-iac-up">Bootstrap a cluster with the script</h3>
+<p>Save <code>kind.yaml</code> and <code>up.sh</code> in a folder and run <code>bash up.sh</code>. Run it a second time and check it finishes without errors. Then delete the cluster and build it again.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="iac-plan" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-iac-plan">Read a plan without applying it</h3>
+<p>With a cloud test account, run <code>terraform init</code> and <code>terraform plan</code> on the EKS example. Count the resources. Find one setting that would cause <code>-/+</code> if you changed it later. You do not need to apply.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="iac-local-state" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-iac-local-state">See state and drift for free</h3>
+<p>Write a configuration with the <code>hashicorp/local</code> provider that creates one file. Apply it, look at <code>terraform state list</code>, change the file by hand, and run <code>terraform plan</code>. Explain what Terraform wants to do and why.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="10 / 11" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Terraform compares your files, its state and the real world, then shows a plan. Read it, especially <code>-/+</code>.</li>
+<li>State is shared, locked, encrypted and never in Git.</li>
+<li>Separate environments with folders and separate state.</li>
+<li>Delete cloud objects that Kubernetes created before destroying a cluster, and destroy test clusters the same day.</li>
+<li>Managed services run the control plane. Nodes, add-ons, access and cost stay yours.</li>
+<li>Bootstrap in order: network, cluster, CNI, ingress, certificates, GitOps agent, applications.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="11 / 11" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://developer.hashicorp.com/terraform/tutorials/aws-get-started" rel="noopener">Terraform on AWS: get started</a>: HashiCorp's step-by-step tutorials. Create, change and destroy real resources; an AWS account can cost money.</li>
+<li><a href="https://developer.hashicorp.com/terraform/language/style" rel="noopener">Terraform style guide</a>: HashiCorp's conventions for file layout, naming, modules, environments and version pinning.</li>
+<li><a href="https://opentofu.org/docs/intro/" rel="noopener">OpenTofu documentation</a>: the open-source fork of Terraform, with its own language and command reference.</li>
+<li><a href="https://www.terraform-best-practices.com/" rel="noopener">Terraform Best Practices</a>: a free community book by Anton Babenko and contributors. How to structure code from a small project to a large one.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html" rel="noopener">Amazon EKS best practices guide</a>: AWS. What to configure after the cluster exists: security, reliability, scaling, networking and cost.</li>
+<li><a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/" rel="noopener">Creating a cluster with kubeadm</a>: the Kubernetes documentation. The complete version of the outline above.</li>
+<li><a href="https://github.com/kelseyhightower/kubernetes-the-hard-way" rel="noopener">Kubernetes The Hard Way</a>: Kelsey Hightower's free lab that builds a cluster by hand, so you see what a managed service does for you.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/release-strategies/"><span>Previous</span>Release strategies</a><a rel="next" href="/kubernetes-bootcamp/operators-crds/"><span>Next</span>CRDs and operators</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

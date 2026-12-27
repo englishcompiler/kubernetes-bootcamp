@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS networking for EKS · Kubernetes Bootcamp</title>
+<meta name="description" content="Read and design the AWS network under an EKS cluster, follow a packet through it, and find where a connection is blocked.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking" aria-current="page"><span class="n">50</span><span class="t">AWS networking for EKS</span></a><ol class="sub"><li><a href="#the-model-an-address-range-with-doors">The model: an address range with doors</a></li><li><a href="#plan-the-addresses-first">Plan the addresses first</a></li><li><a href="#build-it-so-you-know-the-parts">Build it, so you know the parts</a></li><li><a href="#security-groups-and-network-acls">Security groups and network ACLs</a></li><li><a href="#how-eks-uses-the-network">How EKS uses the network</a></li><li><a href="#load-balancers-from-yaml-to-aws">Load balancers: from YAML to AWS</a></li><li><a href="#dns-and-certificates">DNS and certificates</a></li><li><a href="#the-four-journeys">The four journeys</a></li><li><a href="#break-it-what-fails-and-how-to-see-it">Break it: what fails and how to see it</a></li><li><a href="#what-it-costs">What it costs</a></li><li><a href="#self-check">Self-check</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="eks-networking" data-lab="no">
+<header class="title"><p class="crumb">Cloud: AWS and EKS</p><h1>AWS networking for EKS</h1><p class="lede">Read and design the AWS network under an EKS cluster, follow a packet through it, and find where a connection is blocked.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>3</b> tasks</li><li><b>8</b> diagrams</li><li><b>13</b> sections</li></ul></header>
+<div class="intro">
+<p>You know what a pod, a Service and an Ingress are. On AWS, each of them lands on top of a network that you, not Kubernetes, have to design. This chapter explains that network from zero, shows how Amazon's managed Kubernetes (<strong>EKS</strong>, Elastic Kubernetes Service) uses it, and gives you a method for &quot;it does not connect&quot;. The browser cluster cannot run AWS, so the commands here are for your own machine.</p>
+<aside class="callout warning" data-label="Warning">
+<p>Commands that create AWS resources cost money from the moment they succeed. Use a separate <strong>sandbox account</strong> that holds nothing important, set a budget alert first, and delete everything the same day. NAT gateways, load balancers and clusters keep billing while you sleep.</p>
+</aside>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model-an-address-range-with-doors" data-tone="b">The model: an address range with doors</a></li><li><a href="#plan-the-addresses-first" data-tone="b">Plan the addresses first</a></li><li><a href="#build-it-so-you-know-the-parts" data-tone="b">Build it, so you know the parts</a></li><li><a href="#security-groups-and-network-acls" data-tone="b">Security groups and network ACLs</a></li><li><a href="#how-eks-uses-the-network" data-tone="b">How EKS uses the network</a></li><li><a href="#load-balancers-from-yaml-to-aws" data-tone="b">Load balancers: from YAML to AWS</a></li><li><a href="#dns-and-certificates" data-tone="b">DNS and certificates</a></li><li><a href="#the-four-journeys" data-tone="b">The four journeys</a></li><li><a href="#break-it-what-fails-and-how-to-see-it" data-tone="r">Break it: what fails and how to see it</a></li><li><a href="#what-it-costs" data-tone="b">What it costs</a></li><li><a href="#self-check" data-tone="b">Self-check</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 13" aria-labelledby="the-model-an-address-range-with-doors">
+<h2 id="the-model-an-address-range-with-doors">The model: an address range with doors <a class="anchor" href="#the-model-an-address-range-with-doors" aria-label="Link to this section">#</a></h2>
+<p>AWS is split into <strong>regions</strong>: separate geographic areas such as <code>eu-west-1</code> (Ireland) or <code>us-east-1</code> (Virginia). Each region has several <strong>availability zones</strong> (AZs): groups of data centres with their own power and cooling, close enough to each other that traffic between them is fast. Zones are named like <code>eu-west-1a</code>. The idea behind them is simple: one zone can fail, so you put copies of your system in more than one.</p>
+<p>Inside one region you create a <strong>VPC</strong> (Virtual Private Cloud): your own private network. A VPC has an address range written in <strong>CIDR</strong> notation, such as <code>10.40.0.0/16</code>. The <code>/16</code> says that the first 16 bits are fixed, which leaves 65,536 addresses. See <a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a> if CIDR is new.</p>
+<p>A <strong>subnet</strong> is a slice of the VPC that lives in exactly <strong>one</strong> zone. A <strong>route table</strong> is attached to each subnet and answers one question: &quot;a packet leaves for this address, where does it go next?&quot;.</p>
+<p>Look at the picture below for the three kinds of subnet and the doors that lead out.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  net((Internet)) --&gt; igw[&quot;Internet gateway&quot;]
+  igw --&gt; pub[&quot;Public subnets&lt;br/&gt;load balancer, NAT gateway&quot;]
+  pub --&gt; priv[&quot;Private subnets&lt;br/&gt;nodes and pods&quot;]
+  priv --&gt; db[&quot;Database subnets&lt;br/&gt;no route to the internet&quot;]
+  priv --&gt;|&quot;outbound only&quot;| nat[&quot;NAT gateway&quot;]
+  nat --&gt; igw
+  priv --&gt;|&quot;no internet needed&quot;| vpce[&quot;VPC endpoints&lt;br/&gt;S3, ECR and others&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Door</th>
+<th>What it is</th>
+<th>Direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Internet gateway</strong> (IGW)</td>
+<td>connects the VPC to the internet for things with a public address</td>
+<td>in and out</td>
+</tr>
+<tr>
+<td><strong>NAT gateway</strong></td>
+<td>lets private things call out, using the gateway's public address</td>
+<td>out only (answers return)</td>
+</tr>
+<tr>
+<td><strong>VPC endpoint</strong></td>
+<td>a private way to an AWS service, without the internet</td>
+<td>out</td>
+</tr>
+<tr>
+<td>Peering, Transit Gateway, VPN, Direct Connect</td>
+<td>links to other VPCs and offices</td>
+<td>in and out</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-makes-a-subnet-public">What makes a subnet public</h3>
+<p>AWS has no &quot;public&quot; switch on a subnet. A subnet is <strong>public</strong> if its route table has a route <code>0.0.0.0/0</code> (meaning &quot;everything else&quot;) to an internet gateway. It is <strong>private</strong> if it does not. A tag named <code>private</code> changes nothing.</p>
+<details class="predict"><summary><span>Predict first</span> Your database subnet has a name tag &quot;private-db&quot;, but somebody attached it to the route table that sends <code>0.0.0.0/0</code> to the internet gateway. Is it private?</summary><p>No. It is public. The name is only a label for humans. Whether a subnet is public depends only on its route table. (The database would also need a public address to be reached from outside, but you have removed one of the walls.)</p>
+</details>
+</section>
+<section class="band" data-tone="b" data-n="2 / 13" aria-labelledby="plan-the-addresses-first">
+<h2 id="plan-the-addresses-first">Plan the addresses first <a class="anchor" href="#plan-the-addresses-first" aria-label="Link to this section">#</a></h2>
+<p>You cannot easily take this decision back. A subnet <strong>cannot be resized</strong>, and AWS reserves 5 addresses in every subnet. A <code>/24</code> gives 251 usable addresses, a <code>/20</code> gives 4,091.</p>
+<p>In an EKS private subnet, addresses are used by every node, by <strong>every pod</strong> (with the default network plugin), by load balancers and by the network interfaces that EKS creates for its control plane (leave at least 16 free per subnet for upgrades).</p>
+<p>A sensible plan for a small production system, spread over three zones:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Subnet</th>
+<th>Zone a</th>
+<th>Zone b</th>
+<th>Zone c</th>
+<th>Route <code>0.0.0.0/0</code> to</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>public</td>
+<td><code>10.40.0.0/24</code></td>
+<td><code>10.40.1.0/24</code></td>
+<td><code>10.40.2.0/24</code></td>
+<td>internet gateway</td>
+<td>load balancers, NAT</td>
+</tr>
+<tr>
+<td>private</td>
+<td><code>10.40.16.0/20</code></td>
+<td><code>10.40.32.0/20</code></td>
+<td><code>10.40.48.0/20</code></td>
+<td>NAT gateway</td>
+<td>nodes and pods</td>
+</tr>
+<tr>
+<td>database</td>
+<td><code>10.40.100.0/24</code></td>
+<td><code>10.40.101.0/24</code></td>
+<td><code>10.40.102.0/24</code></td>
+<td>nothing</td>
+<td>database</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rules:</p>
+<ol>
+<li>Make private subnets large. Public and database subnets can be small.</li>
+<li>The VPC range must not overlap with your office, other VPCs, or anything you might connect later. Overlapping networks cannot be joined.</li>
+<li>Use three zones from the start, even with only two nodes. Adding a zone later means new subnets and new node groups.</li>
+<li>The <strong>Service range</strong> of the cluster (where ClusterIPs come from) must not overlap with the VPC either, and cannot be changed after creation.</li>
+</ol>
+</section>
+<section class="band" data-tone="b" data-n="3 / 13" aria-labelledby="build-it-so-you-know-the-parts">
+<h2 id="build-it-so-you-know-the-parts">Build it, so you know the parts <a class="anchor" href="#build-it-so-you-know-the-parts" aria-label="Link to this section">#</a></h2>
+<p>For real systems, use Terraform (<a href="/kubernetes-bootcamp/infrastructure-as-code/">Infrastructure as code</a>). Typing it once by hand in a sandbox teaches the parts. The NAT gateway is billed from the moment it exists.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>export AWS_REGION=eu-west-1
+VPC=$(<span class="k">aws</span> ec2 create-vpc <span class="f">--cidr-block</span> 10.40.0.0/16 <span class="f">--query</span> Vpc.VpcId <span class="f">--output</span> text)
+<span class="c"># EKS needs both DNS settings on</span>
+<span class="k">aws</span> ec2 modify-vpc-attribute <span class="f">--vpc-id</span> $VPC <span class="f">--enable-dns-support</span>
+<span class="k">aws</span> ec2 modify-vpc-attribute <span class="f">--vpc-id</span> $VPC <span class="f">--enable-dns-hostnames</span>
+
+<span class="c"># one public and one private subnet in zone a (repeat for b and c)</span>
+PUB=$(<span class="k">aws</span> ec2 create-subnet <span class="f">--vpc-id</span> $VPC <span class="f">--availability-zone</span> ${AWS_REGION}a \
+  <span class="f">--cidr-block</span> 10.40.0.0/24 <span class="f">--query</span> Subnet.SubnetId <span class="f">--output</span> text)
+PRIV=$(<span class="k">aws</span> ec2 create-subnet <span class="f">--vpc-id</span> $VPC <span class="f">--availability-zone</span> ${AWS_REGION}a \
+  <span class="f">--cidr-block</span> 10.40.16.0/20 <span class="f">--query</span> Subnet.SubnetId <span class="f">--output</span> text)
+
+<span class="c"># internet gateway and NAT gateway (the NAT gateway costs money every hour)</span>
+IGW=$(<span class="k">aws</span> ec2 create-internet-gateway <span class="f">--query</span> InternetGateway.InternetGatewayId <span class="f">--output</span> text)
+<span class="k">aws</span> ec2 attach-internet-gateway <span class="f">--internet-gateway-id</span> $IGW <span class="f">--vpc-id</span> $VPC
+EIP=$(<span class="k">aws</span> ec2 allocate-address <span class="f">--domain</span> vpc <span class="f">--query</span> AllocationId <span class="f">--output</span> text)
+NAT=$(<span class="k">aws</span> ec2 create-nat-gateway <span class="f">--subnet-id</span> $PUB <span class="f">--allocation-id</span> $EIP \
+  <span class="f">--query</span> NatGateway.NatGatewayId <span class="f">--output</span> text)
+<span class="k">aws</span> ec2 wait nat-gateway-available <span class="f">--nat-gateway-ids</span> $NAT
+
+<span class="c"># route tables: public goes to the internet gateway, private to the NAT gateway</span>
+RT_PUB=$(<span class="k">aws</span> ec2 create-route-table <span class="f">--vpc-id</span> $VPC <span class="f">--query</span> RouteTable.RouteTableId <span class="f">--output</span> text)
+RT_PRIV=$(<span class="k">aws</span> ec2 create-route-table <span class="f">--vpc-id</span> $VPC <span class="f">--query</span> RouteTable.RouteTableId <span class="f">--output</span> text)
+<span class="k">aws</span> ec2 create-route <span class="f">--route-table-id</span> $RT_PUB <span class="f">--destination-cidr-block</span> 0.0.0.0/0 <span class="f">--gateway-id</span> $IGW
+<span class="k">aws</span> ec2 create-route <span class="f">--route-table-id</span> $RT_PRIV <span class="f">--destination-cidr-block</span> 0.0.0.0/0 <span class="f">--nat-gateway-id</span> $NAT
+<span class="k">aws</span> ec2 associate-route-table <span class="f">--route-table-id</span> $RT_PUB <span class="f">--subnet-id</span> $PUB
+<span class="k">aws</span> ec2 associate-route-table <span class="f">--route-table-id</span> $RT_PRIV <span class="f">--subnet-id</span> $PRIV
+
+<span class="c"># S3 traffic goes through a free gateway endpoint, not through NAT</span>
+<span class="k">aws</span> ec2 create-vpc-endpoint <span class="f">--vpc-id</span> $VPC <span class="f">--vpc-endpoint-type</span> Gateway \
+  <span class="f">--service-name</span> com.amazonaws.$AWS_REGION.s3 <span class="f">--route-table-ids</span> $RT_PRIV
+
+<span class="c"># tags that tell the load balancer controller where it may put load balancers</span>
+<span class="k">aws</span> ec2 create-tags <span class="f">--resources</span> $PUB  <span class="f">--tags</span> Key=kubernetes.io/role/elb,Value=1
+<span class="k">aws</span> ec2 create-tags <span class="f">--resources</span> $PRIV <span class="f">--tags</span> Key=kubernetes.io/role/internal-elb,Value=1</code></pre></figure>
+<p>To check a network, whoever built it, use <code>aws ec2 describe-subnets</code> and <code>describe-route-tables</code> (filter by <code>vpc-id</code>): for each subnet, note its zone, its free addresses and where <code>0.0.0.0/0</code> points.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 13" aria-labelledby="security-groups-and-network-acls">
+<h2 id="security-groups-and-network-acls">Security groups and network ACLs <a class="anchor" href="#security-groups-and-network-acls" aria-label="Link to this section">#</a></h2>
+<p>A <strong>security group</strong> is a guest list attached to a <strong>network interface</strong> (an ENI, Elastic Network Interface: the virtual network card of a node, a load balancer or a database).</p>
+<ul>
+<li>It has only <strong>allow</strong> rules. All rules of all groups on an interface are added together.</li>
+<li>It is <strong>stateful</strong>: if a connection is allowed in, the answer may go back out without a rule.</li>
+<li>The source of a rule can be an address range <strong>or another security group</strong>. &quot;Allow from <code>sg-nodes</code>&quot; means &quot;from any interface that wears <code>sg-nodes</code>&quot;. Addresses change; this badge does not.</li>
+<li>A new group allows nothing in and everything out.</li>
+</ul>
+<p>A <strong>network ACL</strong> (access control list) guards a whole subnet and works differently:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Security group</th>
+<th>Network ACL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Attached to</td>
+<td>a network interface</td>
+<td>a subnet</td>
+</tr>
+<tr>
+<td>Rules</td>
+<td>allow only</td>
+<td>allow and deny, numbered, first match wins</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>stateful</td>
+<td><strong>stateless</strong>: you must also allow the answers</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>nothing in, all out</td>
+<td>all in, all out</td>
+</tr>
+<tr>
+<td>Use it for</td>
+<td>almost everything</td>
+<td>blocking an address range in a hurry</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout trap" data-label="Common mistake">
+<p>Someone &quot;hardens&quot; a subnet's ACL so it allows only port 443 in. Every outbound call breaks. A pod calls out from a random port such as 41000, the answer comes back <strong>to</strong> port 41000, and the stateless ACL drops it. Leave ACLs at their defaults unless you have a written reason.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="5 / 13" aria-labelledby="how-eks-uses-the-network">
+<h2 id="how-eks-uses-the-network">How EKS uses the network <a class="anchor" href="#how-eks-uses-the-network" aria-label="Link to this section">#</a></h2>
+<p>EKS runs the control plane for you, in an AWS account you never see. To talk to your nodes it places a few network interfaces (two to four) into subnets of <strong>your</strong> VPC.</p>
+<p>Look at where the two kinds of traffic to the API server go.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  you[&quot;You: kubectl&quot;] --&gt;|&quot;public endpoint, allowed addresses only&quot;| api[&quot;API server&lt;br/&gt;in the AWS account&quot;]
+  node[&quot;Node in private subnet&quot;] --&gt;|&quot;private endpoint, inside the VPC&quot;| eni[&quot;Control plane ENIs&lt;br/&gt;in your subnets&quot;]
+  eni --&gt; api
+  api --&gt;|&quot;logs, exec, webhooks&quot;| eni2[&quot;same ENIs&quot;]
+  eni2 --&gt; node</pre></figure>
+<h3 id="the-api-endpoint">The API endpoint</h3>
+<p>The API server has a <strong>public</strong> endpoint, a <strong>private</strong> one, or both.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Setting</th>
+<th>Your laptop</th>
+<th>Nodes</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>public only (the default)</td>
+<td>reachable from anywhere</td>
+<td>leave the VPC to reach it</td>
+<td>tutorials only</td>
+</tr>
+<tr>
+<td>public with allow-list, plus private</td>
+<td>from listed addresses</td>
+<td>stay inside the VPC</td>
+<td>the common production choice</td>
+</tr>
+<tr>
+<td>private only</td>
+<td>through a VPN or a machine inside the VPC</td>
+<td>stay inside the VPC</td>
+<td>strictest</td>
+</tr>
+</tbody>
+</table></div>
+<p>A public endpoint does not mean anyone can use the cluster: every request still needs AWS credentials and permissions (see <a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a>). The allow-list matters for the day a credential leaks.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">aws</span> eks update-cluster-config <span class="f">--name</span> shop <span class="f">--resources-vpc-config</span> \
+  endpointPublicAccess=true,publicAccessCidrs=&quot;203.0.113.5/32&quot;,endpointPrivateAccess=true
+<span class="k">aws</span> eks describe-cluster <span class="f">--name</span> shop <span class="f">--query</span> cluster.resourcesVpcConfig</code></pre></figure>
+<p>If you restrict the public endpoint to your office and leave private access off, the nodes are locked out too, because they also use the public endpoint. They turn <code>NotReady</code>.</p>
+<h3 id="nodes-live-in-private-subnets">Nodes live in private subnets</h3>
+<p>Put nodes in private subnets. They have no public address, nobody on the internet can connect to them, and they call out through the NAT gateway. To pull images from <strong>ECR</strong> (Elastic Container Registry, AWS's image registry) and to talk to other AWS services, they use NAT or VPC endpoints.</p>
+<p>Useful endpoints for a private cluster: <code>s3</code> (gateway, free, ECR keeps image layers in S3), and interface endpoints for <code>ecr.api</code>, <code>ecr.dkr</code>, <code>sts</code>, <code>eks-auth</code>, <code>logs</code>, <code>ec2</code> and <code>elasticloadbalancing</code>. An <strong>interface endpoint</strong> puts a private address for the service into your subnet. Each one costs a small amount per hour in each zone, plus per gigabyte, so add the ones whose NAT traffic is larger than their price, or all of them if the cluster must have no internet access at all.</p>
+<h3 id="the-vpc-cni-pods-get-real-vpc-addresses">The VPC CNI: pods get real VPC addresses</h3>
+<p>A <strong>CNI plugin</strong> (Container Network Interface) gives pods their network. EKS's default is the <strong>Amazon VPC CNI</strong>. Instead of building a separate overlay network, it gives each pod an address from your subnet.</p>
+<p>To do that it attaches extra network interfaces to the node and gives each one several secondary addresses. A pod's address is one of them, so it is reachable from anywhere in the VPC, and security groups and flow logs see it.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  subgraph node[&quot;Node m7g.large&quot;]
+    e1[&quot;ENI 1&lt;br/&gt;node address + 9 spare&quot;]
+    e2[&quot;ENI 2&lt;br/&gt;9 spare&quot;]
+    e3[&quot;ENI 3&lt;br/&gt;9 spare&quot;]
+  end
+  e1 --&gt; p1[&quot;pods get spare addresses&quot;]
+  e2 --&gt; p1
+  e3 --&gt; p1
+  p1 --&gt; sub[&quot;taken from the subnet&lt;br/&gt;10.40.16.0/20&quot;]</pre></figure>
+<p>The catch: an instance type limits how many interfaces and addresses it can have. An <code>m7g.large</code> allows 3 interfaces with 10 addresses each. The first address of each interface is the interface's own, so the maximum number of pods is <code>3 × (10 − 1) + 2 = 29</code>. (The 2 are pods that use the node's own network.)</p>
+<p><strong>Prefix delegation</strong> raises the limit. Each slot on an interface holds a block of 16 addresses (a <code>/28</code>) instead of one. The arithmetic then allows hundreds, so the limit AWS recommends (110 pods on small nodes) becomes the real one.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> kube-system set env daemonset aws-node ENABLE_PREFIX_DELEGATION=true
+<span class="k">kubectl</span> <span class="f">-n</span> kube-system set env daemonset aws-node WARM_PREFIX_TARGET=1
+<span class="k">kubectl</span> <span class="f">-n</span> kube-system get daemonset aws-node <span class="f">-o</span> yaml | grep <span class="f">-A1</span> PREFIX</code></pre></figure>
+<p>The node's <code>maxPods</code> setting must be raised as well (usually through the node group's launch settings), and only new nodes pick up the change. For an add-on managed by EKS, set these values in the add-on configuration instead, or EKS may put them back.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>A prefix needs 16 <strong>contiguous</strong> free addresses. A subnet can show 60 free addresses and have no free <code>/28</code> at all, because they are scattered. Pods then fail with an error about insufficient CIDR blocks while the console says there is room. Use large subnets that hold little else, or reserve prefixes with a subnet CIDR reservation.</p>
+</aside>
+<h3 id="running-out-of-addresses">Running out of addresses</h3>
+<p>When the subnet is empty, new pods stay in <code>ContainerCreating</code> and the events mention that no IP address could be assigned. Ways out:</p>
+<ul>
+<li><strong>Plan larger subnets</strong> (best, and only possible before you build).</li>
+<li><strong>Add subnets</strong> and node groups that use them.</li>
+<li><strong>Custom networking</strong>: give pods addresses from a different, secondary range of the VPC, often <code>100.64.0.0/16</code> (a range reserved for this sort of shared use). Nodes keep their addresses; pods use new subnets defined by an <code>ENIConfig</code> object per zone. It works, but it adds moving parts and slightly lowers pod density.</li>
+<li><strong>IPv6</strong> clusters, which effectively never run out. Choose this at cluster creation.</li>
+</ul>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">eniconfig-a.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: crd.k8s.amazonaws.com/v1alpha1
+<span class="k">kind</span>: ENIConfig
+<span class="k">metadata</span>:
+  <span class="k">name</span>: eu-west-1a
+<span class="k">spec</span>:
+  <span class="k">subnet</span>: subnet-0123456789abcdef0
+  <span class="k">securityGroups</span>:
+    - sg-0123456789abcdef0</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> kube-system set env daemonset aws-node AWS_VPC_K8S_CNI_CUSTOM_NETWORK_CFG=true
+<span class="k">kubectl</span> <span class="f">-n</span> kube-system set env daemonset aws-node ENI_CONFIG_LABEL_DEF=topology.kubernetes.io/zone
+<span class="k">kubectl</span> apply <span class="f">-f</span> eniconfig-a.yaml</code></pre></figure>
+<aside class="callout note" data-label="Note">
+<p>Some clusters replace the VPC CNI with Cilium or Calico. Addressing, pod density and security groups then behave differently.</p>
+</aside>
+<h3 id="security-groups-in-an-eks-system">Security groups in an EKS system</h3>
+<p>EKS creates a <strong>cluster security group</strong> and puts it on the control plane interfaces and on the nodes of managed node groups. It allows everything from itself, so nodes and control plane can talk freely. With the VPC CNI, pods by default wear the security groups of their node.</p>
+<p>So a database rule &quot;allow 5432 from the cluster security group&quot; admits <strong>every pod in the cluster</strong>. Three layers answer three questions:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Question</th>
+<th>Answered by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>May the cluster reach the database?</td>
+<td>security group</td>
+</tr>
+<tr>
+<td>May this service reach the database?</td>
+<td><a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a> (the VPC CNI can enforce it if you enable it)</td>
+</tr>
+<tr>
+<td>May this user read this table?</td>
+<td>the database's own users and grants</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>SG_CLUSTER=$(<span class="k">aws</span> eks describe-cluster <span class="f">--name</span> shop \
+  <span class="f">--query</span> cluster.resourcesVpcConfig.clusterSecurityGroupId <span class="f">--output</span> text)
+<span class="k">aws</span> ec2 authorize-security-group-ingress <span class="f">--group-id</span> sg-0db0000000000000 \
+  <span class="f">--ip-permissions</span> &quot;IpProtocol=tcp,FromPort=5432,ToPort=5432,UserIdGroupPairs=[{GroupId=$SG_CLUSTER}]&quot;</code></pre></figure>
+<p><strong>Security groups for pods</strong> gives selected pods their own groups, so that only the <code>api</code> pods, and not the others, can reach the database. You enable <code>ENABLE_POD_ENI</code> on the VPC CNI and write a <code>SecurityGroupPolicy</code>. It needs instance types that support it (current Nitro types do, the <code>t</code> family does not) and limits how many such pods fit on a node.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">sgp.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: vpcresources.k8s.aws/v1beta1
+<span class="k">kind</span>: SecurityGroupPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-to-db
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">podSelector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: api
+  <span class="k">securityGroups</span>:
+    <span class="k">groupIds</span>:
+      - sg-0a1b2c3d4e5f67890</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="6 / 13" aria-labelledby="load-balancers-from-yaml-to-aws">
+<h2 id="load-balancers-from-yaml-to-aws">Load balancers: from YAML to AWS <a class="anchor" href="#load-balancers-from-yaml-to-aws" aria-label="Link to this section">#</a></h2>
+<p>You do not create the load balancer yourself. You write a Service or an Ingress, and the <strong>AWS Load Balancer Controller</strong>, running in your cluster with its own AWS permissions, creates the AWS objects. Without it, a Service of type <code>LoadBalancer</code> gets an older, limited kind of load balancer and an Ingress does nothing.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  yaml[&quot;Your Service or Ingress&quot;] --&gt; ctrl[&quot;AWS Load Balancer Controller&quot;]
+  ctrl --&gt;|&quot;calls AWS APIs&quot;| lb[&quot;Load balancer&quot;]
+  lb --&gt; li[&quot;Listener&lt;br/&gt;port 443 with certificate&quot;]
+  li --&gt; tg[&quot;Target group&quot;]
+  tg --&gt;|&quot;instance targets&quot;| np[&quot;node port on each node&quot;]
+  tg --&gt;|&quot;ip targets&quot;| pod[&quot;pod addresses&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>You write</th>
+<th>AWS creates</th>
+<th>Works at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service of type <code>LoadBalancer</code></td>
+<td><strong>NLB</strong> (Network Load Balancer)</td>
+<td>TCP and UDP (layer 4)</td>
+</tr>
+<tr>
+<td>Ingress with class <code>alb</code></td>
+<td><strong>ALB</strong> (Application Load Balancer)</td>
+<td>HTTP and HTTPS: paths, hosts, redirects (layer 7)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The controller also supports the Gateway API (see <a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a>) in recent versions; check its documentation for what is covered.</p>
+<p><strong>Choose an ALB</strong> when AWS should route HTTP for you, terminate TLS, and attach a web application firewall. <strong>Choose an NLB</strong> when you need plain TCP, a static address per zone, very low latency, or you already run your own HTTP proxy inside the cluster.</p>
+<h3 id="instance-or-ip-targets">Instance or IP targets</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Target type</th>
+<th>The balancer sends to</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>instance</code></td>
+<td>a node port on each node; the node forwards to a pod</td>
+<td>works with any CNI; an extra hop; the Service needs a NodePort</td>
+</tr>
+<tr>
+<td><code>ip</code></td>
+<td>the pod address directly</td>
+<td>needs pods with VPC addresses (the VPC CNI); one hop less; works with Fargate</td>
+</tr>
+</tbody>
+</table></div>
+<p>With <code>ip</code> targets, also turn on <strong>pod readiness gates</strong> (a label on the namespace). Then a new pod counts as ready only once the balancer sees it healthy, so a rollout does not remove old pods too early.</p>
+<h3 id="subnet-tags">Subnet tags</h3>
+<p>The controller finds subnets by tag:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tag</th>
+<th>Value</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubernetes.io/role/elb</code></td>
+<td><code>1</code></td>
+<td>internet-facing balancers, on public subnets</td>
+</tr>
+<tr>
+<td><code>kubernetes.io/role/internal-elb</code></td>
+<td><code>1</code></td>
+<td>internal balancers, on private subnets</td>
+</tr>
+</tbody>
+</table></div>
+<p>A missing tag is the most common reason for a Service stuck with <code>EXTERNAL-IP &lt;pending&gt;</code>.</p>
+<h3 id="a-service-and-an-ingress-written-out">A Service and an Ingress, written out</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">edge-nlb.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: edge
+  <span class="k">namespace</span>: shop
+  <span class="k">annotations</span>:
+    <span class="k">service.beta.kubernetes.io/aws-load-balancer-scheme</span>: internet-facing  <span class="c"> # default is internal</span>
+    <span class="k">service.beta.kubernetes.io/aws-load-balancer-nlb-target-type</span>: ip
+<span class="k">spec</span>:
+  <span class="k">type</span>: LoadBalancer
+  <span class="k">loadBalancerClass</span>: service.k8s.aws/nlb
+  <span class="k">selector</span>:
+    <span class="k">app</span>: edge
+  <span class="k">ports</span>:
+    - <span class="k">port</span>: 80
+      <span class="k">targetPort</span>: 8080</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">edge-alb.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: networking.k8s.io/v1
+<span class="k">kind</span>: Ingress
+<span class="k">metadata</span>:
+  <span class="k">name</span>: edge
+  <span class="k">namespace</span>: shop
+  <span class="k">annotations</span>:
+    <span class="k">alb.ingress.kubernetes.io/scheme</span>: internet-facing
+    <span class="k">alb.ingress.kubernetes.io/target-type</span>: ip
+    <span class="k">alb.ingress.kubernetes.io/listen-ports</span>: '[{&quot;HTTPS&quot;:443}]'
+    <span class="k">alb.ingress.kubernetes.io/certificate-arn</span>: arn:aws:acm:eu-west-1:123456789012:certificate/00000000-0000-0000-0000-000000000000
+    <span class="k">alb.ingress.kubernetes.io/healthcheck-path</span>: /healthz
+<span class="k">spec</span>:
+  <span class="k">ingressClassName</span>: alb
+  <span class="k">rules</span>:
+    - <span class="k">host</span>: shop.example.com
+      <span class="k">http</span>:
+        <span class="k">paths</span>:
+          - <span class="k">path</span>: /
+            <span class="k">pathType</span>: Prefix
+            <span class="k">backend</span>:
+              <span class="k">service</span>:
+                <span class="k">name</span>: edge
+                <span class="k">port</span>:
+                  <span class="k">number</span>: 80</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># install the controller with Helm (its IAM role comes first), then:</span>
+<span class="k">kubectl</span> apply <span class="f">-f</span> edge-alb.yaml
+<span class="k">kubectl</span> <span class="f">-n</span> shop get ingress edge
+<span class="k">kubectl</span> <span class="f">-n</span> kube-system logs deploy/aws-load-balancer-controller <span class="f">--tail</span>=50</code></pre></figure>
+<p>Each load balancer costs money per hour and by usage. A Service of type <code>LoadBalancer</code> per application adds up, so one Ingress (or Gateway) that serves many applications is the usual design. The <code>alb.ingress.kubernetes.io/group.name</code> annotation lets several Ingresses share one ALB.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 13" aria-labelledby="dns-and-certificates">
+<h2 id="dns-and-certificates">DNS and certificates <a class="anchor" href="#dns-and-certificates" aria-label="Link to this section">#</a></h2>
+<p><strong>Route 53</strong> is AWS's DNS service. A <strong>hosted zone</strong> holds the records of one domain. For an AWS load balancer you create an <strong>alias</strong> record: like a CNAME, but allowed at the top of the domain (<code>example.com</code>) and free to query.</p>
+<p><strong>ExternalDNS</strong> is a controller that watches Services and Ingresses and writes the records for you. It reads the <code>host</code> of an Ingress, or the annotation <code>external-dns.alpha.kubernetes.io/hostname</code> on a Service. It writes a matching TXT record to mark what it owns, so it does not overwrite records that people made.</p>
+<p><strong>ACM</strong> (AWS Certificate Manager) issues free TLS certificates for AWS load balancers. You prove you own the domain with a DNS record. Keep that record: renewal uses it again. See <a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a>.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 13" aria-labelledby="the-four-journeys">
+<h2 id="the-four-journeys">The four journeys <a class="anchor" href="#the-four-journeys" aria-label="Link to this section">#</a></h2>
+<p>Most network problems are one missing hop on one of four paths.</p>
+<h3 id="1-internet-to-pod">1. Internet to pod</h3>
+<p>With an ALB and <code>ip</code> targets. Each arrow needs a rule.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant C as Client
+  participant D as Route 53
+  participant L as ALB (public subnet)
+  participant P as Pod (private subnet)
+  C-&gt;&gt;D: where is shop.example.com?
+  D--&gt;&gt;C: addresses of the ALB
+  C-&gt;&gt;L: HTTPS 443
+  L-&gt;&gt;P: HTTP to the pod address, port 8080
+  P--&gt;&gt;L: answer
+  L--&gt;&gt;C: answer</pre></figure>
+<p>Needed: the DNS record; a certificate for that name; the ALB in public subnets and <code>internet-facing</code>; the ALB's security group open on 443; the pod's security group allowing the ALB's group on 8080 (the controller manages this); any NetworkPolicy allowing traffic from the ALB's addresses.</p>
+<h3 id="2-pod-to-internet">2. Pod to internet</h3>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant P as Pod
+  participant N as Node
+  participant G as NAT gateway
+  participant S as Outside service
+  P-&gt;&gt;N: request from pod address
+  N-&gt;&gt;G: source rewritten to node address
+  G-&gt;&gt;S: source rewritten to the NAT's public address
+  S--&gt;&gt;G: answer
+  G--&gt;&gt;N: answer
+  N--&gt;&gt;P: answer</pre></figure>
+<p>Needed: DNS resolution, egress allowed by NetworkPolicy, the private route <code>0.0.0.0/0</code> to the NAT, the NAT gateway <em>available</em> in a public subnet, and that subnet's route to the internet gateway. The outside service sees the NAT's public address, so give that one to partners who keep an allow-list.</p>
+<h3 id="3-pod-to-pod-across-nodes">3. Pod to pod across nodes</h3>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant A as Pod A on node 1
+  participant V as VPC network
+  participant B as Pod B on node 2
+  A-&gt;&gt;V: packet to B's VPC address
+  V-&gt;&gt;B: routed like any VPC address
+  B--&gt;&gt;A: answer, the same way back</pre></figure>
+<p>With the VPC CNI there is no tunnel. Needed: the node security groups allow each other, and NetworkPolicy allows the flow.</p>
+<h3 id="4-pod-to-an-aws-api-or-a-database">4. Pod to an AWS API or a database</h3>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant P as Pod
+  participant E as VPC endpoint or NAT
+  participant A as AWS API (S3, SQS, ...)
+  participant DB as Database
+  P-&gt;&gt;A: via endpoint or NAT, signed with a temporary credential
+  A--&gt;&gt;P: answer
+  P-&gt;&gt;DB: connect to 5432 on a private address
+  DB--&gt;&gt;P: answer
+  Note over E,A: the endpoint keeps this traffic off the internet</pre></figure>
+<p>For an AWS API the pod also needs <strong>permission</strong>, not only a path (<a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a>). For a database, the path is the VPC's own <code>local</code> route (always present); the database's security group must admit the pod's group, and the client should use TLS.</p>
+</section>
+<section class="band" data-tone="r" data-n="9 / 13" aria-labelledby="break-it-what-fails-and-how-to-see-it">
+<h2 id="break-it-what-fails-and-how-to-see-it">Break it: what fails and how to see it <a class="anchor" href="#break-it-what-fails-and-how-to-see-it" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Where to look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pods stuck <code>ContainerCreating</code></td>
+<td>no free addresses, or no free <code>/28</code></td>
+<td><code>kubectl describe pod</code> events; subnet's available address count</td>
+</tr>
+<tr>
+<td>Pods <code>Pending</code>: &quot;Too many pods&quot;</td>
+<td>node's pod limit reached</td>
+<td><code>kubectl describe node</code>, raise <code>maxPods</code> or add nodes</td>
+</tr>
+<tr>
+<td><code>EXTERNAL-IP &lt;pending&gt;</code> or Ingress without address</td>
+<td>controller missing, no IAM permission, or subnets not tagged</td>
+<td><code>kubectl describe</code> on the Service or Ingress; controller log</td>
+</tr>
+<tr>
+<td>Targets <code>unhealthy</code></td>
+<td>security group blocks the balancer, wrong health path or port</td>
+<td>EC2 console → Target Groups → Targets, shows a reason</td>
+</tr>
+<tr>
+<td>Works from the office, not from a phone</td>
+<td>balancer is <code>internal</code>, or group allows only the office</td>
+<td><code>aws elbv2 describe-load-balancers</code>, look at <code>Scheme</code></td>
+</tr>
+<tr>
+<td>New nodes never appear</td>
+<td>no NAT route, DNS hostnames off, no access to the API, or missing access entry</td>
+<td>EC2 system log; <code>describe-route-tables</code></td>
+</tr>
+<tr>
+<td>Calls to outside time out</td>
+<td>NAT missing or deleted</td>
+<td>route table of the private subnet</td>
+</tr>
+<tr>
+<td>Name does not resolve</td>
+<td>CoreDNS, egress policy on port 53, or a missing record</td>
+<td><code>nslookup</code> from a pod, Route 53</td>
+</tr>
+<tr>
+<td>Database times out from one zone only</td>
+<td>that subnet has another route table or ACL</td>
+<td>compare the subnets</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>timeout</strong> in AWS usually means a security group, a route or an ACL silently dropped the packet.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># 1 does the name resolve from inside a pod?</span>
+<span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/api -- nslookup db.example.internal
+<span class="c"># 2 which security groups does the thing at this address wear, and what do they allow?</span>
+<span class="k">aws</span> ec2 describe-network-interfaces <span class="f">--filters</span> Name=addresses.private-ip-address,Values=10.40.17.5 \
+  <span class="f">--query</span> 'NetworkInterfaces[].[Description,Groups]'
+<span class="k">aws</span> ec2 describe-security-group-rules <span class="f">--filters</span> Name=group-id,Values=sg-0123456789abcdef0 <span class="f">--output</span> table
+<span class="c"># 3 why are targets unhealthy?</span>
+<span class="k">aws</span> elbv2 describe-target-health <span class="f">--target-group-arn</span> &quot;$TG_ARN&quot; \
+  <span class="f">--query</span> 'TargetHealthDescriptions[].[Target.Id,TargetHealth.State,TargetHealth.Reason]' <span class="f">--output</span> table</code></pre></figure>
+<p>Two AWS tools answer harder cases:</p>
+<ul>
+<li><strong>Reachability Analyzer</strong> reads your configuration and says whether a path exists from one interface to another, and which component blocks it. It sends no packets and charges per analysis. It knows nothing of NetworkPolicy, so &quot;reachable&quot; plus a timeout points at Kubernetes.</li>
+<li><strong>VPC flow logs</strong> record each connection with <code>ACCEPT</code> or <code>REJECT</code>. An <code>ACCEPT</code> one way and <code>REJECT</code> on the way back is the mark of a stateless ACL. No line at all means the packet never left the node.</li>
+</ul>
+</section>
+<section class="band" data-tone="b" data-n="10 / 13" aria-labelledby="what-it-costs">
+<h2 id="what-it-costs">What it costs <a class="anchor" href="#what-it-costs" aria-label="Link to this section">#</a></h2>
+<p>Approximate prices in US regions; check the AWS pricing pages for yours.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Thing</th>
+<th>Charged</th>
+<th>Rough size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EKS control plane</td>
+<td>per hour</td>
+<td>about $0.10 (much more in extended support)</td>
+</tr>
+<tr>
+<td>NAT gateway</td>
+<td>per hour and per GB</td>
+<td>about $0.045 an hour and $0.045 per GB</td>
+</tr>
+<tr>
+<td>Load balancer</td>
+<td>per hour and by usage</td>
+<td>a few cents an hour each</td>
+</tr>
+<tr>
+<td>Public IPv4 address</td>
+<td>per hour</td>
+<td>about $0.005 each</td>
+</tr>
+<tr>
+<td>Interface endpoint</td>
+<td>per hour per zone and per GB</td>
+<td>about $0.01 an hour per zone</td>
+</tr>
+<tr>
+<td>Traffic between zones</td>
+<td>per GB</td>
+<td>about $0.01 each direction</td>
+</tr>
+</tbody>
+</table></div>
+<p>To keep it down: add the free S3 gateway endpoint, use one NAT gateway outside production (production wants one per zone, or a regional NAT gateway, so one zone's failure does not cut outbound calls), and share load balancers.</p>
+<aside class="callout warning" data-label="Warning">
+<p>Deleting order matters. Delete Services of type <code>LoadBalancer</code> and Ingresses <strong>before</strong> the cluster, so the controller can remove the balancers. Otherwise they stay and keep billing. Then delete node groups, cluster, NAT gateway, Elastic IP, subnets and VPC, and check the bill the next day.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="11 / 13" aria-labelledby="self-check">
+<h2 id="self-check">Self-check <a class="anchor" href="#self-check" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="eksnet-plan" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-eksnet-plan">Plan addresses for a three-zone cluster</h3>
+<p>On paper, plan a VPC for a system that may grow to 30 nodes of <code>m7g.large</code> with 40 pods each. Choose the VPC range, nine subnets with their sizes, and say which route each kind has. Then work out whether your private subnets have enough addresses, including the loss of one zone.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="eksnet-journeys" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-eksnet-journeys">Draw the four journeys from memory</h3>
+<p>Without looking back, draw internet to pod, pod to internet, pod to pod and pod to database. On each arrow write what must be true (route, security group, policy, DNS).</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="eksnet-sandbox" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-eksnet-sandbox">Build a VPC, inspect it, delete it</h3>
+<p>In a sandbox account (this costs money while the NAT gateway exists), create the VPC with the console's <strong>VPC and more</strong> option. Run the three describe commands from this chapter, explain each route, then delete everything the same day, including the Elastic IP.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="12 / 13" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A region has several availability zones; a VPC spans the region and each subnet sits in one zone.</li>
+<li>A subnet is public only if its route table sends <code>0.0.0.0/0</code> to an internet gateway.</li>
+<li>Plan large private subnets first: with the VPC CNI every pod takes a VPC address.</li>
+<li>Security groups are stateful allow-lists on interfaces; network ACLs are stateless rules on subnets.</li>
+<li>A controller turns your Service or Ingress into a load balancer; subnet tags tell it where.</li>
+<li>For &quot;it does not connect&quot;, name the journey, then check each hop.</li>
+<li>NAT gateways, load balancers and idle clusters cost money. Delete sandbox resources the same day.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="13 / 13" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/subnets.html" rel="noopener">VPC and subnet considerations</a>: the Amazon EKS Best Practices Guide. Endpoint modes, private nodes, security groups and one NAT gateway per zone, with the reasons.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/network-reqs.html" rel="noopener">View Amazon EKS networking requirements for VPC and subnets</a>: the Amazon EKS user guide. The exact requirements to check before you create a cluster.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html" rel="noopener">Optimizing IP address utilization</a>: the Best Practices Guide. What to do when addresses run short, including IPv6 and custom networking.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/load-balancing.html" rel="noopener">Load balancing</a>: the Best Practices Guide. Choosing ALB or NLB and target types, and how to avoid errors during rollouts.</li>
+<li><a href="https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/" rel="noopener">AWS Load Balancer Controller</a>: the project's documentation: installation and every annotation for Services and Ingresses.</li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html" rel="noopener">Reachability Analyzer</a>: the Amazon VPC documentation on the path checker used in &quot;Break it&quot;, including what each analysis costs.</li>
+<li><a href="https://www.eksworkshop.com/docs/networking/vpc-cni/" rel="noopener">EKS Workshop: Amazon VPC CNI</a>: AWS's hands-on labs for network policies, security groups for pods, custom networking and prefix delegation. Running them in your own account costs money.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/taking-over/"><span>Previous</span>Taking over an unknown system</a><a rel="next" href="/kubernetes-bootcamp/eks-identity/"><span>Next</span>AWS identity for EKS</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progressive delivery with Argo Rollouts · Kubernetes Bootcamp</title>
+<meta name="description" content="Release with blue-green and canary steps that measure the new version, abort by themselves, and work with traffic routers, autoscalers and Argo CD.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts" aria-current="page"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a><ol class="sub"><li><a href="#why-a-rolling-update-is-not-enough">Why a rolling update is not enough</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#blue-green">Blue-green</a></li><li><a href="#canary">Canary</a></li><li><a href="#analysis">Analysis</a></li><li><a href="#designing-a-release-that-can-decide">Designing a release that can decide</a></li><li><a href="#be-the-controller-yourself">Be the controller yourself</a></li><li><a href="#operating-a-rollout">Operating a rollout</a></li><li><a href="#living-with-other-tools">Living with other tools</a></li><li><a href="#install-and-try-it-on-your-machine">Install and try it on your machine</a></li><li><a href="#moving-from-a-deployment">Moving from a Deployment</a></li><li><a href="#flagger">Flagger</a></li><li><a href="#what-it-does-not-solve">What it does not solve</a></li><li><a href="#what-goes-wrong">What goes wrong</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="argo-rollouts" data-lab="yes">
+<header class="title"><p class="crumb">Platform tools</p><h1>Progressive delivery with Argo Rollouts</h1><p class="lede">Release with blue-green and canary steps that measure the new version, abort by themselves, and work with traffic routers, autoscalers and Argo CD.</p><ul class="facts"><li><b>about 110 min</b></li><li><b>5</b> tasks</li><li><b>10</b> command blocks to run</li><li><b>12</b> diagrams</li><li><b>18</b> sections</li></ul></header>
+<div class="intro">
+<p>A Deployment replaces pods as soon as the new ones are <strong>ready</strong>. Ready only means &quot;the probe answered&quot;. A version that starts well and then fails one request in five passes every probe and reaches all your users. <strong>Argo Rollouts</strong> adds the missing part: release in steps, <strong>measure</strong> at each step, and go back on your own if the numbers are bad.</p>
+<p>After this chapter you can write a Rollout with blue-green or canary steps, send exact shares of traffic to a new version, write an analysis that promotes or aborts, operate a release from the command line, and move a running Deployment to a Rollout.</p>
+<aside class="callout note" data-label="Note">
+<p>Checked against Argo Rollouts 1.11 (release 1.11.0, Helm chart <code>argo-rollouts</code> 2.44.2) and its Gateway API plugin 0.18.0 in December 2026. Compare field names with the documentation of your version.</p>
+</aside>
+<p><a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a> explains the strategies themselves and lets you run blue-green and canary by hand. Here we build what comes after: the decision.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#why-a-rolling-update-is-not-enough" data-tone="b">Why a rolling update is not enough</a></li><li><a href="#architecture" data-tone="b">Architecture</a></li><li><a href="#blue-green" data-tone="b">Blue-green</a></li><li><a href="#canary" data-tone="b">Canary</a></li><li><a href="#analysis" data-tone="b">Analysis</a></li><li><a href="#designing-a-release-that-can-decide" data-tone="b">Designing a release that can decide</a></li><li><a href="#be-the-controller-yourself" data-tone="b">Be the controller yourself</a></li><li><a href="#operating-a-rollout" data-tone="b">Operating a rollout</a></li><li><a href="#living-with-other-tools" data-tone="b">Living with other tools</a></li><li><a href="#install-and-try-it-on-your-machine" data-tone="a">Install and try it on your machine</a></li><li><a href="#moving-from-a-deployment" data-tone="b">Moving from a Deployment</a></li><li><a href="#flagger" data-tone="b">Flagger</a></li><li><a href="#what-it-does-not-solve" data-tone="b">What it does not solve</a></li><li><a href="#what-goes-wrong" data-tone="r">What goes wrong</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 18" aria-labelledby="why-a-rolling-update-is-not-enough">
+<h2 id="why-a-rolling-update-is-not-enough">Why a rolling update is not enough <a class="anchor" href="#why-a-rolling-update-is-not-enough" aria-label="Link to this section">#</a></h2>
+<p>A rolling update (<a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a>) has one gate, readiness, and no memory of how the new version behaves. It cannot:</p>
+<ul>
+<li>stop at 10% and wait;</li>
+<li>send 1% of requests (not pods) to the new version;</li>
+<li>look at error rates and decide;</li>
+<li>go back by itself. <code>progressDeadlineSeconds</code> only reports.</li>
+</ul>
+<p><strong>Progressive delivery</strong> means exposing a new version to a growing share of users, with a check between each step and an automatic way back. It is a loop:</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  step[&quot;Expose a bit more&lt;br/&gt;weight 5, 20, 50&quot;] --&gt; wait[&quot;Let traffic arrive&quot;]
+  wait --&gt; measure[&quot;Measure the new version&lt;br/&gt;errors, latency&quot;]
+  measure --&gt; good{&quot;Good enough?&quot;}
+  good --&gt;|&quot;yes&quot;| step
+  good --&gt;|&quot;no&quot;| abort[&quot;Abort: traffic back&lt;br/&gt;to the old version&quot;]
+  good --&gt;|&quot;all steps done&quot;| done[&quot;Promote&quot;]</pre></figure>
+<p>The words you need:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>stable</strong></td>
+<td>the version that was last fully released</td>
+</tr>
+<tr>
+<td><strong>canary</strong></td>
+<td>the new version while it is being judged</td>
+</tr>
+<tr>
+<td><strong>promote</strong></td>
+<td>move on to the next step, or make the new version stable</td>
+</tr>
+<tr>
+<td><strong>abort</strong></td>
+<td>give up and send everything back to stable</td>
+</tr>
+<tr>
+<td><strong>analysis</strong></td>
+<td>the automatic measurement that decides</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="2 / 18" aria-labelledby="architecture">
+<h2 id="architecture">Architecture <a class="anchor" href="#architecture" aria-label="Link to this section">#</a></h2>
+<p>Argo Rollouts is a controller in your cluster plus some custom resources (<a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a>). It does not need Argo CD.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  you[&quot;You or Argo CD&quot;] --&gt;|&quot;apply&quot;| ro[&quot;Rollout object&quot;]
+  ctl[&quot;Argo Rollouts controller&quot;] --&gt;|&quot;watches&quot;| ro
+  ctl --&gt;|&quot;creates and scales&quot;| rs[&quot;ReplicaSets&lt;br/&gt;stable and canary&quot;]
+  ctl --&gt;|&quot;edits selectors&quot;| svc[&quot;Services&quot;]
+  ctl --&gt;|&quot;edits weights&quot;| router[&quot;Traffic router&lt;br/&gt;Gateway, Istio, ALB&quot;]
+  ctl --&gt;|&quot;creates&quot;| ar[&quot;AnalysisRun&quot;]
+  ar --&gt;|&quot;queries&quot;| prom[&quot;Metrics, Jobs, web APIs&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Part</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Rollout</code></td>
+<td>replaces a Deployment: the same pod template, plus a <code>strategy</code> with steps</td>
+</tr>
+<tr>
+<td><code>AnalysisTemplate</code>, <code>ClusterAnalysisTemplate</code></td>
+<td>how to measure, for one namespace or for all</td>
+</tr>
+<tr>
+<td><code>AnalysisRun</code></td>
+<td>one execution of a template, with its results</td>
+</tr>
+<tr>
+<td><code>Experiment</code></td>
+<td>short-lived ReplicaSets run side by side for comparison</td>
+</tr>
+<tr>
+<td>controller</td>
+<td>does the work; if it is down, releases stop where they are and pods keep serving</td>
+</tr>
+<tr>
+<td>kubectl plugin</td>
+<td><code>kubectl argo rollouts ...</code>: watch, promote, abort</td>
+</tr>
+<tr>
+<td>dashboard</td>
+<td>the same in a browser, started by the plugin</td>
+</tr>
+</tbody>
+</table></div>
+<p>A Rollout does what a Deployment does, <strong>and owns its ReplicaSets itself</strong>. It labels each with <code>rollouts-pod-template-hash</code>, the fingerprint of the pod template, much as a Deployment uses <code>pod-template-hash</code>. That label is how it tells the versions apart in Services and metrics.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  subgraph d[&quot;Deployment&quot;]
+    dp[&quot;Deployment&quot;] --&gt; drs1[&quot;ReplicaSet old&quot;]
+    dp --&gt; drs2[&quot;ReplicaSet new&quot;]
+  end
+  subgraph r[&quot;Rollout&quot;]
+    rp[&quot;Rollout&quot;] --&gt; rs1[&quot;ReplicaSet stable&quot;]
+    rp --&gt; rs2[&quot;ReplicaSet canary&quot;]
+    rp --&gt; run[&quot;AnalysisRun&quot;]
+  end</pre></figure>
+<h3 id="a-first-rollout">A first Rollout</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/first.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: Rollout
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 5
+  <span class="k">revisionHistoryLimit</span>: 3
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: api
+          <span class="k">image</span>: registry.example.com/shop/api:1.4.2
+          <span class="k">ports</span>: [{containerPort: 8080}]
+          <span class="k">readinessProbe</span>:
+            <span class="k">httpGet</span>: {path: /readyz, port: 8080}
+  <span class="k">strategy</span>:
+    <span class="k">canary</span>:
+      <span class="k">steps</span>:
+        - <span class="k">setWeight</span>: 20
+        - <span class="k">pause</span>: {duration: 5m}
+        - <span class="k">setWeight</span>: 50
+        - <span class="k">pause</span>: {}</code></pre></figure>
+<p>Everything down to <code>template</code> is what you know from a Deployment. The <code>strategy</code> is new. The first time you create a Rollout there is no earlier version, so the steps are <strong>skipped</strong> and all pods start at once. Steps run on every later change of the template.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 18" aria-labelledby="blue-green">
+<h2 id="blue-green">Blue-green <a class="anchor" href="#blue-green" aria-label="Link to this section">#</a></h2>
+<p>Blue-green runs a complete second copy and switches all traffic at once. With Rollouts you name two Services, and the controller edits their selectors.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/bluegreen.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: Rollout
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 4
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: api
+          <span class="k">image</span>: registry.example.com/shop/api:1.4.2
+          <span class="k">ports</span>: [{containerPort: 8080}]
+  <span class="k">strategy</span>:
+    <span class="k">blueGreen</span>:
+      <span class="k">activeService</span>: api-active
+      <span class="k">previewService</span>: api-preview
+      <span class="k">previewReplicaCount</span>: 1
+      <span class="k">autoPromotionEnabled</span>: false
+      <span class="k">scaleDownDelaySeconds</span>: 300
+      <span class="k">prePromotionAnalysis</span>:
+        <span class="k">templates</span>: [{templateName: smoke}]
+        <span class="k">args</span>:
+          - {name: service, value: api-preview}
+      <span class="k">postPromotionAnalysis</span>:
+        <span class="k">templates</span>: [{templateName: success-rate}]
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-active
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: api}
+  <span class="k">ports</span>: [{port: 80, targetPort: 8080}]
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-preview
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: api}
+  <span class="k">ports</span>: [{port: 80, targetPort: 8080}]</code></pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>activeService</code></td>
+<td>the Service users call. Required</td>
+<td></td>
+</tr>
+<tr>
+<td><code>previewService</code></td>
+<td>points at the new version before promotion, for tests</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>previewReplicaCount</code></td>
+<td>run fewer new pods until promotion, to save money</td>
+<td>all</td>
+</tr>
+<tr>
+<td><code>autoPromotionEnabled</code></td>
+<td>switch without waiting for a person</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>autoPromotionSeconds</code></td>
+<td>switch after waiting this long</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>prePromotionAnalysis</code></td>
+<td>must pass <strong>before</strong> users see the new version</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>postPromotionAnalysis</code></td>
+<td>watched <strong>after</strong> the switch; failure switches back</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>scaleDownDelaySeconds</code></td>
+<td>keep the old pods this long after the switch</td>
+<td>30</td>
+</tr>
+<tr>
+<td><code>abortScaleDownDelaySeconds</code></td>
+<td>keep the new pods this long after an abort</td>
+<td>30</td>
+</tr>
+</tbody>
+</table></div>
+<p>The phases, in order:</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant C as Controller
+  participant N as New ReplicaSet
+  participant P as Preview Service
+  participant A as Active Service
+  C-&gt;&gt;P: point at the new hash
+  C-&gt;&gt;N: create, scale to previewReplicaCount
+  Note over N: wait until available
+  C-&gt;&gt;C: prePromotionAnalysis
+  Note over C: pause if autoPromotionEnabled is false
+  C-&gt;&gt;N: scale to full size
+  C-&gt;&gt;A: point at the new hash (promotion)
+  C-&gt;&gt;C: postPromotionAnalysis
+  Note over C: old ReplicaSet lives on for scaleDownDelaySeconds</pre></figure>
+<p>And the states of the two Services at each phase:</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  subgraph before[&quot;1 preview&quot;]
+    a1[&quot;active&quot;] --&gt; b1[&quot;blue v1&quot;]
+    p1[&quot;preview&quot;] --&gt; g1[&quot;green v2&quot;]
+  end
+  subgraph after[&quot;2 promoted&quot;]
+    a2[&quot;active&quot;] --&gt; g2[&quot;green v2&quot;]
+    p2[&quot;preview&quot;] --&gt; g2
+    b2[&quot;blue v1&lt;br/&gt;waits, then 0&quot;]
+  end</pre></figure>
+<p>Two points people miss. <code>scaleDownDelaySeconds</code> is not only your way back: changing a Service selector takes a moment to reach every node, and old pods must stay until no node sends to them. Keep at least 30 seconds. And post-promotion analysis needs the old pods still there to be a fast way back, so set the delay longer than the analysis. Behind an AWS load balancer the selector switch is not atomic, so prefer canary there (<a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a>).</p>
+<h3 id="using-the-preview">Using the preview</h3>
+<p><code>previewService</code> is only useful if something calls it. Run automated tests against it in <code>prePromotionAnalysis</code>, or give testers a separate host name that routes to it. The preview pods talk to the <strong>same</strong> database and queues as the active ones. A test order placed through preview is a real order, and a preview worker takes real jobs. Give test requests a test account, and do not start consumers in the preview if they would process production messages.</p>
+<p>With <code>previewReplicaCount: 1</code> the tests are cheap, but a load test against one pod says nothing about the full size. Before the switch the controller scales the new ReplicaSet to the full count and waits until it is available, so the switch itself never lands on a single pod.</p>
+<p>To promote by hand:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> argo rollouts get rollout api          # Paused, preview ready
+<span class="k">kubectl</span> argo rollouts promote api              # switch the active Service
+<span class="k">kubectl</span> argo rollouts undo api                 # changed your mind: the old template again</code></pre></figure>
+<p>While the old ReplicaSet is still scaled up, going back to it is immediate: the controller only moves the selector.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 18" aria-labelledby="canary">
+<h2 id="canary">Canary <a class="anchor" href="#canary" aria-label="Link to this section">#</a></h2>
+<p>A canary strategy is a list of <strong>steps</strong>, run in order.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Step</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setWeight: 20</code></td>
+<td>aim for 20% of traffic on the new version</td>
+</tr>
+<tr>
+<td><code>pause: {duration: 5m}</code></td>
+<td>wait, then continue</td>
+</tr>
+<tr>
+<td><code>pause: {}</code></td>
+<td>wait until someone promotes</td>
+</tr>
+<tr>
+<td><code>setCanaryScale</code></td>
+<td>set the number of canary pods independently of the weight (traffic router only)</td>
+</tr>
+<tr>
+<td><code>analysis</code></td>
+<td>run a measurement and wait for its result</td>
+</tr>
+<tr>
+<td><code>experiment</code></td>
+<td>run extra ReplicaSets for comparison</td>
+</tr>
+<tr>
+<td><code>setHeaderRoute</code></td>
+<td>send requests with a certain header to the canary (router only)</td>
+</tr>
+<tr>
+<td><code>setMirrorRoute</code></td>
+<td>copy requests to the canary and discard the answers (router only)</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/canary-steps.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec: of a Rollout</span>
+<span class="k">strategy</span>:
+  <span class="k">canary</span>:
+    <span class="k">maxSurge</span>: 1
+    <span class="k">maxUnavailable</span>: 0
+    <span class="k">steps</span>:
+      - <span class="k">setWeight</span>: 10
+      - <span class="k">pause</span>: {duration: 5m}
+      - <span class="k">analysis</span>:
+          <span class="k">templates</span>: [{templateName: success-rate}]
+      - <span class="k">setWeight</span>: 30
+      - <span class="k">pause</span>: {duration: 10m}
+      - <span class="k">setWeight</span>: 60
+      - <span class="k">pause</span>: {duration: 10m}</code></pre></figure>
+<p>After the last step the canary is promoted: it gets 100% and becomes stable. A canary with <strong>no steps</strong> behaves like a rolling update using <code>maxSurge</code> and <code>maxUnavailable</code>.</p>
+<figure class="diagram"><pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Progressing: template changed
+  Progressing --&gt; Paused: pause step
+  Paused --&gt; Progressing: time over or promote
+  Progressing --&gt; Healthy: all steps done
+  Progressing --&gt; Degraded: analysis failed or aborted
+  Paused --&gt; Degraded: abort
+  Degraded --&gt; Progressing: retry</pre></figure>
+<h3 id="what-a-weight-means-without-a-router">What a weight means without a router</h3>
+<p>A plain Service spreads connections over <strong>pods</strong>. Without a traffic router, the controller can only approximate a weight by choosing how many pods of each version run.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>replicas</th>
+<th><code>setWeight</code></th>
+<th>canary pods</th>
+<th>stable pods</th>
+<th>real share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>10</td>
+<td>1</td>
+<td>9</td>
+<td>10%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>41</td>
+<td>4</td>
+<td>6</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>5</td>
+<td>10</td>
+<td>1</td>
+<td>4</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5</td>
+<td>1</td>
+<td>1 or 2</td>
+<td>33% to 50%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The controller rounds so that the weight is best approximated, and at least one canary pod runs for any weight above zero. Small replica counts make small canaries impossible. Also, one user can hit the old version on one request and the new one on the next.</p>
+<h3 id="with-a-traffic-router">With a traffic router</h3>
+<p>A <strong>traffic router</strong> is something that can split requests by percentage: a Gateway, an ingress controller, a load balancer or a service mesh. Then weights are exact and have nothing to do with pod counts. You give the Rollout two Services, <code>stableService</code> and <code>canaryService</code>; the controller points each at one ReplicaSet and tells the router how to divide the requests.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  users[&quot;Clients&quot;] --&gt; route[&quot;Router&lt;br/&gt;95 / 5&quot;]
+  route --&gt;|&quot;95%&quot;| ss[&quot;stable Service&quot;]
+  route --&gt;|&quot;5%&quot;| cs[&quot;canary Service&quot;]
+  ss --&gt; s[&quot;10 stable pods&quot;]
+  cs --&gt; c[&quot;1 canary pod&quot;]
+  ctl[&quot;Controller&quot;] -.-&gt;|&quot;sets the weights&quot;| route</pre></figure>
+<p>With a router the stable ReplicaSet <strong>stays at full size</strong> during the release, so that an abort can send everything back at once. That costs extra pods. <code>dynamicStableScale: true</code> shrinks stable as the weight moves, at the price of a slower way back.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Router</th>
+<th>How the Rollout names it</th>
+<th>What the controller edits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gateway API (plugin)</td>
+<td><code>plugins: argoproj-labs/gatewayAPI</code></td>
+<td>weights in an <code>HTTPRoute</code></td>
+</tr>
+<tr>
+<td>NGINX Ingress</td>
+<td><code>nginx: {stableIngress: ...}</code></td>
+<td>a second canary <code>Ingress</code> with annotations</td>
+</tr>
+<tr>
+<td>Istio</td>
+<td><code>istio: {virtualService: ...}</code></td>
+<td>a <code>VirtualService</code> (and optionally a <code>DestinationRule</code>)</td>
+</tr>
+<tr>
+<td>AWS Load Balancer Controller</td>
+<td><code>alb: {ingress: ..., servicePort: ...}</code></td>
+<td>a weighted action on the <code>Ingress</code></td>
+</tr>
+<tr>
+<td>Traefik</td>
+<td><code>traefik: {weightedTraefikServiceName: ...}</code></td>
+<td>a <code>TraefikService</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The Ingress NGINX project of the Kubernetes community has been retired, so choose a maintained controller for new work (<a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a>). New traffic routers are added as <strong>plugins</strong>, and the Gateway API plugin is the one that covers many implementations (Envoy Gateway, Cilium, Traefik, kgateway and more). Plugins are a beta feature of Argo Rollouts with a stable interface.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/gateway-canary.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec: of a Rollout</span>
+<span class="k">strategy</span>:
+  <span class="k">canary</span>:
+    <span class="k">stableService</span>: api-stable
+    <span class="k">canaryService</span>: api-canary
+    <span class="k">trafficRouting</span>:
+      <span class="k">managedRoutes</span>:
+        - <span class="k">name</span>: by-header
+      <span class="k">plugins</span>:
+        <span class="k">argoproj-labs/gatewayAPI</span>:
+          <span class="k">namespace</span>: default
+          <span class="k">httpRoutes</span>:
+            - <span class="k">name</span>: api
+              <span class="k">useHeaderRoutes</span>: true
+    <span class="k">steps</span>:
+      - <span class="k">setCanaryScale</span>: {replicas: 1}
+      - <span class="k">setHeaderRoute</span>:
+          <span class="k">name</span>: by-header
+          <span class="k">match</span>:
+            - <span class="k">headerName</span>: X-Canary
+              <span class="k">headerValue</span>: {exact: &quot;yes&quot;}
+      - <span class="k">pause</span>: {}                <span class="c"> # testers only, 0% of real users</span>
+      - <span class="k">setHeaderRoute</span>: {name: by-header}    <span class="c"> # no match: remove it</span>
+      - <span class="k">setCanaryScale</span>: {matchTrafficWeight: true}
+      - <span class="k">setWeight</span>: 10
+      - <span class="k">pause</span>: {duration: 10m}
+      - <span class="k">setWeight</span>: 50
+      - <span class="k">pause</span>: {duration: 10m}</code></pre></figure>
+<p><strong>Header routing</strong> sends marked requests, for example from your test team, to the canary while everyone else stays on stable. Every header route you use must be listed in <code>managedRoutes</code>; the controller creates and removes them. It works with Istio, ALB, APISIX and the Gateway API plugin (which needs a recent Gateway API version).</p>
+<p><strong>Mirroring</strong> (<code>setMirrorRoute</code>, supported with Istio) copies a percentage of requests to the canary and throws its answers away. Users are not affected, but writes happen twice, so mirror only requests that are safe to repeat (<a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a>).</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>Do not let <code>setCanaryScale</code> and <code>setWeight</code> drift apart. <code>setCanaryScale: {replicas: 1}</code> followed by <code>setWeight: 90</code> sends 90% of traffic to one pod. Set <code>matchTrafficWeight: true</code> to return to the normal behaviour.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="5 / 18" aria-labelledby="analysis">
+<h2 id="analysis">Analysis <a class="anchor" href="#analysis" aria-label="Link to this section">#</a></h2>
+<p>An <strong>AnalysisTemplate</strong> says what to measure and what counts as good. The Rollout creates an <strong>AnalysisRun</strong> from it.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/analysis-success-rate.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: AnalysisTemplate
+<span class="k">metadata</span>:
+  <span class="k">name</span>: success-rate
+<span class="k">spec</span>:
+  <span class="k">args</span>:
+    - <span class="k">name</span>: namespace
+    - <span class="k">name</span>: canary-hash
+  <span class="k">metrics</span>:
+    - <span class="k">name</span>: success-rate
+      <span class="k">initialDelay</span>: 45s
+      <span class="k">interval</span>: 30s
+      <span class="k">count</span>: 5
+      <span class="k">successCondition</span>: len(result) &gt; 0 &amp;&amp; !isNaN(result[0]) &amp;&amp; result[0] &gt;= 0.95
+      <span class="k">failureLimit</span>: 1
+      <span class="k">consecutiveErrorLimit</span>: 4
+      <span class="k">provider</span>:
+        <span class="k">prometheus</span>:
+          <span class="k">address</span>: http://prometheus-server.monitoring.svc:80
+          <span class="k">query</span>: |
+            sum(rate(http_request_duration_seconds_count{
+              namespace=&quot;{{args.namespace}}&quot;,
+              rollouts_pod_template_hash=&quot;{{args.canary-hash}}&quot;,
+              path=&quot;root&quot;, status!~&quot;5..&quot;}[1m]))
+            /
+            sum(rate(http_request_duration_seconds_count{
+              namespace=&quot;{{args.namespace}}&quot;,
+              rollouts_pod_template_hash=&quot;{{args.canary-hash}}&quot;,
+              path=&quot;root&quot;}[1m]))</code></pre></figure>
+<p>The query, from the inside out (<a href="/kubernetes-bootcamp/observability/">Observability</a> explains PromQL):</p>
+<ol>
+<li><code>http_request_duration_seconds_count</code> counts requests, with labels for the path and the status code. Our lab application (<code>podinfo</code>) serves it.</li>
+<li><code>rollouts_pod_template_hash=&quot;...&quot;</code> keeps <strong>only the canary's pods</strong>. This is the most important part. A query over all pods hides a bad canary behind a healthy stable version: 5% of traffic failing completely still looks like 95% success.</li>
+<li><code>path=&quot;root&quot;</code> keeps user requests and leaves out health checks, which succeed even when the application is broken.</li>
+<li><code>rate(...[1m])</code> turns the counter into requests per second over the last minute.</li>
+<li>The first sum counts requests that did not end in a server error (<code>status!~&quot;5..&quot;</code>), the second counts all. The result is a number between 0 and 1.</li>
+</ol>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>interval</code>, <code>count</code></td>
+<td>measure every so often, this many times</td>
+</tr>
+<tr>
+<td><code>initialDelay</code></td>
+<td>wait first, so that metrics for the new pods exist</td>
+</tr>
+<tr>
+<td><code>successCondition</code>, <code>failureCondition</code></td>
+<td>expressions on <code>result</code></td>
+</tr>
+<tr>
+<td><code>failureLimit</code></td>
+<td>how many failed measurements are tolerated (default 0)</td>
+</tr>
+<tr>
+<td><code>consecutiveErrorLimit</code></td>
+<td>how many times in a row the provider may be unreachable (default 4)</td>
+</tr>
+<tr>
+<td><code>inconclusiveLimit</code></td>
+<td>how many unclear results are tolerated (default 0)</td>
+</tr>
+<tr>
+<td><code>consecutiveSuccessLimit</code></td>
+<td>require this many successes in a row</td>
+</tr>
+<tr>
+<td><code>dryRun</code></td>
+<td>(in the spec of the template) measure and report, without affecting the release</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each measurement is <strong>Successful</strong>, <strong>Failed</strong>, <strong>Inconclusive</strong> or <strong>Error</strong>. If only a <code>successCondition</code> is given, anything else fails. If both conditions are given and neither is true, it is <strong>Inconclusive</strong>: the Rollout <strong>pauses</strong> and waits for a person. A failed run <strong>aborts</strong> the Rollout. An error means the measurement could not be taken at all.</p>
+<figure class="diagram"><pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Running: AnalysisRun created
+  Running --&gt; Successful: all good enough
+  Running --&gt; Failed: over failureLimit
+  Running --&gt; Inconclusive: neither condition
+  Running --&gt; Error: provider unreachable
+  Successful --&gt; [*]: rollout continues
+  Failed --&gt; [*]: rollout aborts
+  Inconclusive --&gt; [*]: rollout pauses
+  Error --&gt; [*]: rollout aborts</pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p><strong>No data is the dangerous case.</strong> A canary that receives no requests produces an empty result or 0 divided by 0. Decide what that means, and write it down in the condition. <code>len(result) &gt; 0 &amp;&amp; !isNaN(result[0]) &amp;&amp; ...</code> treats silence as failure. Also make sure there is traffic: an analysis at 1% at three in the night may see ten requests.</p>
+</aside>
+<h3 id="step-analysis-and-background-analysis">Step analysis and background analysis</h3>
+<ul>
+<li><strong>Step analysis</strong>: an <code>analysis</code> item in <code>steps</code>. The rollout waits until the run ends. Use it for a gate: &quot;do not pass 10% until this is good&quot;.</li>
+<li><strong>Background analysis</strong>: <code>strategy.canary.analysis</code>. It runs beside the steps and can abort at any moment. Use it to watch the whole release. <code>startingStep</code> delays it until the canary receives real traffic.</li>
+</ul>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/background.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec: of a Rollout</span>
+<span class="k">strategy</span>:
+  <span class="k">canary</span>:
+    <span class="k">analysis</span>:
+      <span class="k">templates</span>: [{templateName: success-rate}]
+      <span class="k">startingStep</span>: 1
+      <span class="k">args</span>:
+        - <span class="k">name</span>: namespace
+          <span class="k">valueFrom</span>: {fieldRef: {fieldPath: metadata.namespace}}
+        - <span class="k">name</span>: canary-hash
+          <span class="k">valueFrom</span>: {podTemplateHashValue: Latest}
+    <span class="k">steps</span>:
+      - <span class="k">setWeight</span>: 20
+      - <span class="k">pause</span>: {duration: 5m}
+      - <span class="k">setWeight</span>: 50
+      - <span class="k">pause</span>: {duration: 5m}</code></pre></figure>
+<p>A background run without <code>count</code> continues until the rollout ends. A step run with <code>count: 0</code> never runs, so give step metrics a count or none.</p>
+<p><code>podTemplateHashValue: Latest</code> is the canary's hash, <code>Stable</code> the old one. A template that uses both can compare the two versions <strong>over the same minutes</strong>, which is fairer than a fixed number.</p>
+<h3 id="other-providers">Other providers</h3>
+<p>Prometheus is one provider. There are others for Datadog, New Relic, CloudWatch and more, plus two general ones.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/analysis-job-web.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: ClusterAnalysisTemplate
+<span class="k">metadata</span>:
+  <span class="k">name</span>: smoke
+<span class="k">spec</span>:
+  <span class="k">args</span>:
+    - <span class="k">name</span>: service
+  <span class="k">metrics</span>:
+    - <span class="k">name</span>: smoke-test
+      <span class="k">provider</span>:
+        <span class="k">job</span>:
+          <span class="k">spec</span>:
+            <span class="k">backoffLimit</span>: 0
+            <span class="k">template</span>:
+              <span class="k">spec</span>:
+                <span class="k">restartPolicy</span>: Never
+                <span class="k">containers</span>:
+                  - <span class="k">name</span>: test
+                    <span class="k">image</span>: busybox:1.37
+                    <span class="k">command</span>: [&quot;wget&quot;, &quot;-qO-&quot;, &quot;-T&quot;, &quot;5&quot;, &quot;http://{{args.service}}/&quot;]
+    - <span class="k">name</span>: orders-ok
+      <span class="k">successCondition</span>: result &gt;= 0.99
+      <span class="k">provider</span>:
+        <span class="k">web</span>:
+          <span class="k">url</span>: http://checks.internal.example.com/orders/ratio
+          <span class="k">jsonPath</span>: &quot;{$.ratio}&quot;</code></pre></figure>
+<p>A <strong>Job</strong> metric succeeds when the Job ends with exit code 0. It is the simplest way to run your own tests. A Job whose image cannot be pulled becomes Inconclusive and pauses the release. A <strong>web</strong> metric calls a URL and judges the answer. A <strong>ClusterAnalysisTemplate</strong> is shared by all namespaces; a Rollout refers to it with <code>clusterScope: true</code>.</p>
+<p>Tokens for a provider come from a Secret through <code>args[].valueFrom.secretKeyRef</code>, never as literal text in the template.</p>
+</section>
+<section class="band" data-tone="b" data-n="6 / 18" aria-labelledby="designing-a-release-that-can-decide">
+<h2 id="designing-a-release-that-can-decide">Designing a release that can decide <a class="anchor" href="#designing-a-release-that-can-decide" aria-label="Link to this section">#</a></h2>
+<p>The YAML is the easy part. The quality of a progressive release depends on four choices.</p>
+<h3 id="what-to-measure">What to measure</h3>
+<p>Start with what a user would notice: the share of failed requests and the latency. Add one number about the business if a bad release could succeed technically and still hurt, for example orders completed per minute. Leave out causes such as CPU or memory: a new version may use more of both and be perfectly good.</p>
+<p>A latency gate uses the histogram from <a href="/kubernetes-bootcamp/observability/">Observability</a>. It takes the 99th percentile of the canary:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/analysis-latency.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec.metrics of an AnalysisTemplate that has the same two args</span>
+- <span class="k">name</span>: p99-latency
+  <span class="k">interval</span>: 30s
+  <span class="k">count</span>: 5
+  <span class="k">successCondition</span>: len(result) &gt; 0 &amp;&amp; !isNaN(result[0]) &amp;&amp; result[0] &lt; 0.5
+  <span class="k">failureLimit</span>: 1
+  <span class="k">provider</span>:
+    <span class="k">prometheus</span>:
+      <span class="k">address</span>: http://prometheus-server.monitoring.svc:80
+      <span class="k">query</span>: |
+        histogram_quantile(0.99, sum by (le) (
+          rate(http_request_duration_seconds_bucket{
+            namespace=&quot;{{args.namespace}}&quot;,
+            rollouts_pod_template_hash=&quot;{{args.canary-hash}}&quot;,
+            path=&quot;root&quot;}[1m])))</code></pre></figure>
+<h3 id="a-fixed-limit-or-a-comparison">A fixed limit or a comparison</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Judge against</th>
+<th>Example</th>
+<th>Good</th>
+<th>Weak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a fixed limit</td>
+<td>success at least 99%</td>
+<td>simple, easy to explain</td>
+<td>a bad day of a dependency fails good releases</td>
+</tr>
+<tr>
+<td>the stable version, same minutes</td>
+<td>canary errors no more than stable errors plus 1 point</td>
+<td>cancels out outside trouble</td>
+<td>two queries, more to get wrong</td>
+</tr>
+<tr>
+<td>a baseline copy of stable, started together with the canary</td>
+<td>canary against baseline</td>
+<td>fair: both are new, with cold caches</td>
+<td>costs extra pods</td>
+</tr>
+</tbody>
+</table></div>
+<p>A fixed limit is the right start. Move to a comparison when good releases are aborted for reasons that have nothing to do with them.</p>
+<p>For the third row, an <code>experiment</code> step starts short-lived ReplicaSets from the stable and the new template at the same time and passes their hashes to an analysis:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/experiment-step.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec.strategy.canary of a Rollout</span>
+<span class="k">steps</span>:
+  - <span class="k">experiment</span>:
+      <span class="k">duration</span>: 30m
+      <span class="k">templates</span>:
+        - {name: baseline, specRef: stable}
+        - {name: canary, specRef: canary}
+      <span class="k">analyses</span>:
+        - <span class="k">name</span>: compare
+          <span class="k">templateName</span>: compare-error-rate
+          <span class="k">args</span>:
+            - <span class="k">name</span>: baseline-hash
+              <span class="k">value</span>: &quot;{{templates.baseline.podTemplateHash}}&quot;
+            - <span class="k">name</span>: canary-hash
+              <span class="k">value</span>: &quot;{{templates.canary.podTemplateHash}}&quot;</code></pre></figure>
+<p>Without a traffic router the experiment pods receive no user traffic unless a Service selects them, so give them load or give the step a <code>weight</code> (router only).</p>
+<h3 id="how-long-and-how-much">How long and how much</h3>
+<p>A measurement is only as good as the number of requests behind it. A rough rule: to notice an error rate of 1% you need at least a few hundred requests in the window, because with 50 requests the expected number of errors is half of one.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Traffic of the service</th>
+<th>5% canary receives</th>
+<th>Time to see 500 requests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1000 requests per second</td>
+<td>50 per second</td>
+<td>10 seconds</td>
+</tr>
+<tr>
+<td>20 per second</td>
+<td>1 per second</td>
+<td>about 8 minutes</td>
+</tr>
+<tr>
+<td>1 per second</td>
+<td>1 every 20 seconds</td>
+<td>almost 3 hours</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a quiet service a canary proves little. Use a larger first step, a longer pause, synthetic test traffic, or a blue-green release with a thorough pre-promotion test.</p>
+<p>Also think about <strong>when</strong> a fault shows. Errors at start appear in seconds. A memory leak, a full connection pool or a daily batch may need hours. Short steps catch the first kind only.</p>
+<h3 id="a-sensible-default">A sensible default</h3>
+<p>Start with three gates: weight 5 for 5 minutes, then 25 for 10 minutes, then 50 for 10 minutes, each watching errors and latency. After full promotion, keep your ordinary alerts in view for an hour. Few steps with long enough windows are better than many short ones. A release that takes three hours will be skipped with <code>promote --full</code> when somebody is in a hurry.</p>
+<h3 id="labels-for-your-dashboards">Labels for your dashboards</h3>
+<p>To draw stable and canary as separate lines, ask the controller to label their pods for as long as each has that role:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/metadata.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec.strategy.canary of a Rollout</span>
+<span class="k">stableMetadata</span>:
+  <span class="k">labels</span>: {role: stable}
+<span class="k">canaryMetadata</span>:
+  <span class="k">labels</span>: {role: canary}</code></pre></figure>
+<p>These labels change at promotion, so never use them in a selector. Blue-green has <code>activeMetadata</code> and <code>previewMetadata</code>.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 18" aria-labelledby="be-the-controller-yourself">
+<h2 id="be-the-controller-yourself">Be the controller yourself <a class="anchor" href="#be-the-controller-yourself" aria-label="Link to this section">#</a></h2>
+<p>The browser cluster has no Argo Rollouts and no Prometheus. You will play the controller: keep two Deployments behind the Services, follow a written step list, run the measurement as a Job (that is exactly Rollouts' Job provider), and decide.</p>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>The release plan, which a Rollout would hold in its <code>steps</code>:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Step</th>
+<th>stable pods</th>
+<th>canary pods</th>
+<th>Gate to pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>5</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>1: weight 20</td>
+<td>4</td>
+<td>1</td>
+<td>success rate of the canary at least 95%</td>
+</tr>
+<tr>
+<td>2: weight 40</td>
+<td>3</td>
+<td>2</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>3: promote</td>
+<td>5 (new version)</td>
+<td>0</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The application is called <code>api</code>. It calls a second service, <code>orders</code>. <code>api</code> (all pods) is what users call; <code>api-canary</code> selects only the new pods, like the <code>canaryService</code> of a Rollout.</p>
+<figure class="code file" data-file="shop.yaml"><figcaption><span class="where"><span class="fname">shop.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: orders
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: orders}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: orders}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: orders
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: orders}
+  <span class="k">ports</span>: [{port: 80, targetPort: 8080}]
+---
+<span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-stable
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 5
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api, track: stable}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api, track: stable}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">env</span>:
+        - {name: BACKEND_URL, value: &quot;http://orders&quot;}
+        <span class="k">readinessProbe</span>:
+          <span class="k">httpGet</span>: {path: /readyz, port: 8080}
+          <span class="k">periodSeconds</span>: 2
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: api}
+  <span class="k">ports</span>: [{port: 80, targetPort: 8080}]
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-canary
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: api, track: canary}
+  <span class="k">ports</span>: [{port: 80, targetPort: 8080}]
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: client
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: client
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [&quot;sleep&quot;, &quot;3600&quot;]</code></pre></figure>
+<p>The path <code>/call</code> of the demo app calls its <code>BACKEND_URL</code> and shows the answer. It fails when the backend cannot be reached.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/orders <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> rollout status deploy/api-stable <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/client <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> http://api/call</code></pre></figure>
+<h3 id="step-1-a-canary-that-looks-healthy">Step 1: a canary that looks healthy</h3>
+<p>The new version is <code>v2</code>. It has a mistake that no probe will find: it calls <code>orders-v2</code>, a service that does not exist.</p>
+<figure class="code file" data-file="canary.yaml"><figcaption><span class="where"><span class="fname">canary.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-canary
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api, track: canary}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api, track: canary}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v2
+        <span class="k">env</span>:
+        - {name: BACKEND_URL, value: &quot;http://orders-v2&quot;}
+        <span class="k">readinessProbe</span>:
+          <span class="k">httpGet</span>: {path: /readyz, port: 8080}
+          <span class="k">periodSeconds</span>: 2
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The canary calls a service that does not exist. Will the canary pod become ready?</summary><p>Yes. The readiness path <code>/readyz</code> only says that the program runs. A rolling update would carry on and replace every pod.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy api-stable <span class="f">--replicas</span>=4
+<span class="k">kubectl</span> apply <span class="f">-f</span> canary.yaml
+<span class="k">kubectl</span> rollout status deploy/api-canary <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods <span class="f">-l</span> app=api <span class="f">-L</span> track</code></pre></figure>
+<p>Open <strong>Visualize</strong>: the Service <code>api</code> now reaches five pods, one of them new, and <code>api-canary</code> reaches only that one.</p>
+<h3 id="measure">Measure</h3>
+<p>The first idea is to measure what users see. Make 30 calls to <code>api</code> and count the successes.</p>
+<details class="predict"><summary><span>Predict first</span> One pod of five is broken. Roughly what success rate will 30 calls to <code>api</code> show? And the same 30 calls to <code>api-canary</code>?</summary><p>About 80% through <code>api</code>, and 0% through <code>api-canary</code>. If the canary had only 1% of traffic, the overall figure would look fine while every canary request failed. Judge the canary alone.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- sh <span class="f">-c</span> 'n=0; for i in $(seq 1 30); do wget <span class="f">-qO-</span> <span class="f">-T</span> 3 http://api/call &gt;/dev/null 2&gt;&amp;1 &amp;&amp; n=$((n+1)); done; echo &quot;all pods: $n of 30&quot;'
+<span class="k">kubectl</span> exec client -- sh <span class="f">-c</span> 'n=0; for i in $(seq 1 30); do wget <span class="f">-qO-</span> <span class="f">-T</span> 3 http://api-canary/call &gt;/dev/null 2&gt;&amp;1 &amp;&amp; n=$((n+1)); done; echo &quot;canary only: $n of 30&quot;'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>all pods: 24 of 30
+canary only: 0 of 30</code></pre></figure>
+<p>Your first number varies, because each call picks a pod at random.</p>
+<p>Now write the measurement down so that a machine can repeat it. This Job is your <strong>AnalysisRun</strong>: it calls the canary 30 times, computes the success rate and ends with exit code 0 only if it is at least <code>MIN</code> percent.</p>
+<figure class="code file" data-file="analysis.yaml"><figcaption><span class="where"><span class="fname">analysis.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: analysis
+<span class="k">spec</span>:
+  <span class="k">backoffLimit</span>: 0
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: analysis
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">env</span>:
+        - {name: TARGET, value: &quot;http://api-canary/call&quot;}
+        - {name: MIN, value: &quot;95&quot;}
+        <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;]
+        <span class="k">args</span>:
+        - |
+          n=0
+          for i in $(seq 1 30); do
+            wget -qO- -T 3 $TARGET &gt;/dev/null 2&gt;&amp;1 &amp;&amp; n=$((n+1))
+          done
+          rate=$((n * 100 / 30))
+          echo &quot;success rate ${rate}% (${n} of 30), needed ${MIN}%&quot;
+          [ $rate -ge $MIN ]
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> analysis.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Failed job/analysis <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> logs job/analysis
+<span class="k">kubectl</span> get job analysis</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>success rate 0% (0 of 30), needed 95%
+NAME       STATUS   COMPLETIONS   DURATION   AGE
+analysis   Failed   0/1           2s         2s</code></pre></figure>
+<p>The gate failed. Prometheus would reach the same answer from the counters every pod keeps. Read them directly:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>for p in $(<span class="k">kubectl</span> get pods <span class="f">-l</span> app=api,track=canary <span class="f">-o</span> jsonpath='{.items[*].status.podIP}'); do wget <span class="f">-qO-</span> http://$p:8080/metrics | grep '^app_'; done</code></pre></figure>
+<p><code>app_errors_total</code> divided by <code>app_requests_total</code> is the error rate of the canary pod: the same calculation as the PromQL query above, done by eye.</p>
+<section class="task" data-task="rollouts-abort" data-kind="normal" data-test="[ &quot;$(kubectl get deploy api-canary -o jsonpath='{.spec.replicas}')&quot; = &quot;0&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy api-stable -o jsonpath='{.spec.replicas}')&quot; = &quot;5&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy api-stable -o jsonpath='{.status.readyReplicas}')&quot; = &quot;5&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-rollouts-abort">Abort the release</h3>
+<p>The analysis failed. Do what the controller would do: remove the canary and give all five places back to the stable version.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Two <code>kubectl scale</code> commands.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy api-canary <span class="f">--replicas</span>=0
+<span class="k">kubectl</span> scale deploy api-stable <span class="f">--replicas</span>=5
+<span class="k">kubectl</span> rollout status deploy/api-stable <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<p>After an abort the pod template still holds the bad version. In Rollouts the object is then <strong>Degraded</strong>: the cluster serves the old version, while the desired state still says the new one. Someone has to fix the version, not only the traffic.</p>
+<h3 id="fix-and-release">Fix and release</h3>
+<p>The fix is a new template for the canary, calling the right service.</p>
+<figure class="code file" data-file="canary-fixed.yaml"><figcaption><span class="where"><span class="fname">canary-fixed.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-canary
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api, track: canary}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api, track: canary}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v2
+        <span class="k">env</span>:
+        - {name: BACKEND_URL, value: &quot;http://orders&quot;}
+        <span class="k">readinessProbe</span>:
+          <span class="k">httpGet</span>: {path: /readyz, port: 8080}
+          <span class="k">periodSeconds</span>: 2
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<p>A Job cannot be changed after creation, so delete the old run first. Rollouts creates a new AnalysisRun for each gate for the same reason.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy api-stable <span class="f">--replicas</span>=4
+<span class="k">kubectl</span> apply <span class="f">-f</span> canary-fixed.yaml
+<span class="k">kubectl</span> rollout status deploy/api-canary <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> delete job analysis
+<span class="k">kubectl</span> apply <span class="f">-f</span> analysis.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/analysis <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> logs job/analysis</code></pre></figure>
+<p>The gate passes. Go to step 2 and measure again.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy api-stable <span class="f">--replicas</span>=3
+<span class="k">kubectl</span> scale deploy api-canary <span class="f">--replicas</span>=2
+<span class="k">kubectl</span> rollout status deploy/api-canary <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> delete job analysis
+<span class="k">kubectl</span> apply <span class="f">-f</span> analysis.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/analysis <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> logs job/analysis</code></pre></figure>
+<h3 id="how-the-controller-really-tells-versions-apart">How the controller really tells versions apart</h3>
+<p>You labelled the pods <code>track: stable</code> and <code>track: canary</code> by hand. Rollouts needs no such labels: it <strong>adds the pod-template-hash to the Service selector</strong>. A Deployment has the same kind of hash, so you can do it.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>HASH=$(<span class="k">kubectl</span> get pods <span class="f">-l</span> app=api,track=canary <span class="f">-o</span> jsonpath='{.items[0].metadata.labels.pod-template-hash}'); echo $HASH
+<span class="k">kubectl</span> patch svc api-canary <span class="f">-p</span> &quot;{\&quot;spec\&quot;:{\&quot;selector\&quot;:{\&quot;pod-template-hash\&quot;:\&quot;$HASH\&quot;}}}&quot;
+<span class="k">kubectl</span> get svc api-canary <span class="f">-o</span> jsonpath='{.spec.selector}'; echo
+<span class="k">kubectl</span> get endpointslices <span class="f">-l</span> kubernetes.io/service-name=api-canary</code></pre></figure>
+<p>The Service now selects exactly the pods of that one template. Rollouts does this with its own label, <code>rollouts-pod-template-hash</code>, on <code>stableService</code>, <code>canaryService</code>, <code>activeService</code> and <code>previewService</code>. Take the key out again (<code>null</code> removes it in a merge patch), so that the next release can use the Service:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch svc api-canary <span class="f">-p</span> '{&quot;spec&quot;:{&quot;selector&quot;:{&quot;pod-template-hash&quot;:null}}}'</code></pre></figure>
+<p>To finish the release, the stable Deployment takes the new template and the canary goes away.</p>
+<figure class="code file" data-file="stable-v2.yaml"><figcaption><span class="where"><span class="fname">stable-v2.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-stable
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 5
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api, track: stable}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api, track: stable}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v2
+        <span class="k">env</span>:
+        - {name: BACKEND_URL, value: &quot;http://orders&quot;}
+        <span class="k">readinessProbe</span>:
+          <span class="k">httpGet</span>: {path: /readyz, port: 8080}
+          <span class="k">periodSeconds</span>: 2
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<section class="task" data-task="rollouts-promote" data-kind="normal" data-test="[ &quot;$(kubectl get deploy api-stable -o jsonpath='{.spec.template.spec.containers[0].image}')&quot; = &quot;bootcamp/app:v2&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy api-stable -o jsonpath='{.status.updatedReplicas}')&quot; = &quot;5&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy api-stable -o jsonpath='{.status.availableReplicas}')&quot; = &quot;5&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy api-canary -o jsonpath='{.spec.replicas}')&quot; = &quot;0&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-rollouts-promote">Promote version 2</h3>
+<p>The canary passed both gates. Make version 2 the stable version with five ready pods, and remove the canary. Keep this order: the new stable pods must be ready before the canary goes.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>stable-v2.yaml</code> holds the new stable Deployment.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> stable-v2.yaml
+<span class="k">kubectl</span> rollout status deploy/api-stable <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> scale deploy api-canary <span class="f">--replicas</span>=0</code></pre></figure>
+</details>
+</section>
+<h3 id="the-next-release-arrives">The next release arrives</h3>
+<p>Another release is shipped. You do not know whether it is good.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy api-stable <span class="f">--replicas</span>=4
+<span class="k">kubectl</span> set env deploy/api-canary MESSAGE=release-3 BACKEND_URL=http://orders-v3
+<span class="k">kubectl</span> scale deploy api-canary <span class="f">--replicas</span>=1
+<span class="k">kubectl</span> rollout status deploy/api-canary <span class="f">--timeout</span>=90s</code></pre></figure>
+<figure class="code file" data-file="analysis-release3.yaml"><figcaption><span class="where"><span class="fname">analysis-release3.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: analysis-release3
+<span class="k">spec</span>:
+  <span class="k">backoffLimit</span>: 0
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: analysis
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;]
+        <span class="k">args</span>:
+        - |
+          n=0
+          for i in $(seq 1 30); do
+            wget -qO- -T 3 http://api-canary/call &gt;/dev/null 2&gt;&amp;1 &amp;&amp; n=$((n+1))
+          done
+          echo &quot;success ${n} of 30&quot;
+          [ $n -ge 29 ]
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<section class="task" data-task="rollouts-decide" data-kind="normal" data-test="[ &quot;$(kubectl get job analysis-release3 -o jsonpath='{.status.failed}')&quot; = &quot;1&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy api-canary -o jsonpath='{.spec.replicas}')&quot; = &quot;0&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy api-stable -o jsonpath='{.status.readyReplicas}')&quot; = &quot;5&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-rollouts-decide">Judge release 3 and act</h3>
+<p>Measure the canary with <code>analysis-release3.yaml</code>, read the result, and do what it calls for. When you are done, the decision must be visible in the cluster: the measurement exists, and traffic is where it belongs.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Apply the file, wait, read the log with <code>kubectl logs job/analysis-release3</code>, then abort or promote.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> analysis-release3.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Failed job/analysis-release3 <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> logs job/analysis-release3
+<span class="k">kubectl</span> scale deploy api-canary <span class="f">--replicas</span>=0
+<span class="k">kubectl</span> scale deploy api-stable <span class="f">--replicas</span>=5
+<span class="k">kubectl</span> rollout status deploy/api-stable <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<p>You have now done everything the controller does: scale two sets of pods, point Services, measure the new one only, and decide. The controller does it at any hour, the same way every time.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 18" aria-labelledby="operating-a-rollout">
+<h2 id="operating-a-rollout">Operating a rollout <a class="anchor" href="#operating-a-rollout" aria-label="Link to this section">#</a></h2>
+<p>On your machine, the plugin is your main tool. Install it with Homebrew (<code>brew install argoproj/tap/kubectl-argo-rollouts</code>) or from the <a href="https://github.com/argoproj/argo-rollouts/releases" rel="noopener">releases page</a>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> argo rollouts get rollout api <span class="f">--watch</span>         # live tree: steps, pods, analysis
+<span class="k">kubectl</span> argo rollouts set image api api=registry.example.com/shop/api:1.4.3
+<span class="k">kubectl</span> argo rollouts promote api                     # continue past a pause
+<span class="k">kubectl</span> argo rollouts promote api <span class="f">--full</span>              # skip all remaining steps and analysis
+<span class="k">kubectl</span> argo rollouts abort api                       # back to stable now
+<span class="k">kubectl</span> argo rollouts retry rollout api               # try the aborted version again
+<span class="k">kubectl</span> argo rollouts undo api <span class="f">--to-revision</span>=2        # put an earlier template back
+<span class="k">kubectl</span> argo rollouts pause api
+<span class="k">kubectl</span> argo rollouts restart api                     # replace all pods, no new version
+<span class="k">kubectl</span> argo rollouts lint <span class="f">-f</span> rollout.yaml            # check a manifest before applying
+<span class="k">kubectl</span> argo rollouts dashboard                       # web UI on localhost:3100</code></pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Command</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>abort</code></td>
+<td>traffic goes to stable; the template still says the new version; status Degraded</td>
+</tr>
+<tr>
+<td><code>retry</code></td>
+<td>starts the same version again from step 1</td>
+</tr>
+<tr>
+<td><code>undo</code></td>
+<td>changes the template back (a normal change, or a fast one inside the rollback window)</td>
+</tr>
+<tr>
+<td><code>promote --full</code></td>
+<td>releases without any further checking. An emergency tool</td>
+</tr>
+</tbody>
+</table></div>
+<p>What an aborted rollout looks like:</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;analysis fails&quot;] --&gt; b[&quot;weight 0 on canary&lt;br/&gt;stable serves all&quot;]
+  b --&gt; c[&quot;canary pods removed&lt;br/&gt;after 30 seconds&quot;]
+  c --&gt; d[&quot;status Degraded&lt;br/&gt;message RolloutAborted&quot;]
+  d --&gt; e{&quot;next?&quot;}
+  e --&gt;|&quot;fix the template&quot;| f[&quot;new rollout from step 1&quot;]
+  e --&gt;|&quot;it was a fluke&quot;| g[&quot;retry&quot;]
+  e --&gt;|&quot;put the old template back&quot;| h[&quot;Healthy&quot;]</pre></figure>
+<p>Without a traffic router, abort is a rolling update back to stable and takes as long as pods take to start. With a router the stable pods are still there, and the switch is immediate.</p>
+<p><strong>Rollback windows.</strong> Normally, going back to an older template runs all the steps again, which is not what you want in an incident. With <code>spec.rollbackWindow.revisions: 3</code>, a return to one of the last three revisions skips steps and analysis. It applies to both strategies. Set <code>revisionHistoryLimit</code> at least as high.</p>
+<p><strong>Restart and progress.</strong> <code>progressDeadlineSeconds</code> (600) marks a stuck rollout; with <code>progressDeadlineAbort: true</code> it also aborts.</p>
+<h3 id="who-may-promote">Who may promote</h3>
+<p>A promotion is a change to the Rollout object, so Kubernetes RBAC decides who may do it (<a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>). The standard installation adds Rollout permissions to the built-in <code>view</code>, <code>edit</code> and <code>admin</code> roles, so anyone with <code>edit</code> in a namespace can promote or skip checks. If releases need a second person, give most people <code>view</code> and a small group or a pipeline the right to patch <code>rollouts</code> and <code>rollouts/status</code>.</p>
+<h3 id="looking-after-the-controller">Looking after the controller</h3>
+<p>The controller is one more thing to run.</p>
+<ul>
+<li>Run two replicas. Leader election is on by default: one works, the other waits.</li>
+<li>The chart and the manifests install <strong>CustomResourceDefinitions</strong>. Upgrade them together with the controller, and read the release notes first.</li>
+<li>Keep the plugin version of the kubectl command close to the controller's version.</li>
+<li>If the controller is down during a release, the release waits at its current step with its current weights. Nothing is lost, and nothing is aborted either, so alert on it.</li>
+</ul>
+<p>The controller serves Prometheus metrics on port 8090:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Metric</th>
+<th>Use it to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rollout_info</code></td>
+<td>alert on a rollout whose phase stays <code>Degraded</code> or <code>Paused</code> too long</td>
+</tr>
+<tr>
+<td><code>rollout_info_replicas_unavailable</code></td>
+<td>see pods missing during a release</td>
+</tr>
+<tr>
+<td><code>analysis_run_info</code></td>
+<td>count failed, inconclusive and errored runs</td>
+</tr>
+<tr>
+<td><code>rollout_reconcile_error</code></td>
+<td>find a controller that cannot do its work</td>
+</tr>
+<tr>
+<td><code>rollout_duration_seconds</code></td>
+<td>learn how long releases really take</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="9 / 18" aria-labelledby="living-with-other-tools">
+<h2 id="living-with-other-tools">Living with other tools <a class="anchor" href="#living-with-other-tools" aria-label="Link to this section">#</a></h2>
+<h3 id="hpa">HPA</h3>
+<p>A HorizontalPodAutoscaler (<a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a>) can target a Rollout directly, because a Rollout has the same <code>scale</code> interface as a Deployment.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/hpa.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: autoscaling/v2
+<span class="k">kind</span>: HorizontalPodAutoscaler
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">scaleTargetRef</span>:
+    <span class="k">apiVersion</span>: argoproj.io/v1alpha1
+    <span class="k">kind</span>: Rollout
+    <span class="k">name</span>: api
+  <span class="k">minReplicas</span>: 4
+  <span class="k">maxReplicas</span>: 20
+  <span class="k">metrics</span>:
+    - <span class="k">type</span>: Resource
+      <span class="k">resource</span>:
+        <span class="k">name</span>: cpu
+        <span class="k">target</span>: {type: Utilization, averageUtilization: 70}</code></pre></figure>
+<p>The HPA sets the total; the controller divides it between stable and canary. Two cautions. The HPA averages over both versions, so a canary that burns CPU makes the whole application scale. And with a router you can pin the canary with <code>setCanaryScale</code>, so that only stable follows the load.</p>
+<h3 id="argo-cd">Argo CD</h3>
+<p><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a> applies the Rollout like any object and understands its health: <code>Progressing</code> while pods change, <code>Suspended</code> at a pause, <code>Degraded</code> when aborted. You can promote and abort from the Argo CD UI.</p>
+<p>Two settings are needed:</p>
+<ul>
+<li>Remove <code>replicas</code> from Git if an HPA owns it.</li>
+<li>The controller edits Service selectors and route weights, so tell Argo CD not to fight it.</li>
+</ul>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/argocd-ignore.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec: of the Application</span>
+<span class="k">ignoreDifferences</span>:
+  - <span class="k">group</span>: gateway.networking.k8s.io
+    <span class="k">kind</span>: HTTPRoute
+    <span class="k">jqPathExpressions</span>:
+      - .spec.rules[].backendRefs[].weight
+<span class="k">syncPolicy</span>:
+  <span class="k">syncOptions</span>:
+    - RespectIgnoreDifferences=true</code></pre></figure>
+<p>Header routes add whole rules to the route; ignore those by name, as the plugin's documentation shows.</p>
+<p>An abort does <strong>not</strong> change Git. The application is Degraded and Synced: the cluster was asked for the new version and refused it. Fix forward, or revert the commit. Do not use <code>argocd app rollback</code> for this.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant G as Git
+  participant A as Argo CD
+  participant R as Rollouts
+  G-&gt;&gt;A: new image
+  A-&gt;&gt;R: apply Rollout
+  R-&gt;&gt;R: steps and analysis
+  R--&gt;&gt;A: aborted: Degraded
+  A--&gt;&gt;G: (nothing is written)
+  G-&gt;&gt;A: revert or fix commit
+  A-&gt;&gt;R: apply
+  R--&gt;&gt;A: Healthy</pre></figure>
+<h3 id="service-meshes">Service meshes</h3>
+<p>With Istio, weights live in a <code>VirtualService</code>, either between two Services (host-level) or between two subsets of one Service (subset-level, with a <code>DestinationRule</code>). A mesh also gives the metrics for analysis without changing your code, and it splits traffic <strong>between services</strong> inside the cluster, where an ingress cannot. See <a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/istio.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec.strategy.canary of a Rollout</span>
+<span class="k">trafficRouting</span>:
+  <span class="k">istio</span>:
+    <span class="k">virtualService</span>:
+      <span class="k">name</span>: api
+      <span class="k">routes</span>: [primary]</code></pre></figure>
+<h3 id="notifications">Notifications</h3>
+<p>The controller sends messages through the same notifications engine as Argo CD. Configure services and templates in <code>argo-rollouts-notification-configmap</code> (a ready set is published as <code>notifications-install.yaml</code>) and subscribe on the Rollout:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/notify.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under metadata: of a Rollout</span>
+<span class="k">annotations</span>:
+  <span class="k">notifications.argoproj.io/subscribe.on-rollout-aborted.slack</span>: shop-alerts
+  <span class="k">notifications.argoproj.io/subscribe.on-rollout-completed.slack</span>: shop-releases</code></pre></figure>
+</section>
+<section class="band" data-tone="a" data-n="10 / 18" aria-labelledby="install-and-try-it-on-your-machine">
+<h2 id="install-and-try-it-on-your-machine">Install and try it on your machine <a class="anchor" href="#install-and-try-it-on-your-machine" aria-label="Link to this section">#</a></h2>
+<p>The folder <code>lab/rollouts</code> installs, on kind: Argo Rollouts with the Gateway API plugin, Envoy Gateway as the router, and Prometheus. The application is <code>podinfo</code>, a small open-source demo service that exports request metrics and can be told to fail at random.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>cd lab/rollouts
+./install.sh
+<span class="k">kubectl</span> apply <span class="f">-f</span> app/
+<span class="k">kubectl</span> argo rollouts get rollout api <span class="f">--watch</span></code></pre></figure>
+<p>The controller alone, without the chart:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace argo-rollouts
+<span class="k">kubectl</span> apply <span class="f">-n</span> argo-rollouts <span class="f">-f</span> https://github.com/argoproj/argo-rollouts/releases/download/v1.11.0/install.yaml</code></pre></figure>
+<p>The plugin is registered in the chart values:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/values-rollouts.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">controller</span>:
+  <span class="k">trafficRouterPlugins</span>:
+    - <span class="k">name</span>: argoproj-labs/gatewayAPI
+      <span class="k">location</span>: https://github.com/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi/releases/download/v0.18.0/gatewayapi-plugin-linux-arm64</code></pre></figure>
+<p>Use <code>linux-amd64</code> on an Intel or AMD machine; <code>install.sh</code> picks it for you. The controller downloads the file when it starts and <strong>does not start if it cannot</strong>. In production, copy the plugin into the image or mount it from your own place, and set its <code>sha256</code>.</p>
+<p>Then send traffic and release a bad version:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># terminal 1: a way in</span>
+<span class="k">kubectl</span> <span class="f">-n</span> envoy-gateway-system port-forward \
+  &quot;$(<span class="k">kubectl</span> <span class="f">-n</span> envoy-gateway-system get svc <span class="f">-l</span> gateway.envoyproxy.io/owning-gateway-name=shop <span class="f">-o</span> name)&quot; 8888:80
+<span class="c"># terminal 2: users</span>
+while true; do curl <span class="f">-s</span> <span class="f">-o</span> /dev/null <span class="f">-w</span> '%{http_code} ' http://localhost:8888/; sleep 0.2; done
+<span class="c"># terminal 3: a release that fails about one request in three</span>
+<span class="k">kubectl</span> apply <span class="f">-f</span> bad-release.yaml
+<span class="k">kubectl</span> argo rollouts get rollout api <span class="f">--watch</span></code></pre></figure>
+<p>You should see the canary get its share, the AnalysisRun measure it, and the rollout abort by itself.</p>
+</section>
+<section class="band" data-tone="b" data-n="11 / 18" aria-labelledby="moving-from-a-deployment">
+<h2 id="moving-from-a-deployment">Moving from a Deployment <a class="anchor" href="#moving-from-a-deployment" aria-label="Link to this section">#</a></h2>
+<p>You can change the manifest, or point a Rollout at the Deployment.</p>
+<p><strong>Convert the manifest.</strong> Change <code>apiVersion</code> to <code>argoproj.io/v1alpha1</code>, <code>kind</code> to <code>Rollout</code>, and replace <code>strategy</code>. Then delete the Deployment <strong>after</strong> the Rollout's pods are ready: a Rollout does not adopt a Deployment's pods, so both sets run side by side for a while, both behind the Service.</p>
+<p><strong><code>workloadRef</code>.</strong> Keep the Deployment as the place where the pod template lives, and let a Rollout manage the pods.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rollouts/workload-ref.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: Rollout
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 5
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">workloadRef</span>:
+    <span class="k">apiVersion</span>: apps/v1
+    <span class="k">kind</span>: Deployment
+    <span class="k">name</span>: api
+    <span class="k">scaleDown</span>: progressively
+  <span class="k">strategy</span>:
+    <span class="k">canary</span>:
+      <span class="k">steps</span>:
+        - <span class="k">setWeight</span>: 20
+        - <span class="k">pause</span>: {duration: 5m}</code></pre></figure>
+<p><code>scaleDown</code> says when the Deployment's own pods go: <code>never</code>, <code>onsuccess</code> (after the Rollout is healthy) or <code>progressively</code> (as the Rollout scales up). You then release by editing the <strong>Deployment's</strong> template. It is a gentle step, useful when a chart you do not control produces the Deployment.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;Deployment serving&quot;] --&gt; b[&quot;create Rollout with workloadRef&lt;br/&gt;both run, capacity doubles&quot;]
+  b --&gt; c[&quot;Rollout healthy&quot;]
+  c --&gt; d[&quot;Deployment scaled to 0&quot;]
+  d --&gt; e[&quot;release by editing the template&quot;]</pre></figure>
+<p>Update the things that pointed at the Deployment: the HPA target, the Argo CD application, dashboards and runbooks. PodDisruptionBudgets and Services select pods by label and keep working.</p>
+<p>A sensible path: convert with steps and pauses only, then add analysis in <code>dryRun</code> mode, watch its verdicts for a few releases, and only then let it decide.</p>
+</section>
+<section class="band" data-tone="b" data-n="12 / 18" aria-labelledby="flagger">
+<h2 id="flagger">Flagger <a class="anchor" href="#flagger" aria-label="Link to this section">#</a></h2>
+<p><a href="https://flagger.app/" rel="noopener">Flagger</a> is the other common tool. Differences that matter:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Argo Rollouts</th>
+<th>Flagger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What you write</td>
+<td>a <code>Rollout</code> instead of a Deployment</td>
+<td>a <code>Canary</code> beside your Deployment</td>
+</tr>
+<tr>
+<td>What it creates</td>
+<td>ReplicaSets</td>
+<td>a <code>-primary</code> copy of the Deployment and Services</td>
+</tr>
+<tr>
+<td>Steps</td>
+<td>an explicit list</td>
+<td>a rule: add <code>stepWeight</code> every interval up to <code>maxWeight</code></td>
+</tr>
+<tr>
+<td>Manual control</td>
+<td>promote, abort, a UI</td>
+<td>mostly automatic; webhooks for gates</td>
+</tr>
+<tr>
+<td>Fits with</td>
+<td>Argo CD</td>
+<td>Flux (same ecosystem, though both work anywhere)</td>
+</tr>
+<tr>
+<td>Without a traffic router</td>
+<td>yes, by pod ratio</td>
+<td>blue-green style; weighted canary needs a router or mesh</td>
+</tr>
+</tbody>
+</table></div>
+<p>Choose Rollouts when people want to see and steer releases; choose Flagger when you want to leave Deployments alone and rules are enough.</p>
+</section>
+<section class="band" data-tone="b" data-n="13 / 18" aria-labelledby="what-it-does-not-solve">
+<h2 id="what-it-does-not-solve">What it does not solve <a class="anchor" href="#what-it-does-not-solve" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Database changes.</strong> Old and new code run together and share data. Use expand, migrate, contract (<a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a>).</li>
+<li><strong>Incompatible messages and APIs.</strong> A canary that writes a new message format can break stable consumers, even at 1%.</li>
+<li><strong>Queue workers and jobs.</strong> There is no request traffic to weigh. A Rollout can still replace worker pods in steps, and an analysis can watch the failure rate of processed messages, but with pod ratios as the only control. Use separate queues or feature flags.</li>
+<li><strong>Slow faults.</strong> A memory leak that needs a day is not seen in ten minutes.</li>
+<li><strong>Dependencies between services.</strong> A Rollout covers one application.</li>
+<li><strong>A missing signal.</strong> If you cannot measure whether a request failed, there is nothing to analyse.</li>
+</ul>
+</section>
+<section class="band" data-tone="r" data-n="14 / 18" aria-labelledby="what-goes-wrong">
+<h2 id="what-goes-wrong">What goes wrong <a class="anchor" href="#what-goes-wrong" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  s[&quot;Rollout not moving&quot;] --&gt; a{&quot;status?&quot;}
+  a --&gt;|&quot;Paused&quot;| b[&quot;a pause step or&lt;br/&gt;an inconclusive analysis&quot;]
+  a --&gt;|&quot;Degraded&quot;| c[&quot;aborted: read the&lt;br/&gt;AnalysisRun&quot;]
+  a --&gt;|&quot;Progressing&quot;| d[&quot;pods not ready:&lt;br/&gt;describe them&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>How to confirm</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rollout <code>Paused</code> and nobody meant it</td>
+<td><code>pause: {}</code> step, or an inconclusive analysis</td>
+<td><code>kubectl argo rollouts get rollout api</code>; <code>kubectl get analysisrun</code></td>
+<td>promote or abort; write clearer conditions</td>
+</tr>
+<tr>
+<td>every release aborts at once</td>
+<td>wrong Prometheus address or label, so the result is empty</td>
+<td><code>kubectl describe analysisrun NAME</code>: measurements and messages</td>
+<td>test the query in Prometheus with a real hash</td>
+</tr>
+<tr>
+<td>analysis passes, users see errors</td>
+<td>query covers all pods, includes health checks, or there was no traffic</td>
+<td>run the query with and without the hash</td>
+<td>filter by hash and user paths; require a minimum request rate</td>
+</tr>
+<tr>
+<td>canary gets no traffic</td>
+<td>no router configured, or the route does not point at the two Services</td>
+<td><code>kubectl get httproute -o yaml</code>: weights</td>
+<td>list <code>stableService</code> and <code>canaryService</code> as backends</td>
+</tr>
+<tr>
+<td>weights jump back</td>
+<td>Argo CD reverts the route</td>
+<td>Argo CD shows diffs on the route</td>
+<td><code>ignoreDifferences</code> with <code>RespectIgnoreDifferences</code></td>
+</tr>
+<tr>
+<td>20% asked, 50% received</td>
+<td>few replicas and no router</td>
+<td>count the pods</td>
+<td>more replicas, or a router</td>
+</tr>
+<tr>
+<td>controller does not start</td>
+<td>the plugin download failed</td>
+<td>controller logs</td>
+<td>host the plugin yourself</td>
+</tr>
+<tr>
+<td>pods double during releases</td>
+<td>router keeps stable at full size</td>
+<td><code>kubectl get rs</code></td>
+<td>plan capacity, or <code>dynamicStableScale</code></td>
+</tr>
+<tr>
+<td>old version comes back unexpectedly</td>
+<td>someone applied an old file inside the rollback window</td>
+<td>Git and rollout history</td>
+<td>one source of truth</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> argo rollouts get rollout api
+<span class="k">kubectl</span> get analysisrun
+<span class="k">kubectl</span> describe analysisrun &quot;$(<span class="k">kubectl</span> get analysisrun <span class="f">-o</span> name | tail <span class="f">-n</span> 1 | cut <span class="f">-d</span>/ <span class="f">-f2</span>)&quot;
+<span class="k">kubectl</span> <span class="f">-n</span> argo-rollouts logs deploy/argo-rollouts <span class="f">--tail</span>=100</code></pre></figure>
+</section>
+<section class="band" data-tone="g" data-n="15 / 18" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="rollouts-local-abort" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-rollouts-local-abort">Watch a real rollout abort itself</h3>
+<p>On kind with <code>lab/rollouts</code>: release <code>bad-release.yaml</code> while traffic runs. Watch the AnalysisRun fail and the weights return to stable. Then release a good version and watch it finish. Write down how long the bad version had traffic, and which setting would shorten that.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band" data-tone="g" data-n="16 / 18" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="kubectl create namespace review-obs
+for i in 1 2 3; do kubectl run checkout-$i -n review-obs --image=bootcamp/app:v1 --labels=app=checkout; done
+kubectl wait -n review-obs --for=condition=Ready pod -l app=checkout --timeout=90s
+for i in 1 2 3; do
+IP=$(kubectl get pod checkout-$i -n review-obs -o jsonpath='{.status.podIP}')
+for n in 1 2 3 4 5 6 7 8; do wget -qO- http://$IP:8080/ &gt;/dev/null 2&gt;&amp;1; done
+done
+IP=$(kubectl get pod checkout-2 -n review-obs -o jsonpath='{.status.podIP}')
+for n in 1 2 3 4 5 6 7 8; do wget -qO- http://$IP:8080/call?url=http://payments/ &gt;/dev/null 2&gt;&amp;1 || true; done
+echo ready">
+<p><strong>Three shop pods, one of them unwell</strong><br>Adds the namespace review-obs with three pods and some traffic. Nothing else is changed.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="rollouts-review-observability" data-kind="review" data-test="[ &quot;$(kubectl get pods -n review-obs -l suspect=true -o name | wc -l)&quot; -eq 1 ] &amp;&amp; IP=$(kubectl get pods -n review-obs -l suspect=true -o jsonpath='{.items[0].status.podIP}') &amp;&amp; wget -qO- http://$IP:8080/metrics | grep -qE '^app_errors_total[{].*[}] ([5-9]|[1-9][0-9]+)$'">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-rollouts-review-observability">Find the pod that is failing</h3>
+<p>In the namespace <code>review-obs</code>, one pod of <code>checkout</code> is failing some requests, although all three are Running and Ready. Find it from what the pods report about themselves, and mark exactly that pod with the label <code>suspect=true</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Every pod serves <code>/metrics</code> on port 8080. Which counter counts failures?</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>for p in checkout-1 checkout-2 checkout-3; do IP=$(<span class="k">kubectl</span> get pod $p <span class="f">-n</span> review-obs <span class="f">-o</span> jsonpath='{.status.podIP}'); echo $p; <span class="k">wget</span> <span class="f">-qO-</span> http://$IP:8080/metrics | grep '^app_errors'; done
+<span class="k">kubectl</span> label pod checkout-2 <span class="f">-n</span> review-obs suspect=true</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="17 / 18" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Ready is not the same as working. Progressive delivery measures the new version before more users get it.</li>
+<li>A Rollout is a Deployment with steps. It owns its ReplicaSets and tells them apart by a hash in the Service selectors.</li>
+<li>Without a traffic router a weight is only a ratio of pods.</li>
+<li>Judge the canary alone, on user requests, and decide what &quot;no data&quot; means.</li>
+<li>Failed aborts, inconclusive pauses. An abort does not change Git.</li>
+<li>Blue-green switches all at once and keeps the old pods briefly; canary grows step by step.</li>
+<li>Data and message compatibility remain your job.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="18 / 18" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://argo-rollouts.readthedocs.io/en/stable/" rel="noopener">Argo Rollouts documentation</a>: the official reference. Read &quot;Concepts&quot;, then the two strategy pages.</li>
+<li><a href="https://argo-rollouts.readthedocs.io/en/stable/features/analysis/" rel="noopener">Analysis and progressive delivery</a>: every analysis field, with the failure and inconclusive rules.</li>
+<li><a href="https://rollouts-plugin-trafficrouter-gatewayapi.readthedocs.io/en/latest/" rel="noopener">Gateway API plugin</a>: installation, permissions and examples for many Gateway implementations.</li>
+<li><a href="https://argo-rollouts.readthedocs.io/en/stable/features/traffic-management/" rel="noopener">Traffic management</a>: what each router supports, header routing and mirroring.</li>
+<li><a href="https://docs.flagger.app/" rel="noopener">Flagger documentation</a>: the alternative, with tutorials for meshes and gateways.</li>
+<li><a href="https://sre.google/workbook/canarying-releases/" rel="noopener">Google SRE Workbook: canarying releases</a>: how to choose metrics, population and duration; free to read.</li>
+<li><a href="https://github.com/argoproj/rollouts-demo" rel="noopener">rollouts-demo</a>: the project's visual demo that shows each request's version as a coloured square.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/argo-cd/"><span>Previous</span>Argo CD in depth</a><a rel="next" href="/kubernetes-bootcamp/karpenter/"><span>Next</span>Karpenter: nodes on demand</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

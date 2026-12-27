@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kustomize · Kubernetes Bootcamp</title>
+<meta name="description" content="Keep one set of plain YAML files and adapt it to each environment with overlays.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize" aria-current="page"><span class="n">28</span><span class="t">Kustomize</span></a><ol class="sub"><li><a href="#the-model">The model</a></li><li><a href="#build-the-base">Build the base</a></li><li><a href="#the-dev-overlay">The dev overlay</a></li><li><a href="#why-the-hash-matters">Why the hash matters</a></li><li><a href="#the-prod-overlay-patches-images-secrets-components">The prod overlay: patches, images, secrets, components</a></li><li><a href="#break-it">Break it</a></li><li><a href="#in-production">In production</a></li><li><a href="#kustomize-or-helm">Kustomize or Helm</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="kustomize" data-lab="yes">
+<header class="title"><p class="crumb">Delivery and automation</p><h1>Kustomize</h1><p class="lede">Keep one set of plain YAML files and adapt it to each environment with overlays.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>4</b> tasks</li><li><b>6</b> command blocks to run</li><li><b>3</b> diagrams</li><li><b>12</b> sections</li></ul></header>
+<div class="intro">
+<p>You have a Deployment and a Service that work. Now you need them in dev and in production, with different replica counts, settings and image versions. Copying the files gives you two sets that drift apart. <strong>Kustomize</strong> keeps one set and describes only the differences.</p>
+<p>After this chapter you can build a base and overlays, patch any field, generate ConfigMaps that trigger rollouts, and choose between Kustomize and <a href="/kubernetes-bootcamp/helm/">Helm</a>.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model" data-tone="b">The model</a></li><li><a href="#build-the-base" data-tone="b">Build the base</a></li><li><a href="#the-dev-overlay" data-tone="b">The dev overlay</a></li><li><a href="#why-the-hash-matters" data-tone="b">Why the hash matters</a></li><li><a href="#the-prod-overlay-patches-images-secrets-components" data-tone="b">The prod overlay: patches, images, secrets, components</a></li><li><a href="#break-it" data-tone="b">Break it</a></li><li><a href="#in-production" data-tone="b">In production</a></li><li><a href="#kustomize-or-helm" data-tone="b">Kustomize or Helm</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 12" aria-labelledby="the-model">
+<h2 id="the-model">The model <a class="anchor" href="#the-model" aria-label="Link to this section">#</a></h2>
+<p>A <strong>base</strong> is a folder of ordinary Kubernetes YAML. An <strong>overlay</strong> is a folder that points at a base and says what to change. There are no blanks or template language in the files: every file stays valid YAML, and Kustomize edits the objects.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  base[&quot;base&lt;br/&gt;deployment, service, settings&quot;] --&gt; dev[&quot;overlays/dev&lt;br/&gt;small changes&quot;]
+  base --&gt; prod[&quot;overlays/prod&lt;br/&gt;replicas, image, limits&quot;]
+  dev --&gt;|&quot;kubectl apply -k&quot;| c1[&quot;namespace shop-dev&quot;]
+  prod --&gt;|&quot;kubectl apply -k&quot;| c2[&quot;namespace shop-prod&quot;]</pre></figure>
+<p>The file that drives each folder is always called <code>kustomization.yaml</code>. Kustomize is built into <code>kubectl</code>:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubectl kustomize &lt;folder&gt;</code></td>
+<td><strong>render</strong>: print the final YAML, change nothing</td>
+</tr>
+<tr>
+<td><code>kubectl apply -k &lt;folder&gt;</code></td>
+<td>render and apply</td>
+</tr>
+<tr>
+<td><code>kubectl delete -k &lt;folder&gt;</code></td>
+<td>delete what the folder renders</td>
+</tr>
+</tbody>
+</table></div>
+<p>The things a <code>kustomization.yaml</code> can do:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>resources</code></td>
+<td>files or folders to include</td>
+</tr>
+<tr>
+<td><code>namespace</code></td>
+<td>put every namespaced object in this namespace</td>
+</tr>
+<tr>
+<td><code>namePrefix</code>, <code>nameSuffix</code></td>
+<td>rename objects, and update the references between them</td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td>add labels</td>
+</tr>
+<tr>
+<td><code>images</code></td>
+<td>change the image name, tag or digest</td>
+</tr>
+<tr>
+<td><code>replicas</code></td>
+<td>change the replica count by object name</td>
+</tr>
+<tr>
+<td><code>patches</code></td>
+<td>change any other field</td>
+</tr>
+<tr>
+<td><code>configMapGenerator</code>, <code>secretGenerator</code></td>
+<td>build ConfigMaps and Secrets from values or files</td>
+</tr>
+<tr>
+<td><code>components</code></td>
+<td>optional features you can switch on</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="2 / 12" aria-labelledby="build-the-base">
+<h2 id="build-the-base">Build the base <a class="anchor" href="#build-the-base" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>A normal Deployment. Note that it refers to a ConfigMap called <code>web-settings</code>, which no file defines yet.</p>
+<figure class="code file" data-file="base/deployment.yaml"><figcaption><span class="where"><span class="fname">base/deployment.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">envFrom</span>:
+        - <span class="k">configMapRef</span>: {name: web-settings}
+        <span class="k">resources</span>:
+          <span class="k">limits</span>: {memory: 48Mi}</code></pre></figure>
+<figure class="code file" data-file="base/service.yaml"><figcaption><span class="where"><span class="fname">base/service.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: web}
+  <span class="k">ports</span>:
+  - {port: 80, targetPort: 8080}</code></pre></figure>
+<p>The kustomization lists the files and <strong>generates</strong> the ConfigMap.</p>
+<figure class="code file" data-file="base/kustomization.yaml"><figcaption><span class="where"><span class="fname">base/kustomization.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kustomize.config.k8s.io/v1beta1
+<span class="k">kind</span>: Kustomization
+<span class="k">resources</span>:
+- deployment.yaml
+- service.yaml
+<span class="k">configMapGenerator</span>:
+- <span class="k">name</span>: web-settings
+  <span class="k">literals</span>:
+  - MESSAGE=hello from the base
+  - LOG_LEVEL=info</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> You render the base. What will the ConfigMap be called, and what will the Deployment's <code>configMapRef</code> say?</summary><p>The name gets a hash of the content added, like <code>web-settings-69d468m2b7</code>, and the reference in the Deployment is rewritten to match.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> kustomize base</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>apiVersion: v1
+data:
+  LOG_LEVEL: info
+  MESSAGE: hello from the base
+kind: ConfigMap
+metadata:
+  name: web-settings-69d468m2b7
+---
+...
+        envFrom:
+        - configMapRef:
+            name: web-settings-69d468m2b7</code></pre></figure>
+<p>Your hash is the same as long as your values are the same: it is computed from the content.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 12" aria-labelledby="the-dev-overlay">
+<h2 id="the-dev-overlay">The dev overlay <a class="anchor" href="#the-dev-overlay" aria-label="Link to this section">#</a></h2>
+<p>Dev takes the base, puts it in its own namespace, adds <code>dev-</code> to the names, and overrides one setting. Its settings live in a small <code>.env</code> file, which you will edit later.</p>
+<figure class="code file" data-file="overlays/dev/settings.env"><figcaption><span class="where"><span class="fname">overlays/dev/settings.env</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>MESSAGE=hello from dev
+LOG_LEVEL=debug</code></pre></figure>
+<figure class="code file" data-file="overlays/dev/kustomization.yaml"><figcaption><span class="where"><span class="fname">overlays/dev/kustomization.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kustomize.config.k8s.io/v1beta1
+<span class="k">kind</span>: Kustomization
+<span class="k">resources</span>:
+- ../../base
+<span class="k">namespace</span>: shop-dev
+<span class="k">namePrefix</span>: dev-
+<span class="k">labels</span>:
+- <span class="k">pairs</span>: {env: dev}
+  <span class="k">includeTemplates</span>: true
+<span class="k">configMapGenerator</span>:
+- <span class="k">name</span>: web-settings
+  <span class="k">behavior</span>: merge
+  <span class="k">envs</span>:
+  - settings.env</code></pre></figure>
+<p><code>behavior: merge</code> means &quot;change the ConfigMap the base generates&quot; instead of making a second one. <code>includeTemplates</code> puts the label on the pods too. Kustomize leaves selectors alone here, which matters because a Deployment's selector cannot be changed after creation.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace shop-dev
+<span class="k">kubectl</span> apply <span class="f">-k</span> overlays/dev
+<span class="k">kubectl</span> <span class="f">-n</span> shop-dev rollout status deploy/dev-web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> <span class="f">-n</span> shop-dev get configmaps,deploy,svc</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME                                   DATA   AGE
+configmap/dev-web-settings-hb78ct5d9m  2      5s
+...
+deployment.apps/dev-web   1/1     1            1           5s
+service/dev-web           ClusterIP   10.96.12.4   &lt;none&gt;   80/TCP   5s</code></pre></figure>
+<p>Every name starts with <code>dev-</code>, and the references inside the objects followed. The Service is now <code>dev-web</code>, so other programs must call it by that name. Open the <strong>Visualize</strong> tab to see the Deployment, its ReplicaSet, the pod and the Service's endpoint.</p>
+<p>Ask the pod what it sees:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>IP=$(<span class="k">kubectl</span> <span class="f">-n</span> shop-dev get svc dev-web <span class="f">-o</span> jsonpath='{.spec.clusterIP}')
+<span class="k">wget</span> <span class="f">-qO-</span> http://$IP</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Hello from dev-web-... | version v1 | color blue
+hello from dev</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="4 / 12" aria-labelledby="why-the-hash-matters">
+<h2 id="why-the-hash-matters">Why the hash matters <a class="anchor" href="#why-the-hash-matters" aria-label="Link to this section">#</a></h2>
+<p>A pod reads environment variables once, when it starts. If you change a ConfigMap and keep its name, the Deployment's template does not change, so <strong>nothing restarts</strong> and the pods keep the old value.</p>
+<p>With a hash in the name, a changed value makes a <strong>new ConfigMap with a new name</strong>. The reference in the pod template changes, and that is an ordinary rolling update, with the usual history and rollback.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  edit[&quot;edit settings.env&quot;] --&gt; gen[&quot;new name&lt;br/&gt;web-settings-newhash&quot;]
+  gen --&gt; tmpl[&quot;pod template&lt;br/&gt;points to it&quot;]
+  tmpl --&gt; rs[&quot;new ReplicaSet&quot;]
+  rs --&gt; pods[&quot;new pods read&lt;br/&gt;the new value&quot;]</pre></figure>
+<details class="predict"><summary><span>Predict first</span> You change <code>MESSAGE</code> in <code>settings.env</code> and apply again. How many ConfigMaps and ReplicaSets will <code>shop-dev</code> have afterwards?</summary><p>Two of each. The new pair is in use. The old ConfigMap is not deleted by <code>apply</code>, and the old ReplicaSet is kept at zero replicas, so you can roll back and it still finds its ConfigMap.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'MESSAGE=hello again from dev' 'LOG_LEVEL=debug' &gt; overlays/dev/settings.env
+<span class="k">kubectl</span> apply <span class="f">-k</span> overlays/dev
+<span class="k">kubectl</span> <span class="f">-n</span> shop-dev rollout status deploy/dev-web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> <span class="f">-n</span> shop-dev get configmaps,replicasets
+<span class="k">wget</span> <span class="f">-qO-</span> http://$IP</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME                                    DATA   AGE
+configmap/dev-web-settings-5t8m7k4ff4   2      8s
+configmap/dev-web-settings-hb78ct5d9m   2      2m
+...
+NAME                                 DESIRED   CURRENT   READY   AGE
+replicaset.apps/dev-web-66d4d8c78c   1         1         1       8s
+replicaset.apps/dev-web-c59f79bd6    0         0         0       2m
+...
+hello again from dev</code></pre></figure>
+<p>Because old ConfigMaps stay, they pile up over months. Remove unused ones now and then, or let a GitOps tool prune them (<a href="/kubernetes-bootcamp/gitops/">GitOps</a>).</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>Setting <code>disableNameSuffixHash: true</code> removes the hash and also removes the automatic restart. Use it only for a ConfigMap that something else reads by a fixed name.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="5 / 12" aria-labelledby="the-prod-overlay-patches-images-secrets-components">
+<h2 id="the-prod-overlay-patches-images-secrets-components">The prod overlay: patches, images, secrets, components <a class="anchor" href="#the-prod-overlay-patches-images-secrets-components" aria-label="Link to this section">#</a></h2>
+<p>Production differs in more ways. There are two kinds of patch.</p>
+<p>A <strong>strategic merge patch</strong> is a partial object. You write only the fields to change, and lists such as <code>containers</code> are merged by <code>name</code>.</p>
+<figure class="code file" data-file="overlays/prod/resources-patch.yaml"><figcaption><span class="where"><span class="fname">overlays/prod/resources-patch.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">resources</span>:
+          <span class="k">requests</span>: {cpu: 50m, memory: 48Mi}
+          <span class="k">limits</span>: {memory: 64Mi}</code></pre></figure>
+<p>A <strong>JSON 6902 patch</strong> is a list of exact operations (<code>add</code>, <code>replace</code>, <code>remove</code>) on paths. Use it to remove something or to change one item of a list that has no name to merge by.</p>
+<p>A <strong>component</strong> is a piece of configuration that several overlays can switch on. This one adds a disruption budget (<a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a>) and a slower, safer rollout.</p>
+<figure class="code file" data-file="components/highly-available/pdb.yaml"><figcaption><span class="where"><span class="fname">components/highly-available/pdb.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: policy/v1
+<span class="k">kind</span>: PodDisruptionBudget
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">minAvailable</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}</code></pre></figure>
+<figure class="code file" data-file="components/highly-available/kustomization.yaml"><figcaption><span class="where"><span class="fname">components/highly-available/kustomization.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kustomize.config.k8s.io/v1alpha1
+<span class="k">kind</span>: Component
+<span class="k">resources</span>:
+- pdb.yaml
+<span class="k">patches</span>:
+- <span class="k">target</span>: {kind: Deployment, name: web}
+  <span class="k">patch</span>: |-
+    - <span class="k">op</span>: add
+      <span class="k">path</span>: /spec/strategy
+      <span class="k">value</span>:
+        <span class="k">type</span>: RollingUpdate
+        <span class="k">rollingUpdate</span>: {maxSurge: 1, maxUnavailable: 0}</code></pre></figure>
+<figure class="code file" data-file="overlays/prod/kustomization.yaml"><figcaption><span class="where"><span class="fname">overlays/prod/kustomization.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kustomize.config.k8s.io/v1beta1
+<span class="k">kind</span>: Kustomization
+<span class="k">resources</span>:
+- ../../base
+<span class="k">components</span>:
+- ../../components/highly-available
+<span class="k">namespace</span>: shop-prod
+<span class="k">namePrefix</span>: prod-
+<span class="k">labels</span>:
+- <span class="k">pairs</span>: {env: prod}
+  <span class="k">includeTemplates</span>: true
+<span class="k">images</span>:
+- <span class="k">name</span>: bootcamp/app
+  <span class="k">newTag</span>: v2
+<span class="k">replicas</span>:
+- <span class="k">name</span>: web
+  <span class="k">count</span>: 3
+<span class="k">patches</span>:
+- <span class="k">path</span>: resources-patch.yaml
+- <span class="k">target</span>: {kind: Deployment, name: web}
+  <span class="k">patch</span>: |-
+    - <span class="k">op</span>: add
+      <span class="k">path</span>: /spec/template/spec/containers/0/env
+      <span class="k">value</span>:
+      - {name: REDIS_PASSWORD, valueFrom: {secretKeyRef: {name: web-secret, key: password}}}
+<span class="k">configMapGenerator</span>:
+- <span class="k">name</span>: web-settings
+  <span class="k">behavior</span>: merge
+  <span class="k">literals</span>:
+  - MESSAGE=hello from prod
+<span class="k">secretGenerator</span>:
+- <span class="k">name</span>: web-secret
+  <span class="k">literals</span>:
+  - password=change-me</code></pre></figure>
+<p>Inside the overlay you refer to objects by their <strong>base names</strong> (<code>web</code>, <code>web-secret</code>). Prefixes and hashes are added afterwards.</p>
+<aside class="callout warning" data-label="Warning">
+<p>A password written in <code>kustomization.yaml</code> is a password in Git. It is here only to show the generator. Real projects use one of the tools in <a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a>.</p>
+</aside>
+<details class="predict"><summary><span>Predict first</span> The base says image <code>v1</code> and one replica. What does the prod render say, and did you have to edit any base file?</summary><p><code>v2</code> and three replicas, plus the patches and the budget. The base is untouched: dev still renders from the same files.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> kustomize overlays/prod | grep <span class="f">-E</span> '^kind|image:|replicas:|minAvailable|maxSurge|name: prod'
+<span class="k">kubectl</span> create namespace shop-prod
+<span class="k">kubectl</span> apply <span class="f">-k</span> overlays/prod
+<span class="k">kubectl</span> <span class="f">-n</span> shop-prod rollout status deploy/prod-web <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> <span class="f">-n</span> shop-prod get deploy,pods,pdb</code></pre></figure>
+<p>Reading the render before applying it is the habit that matters. In a pull request, comparing the render of the old and new branch shows the real change. On your machine:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> kustomize overlays/prod &gt; after.yaml      # on your branch
+<span class="k">git</span> stash &amp;&amp; <span class="k">kubectl</span> kustomize overlays/prod &gt; before.yaml &amp;&amp; <span class="k">git</span> stash pop
+diff <span class="f">-u</span> before.yaml after.yaml
+<span class="k">kubectl</span> diff <span class="f">-k</span> overlays/prod                     # compare with what is running</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="6 / 12" aria-labelledby="break-it">
+<h2 id="break-it">Break it <a class="anchor" href="#break-it" aria-label="Link to this section">#</a></h2>
+<p>The most common mistake is a patch whose name does not match any object. Make a copy of dev with a wrong name in it:</p>
+<figure class="code file" data-file="overlays/broken/patch.yaml"><figcaption><span class="where"><span class="fname">overlays/broken/patch.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: wbe
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 5</code></pre></figure>
+<figure class="code file" data-file="overlays/broken/kustomization.yaml"><figcaption><span class="where"><span class="fname">overlays/broken/kustomization.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kustomize.config.k8s.io/v1beta1
+<span class="k">kind</span>: Kustomization
+<span class="k">resources</span>:
+- ../../base
+<span class="k">patches</span>:
+- <span class="k">path</span>: patch.yaml</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> kustomize overlays/broken</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>error: no resource matches strategic merge patch &quot;Deployment.v1.apps/wbe.[noNs]&quot;: no matches for Id Deployment.v1.apps/wbe.[noNs]; failed to find unique target for patch Deployment.v1.apps/wbe.[noNs]</code></pre></figure>
+<p>Other errors you will meet:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Message or symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>no matches for Id ...; failed to find unique target</code></td>
+<td>patch name or kind is wrong, or you used the prefixed name</td>
+<td>use the name as written in the base</td>
+</tr>
+<tr>
+<td><code>behavior must be merge or replace</code> / <code>id ... exists</code></td>
+<td>an overlay generates a ConfigMap the base already generates</td>
+<td>add <code>behavior: merge</code></td>
+</tr>
+<tr>
+<td><code>must build at directory</code> / <code>no such file</code></td>
+<td><code>resources</code> path is wrong, or a file is missing from the list</td>
+<td>paths are relative to the folder of the kustomization</td>
+</tr>
+<tr>
+<td><code>spec.selector: field is immutable</code></td>
+<td>labels were added to selectors of an existing Deployment</td>
+<td>use <code>labels</code> without <code>includeSelectors</code></td>
+</tr>
+<tr>
+<td>a deleted file's object stays in the cluster</td>
+<td><code>apply</code> never deletes</td>
+<td>delete it by hand, or let GitOps prune</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="7 / 12" aria-labelledby="in-production">
+<h2 id="in-production">In production <a class="anchor" href="#in-production" aria-label="Link to this section">#</a></h2>
+<p>A real repository usually has this shape, with one folder per service and one overlay per environment:</p>
+<figure class="code plain"><figcaption><span class="where">Text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>deploy/
+  api/
+    base/              deployment.yaml  service.yaml  kustomization.yaml
+    overlays/
+      dev/             kustomization.yaml  settings.env
+      staging/         kustomization.yaml  settings.env
+      prod/            kustomization.yaml  settings.env  resources-patch.yaml
+  components/
+    highly-available/  kustomization.yaml  pdb.yaml</code></pre></figure>
+<p>Rules that keep it healthy:</p>
+<ul>
+<li><strong>Keep the base boring.</strong> It should be valid on its own, with safe defaults. Anything only one environment needs goes in that overlay.</li>
+<li><strong>Keep overlays small.</strong> If an overlay repeats most of the base, move the shared part down or make it a component.</li>
+<li><strong>The pipeline sets the image, nothing else.</strong> A release changes one <code>newTag</code> (or <code>digest</code>) line in one overlay, so the diff says exactly what is being released (<a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a>).</li>
+<li><strong>Render in the pipeline</strong> on every pull request, so a broken patch fails before merge and not during a release.</li>
+</ul>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># check that every overlay still renders, and that the API server accepts the result</span>
+for dir in deploy/*/overlays/*; do
+  echo &quot;== $dir&quot;
+  kubectl kustomize &quot;$dir&quot; | <span class="k">kubectl</span> apply <span class="f">--dry-run</span>=server <span class="f">-f</span> - || exit 1
+done
+
+<span class="c"># set the image without editing by hand (needs the standalone kustomize program)</span>
+cd deploy/api/overlays/prod
+<span class="k">kustomize</span> edit set image registry.example.com/shop/api:3f9c2ab</code></pre></figure>
+<p><code>--dry-run=server</code> also runs the cluster's admission checks, so it catches a Pod Security or policy violation that rendering alone does not.</p>
+<p>The version of Kustomize inside <code>kubectl</code> can be older than the standalone program. Use the same one on laptops and in the pipeline, or you may see different output from the same files.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 12" aria-labelledby="kustomize-or-helm">
+<h2 id="kustomize-or-helm">Kustomize or Helm <a class="anchor" href="#kustomize-or-helm" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  q{&quot;Whose software is it?&quot;}
+  q --&gt;|&quot;third party publishes a chart&quot;| helm[&quot;Helm&quot;]
+  q --&gt;|&quot;yours&quot;| q2{&quot;Many switches, loops,&lt;br/&gt;or shared with others?&quot;}
+  q2 --&gt;|yes| helm
+  q2 --&gt;|&quot;a few fields differ&quot;| kust[&quot;Kustomize&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Kustomize</th>
+<th>Helm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Method</td>
+<td>edit valid YAML with patches</td>
+<td>fill a template</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>overlays</td>
+<td>values files</td>
+</tr>
+<tr>
+<td>History and rollback</td>
+<td>none: use Git</td>
+<td>releases and <code>helm rollback</code></td>
+</tr>
+<tr>
+<td>Installed</td>
+<td>part of <code>kubectl</code></td>
+<td>separate tool</td>
+</tr>
+<tr>
+<td>Packaging for others</td>
+<td>weak</td>
+<td>good</td>
+</tr>
+<tr>
+<td>Weak point</td>
+<td>many optional features get awkward</td>
+<td>templates are hard to read</td>
+</tr>
+</tbody>
+</table></div>
+<p>They combine well: render a third-party chart with <code>helm template</code>, then adjust it with a Kustomize overlay. Argo CD and Flux can both do this for you. On your machine, Kustomize also has a <code>helmCharts</code> field, which needs <code>kubectl kustomize --enable-helm</code> and the <code>helm</code> program.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> template redis-like ./some-chart <span class="f">-n</span> shop &gt; base/rendered.yaml
+<span class="c"># then list rendered.yaml under resources: and patch it in an overlay</span></code></pre></figure>
+</section>
+<section class="band" data-tone="g" data-n="9 / 12" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="kust-dev-message" data-kind="normal" data-test="cm=$(kubectl -n shop-dev get deploy dev-web -o jsonpath='{.spec.template.spec.containers[0].envFrom[0].configMapRef.name}') &amp;&amp;
+[ &quot;$(kubectl -n shop-dev get configmap $cm -o jsonpath='{.data.MESSAGE}')&quot; = &quot;release candidate&quot; ] &amp;&amp;
+kubectl -n shop-dev rollout status deploy/dev-web --timeout=5s">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-kust-dev-message">Change the dev message with a rollout</h3>
+<p>Make the dev app answer with the message <code>release candidate</code>. Change the overlay's files, not the live objects. The Deployment <code>dev-web</code> must use a ConfigMap that holds the new message.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Rewrite <code>overlays/dev/settings.env</code> (with <code>vi</code> or <code>printf</code>) and apply the overlay again.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'MESSAGE=release candidate' 'LOG_LEVEL=debug' &gt; overlays/dev/settings.env
+<span class="k">kubectl</span> apply <span class="f">-k</span> overlays/dev
+<span class="k">kubectl</span> <span class="f">-n</span> shop-dev rollout status deploy/dev-web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="kust-promote" data-kind="normal" data-test="[ &quot;$(kubectl -n shop-dev get deploy dev-web -o jsonpath='{.spec.template.spec.containers[0].image}')&quot; = &quot;bootcamp/app:v2&quot; ] &amp;&amp;
+kubectl -n shop-dev rollout status deploy/dev-web --timeout=5s">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-kust-promote">Promote dev to version v2</h3>
+<p>Make the dev overlay run <code>bootcamp/app:v2</code>, again by changing its files.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Add an <code>images:</code> entry to <code>overlays/dev/kustomization.yaml</code>, as the prod overlay has.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'images:' '- name: bootcamp/app' '  newTag: v2' &gt;&gt; overlays/dev/kustomization.yaml
+<span class="k">kubectl</span> apply <span class="f">-k</span> overlays/dev
+<span class="k">kubectl</span> <span class="f">-n</span> shop-dev rollout status deploy/dev-web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="kust-qa-overlay" data-kind="normal" data-test="[ &quot;$(kubectl -n shop-qa get deploy qa-web -o jsonpath='{.status.readyReplicas}')&quot; = &quot;2&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-kust-qa-overlay">Write a third overlay</h3>
+<p>Create <code>overlays/qa</code>: namespace <code>shop-qa</code> (create the namespace too), name prefix <code>qa-</code>, two replicas of <code>web</code>. Apply it.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>One new <code>kustomization.yaml</code> with <code>resources</code>, <code>namespace</code>, <code>namePrefix</code> and <code>replicas</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>mkdir <span class="f">-p</span> overlays/qa
+printf '%s\n' 'resources:' '- ../../base' 'namespace: shop-qa' 'namePrefix: qa-' 'replicas:' '- name: web' '  count: 2' &gt; overlays/qa/kustomization.yaml
+<span class="k">kubectl</span> create namespace shop-qa
+<span class="k">kubectl</span> apply <span class="f">-k</span> overlays/qa
+<span class="k">kubectl</span> <span class="f">-n</span> shop-qa rollout status deploy/qa-web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="g" data-n="10 / 12" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="kust-review-net" data-kind="review" data-test="[ &quot;$(kubectl get svc catalog -o jsonpath='{.spec.ports[0].port}')&quot; = &quot;80&quot; ] &amp;&amp;
+[ &quot;$(kubectl get svc catalog -o jsonpath='{.spec.ports[0].targetPort}')&quot; = &quot;8080&quot; ] &amp;&amp;
+kubectl get endpointslices -l kubernetes.io/service-name=catalog -o jsonpath='{.items[*].endpoints[*].conditions.ready}' | grep -q true">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-kust-review-net">Make a program reachable by name</h3>
+<p>In the namespace <code>default</code>, run a pod named <code>server</code> from <code>bootcamp/app:v1</code>. Make other pods able to reach it at <code>http://catalog/</code>, with no port in the URL.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Which port does the program listen on, and which port does a URL without a number use? A name comes from a Service.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run server <span class="f">--image</span>=bootcamp/app:v1
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/server <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> expose pod server <span class="f">--name</span>=catalog <span class="f">--port</span>=80 <span class="f">--target-port</span>=8080</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="11 / 12" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A base is plain YAML. An overlay lists what differs. Nothing is templated.</li>
+<li>Read <code>kubectl kustomize</code> before <code>kubectl apply -k</code>.</li>
+<li>Generated ConfigMaps and Secrets carry a content hash, so a changed value causes a rolling update.</li>
+<li>Use strategic merge patches to change fields, JSON 6902 patches for exact list or removal operations.</li>
+<li><code>apply</code> does not delete: old ConfigMaps and removed objects stay until something prunes them.</li>
+<li>Helm suits packaged software with many options. Kustomize suits your own few differences.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="12 / 12" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/" rel="noopener">Declarative management using Kustomize</a>: the Kubernetes documentation. Walks through generators, cross-cutting fields, patches and overlays, with a table of every feature.</li>
+<li><a href="https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/" rel="noopener">kustomization file reference</a>: the SIG CLI reference. Look up each field of <code>kustomization.yaml</code>.</li>
+<li><a href="https://kubectl.docs.kubernetes.io/guides/config_management/components/" rel="noopener">Components</a>: the SIG CLI guide. A worked example of optional features that several overlays can switch on.</li>
+<li><a href="https://github.com/kubernetes-sigs/kustomize/tree/master/examples" rel="noopener">Kustomize examples</a>: the maintainers' repository of small, focused examples.</li>
+<li><a href="https://learnkube.com/templating-yaml-with-code" rel="noopener">Templating YAML in Kubernetes with real code</a>: a LearnKube article. Compares Kustomize with other ways to produce YAML, including generating it from code.</li>
+<li><a href="https://kodekloud.com/courses/kustomize" rel="noopener">Kustomize</a>: a KodeKloud course with practice labs; paid.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/helm/"><span>Previous</span>Helm</a><a rel="next" href="/kubernetes-bootcamp/ci-pipelines/"><span>Next</span>CI pipelines</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

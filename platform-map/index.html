@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The modern toolbox: what to add, and when · Kubernetes Bootcamp</title>
+<meta name="description" content="Say which tool fills which gap in a Kubernetes cluster, find out what a cluster already runs, and decide what to add, when, and what it will cost you.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map" aria-current="page"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a><ol class="sub"><li><a href="#the-model-kubernetes-is-a-base-not-a-finished-platform">The model: Kubernetes is a base, not a finished platform</a></li><li><a href="#the-gaps-that-plain-kubernetes-leaves">The gaps that plain Kubernetes leaves</a></li><li><a href="#the-whole-map">The whole map</a></li><li><a href="#how-the-tools-work-together">How the tools work together</a></li><li><a href="#see-it-in-a-cluster">See it in a cluster</a></li><li><a href="#a-crd-is-only-a-table">A CRD is only a table</a></li><li><a href="#how-to-choose-a-tool">How to choose a tool</a></li><li><a href="#an-order-of-adoption">An order of adoption</a></li><li><a href="#anti-patterns">Anti-patterns</a></li><li><a href="#platform-engineering-in-short">Platform engineering in short</a></li><li><a href="#what-goes-wrong">What goes wrong</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="platform-map" data-lab="yes">
+<header class="title"><p class="crumb">Platform tools</p><h1>The modern toolbox: what to add, and when</h1><p class="lede">Say which tool fills which gap in a Kubernetes cluster, find out what a cluster already runs, and decide what to add, when, and what it will cost you.</p><ul class="facts"><li><b>about 55 min</b></li><li><b>4</b> tasks</li><li><b>4</b> command blocks to run</li><li><b>12</b> diagrams</li><li><b>14</b> sections</li></ul></header>
+<div class="intro">
+<p>You now know the parts that Kubernetes ships with. A production cluster also runs a set of extra programs: one that deploys from Git, one that adds machines, one that renews certificates, and more. This chapter is the map of those programs.</p>
+<p>After it you can name the gap that each tool fills, look at an unknown cluster and tell which tools it runs, and decide what to add first and what to leave out. The other chapters of this part then go deep into one tool each.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model-kubernetes-is-a-base-not-a-finished-platform" data-tone="b">The model: Kubernetes is a base, not a finished platform</a></li><li><a href="#the-gaps-that-plain-kubernetes-leaves" data-tone="b">The gaps that plain Kubernetes leaves</a></li><li><a href="#the-whole-map" data-tone="b">The whole map</a></li><li><a href="#how-the-tools-work-together" data-tone="b">How the tools work together</a></li><li><a href="#see-it-in-a-cluster" data-tone="b">See it in a cluster</a></li><li><a href="#a-crd-is-only-a-table" data-tone="b">A CRD is only a table</a></li><li><a href="#how-to-choose-a-tool" data-tone="b">How to choose a tool</a></li><li><a href="#an-order-of-adoption" data-tone="b">An order of adoption</a></li><li><a href="#anti-patterns" data-tone="r">Anti-patterns</a></li><li><a href="#platform-engineering-in-short" data-tone="b">Platform engineering in short</a></li><li><a href="#what-goes-wrong" data-tone="r">What goes wrong</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 14" aria-labelledby="the-model-kubernetes-is-a-base-not-a-finished-platform">
+<h2 id="the-model-kubernetes-is-a-base-not-a-finished-platform">The model: Kubernetes is a base, not a finished platform <a class="anchor" href="#the-model-kubernetes-is-a-base-not-a-finished-platform" aria-label="Link to this section">#</a></h2>
+<p>Kubernetes does a few things very well. It stores objects through one API, and it runs <strong>controllers</strong>: programs that compare what an object asks for with what exists, and act until the two match (see <a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a>). It leaves many other jobs open on purpose, so that you can choose how to do them.</p>
+<p>A tool that fills such a gap is usually added in the same way. You install two things:</p>
+<ul>
+<li><strong>Custom resource definitions (CRDs)</strong>, which teach the API new kinds of object (see <a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a>).</li>
+<li>A <strong>controller</strong>, which watches those objects and does the work.</li>
+</ul>
+<p>Together they are called an <strong>operator</strong>, or more loosely an <strong>add-on</strong>: anything you install into the cluster to give it a new ability. The diagram shows the shape that almost every tool in this chapter has.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  you[&quot;You or a pipeline&quot;] --&gt;|&quot;1 apply YAML&quot;| api[&quot;API server&lt;br/&gt;(knows the new kind&lt;br/&gt;because of a CRD)&quot;]
+  ctl[&quot;Tool's controller&lt;br/&gt;(pods in the cluster)&quot;] --&gt;|&quot;2 watches&quot;| api
+  ctl --&gt;|&quot;3 does the work&quot;| world[&quot;Pods, nodes,&lt;br/&gt;certificates, DNS,&lt;br/&gt;cloud resources&quot;]
+  ctl --&gt;|&quot;4 writes status&quot;| api</pre></figure>
+<p>This shape has a large consequence. You learn a new tool with skills you already have: <code>kubectl get</code>, <code>kubectl describe</code>, events, status conditions and controller logs. When a tool misbehaves, you ask the same three questions every time:</p>
+<ol>
+<li>Is my object stored, and is it what I meant?</li>
+<li>What does the object's <code>status</code> and its events say?</li>
+<li>Is the controller running, and what do its logs say?</li>
+</ol>
+<aside class="callout why" data-label="Why it is built this way">
+<p>Kubernetes could have built all of this in. It did not, because people need different answers: a bank and a three-person start-up do not want the same policy engine or the same delivery process. A small core with a way to extend it lets both use the same API.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="2 / 14" aria-labelledby="the-gaps-that-plain-kubernetes-leaves">
+<h2 id="the-gaps-that-plain-kubernetes-leaves">The gaps that plain Kubernetes leaves <a class="anchor" href="#the-gaps-that-plain-kubernetes-leaves" aria-label="Link to this section">#</a></h2>
+<p>Read the table as a list of chores. The second column is what your week looks like without a tool. Some of these chores are fine to do by hand for a long time. The point is to know which one is hurting you before you install anything.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>The need</th>
+<th>What you do by hand without a tool</th>
+<th>Tool</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Make the cluster match Git, and notice when it does not</td>
+<td>Run <code>kubectl apply</code> from a laptop or pipeline; nobody can say what is live</td>
+<td>Argo CD, Flux</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a>, <a href="/kubernetes-bootcamp/gitops/">GitOps</a></td>
+</tr>
+<tr>
+<td>Release to a small share of users first, and go back on bad numbers</td>
+<td>Run a second Deployment, watch graphs, adjust replica counts</td>
+<td>Argo Rollouts, Flagger</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>Add the right machine when pods do not fit, remove it when idle</td>
+<td>Guess sizes of node groups, pay for spare machines, resize them yourself</td>
+<td>Karpenter, Cluster Autoscaler</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>Scale on a queue length or a schedule, and down to zero</td>
+<td>Keep idle workers running, or scale them with a cron script</td>
+<td>KEDA</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>Refuse or fix objects that break company rules</td>
+<td>Review every YAML file by eye</td>
+<td>Kyverno, Gatekeeper, built-in admission policies</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Get and renew TLS certificates</td>
+<td>Request them, copy files into Secrets, keep a calendar of expiry dates</td>
+<td>cert-manager</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>Point a DNS name at each new load balancer</td>
+<td>Edit DNS records in a web console</td>
+<td>ExternalDNS</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>Bring passwords from a secret store into the cluster</td>
+<td>Create Secrets by hand, update them after every rotation</td>
+<td>External Secrets Operator</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>Restart pods after a ConfigMap or Secret changes</td>
+<td>Remember to run <code>kubectl rollout restart</code></td>
+<td>Reloader</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>Restore objects and volumes after a mistake</td>
+<td>Hope your YAML files are complete and your disks have snapshots</td>
+<td>Velero</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>Encrypt and authorize traffic between services, with retries and per-route numbers</td>
+<td>Add TLS and retry code to every application</td>
+<td>Istio, Linkerd, Cilium</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Two more gaps have their own chapters elsewhere in the course: metrics, logs and traces (<a href="/kubernetes-bootcamp/observability/">Observability</a>), and packaging many YAML files (<a href="/kubernetes-bootcamp/helm/">Helm</a>, <a href="/kubernetes-bootcamp/kustomize/">Kustomize</a>).</p>
+<aside class="callout tip" data-label="Tip">
+<p>Before you add a tool, check whether Kubernetes now does it itself. <strong>Pod Security Admission</strong> (<a href="/kubernetes-bootcamp/pod-security/">Pod security</a>) and <strong>ValidatingAdmissionPolicy</strong> cover many policy rules with nothing installed. <strong>MutatingAdmissionPolicy</strong>, which changes objects, is stable since Kubernetes 1.36. From 1.37 the HorizontalPodAutoscaler can go down to zero replicas on external or object metrics (a beta feature, on by default). The built-in features are smaller than the tools, and they are free to run.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="3 / 14" aria-labelledby="the-whole-map">
+<h2 id="the-whole-map">The whole map <a class="anchor" href="#the-whole-map" aria-label="Link to this section">#</a></h2>
+<p>The ecosystem is large. It becomes manageable if you sort it by <strong>layer</strong>: at which point of a system's life does the tool act? The overview shows the order, from making a cluster to running it.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  prov[&quot;1 Make the cluster&lt;br/&gt;OpenTofu, eksctl, Cluster API&quot;] --&gt; deliver[&quot;2 Deliver software&lt;br/&gt;Helm, Kustomize, Argo CD, Rollouts&quot;]
+  deliver --&gt; run[&quot;3 Run and scale&lt;br/&gt;HPA, KEDA, Karpenter&quot;]
+  run --&gt; connect[&quot;4 Connect&lt;br/&gt;Gateway API, mesh, DNS, certificates&quot;]
+  guard[&quot;Guard rails at every layer&lt;br/&gt;policy, secrets, supply chain&quot;] -.-&gt; deliver
+  guard -.-&gt; run
+  see[&quot;See and recover&lt;br/&gt;Prometheus, Grafana, Velero, OpenCost&quot;] -.-&gt; run
+  see -.-&gt; connect</pre></figure>
+<p>The next sections take one layer at a time. Each tool gets a sentence or two: what it is for, and what it replaces. You do not need to remember them all. You need to know that a tool of this type exists when the problem appears.</p>
+<h3 id="layer-1-making-clusters">Layer 1: making clusters</h3>
+<p>A cluster is made of cloud resources (network, machines, a control plane). <strong>Infrastructure as code</strong> means describing them in files that a program applies (<a href="/kubernetes-bootcamp/infrastructure-as-code/">Infrastructure as code</a>). You keep the files in Git, run one of these tools, and it creates or changes the cluster to match.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>What it is for, and what it replaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Terraform</strong></td>
+<td>Creates cloud resources from a declared plan. It replaces clicking through a cloud console. Its licence is the Business Source License, which limits some commercial reuse.</td>
+</tr>
+<tr>
+<td><strong>OpenTofu</strong></td>
+<td>An open-source fork of Terraform with the same way of working, hosted by the CNCF (the Cloud Native Computing Foundation, a neutral home for open-source projects). Use it where the licence matters to you.</td>
+</tr>
+<tr>
+<td><strong>Cluster API</strong></td>
+<td>Manages clusters as Kubernetes objects: a controller in one &quot;management&quot; cluster creates and upgrades the others. It replaces per-cloud scripts when you run many clusters.</td>
+</tr>
+<tr>
+<td><strong>eksctl</strong></td>
+<td>A command-line tool that creates an Amazon EKS cluster from one YAML file. It replaces a long list of AWS calls; many teams later move to OpenTofu or Terraform.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="layer-2-packaging-and-delivery">Layer 2: packaging and delivery</h3>
+<p><strong>Packaging</strong> turns many YAML files into one installable unit. <strong>Delivery</strong> gets that unit into the cluster. <strong>Progressive delivery</strong> releases it to a few users first and widens only if it behaves.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  yaml[&quot;Templates and&lt;br/&gt;overlays&quot;] --&gt;|&quot;Helm, Kustomize&quot;| git[&quot;Git&quot;]
+  git --&gt;|&quot;Argo CD or Flux&quot;| cluster[&quot;Cluster&quot;]
+  cluster --&gt;|&quot;Argo Rollouts&lt;br/&gt;or Flagger&quot;| users[&quot;Users, a few&lt;br/&gt;at a time&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>What it is for, and what it replaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Helm</strong></td>
+<td>A package manager: a chart is a set of templates plus values (<a href="/kubernetes-bootcamp/helm/">Helm</a>). It replaces copying and editing YAML for each installation.</td>
+</tr>
+<tr>
+<td><strong>Kustomize</strong></td>
+<td>Patches a base set of YAML per environment, built into <code>kubectl</code> (<a href="/kubernetes-bootcamp/kustomize/">Kustomize</a>). It replaces near-identical copies of files.</td>
+</tr>
+<tr>
+<td><strong>Argo CD</strong></td>
+<td>Keeps a cluster equal to a Git repository, with a web interface that shows each application (<a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a>). It replaces <code>kubectl apply</code> from pipelines.</td>
+</tr>
+<tr>
+<td><strong>Flux</strong></td>
+<td>The same GitOps job as a set of small controllers, with no built-in web interface. Teams choose it for its composability and Helm support.</td>
+</tr>
+<tr>
+<td><strong>Argo Rollouts</strong></td>
+<td>Replaces the Deployment object with a <code>Rollout</code> that can do canary and blue-green releases and judge them by metrics (<a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a>).</td>
+</tr>
+<tr>
+<td><strong>Flagger</strong></td>
+<td>The same goal from the Flux family: it keeps your Deployment and drives a mesh or ingress to shift traffic.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="layer-3-scaling">Layer 3: scaling</h3>
+<p>There are three questions: how many pods, how big is each pod, and how many machines. <a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a> explains the first and third in detail.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  load[&quot;Load changes&quot;] --&gt; pods[&quot;How many pods?&lt;br/&gt;HPA, fed by KEDA&quot;]
+  load --&gt; size[&quot;How big a pod?&lt;br/&gt;VPA&quot;]
+  pods --&gt; pending[&quot;Pods that do&lt;br/&gt;not fit: Pending&quot;]
+  size --&gt; pending
+  pending --&gt; nodes[&quot;How many nodes?&lt;br/&gt;Karpenter or&lt;br/&gt;Cluster Autoscaler&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>What it is for, and what it replaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>HPA</strong> (HorizontalPodAutoscaler)</td>
+<td>Built in. Changes the replica count to hold a metric at a target. It replaces manual <code>kubectl scale</code>.</td>
+</tr>
+<tr>
+<td><strong>VPA</strong> (VerticalPodAutoscaler)</td>
+<td>An add-on that suggests or sets CPU and memory requests from real use. It replaces guessing.</td>
+</tr>
+<tr>
+<td><strong>KEDA</strong></td>
+<td>Feeds the HPA from event sources (queues, streams, a schedule) and handles the step between zero and one replica (<a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a>).</td>
+</tr>
+<tr>
+<td><strong>Cluster Autoscaler</strong></td>
+<td>Grows and shrinks node groups that you defined in the cloud. It replaces resizing groups by hand.</td>
+</tr>
+<tr>
+<td><strong>Karpenter</strong></td>
+<td>Looks at the pending pods and starts a machine that fits them, choosing the type itself (<a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a>). It replaces a long list of fixed node groups.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="layer-4a-guard-rails-policy-and-supply-chain">Layer 4a: guard rails (policy and supply chain)</h3>
+<p><strong>Admission</strong> is the moment when the API server checks a write before it stores it. That is where policy tools act: they can refuse an object, change it, or create related ones.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  req[&quot;kubectl apply&quot;] --&gt; auth[&quot;Who are you,&lt;br/&gt;may you? (RBAC)&quot;]
+  auth --&gt; psa[&quot;Pod Security&lt;br/&gt;Admission&quot;]
+  psa --&gt; pol[&quot;Admission policies,&lt;br/&gt;Kyverno, Gatekeeper&quot;]
+  pol --&gt; store[(&quot;Stored in etcd&quot;)]
+  store --&gt; watch[&quot;Falco watches&lt;br/&gt;what the pod&lt;br/&gt;really does&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>What it is for, and what it replaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pod Security Admission</strong></td>
+<td>Built in. A namespace label rejects pods that ask for dangerous powers (<a href="/kubernetes-bootcamp/pod-security/">Pod security</a>).</td>
+</tr>
+<tr>
+<td><strong>ValidatingAdmissionPolicy</strong></td>
+<td>Built in. Your own rules in CEL (Common Expression Language, small one-line expressions). It replaces many simple webhooks.</td>
+</tr>
+<tr>
+<td><strong>Kyverno</strong></td>
+<td>A policy engine with Kubernetes-style policies that can validate, mutate, generate and verify image signatures (<a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a>).</td>
+</tr>
+<tr>
+<td><strong>Gatekeeper</strong></td>
+<td>Policy with Open Policy Agent. Rules are written in Rego or CEL. Fits teams that already use OPA elsewhere.</td>
+</tr>
+<tr>
+<td><strong>Trivy</strong></td>
+<td>Scans images, files and clusters for known vulnerabilities and bad settings. It replaces reading security bulletins by hand.</td>
+</tr>
+<tr>
+<td><strong>cosign</strong></td>
+<td>Signs container images and checks the signature (part of the Sigstore project). It replaces trusting a tag.</td>
+</tr>
+<tr>
+<td><strong>Falco</strong></td>
+<td>Watches system calls on the nodes and raises an alert when a container does something unusual, such as starting a shell. Admission checks what is asked for; Falco checks what happens.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="layer-4b-secrets-certificates-and-dns">Layer 4b: secrets, certificates and DNS</h3>
+<p>A Kubernetes Secret is only stored data (<a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a>). It must come from somewhere, and it must not sit in Git as plain text (<a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a>).</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  vault[&quot;Secret store:&lt;br/&gt;Vault or a cloud&lt;br/&gt;secrets manager&quot;] --&gt;|&quot;External Secrets&lt;br/&gt;Operator&quot;| sec[&quot;Kubernetes&lt;br/&gt;Secret&quot;]
+  ca[&quot;Certificate&lt;br/&gt;authority&quot;] --&gt;|&quot;cert-manager&quot;| sec
+  gw[&quot;Service or&lt;br/&gt;Gateway&quot;] --&gt;|&quot;ExternalDNS&quot;| dns[&quot;DNS records&quot;]
+  sec --&gt; pod[&quot;Pods&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>What it is for, and what it replaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>External Secrets Operator</strong></td>
+<td>Copies values from an outside secret store into Secrets and keeps them fresh. It replaces pasting passwords into <code>kubectl create secret</code>.</td>
+</tr>
+<tr>
+<td><strong>Sealed Secrets</strong></td>
+<td>Encrypts a Secret so that only your cluster can decrypt it, which makes the file safe to commit.</td>
+</tr>
+<tr>
+<td><strong>SOPS</strong></td>
+<td>Encrypts the values inside YAML files with a key you control; Flux can decrypt them, and Argo CD can with a plugin.</td>
+</tr>
+<tr>
+<td><strong>Vault</strong></td>
+<td>A separate secret store with access rules, audit and short-lived credentials. HashiCorp Vault uses the Business Source License; OpenBao is an open-source fork.</td>
+</tr>
+<tr>
+<td><strong>cert-manager</strong></td>
+<td>Requests, stores and renews certificates from a public or private authority (<a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a>). It replaces the expiry calendar.</td>
+</tr>
+<tr>
+<td><strong>ExternalDNS</strong></td>
+<td>Creates DNS records from Services, Ingresses and Gateway routes. It replaces editing DNS by hand.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="layer-4c-traffic-and-mesh">Layer 4c: traffic and mesh</h3>
+<p>Two directions of traffic have names. <strong>North-south</strong> traffic enters or leaves the cluster. <strong>East-west</strong> traffic flows between services inside it.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>What it is for, and what it replaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gateway API implementations</strong> (Envoy Gateway, Istio, Cilium, NGINX Gateway Fabric, Traefik, kgateway, cloud load balancer controllers)</td>
+<td>Turn Gateway and HTTPRoute objects into a working proxy (<a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a>). They replace Ingress controllers and their private annotations. The widely used ingress-nginx project was retired in March 2026.</td>
+</tr>
+<tr>
+<td><strong>Istio</strong></td>
+<td>A full service mesh: encryption, identity, routing and telemetry between services, with sidecars or without (<a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a>).</td>
+</tr>
+<tr>
+<td><strong>Linkerd</strong></td>
+<td>A smaller mesh with its own light proxy, aimed at doing the common things with little configuration.</td>
+</tr>
+<tr>
+<td><strong>Cilium</strong></td>
+<td>The network plugin itself, built on eBPF (small programs run safely inside the Linux kernel). It enforces policies, can replace kube-proxy, and offers mesh features.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="layer-5-seeing-recovering-and-paying">Layer 5: seeing, recovering and paying</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>What it is for, and what it replaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prometheus</strong></td>
+<td>Collects and queries metrics, and evaluates alert rules (<a href="/kubernetes-bootcamp/observability/">Observability</a>).</td>
+</tr>
+<tr>
+<td><strong>Grafana</strong></td>
+<td>Dashboards over metrics, logs and traces. It replaces reading raw query output.</td>
+</tr>
+<tr>
+<td><strong>Loki</strong></td>
+<td>Stores logs, indexed by labels. It replaces <code>kubectl logs</code> on pods that no longer exist.</td>
+</tr>
+<tr>
+<td><strong>Tempo</strong></td>
+<td>Stores traces, the timed path of a request through services. Jaeger does the same job.</td>
+</tr>
+<tr>
+<td><strong>OpenTelemetry</strong></td>
+<td>A standard and a collector for producing and moving metrics, logs and traces. It replaces vendor-specific agents in your code.</td>
+</tr>
+<tr>
+<td><strong>Velero</strong></td>
+<td>Backs up Kubernetes objects and volume data, and restores them (<a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a>).</td>
+</tr>
+<tr>
+<td><strong>OpenCost</strong></td>
+<td>Splits the cloud bill by namespace and workload from usage data. It replaces guessing who spends what.</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  app[&quot;Your pods&quot;] --&gt;|&quot;metrics, logs,&lt;br/&gt;traces&quot;| otel[&quot;OpenTelemetry&lt;br/&gt;Collector&quot;]
+  otel --&gt; prom[&quot;Prometheus&quot;]
+  otel --&gt; loki[&quot;Loki&quot;]
+  otel --&gt; tempo[&quot;Tempo&quot;]
+  prom --&gt; graf[&quot;Grafana&quot;]
+  loki --&gt; graf
+  tempo --&gt; graf</pre></figure>
+<h3 id="layer-6-developer-platform-batch-and-pipelines">Layer 6: developer platform, batch and pipelines</h3>
+<p>These tools sit on top of the others. They are about how people use the cluster.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>What it is for, and what it replaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Backstage</strong></td>
+<td>A web portal with a catalogue of services, their owners, docs and templates. It replaces a wiki page that is out of date.</td>
+</tr>
+<tr>
+<td><strong>Crossplane</strong></td>
+<td>Manages cloud resources (databases, buckets) as Kubernetes objects, and lets you define your own higher-level kinds.</td>
+</tr>
+<tr>
+<td><strong>kro</strong> (Kube Resource Orchestrator)</td>
+<td>Groups several objects behind one new kind that you define in YAML, without writing a controller. It is young: check its version before you rely on it.</td>
+</tr>
+<tr>
+<td><strong>vCluster</strong></td>
+<td>Runs a virtual cluster with its own API server inside a namespace of a real one. It replaces one real cluster per team or per test.</td>
+</tr>
+<tr>
+<td><strong>Kueue</strong></td>
+<td>Queues batch jobs and admits them when quota is free. It replaces a pile of Pending pods fighting for room.</td>
+</tr>
+<tr>
+<td><strong>KubeRay</strong></td>
+<td>Runs Ray, a framework for distributed Python and machine learning, as Kubernetes objects.</td>
+</tr>
+<tr>
+<td><strong>GitHub Actions</strong></td>
+<td>CI that runs on the code host, outside the cluster (<a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a>).</td>
+</tr>
+<tr>
+<td><strong>Tekton</strong></td>
+<td>CI pipelines as Kubernetes objects, run as pods.</td>
+</tr>
+<tr>
+<td><strong>Argo Workflows</strong></td>
+<td>Runs multi-step jobs as a graph of pods: data processing, machine learning, CI. It replaces chains of CronJobs.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>portal</strong> (Backstage) is the screen. A <strong>platform API</strong> (Crossplane, kro) is what the screen creates. They solve different problems, and many teams need neither for a long time.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 14" aria-labelledby="how-the-tools-work-together">
+<h2 id="how-the-tools-work-together">How the tools work together <a class="anchor" href="#how-the-tools-work-together" aria-label="Link to this section">#</a></h2>
+<p>No single tool delivers software. They pass work to each other through Git and through the API. Two flows matter most. Follow each arrow and notice that no tool calls another tool directly.</p>
+<h3 id="from-a-commit-to-production">From a commit to production</h3>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant dev as Developer
+  participant ci as CI pipeline
+  participant git as Config repository
+  participant cd as Argo CD
+  participant ro as Argo Rollouts
+  participant prom as Prometheus
+  dev-&gt;&gt;ci: push code
+  ci-&gt;&gt;ci: test, build image, scan, sign
+  ci-&gt;&gt;git: commit the new image tag
+  cd-&gt;&gt;git: sees the change
+  cd-&gt;&gt;ro: apply the Rollout with the new image
+  ro-&gt;&gt;ro: start a few new pods (canary)
+  ro-&gt;&gt;prom: ask for the error rate
+  prom--&gt;&gt;ro: numbers
+  alt numbers are good
+    ro-&gt;&gt;ro: move more traffic, then all
+  else numbers are bad
+    ro-&gt;&gt;ro: send all traffic back to the old version
+  end</pre></figure>
+<p>Three design choices are visible here.</p>
+<ul>
+<li><strong>CI never holds cluster credentials.</strong> It only writes to Git. Argo CD pulls from inside the cluster.</li>
+<li><strong>The image is built once.</strong> The same signed image moves through every environment; only the configuration differs.</li>
+<li><strong>The decision to continue is made from measurements,</strong> not by the person who clicked &quot;deploy&quot;.</li>
+</ul>
+<p>The failure mode to remember: after Rollouts goes back to the old version, Git still asks for the new one. Fix or revert the commit, or the next change will try the bad image again.</p>
+<h3 id="when-load-arrives">When load arrives</h3>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant q as Queue
+  participant keda as KEDA
+  participant hpa as HPA
+  participant sch as Scheduler
+  participant karp as Karpenter
+  participant cloud as Cloud API
+  keda-&gt;&gt;q: how many messages?
+  keda-&gt;&gt;hpa: here is the number as a metric
+  hpa-&gt;&gt;sch: more replicas (new pods)
+  sch--&gt;&gt;sch: no node has room: pods stay Pending
+  karp-&gt;&gt;sch: sees the unschedulable pods
+  karp-&gt;&gt;cloud: start a machine that fits them
+  cloud--&gt;&gt;sch: the node joins the cluster
+  sch-&gt;&gt;sch: place the pods</pre></figure>
+<p>Each step adds delay: polling the queue (seconds), the HPA loop (about 15 seconds), starting a machine (often one to two minutes), pulling images, and starting the program. If your load arrives faster than that, you need some spare capacity or a schedule that scales up early.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 14" aria-labelledby="see-it-in-a-cluster">
+<h2 id="see-it-in-a-cluster">See it in a cluster <a class="anchor" href="#see-it-in-a-cluster" aria-label="Link to this section">#</a></h2>
+<p>How do you tell which of these tools a cluster has? Ask the API. Every operator leaves its CRDs there.</p>
+<p>The setup below wipes the browser cluster and installs a few CRDs that <strong>stand in</strong> for real tools. They have the real API groups and kind names, but simplified schemas, and <strong>no controller</strong>. Nothing will act on the objects. That is deliberate: it shows exactly which part of a tool is only data.</p>
+<section class="setup" data-nodes="2" data-run="cat &lt;&lt;'Y' | kubectl apply -f -
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: applications.argoproj.io
+  annotations: {bootcamp.dev/stand-in: &quot;true&quot;, api-approved.kubernetes.io: &quot;unapproved, practice stand-in&quot;}
+spec:
+  group: argoproj.io
+  scope: Namespaced
+  names: {plural: applications, singular: application, kind: Application}
+  versions:
+  - name: v1alpha1
+    served: true
+    storage: true
+    subresources: {status: {}}
+    schema: {openAPIV3Schema: {type: object, x-kubernetes-preserve-unknown-fields: true}}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: scaledobjects.keda.sh
+  annotations: {bootcamp.dev/stand-in: &quot;true&quot;, api-approved.kubernetes.io: &quot;unapproved, practice stand-in&quot;}
+spec:
+  group: keda.sh
+  scope: Namespaced
+  names: {plural: scaledobjects, singular: scaledobject, kind: ScaledObject}
+  versions:
+  - name: v1alpha1
+    served: true
+    storage: true
+    subresources: {status: {}}
+    schema: {openAPIV3Schema: {type: object, x-kubernetes-preserve-unknown-fields: true}}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: nodepools.karpenter.sh
+  annotations: {bootcamp.dev/stand-in: &quot;true&quot;, api-approved.kubernetes.io: &quot;unapproved, practice stand-in&quot;}
+spec:
+  group: karpenter.sh
+  scope: Cluster
+  names: {plural: nodepools, singular: nodepool, kind: NodePool}
+  versions:
+  - name: v1
+    served: true
+    storage: true
+    subresources: {status: {}}
+    schema: {openAPIV3Schema: {type: object, x-kubernetes-preserve-unknown-fields: true}}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: certificates.cert-manager.io
+  annotations: {bootcamp.dev/stand-in: &quot;true&quot;, api-approved.kubernetes.io: &quot;unapproved, practice stand-in&quot;}
+spec:
+  group: cert-manager.io
+  scope: Namespaced
+  names: {plural: certificates, singular: certificate, kind: Certificate}
+  versions:
+  - name: v1
+    served: true
+    storage: true
+    subresources: {status: {}}
+    schema: {openAPIV3Schema: {type: object, x-kubernetes-preserve-unknown-fields: true}}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: validatingpolicies.policies.kyverno.io
+  annotations: {bootcamp.dev/stand-in: &quot;true&quot;, api-approved.kubernetes.io: &quot;unapproved, practice stand-in&quot;}
+spec:
+  group: policies.kyverno.io
+  scope: Cluster
+  names: {plural: validatingpolicies, singular: validatingpolicy, kind: ValidatingPolicy}
+  versions:
+  - name: v1
+    served: true
+    storage: true
+    subresources: {status: {}}
+    schema: {openAPIV3Schema: {type: object, x-kubernetes-preserve-unknown-fields: true}}
+Y
+kubectl wait --for=condition=Established crd --all --timeout=60s" data-reset>
+<p><strong>A cluster with some tools &quot;installed&quot;</strong><br>This deletes everything in the browser cluster, then adds stand-in CRDs for a few tools. They are marked with the annotation bootcamp.dev/stand-in, and no controller is behind them.</p>
+<p class="acts"><button type="button" data-act="setup">Set it up</button><span class="result" role="status"></span></p>
+</section>
+<details class="predict"><summary><span>Predict first</span> The tools' CRDs are installed. How many new pods are running for them?</summary><p>None. A CRD is an entry in the API server, not a program. A real installation would also create controller pods, usually in a namespace named after the tool.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get crd
+<span class="k">kubectl</span> get pods <span class="f">-A</span></code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME                                     SCOPE        VERSIONS            CREATED AT
+applications.argoproj.io                 Namespaced   v1alpha1(storage)   2026-12-27T07:37:45Z
+certificates.cert-manager.io             Namespaced   v1(storage)         2026-12-27T07:37:45Z
+nodepools.karpenter.sh                   Cluster      v1(storage)         2026-12-27T07:37:45Z
+scaledobjects.keda.sh                    Namespaced   v1alpha1(storage)   2026-12-27T07:37:45Z
+validatingpolicies.policies.kyverno.io   Cluster      v1(storage)         2026-12-27T07:37:45Z</code></pre></figure>
+<p>Your dates will differ, and <code>get pods -A</code> lists no controller for any of these (only the cluster's own <code>coredns</code> pod). A CRD's name is <code>&lt;plural&gt;.&lt;group&gt;</code>, and the group usually names the project. <code>api-resources</code> shows the same from the client's side:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> api-resources <span class="f">--api-group</span>=keda.sh
+<span class="k">kubectl</span> api-resources <span class="f">--api-group</span>=karpenter.sh
+<span class="k">kubectl</span> api-resources <span class="f">--namespaced</span>=false <span class="f">--api-group</span>=policies.kyverno.io
+<span class="k">kubectl</span> get crd <span class="f">-o</span> custom-columns=NAME:.metadata.name,SCOPE:.spec.scope,STANDIN:.metadata.annotations.bootcamp\\.dev/stand-in</code></pre></figure>
+<p>The <code>NAMESPACED</code> column matters when you think about permissions. A <code>Certificate</code> lives in a namespace, so a team can own its certificates. A <code>NodePool</code> is cluster-wide: it decides what machines the whole cluster may buy, so only the platform team should write it (<a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>).</p>
+<p>On an unknown cluster this is one of your first three commands (<a href="/kubernetes-bootcamp/taking-over/">Taking over an unknown system</a>). Add <code>kubectl get deploy -A</code> to find the controllers, and <code>kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations</code> to find who can block or change your writes.</p>
+<section class="task" data-task="plat-inventory" data-kind="normal" data-test="[ &quot;$(kubectl get cm toolbox -o jsonpath='{.data.scaling}')&quot; = &quot;keda.sh&quot; ] &amp;&amp; [ &quot;$(kubectl get cm toolbox -o jsonpath='{.data.nodes}')&quot; = &quot;karpenter.sh&quot; ] &amp;&amp; [ &quot;$(kubectl get cm toolbox -o jsonpath='{.data.policy}')&quot; = &quot;policies.kyverno.io&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-plat-inventory">Take an inventory</h3>
+<p>Find out which API groups own the kinds <code>ScaledObject</code>, <code>NodePool</code> and <code>ValidatingPolicy</code>. Record the answer in a ConfigMap named <code>toolbox</code> in <code>default</code>, with the keys <code>scaling</code>, <code>nodes</code> and <code>policy</code>, each holding the full API group name.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl api-resources</code> has an <code>APIVERSION</code> column: the part before the <code>/</code> is the group. Then use <code>kubectl create configmap</code> with <code>--from-literal</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create configmap toolbox <span class="f">--from-literal</span>=scaling=keda.sh <span class="f">--from-literal</span>=nodes=karpenter.sh <span class="f">--from-literal</span>=policy=policies.kyverno.io</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="6 / 14" aria-labelledby="a-crd-is-only-a-table">
+<h2 id="a-crd-is-only-a-table">A CRD is only a table <a class="anchor" href="#a-crd-is-only-a-table" aria-label="Link to this section">#</a></h2>
+<p>Now ask one of these &quot;tools&quot; to do something. A <code>Certificate</code> tells cert-manager: obtain a certificate for these names and put it in this Secret.</p>
+<figure class="code file" data-file="certificate.yaml"><figcaption><span class="where"><span class="fname">certificate.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: cert-manager.io/v1
+<span class="k">kind</span>: Certificate
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-tls
+<span class="k">spec</span>:
+  <span class="k">secretName</span>: shop-tls           <span class="c"> # where the key and certificate must end up</span>
+  <span class="k">dnsNames</span>:
+  - shop.example.com
+  <span class="k">issuerRef</span>:
+    <span class="k">name</span>: company-ca             <span class="c"> # which authority signs it</span>
+    <span class="k">kind</span>: ClusterIssuer</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The API server accepts the object. A minute later, is there a Secret named <code>shop-tls</code>?</summary><p>No. Accepting an object means it was stored. Creating the Secret is the controller's job, and no controller is running.</p>
+</details>
+<section class="task" data-task="plat-certificate" data-kind="normal" data-test="[ &quot;$(kubectl get certificate shop-tls -o jsonpath='{.spec.secretName}')&quot; = &quot;shop-tls&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-plat-certificate">Ask for a certificate</h3>
+<p>Apply <code>certificate.yaml</code>. Then look for the Secret it asks for, and for events about it.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl apply -f certificate.yaml</code>, then <code>kubectl get secret</code> and <code>kubectl describe certificate shop-tls</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> certificate.yaml</code></pre></figure>
+</details>
+</section>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 3
+<span class="k">kubectl</span> get certificate
+<span class="k">kubectl</span> get secrets
+<span class="k">kubectl</span> describe certificate shop-tls</code></pre></figure>
+<p>No Secret, no events, no status. This is what a <strong>half-installed tool</strong> looks like: the CRDs are there, the controller is missing, crashed, or not watching your namespace. Nothing reports an error, because nobody is there to report one. When a custom object &quot;does nothing&quot;, check the controller first:</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;Object applied,&lt;br/&gt;nothing happens&quot;] --&gt; b{&quot;Any status or&lt;br/&gt;events on it?&quot;}
+  b --&gt;|yes| c[&quot;Read the reason:&lt;br/&gt;the controller is working&lt;br/&gt;and tells you why&quot;]
+  b --&gt;|no| d{&quot;Controller pod&lt;br/&gt;running?&quot;}
+  d --&gt;|no| e[&quot;Install or repair&lt;br/&gt;the controller&quot;]
+  d --&gt;|yes| f[&quot;Read its logs: wrong namespace,&lt;br/&gt;a selector, or missing RBAC&quot;]</pre></figure>
+<p>Now be the controller. A controller does two things: it changes the world, then it writes what it did into <code>status</code>.</p>
+<section class="task" data-task="plat-controller" data-kind="normal" data-test="[ &quot;$(kubectl get secret shop-tls -o jsonpath='{.metadata.name}')&quot; = &quot;shop-tls&quot; ] &amp;&amp; [ &quot;$(kubectl get certificate shop-tls -o jsonpath='{.status.conditions[?(@.type==&quot;Ready&quot;)].status}')&quot; = &quot;True&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-plat-controller">Play the controller</h3>
+<p>Do cert-manager's job by hand for <code>shop-tls</code>: create a Secret named <code>shop-tls</code> (any placeholder values for the keys <code>tls.crt</code> and <code>tls.key</code> will do), then set the Certificate's status to one condition with <code>type</code> <code>Ready</code> and <code>status</code> <code>&quot;True&quot;</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create secret generic</code> with two <code>--from-literal</code> options. Status is written through its subresource: <code>kubectl patch ... --subresource=status --type=merge</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create secret generic shop-tls <span class="f">--from-literal</span>=tls.crt=placeholder <span class="f">--from-literal</span>=tls.key=placeholder
+<span class="k">kubectl</span> patch certificate shop-tls <span class="f">--subresource</span>=status <span class="f">--type</span>=merge <span class="f">-p</span> '{&quot;status&quot;:{&quot;conditions&quot;:[{&quot;type&quot;:&quot;Ready&quot;,&quot;status&quot;:&quot;True&quot;,&quot;reason&quot;:&quot;IssuedByHand&quot;}]}}'</code></pre></figure>
+</details>
+</section>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get certificate shop-tls <span class="f">-o</span> jsonpath='{.status.conditions[0].type}={.status.conditions[0].status} ({.status.conditions[0].reason})'; echo</code></pre></figure>
+<p>You did once what the controller does all the time. The real one also renews before expiry, retries after errors and reacts to every change. That &quot;all the time&quot; is what you pay for, and what you must keep running.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>Uninstalling a tool is a two-sided job. Removing the controller but leaving the objects can strand them with <strong>finalizers</strong> that nobody will clear. Removing a CRD deletes <strong>every object of that kind</strong> in the cluster. Read the uninstall page of a tool before you install it.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="7 / 14" aria-labelledby="how-to-choose-a-tool">
+<h2 id="how-to-choose-a-tool">How to choose a tool <a class="anchor" href="#how-to-choose-a-tool" aria-label="Link to this section">#</a></h2>
+<h3 id="what-cncf-maturity-levels-tell-you">What CNCF maturity levels tell you</h3>
+<p>The CNCF hosts many of these projects and gives each a level. The levels describe the <strong>project</strong>, not the quality of a fit for you.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Level</th>
+<th>What it says</th>
+<th>What it does not say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sandbox</strong></td>
+<td>An early or experimental project accepted for incubation in the open. Anything can change, and it may be abandoned.</td>
+<td>It is not a warning that the code is bad. Some sandbox projects are widely used.</td>
+</tr>
+<tr>
+<td><strong>Incubating</strong></td>
+<td>Used in production by several adopters, with a healthy group of contributors and a defined process.</td>
+<td>Not that the API is final or that every feature is stable.</td>
+</tr>
+<tr>
+<td><strong>Graduated</strong></td>
+<td>Proven broad adoption, stable governance, committers from more than one organization, and a completed security audit.</td>
+<td>Not that it is free of bugs or security holes, that it suits a small team, or that every component in it is equally mature.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Some examples as of December 2026: Argo, Flux, Helm, Prometheus, cert-manager, KEDA, Kyverno, Open Policy Agent, Istio, Linkerd, Cilium, Crossplane, Falco and OpenTelemetry are graduated. Backstage, OpenCost and Tekton are incubating. External Secrets Operator, SOPS, OpenTofu, Velero and KubeRay are sandbox projects. Karpenter, Kueue and kro are developed within Kubernetes special interest groups, and some tools (Grafana, Loki, Tempo, Trivy, Vault, vCluster) are outside the CNCF. Check the <a href="https://www.cncf.io/projects/" rel="noopener">CNCF project list</a> for today's levels.</p>
+<h3 id="signs-of-a-healthy-project">Signs of a healthy project</h3>
+<ul>
+<li><strong>Releases</strong> arrive regularly, and there is a written policy for which versions get security fixes.</li>
+<li><strong>More than one company</strong> employs the maintainers. A single vendor can change the licence or stop publishing builds.</li>
+<li><strong>Kubernetes versions</strong> are stated per release, and new Kubernetes releases are supported soon.</li>
+<li><strong>Upgrade notes</strong> exist and describe breaking changes, especially to CRDs.</li>
+<li><strong>Security reports</strong> have a documented channel and published advisories.</li>
+<li><strong>Issues get answers.</strong> Read the last month of them.</li>
+<li><strong>You can leave.</strong> Standard APIs (Gateway API, OpenTelemetry) are easier to replace than private ones.</li>
+</ul>
+<h3 id="what-every-controller-costs">What every controller costs</h3>
+<p>A tool is not free because its licence is. Each one adds:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Cost</th>
+<th>What it means in practice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upgrades</td>
+<td>Several releases a year, each with a supported range of Kubernetes versions. Your cluster upgrade now waits for the slowest add-on.</td>
+</tr>
+<tr>
+<td>CRDs</td>
+<td>New kinds with their own versions and migrations. Helm does not upgrade CRDs placed in a chart's <code>crds/</code> folder.</td>
+</tr>
+<tr>
+<td>Resources</td>
+<td>Memory and CPU for the controllers, sometimes an agent on every node.</td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td>Often cluster-wide read or write access. A stolen token of that controller is a serious event.</td>
+</tr>
+<tr>
+<td>Failure modes</td>
+<td>A webhook that is down can block all writes it covers. A stopped controller lets things drift or expire silently.</td>
+</tr>
+<tr>
+<td>People</td>
+<td>Someone must be paged when it breaks, and must understand it well enough to fix it at night.</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout warning" data-label="Warning">
+<p>An admission webhook with <code>failurePolicy: Fail</code> that is unavailable stops the API server from accepting the objects it covers. If it covers pods in every namespace, a broken policy engine can stop the cluster from restarting its own parts. Exclude system namespaces, run several replicas, and alert on it.</p>
+</aside>
+<h3 id="try-it-in-a-throwaway-cluster">Try it in a throwaway cluster</h3>
+<p>Never evaluate a tool in a cluster that matters. A local cluster in Docker Desktop with kind costs a few minutes:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span> create cluster <span class="f">--name</span> try-tool
+<span class="k">kubectl</span> get crd,clusterrole,validatingwebhookconfiguration,mutatingwebhookconfiguration <span class="f">-o</span> name | sort &gt; before.txt
+<span class="c"># install the tool exactly as its documentation says, then:</span>
+<span class="k">kubectl</span> get crd,clusterrole,validatingwebhookconfiguration,mutatingwebhookconfiguration <span class="f">-o</span> name | sort &gt; after.txt
+diff before.txt after.txt
+<span class="k">kind</span> delete cluster <span class="f">--name</span> try-tool</code></pre></figure>
+<p>That <code>diff</code> shows what the installation really added. Then answer these before you go further:</p>
+<ol>
+<li><strong>Problem:</strong> which chore from the gap table does it remove, and how often does that chore happen?</li>
+<li><strong>Smaller answer:</strong> can a built-in feature or a short script do it?</li>
+<li><strong>Permissions:</strong> read its ClusterRoles. Why does it need each one?</li>
+<li><strong>Break it:</strong> delete its pods, then scale them to zero. What keeps working, and what stops?</li>
+<li><strong>Upgrade:</strong> install the previous version, then upgrade. Did anything need manual steps?</li>
+<li><strong>Remove it:</strong> what remains after uninstalling?</li>
+<li><strong>Observe it:</strong> does it expose metrics, and which alert would tell you it is unhealthy?</li>
+<li><strong>Owner:</strong> which person or team will be responsible?</li>
+</ol>
+<h3 id="managed-or-self-run">Managed or self-run</h3>
+<p>Cloud providers can run some of these for you. On Amazon EKS:</p>
+<ul>
+<li><strong>EKS add-ons</strong> are selected components that AWS packages and tests; you choose when to upgrade them. Examples are the network plugin, CoreDNS and storage drivers.</li>
+<li><strong>EKS Auto Mode</strong> lets AWS manage the nodes and core pieces: compute (built on Karpenter), block storage and load balancing.</li>
+<li><strong>EKS Capabilities</strong> are fully managed features that run outside your cluster: Argo CD, AWS Controllers for Kubernetes (manage AWS resources as objects) and kro. They are billed by the hour.</li>
+</ul>
+<p>Other providers have similar offers, such as managed Istio, managed Prometheus, and node provisioning built on Karpenter.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Managed version</th>
+<th>Run it yourself</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upgrades and patching</td>
+<td>The provider's job, on their schedule</td>
+<td>Yours, on your schedule</td>
+</tr>
+<tr>
+<td>Versions and settings</td>
+<td>Limited to what is offered</td>
+<td>Anything the project supports</td>
+</tr>
+<tr>
+<td>Money</td>
+<td>Extra fee</td>
+<td>Nodes plus your time</td>
+</tr>
+<tr>
+<td>Debugging</td>
+<td>Fewer logs and knobs visible</td>
+<td>Full access</td>
+</tr>
+<tr>
+<td>Portability</td>
+<td>Tied to that provider's variant</td>
+<td>Same everywhere</td>
+</tr>
+</tbody>
+</table></div>
+<p>A good default for a small team is to take the managed version of anything that is not a source of advantage, and to check the version lag before you do.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 14" aria-labelledby="an-order-of-adoption">
+<h2 id="an-order-of-adoption">An order of adoption <a class="anchor" href="#an-order-of-adoption" aria-label="Link to this section">#</a></h2>
+<p>Add tools when the problem appears. The order below works for most new clusters: first what is painful to add later, then what saves daily work, then what needs experience to run.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  d0[&quot;Day 0, before the first app&lt;br/&gt;infrastructure as code, GitOps controller,&lt;br/&gt;Pod Security, metrics and logs, backups&quot;]
+  m1[&quot;First month&lt;br/&gt;cert-manager, ExternalDNS, External Secrets,&lt;br/&gt;alerts, node autoscaling, Gateway&quot;]
+  q1[&quot;First quarter&lt;br/&gt;admission policies or Kyverno, KEDA where&lt;br/&gt;queues exist, cost reports, image signing&quot;]
+  later[&quot;Later, when the need is proven&lt;br/&gt;progressive delivery, service mesh,&lt;br/&gt;developer portal, platform APIs&quot;]
+  d0 --&gt; m1 --&gt; q1 --&gt; later</pre></figure>
+<p>Why these are first: a GitOps controller added on day 0 means every later tool is installed from Git, with history. Backups and metrics added after the first incident are too late for that incident.</p>
+<p>Here are two reference stacks. They are starting points, not rules.</p>
+<h3 id="a-small-team-a-few-services-one-or-two-clusters">A small team (a few services, one or two clusters)</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Job</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cluster</td>
+<td>Managed Kubernetes, described in OpenTofu or Terraform</td>
+</tr>
+<tr>
+<td>Packaging</td>
+<td>Kustomize for your apps, Helm for third-party software</td>
+</tr>
+<tr>
+<td>Delivery</td>
+<td>Argo CD or Flux</td>
+</tr>
+<tr>
+<td>Nodes</td>
+<td>The provider's autoscaling (for example EKS Auto Mode)</td>
+</tr>
+<tr>
+<td>Pods</td>
+<td>HPA</td>
+</tr>
+<tr>
+<td>Traffic in</td>
+<td>One Gateway API implementation, preferably the provider's</td>
+</tr>
+<tr>
+<td>Certificates and DNS</td>
+<td>cert-manager or the provider's certificates, ExternalDNS</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>External Secrets Operator with the provider's secret store</td>
+</tr>
+<tr>
+<td>Policy</td>
+<td>Pod Security Admission and a few ValidatingAdmissionPolicies</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>A hosted service, or kube-prometheus-stack and Loki</td>
+</tr>
+<tr>
+<td>Backup</td>
+<td>Provider snapshots, tested restores</td>
+</tr>
+<tr>
+<td>Mesh</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="a-larger-platform-team-many-teams-many-clusters">A larger platform team (many teams, many clusters)</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Job</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clusters</td>
+<td>OpenTofu or Cluster API, one module per cluster type</td>
+</tr>
+<tr>
+<td>Delivery</td>
+<td>Argo CD with ApplicationSets, one repository layout for all</td>
+</tr>
+<tr>
+<td>Releases</td>
+<td>Argo Rollouts with metric analysis for important services</td>
+</tr>
+<tr>
+<td>Nodes and pods</td>
+<td>Karpenter, HPA, KEDA, VPA in recommendation mode</td>
+</tr>
+<tr>
+<td>Policy and supply chain</td>
+<td>Kyverno or Gatekeeper, cosign signatures, Trivy, Falco</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Vault or a cloud store with External Secrets Operator</td>
+</tr>
+<tr>
+<td>Traffic</td>
+<td>Gateway API at the edge; a mesh where identity or per-route data is needed</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>OpenTelemetry, Prometheus with long-term storage, Grafana, Loki, Tempo</td>
+</tr>
+<tr>
+<td>Recovery and cost</td>
+<td>Velero with restore drills, OpenCost</td>
+</tr>
+<tr>
+<td>Developer platform</td>
+<td>Backstage templates, Crossplane or kro for self-service resources</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="r" data-n="9 / 14" aria-labelledby="anti-patterns">
+<h2 id="anti-patterns">Anti-patterns <a class="anchor" href="#anti-patterns" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Anti-pattern</th>
+<th>Why it hurts</th>
+<th>Instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Too many tools</strong></td>
+<td>Each has upgrades and failure modes; nobody knows all of them</td>
+<td>Keep a short list and remove what is not used</td>
+</tr>
+<tr>
+<td><strong>A mesh only for encryption</strong></td>
+<td>A large system for one feature</td>
+<td>Check whether the network plugin can encrypt traffic, or use TLS in the app (<a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a>)</td>
+</tr>
+<tr>
+<td><strong>Operators with cluster-admin that nobody reviewed</strong></td>
+<td>One bug or stolen token owns the cluster</td>
+<td>Read the RBAC before installing; narrow it where the tool allows</td>
+</tr>
+<tr>
+<td><strong>Tools installed by hand, outside Git</strong></td>
+<td>Nobody can rebuild the cluster or see what changed</td>
+<td>Install every add-on through Argo CD or Flux, with pinned versions</td>
+</tr>
+<tr>
+<td><strong>No owner</strong></td>
+<td>Versions age until an upgrade is forced and risky</td>
+<td>Write an owner next to each tool, with an upgrade date</td>
+</tr>
+<tr>
+<td><strong>Latest version by default</strong></td>
+<td>An unplanned change arrives on a random day</td>
+<td>Pin chart and image versions; upgrade on purpose</td>
+</tr>
+<tr>
+<td><strong>Adopting before understanding the base</strong></td>
+<td>The tool hides a problem it cannot fix</td>
+<td>Know the built-in behaviour first</td>
+</tr>
+</tbody>
+</table></div>
+<p>A simple inventory that answers most of these is a table in your configuration repository: tool, version, why it is there, owner, how to upgrade, how to remove.</p>
+</section>
+<section class="band" data-tone="b" data-n="10 / 14" aria-labelledby="platform-engineering-in-short">
+<h2 id="platform-engineering-in-short">Platform engineering in short <a class="anchor" href="#platform-engineering-in-short" aria-label="Link to this section">#</a></h2>
+<p>When many teams share clusters, each team should not have to learn all of the above. <strong>Platform engineering</strong> is the practice of building those choices into a product for your own developers.</p>
+<ul>
+<li>An <strong>internal developer platform</strong> is that product: the set of APIs, templates, pipelines and docs through which developers get what they need without opening a ticket.</li>
+<li>A <strong>golden path</strong> is one well-supported way to do a common task, such as &quot;create a new HTTP service&quot;. It comes with a repository template, a pipeline, dashboards and alerts.</li>
+<li>A <strong>paved road</strong> is the same idea as a promise: if you stay on it, the platform team keeps it smooth (upgrades, security, support). You may leave it, and then you maintain your own way.</li>
+</ul>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  dev[&quot;Developer&quot;] --&gt;|&quot;fills a short form&lt;br/&gt;or a small YAML&quot;| port[&quot;Platform API&lt;br/&gt;or portal&quot;]
+  port --&gt; repo[&quot;Git: app and config&lt;br/&gt;from a template&quot;]
+  repo --&gt; tools[&quot;Argo CD, policies,&lt;br/&gt;scaling, monitoring&quot;]
+  tools --&gt; run[&quot;A running, observed&lt;br/&gt;service&quot;]</pre></figure>
+<p>The test of a platform is not how many tools it contains. It is how long a new service takes to reach production, and whether teams choose the paved road without being forced. Start with one golden path for the most common kind of service, and improve it from what users tell you.</p>
+</section>
+<section class="band" data-tone="r" data-n="11 / 14" aria-labelledby="what-goes-wrong">
+<h2 id="what-goes-wrong">What goes wrong <a class="anchor" href="#what-goes-wrong" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>How to confirm</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A custom object has no status</td>
+<td>Controller missing or not watching</td>
+<td><code>kubectl get deploy -A</code>, controller logs</td>
+<td>Install or repair the controller</td>
+</tr>
+<tr>
+<td><code>no matches for kind</code> on apply</td>
+<td>CRD not installed yet, or wrong <code>apiVersion</code></td>
+<td><code>kubectl get crd</code>, <code>kubectl api-resources</code></td>
+<td>Install CRDs first; in GitOps, order them before the objects</td>
+</tr>
+<tr>
+<td>Every apply fails with <code>failed calling webhook</code></td>
+<td>The webhook's pods are down or its certificate expired</td>
+<td><code>kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations</code>, the pods behind the named Service</td>
+<td>Restore the pods or certificate</td>
+</tr>
+<tr>
+<td>An object stays <code>Terminating</code></td>
+<td>A finalizer and no controller</td>
+<td><code>metadata.finalizers</code></td>
+<td>Get the controller running; remove the finalizer only as a last resort</td>
+</tr>
+<tr>
+<td>Cluster upgrade breaks an add-on</td>
+<td>Version not supported on the new Kubernetes</td>
+<td>The add-on's support table</td>
+<td>Upgrade add-ons first, test in a copy</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="g" data-n="12 / 14" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="plat-review-operators" data-kind="review" data-test="[ &quot;$(kubectl get database.shop.example.com orders -o jsonpath='{.spec.size}')&quot; = &quot;small&quot; ] &amp;&amp; ! kubectl patch database.shop.example.com orders --type=merge -p '{&quot;spec&quot;:{&quot;size&quot;:&quot;huge&quot;}}' --dry-run=server">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-plat-review-operators">A kind of your own, with a rule</h3>
+<p>Add a CustomResourceDefinition for the kind <code>Database</code> in the group <code>shop.example.com</code>, version <code>v1</code>, namespaced, plural <code>databases</code>. Its <code>spec.size</code> is required and may only be <code>small</code> or <code>large</code>. Then create a Database named <code>orders</code> with size <code>small</code> in <code>default</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The CRD's name is <code>&lt;plural&gt;.&lt;group&gt;</code>. The limit is an <code>enum</code> in <code>openAPIV3Schema</code>; required fields are listed in <code>required</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: apiextensions.k8s.io/v1' 'kind: CustomResourceDefinition' 'metadata:' '  name: databases.shop.example.com' 'spec:' '  group: shop.example.com' '  scope: Namespaced' '  names: {plural: databases, singular: database, kind: Database}' '  versions:' '  - name: v1' '    served: true' '    storage: true' '    schema:' '      openAPIV3Schema:' '        type: object' '        required: [spec]' '        properties:' '          spec:' '            type: object' '            required: [size]' '            properties:' '              size: {type: string, enum: [small, large]}' &gt; database-crd.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> database-crd.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Established crd/databases.shop.example.com <span class="f">--timeout</span>=30s
+printf '%s\n' 'apiVersion: shop.example.com/v1' 'kind: Database' 'metadata: {name: orders}' 'spec: {size: small}' &gt; orders.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> orders.yaml</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="13 / 14" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Most tools are CRDs plus a controller. Debug them like any object: spec, status, events, controller logs.</li>
+<li>A CRD without a controller accepts your object and does nothing, silently.</li>
+<li>Name the chore before you choose the tool, and check the built-in features first.</li>
+<li>Maturity levels describe the project, not whether it fits you.</li>
+<li>Every controller costs upgrades, permissions, failure modes and an owner.</li>
+<li>Add in order: what is hard to add later first, mesh and portals last.</li>
+<li>Install everything from Git, with pinned versions and a named owner.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="14 / 14" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/extend-kubernetes/operator/" rel="noopener">Operator pattern</a>: the Kubernetes documentation on the shape that most of these tools share.</li>
+<li><a href="https://www.cncf.io/projects/" rel="noopener">CNCF projects</a>: the foundation's own list with the current maturity level of each project.</li>
+<li><a href="https://landscape.cncf.io/" rel="noopener">CNCF Cloud Native Landscape</a>: an interactive map of the whole ecosystem. Use it to find alternatives, not as a shopping list.</li>
+<li><a href="https://tag-app-delivery.cncf.io/whitepapers/platforms/" rel="noopener">CNCF Platforms white paper</a>: what an internal platform is for and which capabilities it offers, written by the CNCF's app delivery group.</li>
+<li><a href="https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/" rel="noopener">Platform engineering maturity model</a>: the same group's way to judge where an organization stands and what to improve next.</li>
+<li><a href="https://training.linuxfoundation.org/training/introduction-to-kubernetes/" rel="noopener">Introduction to Kubernetes (LFS158)</a>: a free Linux Foundation course that needs an account; a good second pass over the base.</li>
+<li><a href="https://opengitops.dev/" rel="noopener">OpenGitOps principles</a>: four short principles behind the delivery tools in this part.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/operators-crds/"><span>Previous</span>CRDs and operators</a><a rel="next" href="/kubernetes-bootcamp/argo-cd/"><span>Next</span>Argo CD in depth</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

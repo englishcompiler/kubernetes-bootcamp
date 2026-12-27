@@ -1,0 +1,103 @@
+[
+  {
+    "as": [
+      "busybox:1.37",
+      "busybox:latest"
+    ],
+    "digest": "sha256:049bef498eca568213ceea298e0548f7c0fdf95aa5fd4e5e69688b8fc4b723a4",
+    "size": 1901632,
+    "layers": 1,
+    "from": "docker.io/library/busybox:1.37",
+    "license": "GPL-2.0-only",
+    "source": "https://busybox.net/downloads/",
+    "created": "2024-09-26T21:31:42Z"
+  },
+  {
+    "as": [
+      "alpine:3.25",
+      "alpine:latest"
+    ],
+    "digest": "sha256:b5ac4df5e99669dffdfe70f57cf3002dc86c84de66424814811c8c035428ed4a",
+    "size": 4210864,
+    "layers": 1,
+    "from": "docker.io/library/alpine:3.25",
+    "license": "Several, see the image; busybox is GPL-2.0-only, musl is MIT",
+    "source": "https://gitlab.alpinelinux.org/alpine/aports",
+    "created": "2026-12-16T01:13:42.109286223Z"
+  },
+  {
+    "as": [
+      "nginx:1.30"
+    ],
+    "digest": "sha256:8c7b2f89f2d8be796369d9b1834e24a66d12d1746bc1b2051bdafc17a19c322d",
+    "size": 8886845,
+    "layers": 7,
+    "from": "docker.io/library/nginx:1.30-alpine-slim",
+    "license": "BSD-2-Clause (nginx) on Alpine Linux",
+    "source": "https://github.com/nginx/docker-nginx",
+    "created": "2026-12-09T21:24:52.224616477Z"
+  },
+  {
+    "as": [
+      "nginx:1.31",
+      "nginx:alpine",
+      "nginx:latest"
+    ],
+    "digest": "sha256:5b4629e2c32dfdd9adb46331d0e33917c1645fd8ddac0ff9c970901dcbd6bf1d",
+    "size": 8944601,
+    "layers": 7,
+    "from": "docker.io/library/nginx:1.31-alpine-slim",
+    "license": "BSD-2-Clause (nginx) on Alpine Linux",
+    "source": "https://github.com/nginx/docker-nginx",
+    "created": "2026-12-09T21:23:37.84365245Z"
+  },
+  {
+    "as": [
+      "valkey/valkey:9",
+      "valkey/valkey:latest"
+    ],
+    "digest": "sha256:a1241b9530907b6bb22360e1dce3ccb47e18882f41b31a3d6c210000758d62c1",
+    "size": 22621784,
+    "layers": 7,
+    "from": "docker.io/valkey/valkey:9-alpine",
+    "license": "BSD-3-Clause (Valkey) on Alpine Linux",
+    "source": "https://github.com/valkey-io/valkey-container",
+    "created": "2026-12-22T02:19:00.677471836Z"
+  },
+  {
+    "as": [
+      "bootcamp/app:v1"
+    ],
+    "digest": "sha256:209d1f4a96a075b1c05a0aa3d37fd246b022b34d07f208bdb5501bfc57f652f8",
+    "size": 4346687,
+    "layers": 2,
+    "from": "images/app on busybox:1.37",
+    "license": "MIT (the program) on busybox (GPL-2.0-only)",
+    "source": "images/app in this repository",
+    "created": "2026-12-27T00:00:00Z"
+  },
+  {
+    "as": [
+      "bootcamp/app:v2"
+    ],
+    "digest": "sha256:7c062a8a5a155c7136819ace4617c209bd557ae7485893eb5993c03207801ef4",
+    "size": 4346688,
+    "layers": 2,
+    "from": "images/app on busybox:1.37",
+    "license": "MIT (the program) on busybox (GPL-2.0-only)",
+    "source": "images/app in this repository",
+    "created": "2026-12-27T00:00:00Z"
+  },
+  {
+    "as": [
+      "bootcamp/app:v3"
+    ],
+    "digest": "sha256:a8c7f4808f58652463846f022e105a9344106aed507213f998aca8a2aac71020",
+    "size": 4346708,
+    "layers": 2,
+    "from": "images/app on busybox:1.37",
+    "license": "MIT (the program) on busybox (GPL-2.0-only)",
+    "source": "images/app in this repository",
+    "created": "2026-12-27T00:00:00Z"
+  }
+]

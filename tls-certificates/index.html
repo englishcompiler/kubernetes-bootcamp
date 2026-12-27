@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLS and certificates · Kubernetes Bootcamp</title>
+<meta name="description" content="Explain what a certificate proves, issue and renew certificates, and find out why a TLS connection fails.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates" aria-current="page"><span class="n">23</span><span class="t">TLS and certificates</span></a><ol class="sub"><li><a href="#what-tls-gives-you">What TLS gives you</a></li><li><a href="#keys-certificates-and-chains">Keys, certificates and chains</a></li><li><a href="#the-handshake">The handshake</a></li><li><a href="#where-tls-ends">Where TLS ends</a></li><li><a href="#issue-a-certificate-yourself">Issue a certificate yourself</a></li><li><a href="#debug-with-openssl-and-curl">Debug with openssl and curl</a></li><li><a href="#tls-secrets-in-kubernetes">TLS Secrets in Kubernetes</a></li><li><a href="#cert-manager-certificates-on-autopilot">cert-manager: certificates on autopilot</a></li><li><a href="#the-cluster-s-own-certificates">The cluster's own certificates</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="tls-certificates" data-lab="yes">
+<header class="title"><p class="crumb">Networking</p><h1>TLS and certificates</h1><p class="lede">Explain what a certificate proves, issue and renew certificates, and find out why a TLS connection fails.</p><ul class="facts"><li><b>about 50 min</b></li><li><b>4</b> tasks</li><li><b>4</b> diagrams</li><li><b>12</b> sections</li></ul></header>
+<div class="intro">
+<p>Every <code>https://</code> address depends on a certificate. When it is wrong or out of date, browsers refuse to connect and programs fail with errors that look mysterious. Expired certificates cause real outages, and the date is known months before.</p>
+<p>After this chapter you can read a certificate, follow a TLS handshake, let cert-manager do the renewals, and diagnose the usual failures.</p>
+<p>The practice here runs <strong>on your own machine</strong>, because the browser cluster has no <code>openssl</code>, no cert-manager and no real outside traffic. Only the review task at the end uses the browser cluster. Its setup is here:</p>
+<section class="setup" data-nodes="2" data-run="kubectl create deployment db --image=bootcamp/app:v1
+kubectl expose deployment db --port=80 --target-port=8080
+kubectl run api --image=busybox:1.37 --labels=app=api -- sleep 36000
+kubectl run other --image=busybox:1.37 --labels=app=other -- sleep 36000
+kubectl rollout status deploy/db --timeout=90s
+kubectl wait --for=condition=Ready pod/api pod/other --timeout=60s" data-reset>
+<p><strong>Prepare the cluster for the review task</strong><br>This deletes everything in the browser cluster and creates what the review task at the end of the chapter needs.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#what-tls-gives-you" data-tone="b">What TLS gives you</a></li><li><a href="#keys-certificates-and-chains" data-tone="b">Keys, certificates and chains</a></li><li><a href="#the-handshake" data-tone="b">The handshake</a></li><li><a href="#where-tls-ends" data-tone="b">Where TLS ends</a></li><li><a href="#issue-a-certificate-yourself" data-tone="b">Issue a certificate yourself</a></li><li><a href="#debug-with-openssl-and-curl" data-tone="b">Debug with openssl and curl</a></li><li><a href="#tls-secrets-in-kubernetes" data-tone="b">TLS Secrets in Kubernetes</a></li><li><a href="#cert-manager-certificates-on-autopilot" data-tone="b">cert-manager: certificates on autopilot</a></li><li><a href="#the-cluster-s-own-certificates" data-tone="b">The cluster's own certificates</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 12" aria-labelledby="what-tls-gives-you">
+<h2 id="what-tls-gives-you">What TLS gives you <a class="anchor" href="#what-tls-gives-you" aria-label="Link to this section">#</a></h2>
+<p><strong>TLS</strong> (Transport Layer Security) is the protocol under HTTPS. It gives three things:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Promise</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Privacy</strong></td>
+<td>nobody in between can read the data</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>nobody can change it without being noticed</td>
+</tr>
+<tr>
+<td><strong>Identity</strong></td>
+<td>you are talking to who you think you are</td>
+</tr>
+</tbody>
+</table></div>
+<p>Encryption alone is not enough. An encrypted connection to an impostor is still a connection to an impostor. Identity is what certificates are for.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 12" aria-labelledby="keys-certificates-and-chains">
+<h2 id="keys-certificates-and-chains">Keys, certificates and chains <a class="anchor" href="#keys-certificates-and-chains" aria-label="Link to this section">#</a></h2>
+<p>A server has a pair of keys. The <strong>private key</strong> is secret and never leaves the server. The <strong>public key</strong> can be shown to anyone. What one locks or signs, only the other can open or check.</p>
+<p>A <strong>certificate</strong> is a signed statement: &quot;this public key belongs to these names, until this date&quot;. It contains:</p>
+<ul>
+<li>the <strong>public key</strong>;</li>
+<li>the <strong>SANs</strong> (Subject Alternative Names): the host names it is valid for, such as <code>shop.example.com</code>. A wildcard <code>*.example.com</code> covers one level: <code>api.example.com</code>, not <code>a.b.example.com</code>;</li>
+<li>the <strong>validity period</strong>: not before, and not after;</li>
+<li>the <strong>issuer</strong>, and the issuer's signature.</li>
+</ul>
+<p>A <strong>Certificate Authority</strong> (CA) is an organisation, or a key, that signs certificates. Your computer ships with a list of CAs it trusts, the <strong>root certificates</strong>. A root usually signs an <strong>intermediate</strong> CA, and the intermediate signs your server certificate. This is the <strong>chain</strong>.</p>
+<p>In the diagram, trust flows down from the root that the client already has.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  root[&quot;Root CA&lt;br/&gt;already in the client's trust store&quot;] --&gt;|signs| inter[&quot;Intermediate CA&lt;br/&gt;sent by the server&quot;]
+  inter --&gt;|signs| leaf[&quot;Server certificate&lt;br/&gt;shop.example.com&quot;]
+  leaf --&gt;|contains| key[&quot;Server's public key&quot;]</pre></figure>
+<p>The server must send its own certificate <strong>and</strong> the intermediates. It does not need to send the root.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 12" aria-labelledby="the-handshake">
+<h2 id="the-handshake">The handshake <a class="anchor" href="#the-handshake" aria-label="Link to this section">#</a></h2>
+<p>Before any data flows, client and server do a <strong>handshake</strong>. This is TLS 1.3, simplified.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant C as Client
+  participant S as Server
+  C-&gt;&gt;S: hello: versions, ciphers, key share, server name
+  S-&gt;&gt;C: hello: chosen cipher, key share
+  S-&gt;&gt;C: certificate chain and a signature
+  C-&gt;&gt;C: check chain, names and dates
+  S-&gt;&gt;C: finished
+  C-&gt;&gt;S: finished
+  C-&gt;&gt;S: encrypted HTTP request
+  S-&gt;&gt;C: encrypted response</pre></figure>
+<p>Two points matter for debugging. The client sends the <strong>server name</strong> (called SNI) first, so one address can serve certificates for many names. And the signature proves that the server holds the private key: a copied certificate alone is useless.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 12" aria-labelledby="where-tls-ends">
+<h2 id="where-tls-ends">Where TLS ends <a class="anchor" href="#where-tls-ends" aria-label="Link to this section">#</a></h2>
+<p>The place that holds the private key and decrypts is where TLS <strong>terminates</strong>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  client[&quot;Client&quot;] --&gt;|HTTPS| lb[&quot;1: load balancer&quot;]
+  lb --&gt; proxy[&quot;2: Ingress or gateway&quot;]
+  proxy --&gt; pod[&quot;3: the pod itself&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Terminate at</th>
+<th>Good</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Load balancer</td>
+<td>the cloud manages certificates for you</td>
+<td>traffic behind it is plain unless re-encrypted</td>
+</tr>
+<tr>
+<td>Ingress or gateway</td>
+<td>one place in the cluster, automated with cert-manager</td>
+<td>plain from proxy to pod</td>
+</tr>
+<tr>
+<td>Pod</td>
+<td>encrypted all the way</td>
+<td>every application handles certificates</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Re-encryption</strong> means the front door decrypts, looks at the request, then opens a new TLS connection to the backend. It keeps layer 7 routing and still encrypts the inside of the network.</p>
+<p><strong>Passthrough</strong> is the opposite: the front door forwards the encrypted bytes and cannot read paths or headers.</p>
+<h3 id="mtls-and-service-meshes">mTLS and service meshes</h3>
+<aside class="callout note" data-label="Note">
+<p><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a> covers meshes in depth: how mutual TLS between pods works, Istio, Linkerd and Cilium, and how to decide whether you need one.</p>
+</aside>
+<p>In normal TLS only the server proves who it is. In <strong>mutual TLS</strong> (mTLS) the client shows a certificate too. Both sides know each other.</p>
+<p>Managing a certificate for every service by hand is too much work. A <strong>service mesh</strong> (Istio, Linkerd, Cilium) does it for you: it issues short-lived certificates to every workload and encrypts traffic between them, usually without changes to your code. A mesh is one more system to run. Adopt it when you need identity between many services.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 12" aria-labelledby="issue-a-certificate-yourself">
+<h2 id="issue-a-certificate-yourself">Issue a certificate yourself <a class="anchor" href="#issue-a-certificate-yourself" aria-label="Link to this section">#</a></h2>
+<p>Making your own small CA shows every part. You need <code>openssl</code>, which macOS and Linux have.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>mkdir tls-lab &amp;&amp; cd tls-lab
+<span class="c"># 1. the CA: a key and a certificate that signs itself</span>
+openssl req <span class="f">-x509</span> <span class="f">-newkey</span> rsa:2048 <span class="f">-nodes</span> <span class="f">-days</span> 3650 <span class="f">-keyout</span> ca.key <span class="f">-out</span> ca.crt <span class="f">-subj</span> &quot;/CN=Shop Test CA&quot; <span class="f">-addext</span> &quot;basicConstraints=critical,CA:TRUE&quot; <span class="f">-addext</span> &quot;keyUsage=critical,keyCertSign,cRLSign&quot;
+<span class="c"># 2. the server: a key and a certificate signing request</span>
+openssl req <span class="f">-newkey</span> rsa:2048 <span class="f">-nodes</span> <span class="f">-keyout</span> tls.key <span class="f">-out</span> tls.csr <span class="f">-subj</span> &quot;/CN=shop.example.com&quot;
+<span class="c"># 3. the CA signs the request and adds the names</span>
+printf 'subjectAltName=DNS:shop.example.com,DNS:localhost\nbasicConstraints=CA:FALSE\nextendedKeyUsage=serverAuth\n' &gt; san.cnf
+openssl x509 <span class="f">-req</span> <span class="f">-in</span> tls.csr <span class="f">-CA</span> ca.crt <span class="f">-CAkey</span> ca.key <span class="f">-CAcreateserial</span> <span class="f">-days</span> 90 <span class="f">-out</span> tls.crt <span class="f">-extfile</span> san.cnf
+<span class="c"># 4. read what you made</span>
+openssl x509 <span class="f">-in</span> tls.crt <span class="f">-noout</span> <span class="f">-subject</span> <span class="f">-issuer</span> <span class="f">-dates</span> <span class="f">-ext</span> subjectAltName
+openssl verify <span class="f">-CAfile</span> ca.crt tls.crt</code></pre></figure>
+<p>The last command prints <code>tls.crt: OK</code>. A <strong>signing request</strong> (CSR) holds the public key and the wanted names. The private key never goes to the CA.</p>
+<section class="task" data-task="tls-make-ca" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-tls-make-ca">Issue and verify a certificate</h3>
+<p>On your machine: run the commands above. <code>openssl verify -CAfile ca.crt tls.crt</code> prints <code>OK</code>, and the second command from the bottom shows <code>DNS:shop.example.com</code> under the alternative names.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band" data-tone="b" data-n="6 / 12" aria-labelledby="debug-with-openssl-and-curl">
+<h2 id="debug-with-openssl-and-curl">Debug with openssl and curl <a class="anchor" href="#debug-with-openssl-and-curl" aria-label="Link to this section">#</a></h2>
+<p>Start a test server with your certificate in one terminal (stop it later with Ctrl-C):</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>openssl s_server <span class="f">-accept</span> 18443 <span class="f">-cert</span> tls.crt <span class="f">-key</span> tls.key <span class="f">-www</span></code></pre></figure>
+<p>In a second terminal, in the same folder:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># what does the server send?</span>
+openssl s_client <span class="f">-connect</span> localhost:18443 <span class="f">-servername</span> shop.example.com <span class="f">-CAfile</span> ca.crt &lt;/dev/null
+<span class="c"># a real request; --resolve points the name at your machine</span>
+<span class="k">curl</span> <span class="f">-v</span> <span class="f">--cacert</span> ca.crt <span class="f">--resolve</span> shop.example.com:18443:127.0.0.1 https://shop.example.com:18443/</code></pre></figure>
+<p>In the <code>s_client</code> output, read the <code>Certificate chain</code> lines (<code>s:</code> is the subject, <code>i:</code> the issuer) and the <code>Verify return code</code>. <code>0 (ok)</code> means trusted. <code>curl -v</code> shows the names, the expiry date and <code>SSL certificate verify ok</code>.</p>
+<p>Now break it on purpose:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># no CA given: the client does not trust the issuer</span>
+<span class="k">curl</span> <span class="f">--resolve</span> shop.example.com:18443:127.0.0.1 https://shop.example.com:18443/
+<span class="c"># a name that is not in the certificate</span>
+<span class="k">curl</span> <span class="f">--cacert</span> ca.crt <span class="f">--resolve</span> other.example.com:18443:127.0.0.1 https://other.example.com:18443/
+<span class="c"># will it expire within 30 days? (exit status 1 means yes)</span>
+openssl x509 <span class="f">-in</span> tls.crt <span class="f">-noout</span> <span class="f">-checkend</span> 2592000</code></pre></figure>
+<section class="task" data-task="tls-break" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-tls-break">Read two TLS errors</h3>
+<p>On your machine: with the test server running, make both failures happen. You can say which <code>curl</code> error means &quot;unknown issuer&quot; and which means &quot;wrong name&quot;.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<aside class="callout trap" data-label="Common mistake">
+<p><code>curl -k</code> and similar &quot;skip verification&quot; switches make errors disappear by giving up identity. Use them to find out whether trust is the problem, never as the fix.</p>
+</aside>
+<h3 id="the-usual-failures">The usual failures</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Error mentions</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>certificate has expired</code></td>
+<td>nobody renewed it, or it was renewed but the server still serves the old one</td>
+<td>renew, reload; alert weeks before</td>
+</tr>
+<tr>
+<td><code>no alternative certificate subject name matches</code></td>
+<td>the name is not in the SANs, or the server chose its default certificate</td>
+<td>issue with the right names; check SNI</td>
+</tr>
+<tr>
+<td><code>unable to get local issuer certificate</code></td>
+<td>the server did not send the intermediate, or the client does not know your CA</td>
+<td>serve the full chain; give the CA to the client</td>
+</tr>
+<tr>
+<td><code>certificate is not yet valid</code></td>
+<td>a clock is wrong on one side (<strong>clock skew</strong>)</td>
+<td>fix time synchronisation</td>
+</tr>
+<tr>
+<td><code>wrong version number</code></td>
+<td>TLS spoken to a plain HTTP port</td>
+<td>check the port and protocol</td>
+</tr>
+</tbody>
+</table></div>
+<p>A missing intermediate is sneaky: some browsers fetch or remember it, while <code>curl</code> and your services fail.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 12" aria-labelledby="tls-secrets-in-kubernetes">
+<h2 id="tls-secrets-in-kubernetes">TLS Secrets in Kubernetes <a class="anchor" href="#tls-secrets-in-kubernetes" aria-label="Link to this section">#</a></h2>
+<p>Kubernetes keeps a certificate and its key in a Secret of type <code>kubernetes.io/tls</code>, with the keys <code>tls.crt</code> and <code>tls.key</code>:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create secret tls shop-tls <span class="f">--cert</span>=tls.crt <span class="f">--key</span>=tls.key</code></pre></figure>
+<p>An Ingress or Gateway names this Secret to terminate TLS. Put the full chain in <code>tls.crt</code>: server certificate first, then intermediates. A Secret is only encoded, not encrypted, so limit who can read it (see <a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a> and <a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a>).</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 12" aria-labelledby="cert-manager-certificates-on-autopilot">
+<h2 id="cert-manager-certificates-on-autopilot">cert-manager: certificates on autopilot <a class="anchor" href="#cert-manager-certificates-on-autopilot" aria-label="Link to this section">#</a></h2>
+<aside class="callout note" data-label="Note">
+<p>cert-manager is one of the add-ons most clusters run. <a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a> shows it next to ExternalDNS, the External Secrets Operator and the others, and how to install and upgrade them all through Git.</p>
+</aside>
+<p><strong>cert-manager</strong> is an add-on that requests certificates, stores them in Secrets and renews them before they expire. You describe what you want:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Object</th>
+<th>Says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Issuer</code></td>
+<td>where certificates come from, for one namespace</td>
+</tr>
+<tr>
+<td><code>ClusterIssuer</code></td>
+<td>the same, for the whole cluster</td>
+</tr>
+<tr>
+<td><code>Certificate</code></td>
+<td>which names, which issuer, which Secret to fill</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  cert[&quot;Certificate object&quot;] --&gt; cm[&quot;cert-manager&quot;]
+  issuer[&quot;Issuer or ClusterIssuer&quot;] --&gt; cm
+  cm &lt;--&gt;|&quot;request and proof&quot;| ca[&quot;Certificate Authority&quot;]
+  cm --&gt; sec[&quot;Secret type tls&quot;]
+  sec --&gt; gw[&quot;Ingress or gateway&quot;]</pre></figure>
+<p>By default it renews when two thirds of the lifetime have passed. Public certificates keep getting shorter-lived, so manual renewal is not an option.</p>
+<h3 id="acme-proving-you-own-a-name">ACME: proving you own a name</h3>
+<p>Public CAs such as Let's Encrypt use the <strong>ACME</strong> protocol. Before issuing, they ask you to prove you control the name, with a <strong>challenge</strong>:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Challenge</th>
+<th>You prove it by</th>
+<th>Needs</th>
+<th>Wildcards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>HTTP-01</strong></td>
+<td>serving a given file at <code>http://&lt;name&gt;/.well-known/acme-challenge/...</code></td>
+<td>port 80 reachable from the internet</td>
+<td>no</td>
+</tr>
+<tr>
+<td><strong>DNS-01</strong></td>
+<td>creating a given <code>TXT</code> record in your DNS zone</td>
+<td>API access to the DNS provider</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>DNS-01 also works for names that are not reachable from outside. While testing, use the CA's <strong>staging</strong> service: the real one has strict rate limits.</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: cert-manager.io/v1
+<span class="k">kind</span>: ClusterIssuer
+<span class="k">metadata</span>:
+  <span class="k">name</span>: letsencrypt-staging
+<span class="k">spec</span>:
+  <span class="k">acme</span>:
+    <span class="k">server</span>: https://acme-staging-v02.api.letsencrypt.org/directory
+    <span class="k">email</span>: &lt;your-email&gt;
+    <span class="k">privateKeySecretRef</span>: {name: letsencrypt-staging-key}
+    <span class="k">solvers</span>:
+    - <span class="k">http01</span>:
+        <span class="k">ingress</span>: {ingressClassName: traefik}</code></pre></figure>
+<h3 id="try-it-with-your-own-ca">Try it with your own CA</h3>
+<p>You can run the whole cycle on <code>kind</code> with no public domain, using a CA of your own. You need Docker Desktop, <code>kind</code> and Helm (see <a href="/kubernetes-bootcamp/helm/">Helm</a>).</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span> create cluster <span class="f">--name</span> certs
+<span class="k">helm</span> install cert-manager oci://quay.io/jetstack/charts/cert-manager <span class="f">-n</span> cert-manager <span class="f">--create-namespace</span> <span class="f">--set</span> crds.enabled=true <span class="f">--wait</span></code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">issuers.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: cert-manager.io/v1
+<span class="k">kind</span>: ClusterIssuer
+<span class="k">metadata</span>:
+  <span class="k">name</span>: selfsigned
+<span class="k">spec</span>:
+  <span class="k">selfSigned</span>: {}
+---
+<span class="k">apiVersion</span>: cert-manager.io/v1
+<span class="k">kind</span>: Certificate
+<span class="k">metadata</span>:
+  <span class="k">name</span>: lab-ca
+  <span class="k">namespace</span>: cert-manager
+<span class="k">spec</span>:
+  <span class="k">isCA</span>: true
+  <span class="k">commonName</span>: lab-ca
+  <span class="k">secretName</span>: lab-ca
+  <span class="k">issuerRef</span>: {name: selfsigned, kind: ClusterIssuer}
+---
+<span class="k">apiVersion</span>: cert-manager.io/v1
+<span class="k">kind</span>: ClusterIssuer
+<span class="k">metadata</span>:
+  <span class="k">name</span>: lab-ca
+<span class="k">spec</span>:
+  <span class="k">ca</span>:
+    <span class="k">secretName</span>: lab-ca
+---
+<span class="k">apiVersion</span>: cert-manager.io/v1
+<span class="k">kind</span>: Certificate
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+  <span class="k">namespace</span>: default
+<span class="k">spec</span>:
+  <span class="k">secretName</span>: shop-tls
+  <span class="k">dnsNames</span>: [shop.example.com]
+  <span class="k">duration</span>: 2160h     <span class="c"> # 90 days</span>
+  <span class="k">renewBefore</span>: 720h   <span class="c"> # renew 30 days early</span>
+  <span class="k">issuerRef</span>: {name: lab-ca, kind: ClusterIssuer}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> issuers.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready certificate/shop <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> describe certificate shop
+<span class="k">kubectl</span> get secret shop-tls <span class="f">-o</span> jsonpath='{.data.tls\.crt}' | base64 <span class="f">-d</span> | openssl x509 <span class="f">-noout</span> <span class="f">-subject</span> <span class="f">-issuer</span> <span class="f">-dates</span></code></pre></figure>
+<p>When a certificate stays not ready, follow the objects cert-manager creates and read their events: <code>Certificate</code>, then <code>CertificateRequest</code>, and for ACME also <code>Order</code> and <code>Challenge</code>.</p>
+<section class="task" data-task="tls-certmanager" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-tls-certmanager">Get a certificate from cert-manager</h3>
+<p>On your machine: apply <code>issuers.yaml</code>. <code>kubectl get certificate shop</code> shows <code>READY True</code>, and the last command prints <code>issuer=CN=lab-ca</code>. Delete the cluster with <code>kind delete cluster --name certs</code> when you are done.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band" data-tone="b" data-n="9 / 12" aria-labelledby="the-cluster-s-own-certificates">
+<h2 id="the-cluster-s-own-certificates">The cluster's own certificates <a class="anchor" href="#the-cluster-s-own-certificates" aria-label="Link to this section">#</a></h2>
+<p>A Kubernetes cluster runs on TLS too. It has its own private CA. The API server, the kubelets and etcd all prove who they are with certificates from it (see <a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a>).</p>
+<p>Your <strong>kubeconfig</strong> often holds a client certificate as your login. Clusters built with <code>kubeadm</code> issue these for <strong>one year</strong>. Upgrading the cluster renews the control plane's certificates. A cluster that is left alone stops working on its birthday, and <code>kubectl</code> reports <code>x509: certificate has expired</code>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># when does my kubectl login expire? (only if your kubeconfig uses a client certificate)</span>
+<span class="k">kubectl</span> config view <span class="f">--raw</span> <span class="f">--minify</span> <span class="f">-o</span> jsonpath='{.users[0].user.client-certificate-data}' | base64 <span class="f">-d</span> | openssl x509 <span class="f">-noout</span> <span class="f">-enddate</span></code></pre></figure>
+<p>On a <code>kubeadm</code> control-plane node, <code>kubeadm certs check-expiration</code> lists all of them and <code>kubeadm certs renew all</code> renews them; then restart the control-plane components. Managed clusters do this for you.</p>
+<p>Put every expiry date (public certificates, cluster certificates, domain names, signing keys) under <strong>one alert</strong> that fires weeks ahead.</p>
+</section>
+<section class="band" data-tone="g" data-n="10 / 12" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="tls-review-netpol" data-kind="review" data-test="kubectl exec api -- wget -T 3 -qO- http://db | grep -q Hello &amp;&amp; ! kubectl exec other -- wget -T 3 -qO- http://db">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-tls-review-netpol">Protect the database</h3>
+<p>The cluster runs a Deployment <code>db</code> with a Service, and two pods, <code>api</code> and <code>other</code>. Make sure that only pods labelled <code>app=api</code> can connect to <code>db</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>One NetworkPolicy that selects the <code>db</code> pods and allows ingress from <code>app: api</code> on the pod's port. If the pods are missing, press the setup button at the top of the page.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf 'apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: {name: db-only-api}\nspec:\n  podSelector: {matchLabels: {app: db}}\n  ingress:\n  - from:\n    - podSelector: {matchLabels: {app: api}}\n    ports:\n    - {port: 8080}\n' &gt; db-policy.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> db-policy.yaml
+sleep 3</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="11 / 12" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>TLS gives privacy, integrity and identity. The certificate provides the identity.</li>
+<li>A certificate binds a public key to names (SANs) until a date, signed by a CA.</li>
+<li>The server must send its certificate and the intermediates.</li>
+<li>Know where TLS ends, and whether the hop behind it needs encryption too.</li>
+<li>cert-manager issues and renews. HTTP-01 needs a reachable port 80; DNS-01 allows wildcards.</li>
+<li>Debug with <code>openssl s_client</code> and <code>curl -v</code>: check expiry, names, chain, then the clock.</li>
+<li>Expiry is the most predictable outage there is. Alert on it.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="12 / 12" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/configuration/secret/#tls-secrets" rel="noopener">Secrets: TLS Secrets</a>: the Kubernetes documentation on the exact format of the <code>kubernetes.io/tls</code> Secret.</li>
+<li><a href="https://cert-manager.io/docs/troubleshooting/" rel="noopener">Troubleshooting</a>: the cert-manager documentation. How to walk from <code>Certificate</code> to <code>CertificateRequest</code>, issuer, order and challenge when nothing is issued.</li>
+<li><a href="https://cert-manager.io/docs/usage/gateway/" rel="noopener">Annotated Gateway resource</a>: the cert-manager documentation. Getting certificates for a Gateway's listeners automatically.</li>
+<li><a href="https://letsencrypt.org/docs/challenge-types/" rel="noopener">Challenge Types</a>: Let's Encrypt. The trade-offs of HTTP-01, DNS-01 and TLS-ALPN-01, from the certificate authority itself.</li>
+<li><a href="https://smallstep.com/blog/everything-pki/" rel="noopener">Everything you should know about certificates and PKI but are too afraid to ask</a>: Mike Malone, Smallstep. A long, clear explanation of keys, certificates, chains and how to run your own CA.</li>
+<li><a href="https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/" rel="noopener">Certificate Management with kubeadm</a>: the Kubernetes documentation. Expiry checks, manual renewal and what to restart afterwards.</li>
+<li><a href="https://tls13.xargs.org/" rel="noopener">The Illustrated TLS 1.3 Connection</a>: a deep dive that explains every byte of a real handshake.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/network-policy/"><span>Previous</span>NetworkPolicy</a><a rel="next" href="/kubernetes-bootcamp/rbac/"><span>Next</span>Identity, ServiceAccounts and RBAC</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

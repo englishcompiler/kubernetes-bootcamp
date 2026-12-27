@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS identity for EKS · Kubernetes Bootcamp</title>
+<meta name="description" content="Control who can use an EKS cluster and what each pod may do in AWS, and debug an access error to its cause.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity" aria-current="page"><span class="n">51</span><span class="t">AWS identity for EKS</span></a><ol class="sub"><li><a href="#the-model-two-locks">The model: two locks</a></li><li><a href="#iam-from-zero">IAM from zero</a></li><li><a href="#how-a-person-gets-into-the-cluster">How a person gets into the cluster</a></li><li><a href="#unauthorized-or-forbidden">&amp;quot;Unauthorized&amp;quot; or &amp;quot;Forbidden&amp;quot;</a></li><li><a href="#how-a-pod-gets-aws-permissions">How a pod gets AWS permissions</a></li><li><a href="#a-worked-example-read-one-bucket-nothing-else">A worked example: read one bucket, nothing else</a></li><li><a href="#cross-account-access">Cross-account access</a></li><li><a href="#secrets-from-aws-into-pods">Secrets from AWS into pods</a></li><li><a href="#who-did-it-auditing">Who did it: auditing</a></li><li><a href="#before-you-build-write-the-matrix">Before you build: write the matrix</a></li><li><a href="#self-check">Self-check</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="eks-identity" data-lab="no">
+<header class="title"><p class="crumb">Cloud: AWS and EKS</p><h1>AWS identity for EKS</h1><p class="lede">Control who can use an EKS cluster and what each pod may do in AWS, and debug an access error to its cause.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>3</b> tasks</li><li><b>6</b> diagrams</li><li><b>13</b> sections</li></ul></header>
+<div class="intro">
+<p>Running a cluster on AWS means two permission systems at once: <strong>AWS IAM</strong> decides what may be done to AWS resources, and <strong>Kubernetes RBAC</strong> (<a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>) decides what may be done inside the cluster. People, pipelines and pods need to cross from one to the other. This chapter teaches IAM from zero, then each crossing, and ends with a complete example: a pod that may read one storage bucket and nothing else.</p>
+<aside class="callout warning" data-label="Warning">
+<p>The <code>local</code> commands change real permissions, and creating a cluster costs money by the hour. Work in a <strong>sandbox account</strong>, never in one that holds production, and delete what you create the same day. Never paste real access keys into files, chats or Git.</p>
+</aside>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model-two-locks" data-tone="b">The model: two locks</a></li><li><a href="#iam-from-zero" data-tone="b">IAM from zero</a></li><li><a href="#how-a-person-gets-into-the-cluster" data-tone="b">How a person gets into the cluster</a></li><li><a href="#unauthorized-or-forbidden" data-tone="b">&amp;quot;Unauthorized&amp;quot; or &amp;quot;Forbidden&amp;quot;</a></li><li><a href="#how-a-pod-gets-aws-permissions" data-tone="b">How a pod gets AWS permissions</a></li><li><a href="#a-worked-example-read-one-bucket-nothing-else" data-tone="b">A worked example: read one bucket, nothing else</a></li><li><a href="#cross-account-access" data-tone="b">Cross-account access</a></li><li><a href="#secrets-from-aws-into-pods" data-tone="b">Secrets from AWS into pods</a></li><li><a href="#who-did-it-auditing" data-tone="b">Who did it: auditing</a></li><li><a href="#before-you-build-write-the-matrix" data-tone="b">Before you build: write the matrix</a></li><li><a href="#self-check" data-tone="b">Self-check</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 13" aria-labelledby="the-model-two-locks">
+<h2 id="the-model-two-locks">The model: two locks <a class="anchor" href="#the-model-two-locks" aria-label="Link to this section">#</a></h2>
+<p>To act on a cluster you pass two checks. <strong>Authentication</strong> asks &quot;who are you?&quot;. <strong>Authorization</strong> asks &quot;may you do this?&quot;. On EKS, AWS answers the first one and Kubernetes (with a little help from AWS) answers the second.</p>
+<p>Look at the three kinds of caller and the bridge each one uses.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  person[&quot;Person or pipeline&lt;br/&gt;IAM role&quot;] --&gt;|&quot;access entry&quot;| k8s[&quot;Kubernetes API&lt;br/&gt;groups and RBAC&quot;]
+  pod[&quot;Pod&lt;br/&gt;ServiceAccount&quot;] --&gt;|&quot;Pod Identity or IRSA&quot;| iam[&quot;IAM role&quot;]
+  iam --&gt; svc[&quot;AWS services&lt;br/&gt;S3, SQS, ...&quot;]
+  node[&quot;Node&lt;br/&gt;node role&quot;] --&gt; svc
+  node --&gt; k8s</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Caller</th>
+<th>Starts in</th>
+<th>Needs to reach</th>
+<th>Bridge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a person or CI pipeline</td>
+<td>AWS</td>
+<td>Kubernetes</td>
+<td><strong>access entry</strong></td>
+</tr>
+<tr>
+<td>a pod</td>
+<td>Kubernetes</td>
+<td>AWS</td>
+<td><strong>IAM role for its ServiceAccount</strong></td>
+</tr>
+<tr>
+<td>a node</td>
+<td>AWS</td>
+<td>both</td>
+<td><strong>node role</strong></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="2 / 13" aria-labelledby="iam-from-zero">
+<h2 id="iam-from-zero">IAM from zero <a class="anchor" href="#iam-from-zero" aria-label="Link to this section">#</a></h2>
+<p><strong>IAM</strong> (Identity and Access Management) is AWS's permission system. It has a few words:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Kubernetes cousin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>principal</strong></td>
+<td>who is asking: a user, a role session, or an AWS service</td>
+<td>user, ServiceAccount</td>
+</tr>
+<tr>
+<td><strong>user</strong></td>
+<td>a long-lived identity with a password and perhaps access keys</td>
+<td>none</td>
+</tr>
+<tr>
+<td><strong>role</strong></td>
+<td>an identity with no password that others <em>assume</em> (put on) for a while</td>
+<td>a bit like a ServiceAccount</td>
+</tr>
+<tr>
+<td><strong>policy</strong></td>
+<td>a JSON document listing what is allowed or denied</td>
+<td>Role</td>
+</tr>
+<tr>
+<td><strong>STS</strong></td>
+<td>Security Token Service: hands out temporary credentials</td>
+<td>token requests</td>
+</tr>
+</tbody>
+</table></div>
+<p>Prefer roles over users. A user's access key lives until someone removes it, and keys leak. A role gives <strong>temporary credentials</strong> (a key, a secret and a session token) that expire in hours or less. People sign in through single sign-on (IAM Identity Center) and get a role.</p>
+<h3 id="two-kinds-of-policy">Two kinds of policy</h3>
+<ul>
+<li>An <strong>identity policy</strong> is attached to a user or role: &quot;this role may read that bucket&quot;.</li>
+<li>A <strong>resource policy</strong> is attached to a thing, such as a bucket or a queue: &quot;these principals may use me&quot;. It names a <code>Principal</code>.</li>
+</ul>
+<p>A policy statement has four parts: <strong>Effect</strong> (<code>Allow</code> or <code>Deny</code>), <strong>Action</strong> (<code>s3:GetObject</code>), <strong>Resource</strong> (an <strong>ARN</strong>, Amazon Resource Name, such as <code>arn:aws:s3:::shop-reports-123456789012</code>), and optionally <strong>Condition</strong>.</p>
+<p>Every role also has a <strong>trust policy</strong>: the list of who may assume it. So a role has two documents:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Document</th>
+<th>Answers</th>
+<th>Seen in the console as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>trust policy</td>
+<td><strong>who</strong> may wear this role</td>
+<td>Trust relationships</td>
+</tr>
+<tr>
+<td>permission policy</td>
+<td><strong>what</strong> the wearer may do</td>
+<td>Permissions</td>
+</tr>
+</tbody>
+</table></div>
+<p>Half of all &quot;access denied&quot; puzzles are the trust policy, while people stare at the permission policy.</p>
+<h3 id="how-aws-decides">How AWS decides</h3>
+<p>For one request in one account, in simple form:</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  q[&quot;Request&quot;] --&gt; d{&quot;Explicit Deny anywhere?&quot;}
+  d --&gt;|yes| no[&quot;Denied&quot;]
+  d --&gt;|no| l{&quot;Organisation limits and boundaries allow it?&quot;}
+  l --&gt;|no| no
+  l --&gt;|yes| a{&quot;Some policy allows it?&quot;}
+  a --&gt;|no| no
+  a --&gt;|yes| ok[&quot;Allowed&quot;]</pre></figure>
+<p>An explicit deny always wins. Silence means no. Kubernetes RBAC has no deny at all: it can only add permissions.</p>
+<p><strong>Least privilege</strong> means giving each identity only the actions and resources it needs. In practice: name the resource (never <code>&quot;Resource&quot;: &quot;*&quot;</code> when an ARN exists), list actions (never <code>s3:*</code>), and add conditions when they narrow things. It limits the damage when something is stolen.</p>
+<h3 id="read-an-error-like-a-sentence">Read an error like a sentence</h3>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>User: arn:aws:sts::123456789012:assumed-role/shop-reports/eks-shop-reports-5f7
+is not authorized to perform: s3:PutObject
+on resource: &quot;arn:aws:s3:::other-bucket/x&quot;
+because no identity-based policy allows the s3:PutObject action</code></pre></figure>
+<p>Read all four parts: <strong>who</strong> (which role and session), <strong>what action</strong>, <strong>which resource</strong>, and <strong>why</strong> (&quot;no policy allows&quot; or &quot;explicit deny in ...&quot;). If &quot;who&quot; is not what you expected, stop there. That is the bug.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">aws</span> sts get-caller-identity          # who am I really? Run this first, always
+<span class="k">aws</span> iam get-role <span class="f">--role-name</span> shop-reports <span class="f">--query</span> Role.AssumeRolePolicyDocument
+<span class="k">aws</span> iam list-attached-role-policies <span class="f">--role-name</span> shop-reports
+<span class="k">aws</span> iam list-role-policies <span class="f">--role-name</span> shop-reports</code></pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p>A trust policy with <code>&quot;Principal&quot;: {&quot;AWS&quot;: &quot;arn:aws:iam::123456789012:root&quot;}</code> does <strong>not</strong> mean only the root user. It means &quot;the account decides&quot;: any identity in that account whose own policy allows <code>sts:AssumeRole</code> on this role can use it. For real systems, name the exact role and add a condition such as multi-factor authentication.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="3 / 13" aria-labelledby="how-a-person-gets-into-the-cluster">
+<h2 id="how-a-person-gets-into-the-cluster">How a person gets into the cluster <a class="anchor" href="#how-a-person-gets-into-the-cluster" aria-label="Link to this section">#</a></h2>
+<p>When you run <code>kubectl get pods</code> against EKS, this happens:</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant K as kubectl
+  participant C as aws CLI
+  participant A as API server
+  participant S as AWS STS
+  K-&gt;&gt;C: run &quot;aws eks get-token&quot;
+  C--&gt;&gt;K: signed request as a token
+  K-&gt;&gt;A: request with the token
+  A-&gt;&gt;S: who signed this?
+  S--&gt;&gt;A: role shop-dev, session anna
+  A-&gt;&gt;A: access entry, then access policy or RBAC
+  A--&gt;&gt;K: answer, Unauthorized or Forbidden</pre></figure>
+<p>The token is a <strong>pre-signed URL</strong>: your machine signs an STS <code>GetCallerIdentity</code> request without sending it. The cluster sends it, and AWS answers who signed it. Your secret key never leaves your machine. The token lasts about 15 minutes.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">aws</span> eks update-kubeconfig <span class="f">--name</span> shop <span class="f">--region</span> eu-west-1 <span class="f">--role-arn</span> arn:aws:iam::123456789012:role/shop-dev
+grep <span class="f">-A6</span> 'exec:' ~/.kube/config        # kubeconfig runs &quot;<span class="k">aws</span> eks get-token&quot; for you
+<span class="k">kubectl</span> auth whoami                    # the user name and groups the cluster sees</code></pre></figure>
+<p>Because the kubeconfig runs the command each time, it fetches a new token by itself. A token copied into a CI variable does not, and a long deployment fails halfway with <code>Unauthorized</code>.</p>
+<h3 id="access-entries-and-access-policies">Access entries and access policies</h3>
+<p>The cluster must map an IAM principal to a Kubernetes user and groups. Today this is done with <strong>access entries</strong>, managed through the AWS API.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Authentication mode</th>
+<th>Who is consulted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CONFIG_MAP</code></td>
+<td>only the old <code>aws-auth</code> ConfigMap</td>
+</tr>
+<tr>
+<td><code>API_AND_CONFIG_MAP</code></td>
+<td>both (access entries win)</td>
+</tr>
+<tr>
+<td><code>API</code></td>
+<td>only access entries. The best choice; you cannot go back</td>
+</tr>
+</tbody>
+</table></div>
+<p>An <strong>access policy</strong> is a ready-made set of Kubernetes permissions that AWS provides. You attach it to an entry, for the whole cluster or for some namespaces.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Access policy</th>
+<th>Roughly like</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AmazonEKSClusterAdminPolicy</code></td>
+<td><code>cluster-admin</code></td>
+<td>very few people</td>
+</tr>
+<tr>
+<td><code>AmazonEKSAdminPolicy</code></td>
+<td><code>admin</code></td>
+<td>admin of the chosen namespaces</td>
+</tr>
+<tr>
+<td><code>AmazonEKSEditPolicy</code></td>
+<td><code>edit</code></td>
+<td>can read Secrets and <code>exec</code> into pods</td>
+</tr>
+<tr>
+<td><code>AmazonEKSViewPolicy</code></td>
+<td><code>view</code></td>
+<td>cannot read Secrets: a good default</td>
+</tr>
+<tr>
+<td><code>AmazonEKSAdminViewPolicy</code></td>
+<td>read all</td>
+<td>reads Secrets too</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># a developer: read-only in one namespace</span>
+<span class="k">aws</span> eks create-access-entry <span class="f">--cluster-name</span> shop \
+  <span class="f">--principal-arn</span> arn:aws:iam::123456789012:role/shop-dev \
+  <span class="f">--kubernetes-groups</span> shop:viewers
+<span class="k">aws</span> eks associate-access-policy <span class="f">--cluster-name</span> shop \
+  <span class="f">--principal-arn</span> arn:aws:iam::123456789012:role/shop-dev \
+  <span class="f">--policy-arn</span> arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy \
+  <span class="f">--access-scope</span> type=namespace,namespaces=shop
+
+<span class="k">aws</span> eks list-access-entries <span class="f">--cluster-name</span> shop
+<span class="k">aws</span> eks list-associated-access-policies <span class="f">--cluster-name</span> shop \
+  <span class="f">--principal-arn</span> arn:aws:iam::123456789012:role/shop-dev</code></pre></figure>
+<h3 id="groups-and-rbac">Groups and RBAC</h3>
+<p>For anything finer than the ready-made policies, give the entry a <strong>Kubernetes group</strong> and bind RBAC to that group. A group is only a name; the binding gives it meaning.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">deployer-rbac.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: rbac.authorization.k8s.io/v1
+<span class="k">kind</span>: Role
+<span class="k">metadata</span>:
+  <span class="k">name</span>: deployer
+  <span class="k">namespace</span>: shop
+<span class="k">rules</span>:
+  - <span class="k">apiGroups</span>: [&quot;&quot;]
+    <span class="k">resources</span>: [services, configmaps, pods, pods/log, events]
+    <span class="k">verbs</span>: [get, list, watch, create, update, patch, delete]
+  - <span class="k">apiGroups</span>: [apps]
+    <span class="k">resources</span>: [deployments, replicasets]
+    <span class="k">verbs</span>: [get, list, watch, create, update, patch, delete]
+---
+<span class="k">apiVersion</span>: rbac.authorization.k8s.io/v1
+<span class="k">kind</span>: RoleBinding
+<span class="k">metadata</span>:
+  <span class="k">name</span>: deployer
+  <span class="k">namespace</span>: shop
+<span class="k">roleRef</span>:
+  <span class="k">apiGroup</span>: rbac.authorization.k8s.io
+  <span class="k">kind</span>: Role
+  <span class="k">name</span>: deployer
+<span class="k">subjects</span>:
+  - <span class="k">apiGroup</span>: rbac.authorization.k8s.io
+    <span class="k">kind</span>: Group
+    <span class="k">name</span>: &quot;shop:deployer&quot;</code></pre></figure>
+<p>Access policies and RBAC <strong>add up</strong>; neither can take rights away. Two things follow:</p>
+<ul>
+<li><code>kubectl auth can-i --list</code> shows only what RBAC grants, so it can look as if a right is missing when an access policy gives it. Check the entry too.</li>
+<li>An audit of RoleBindings alone misses everyone whose rights come from access policies.</li>
+</ul>
+<p>Group names may not begin with <code>system:</code>, so nobody can be put into <code>system:masters</code> this way.</p>
+<aside class="callout note" data-label="Note">
+<p>Older clusters use the <code>aws-auth</code> ConfigMap in <code>kube-system</code>. It maps role ARNs to users and groups. A single formatting mistake in it can lock everyone out, which is why access entries replaced it.</p>
+</aside>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">aws-auth.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: aws-auth
+  <span class="k">namespace</span>: kube-system
+<span class="k">data</span>:
+  <span class="k">mapRoles</span>: |
+    - <span class="k">rolearn</span>: arn:aws:iam::123456789012:role/shop-dev
+      <span class="k">username</span>: dev:{{SessionName}}
+      <span class="k">groups</span>:
+        - shop:viewers</code></pre></figure>
+<p>Two more facts that cost people hours. The identity that <strong>creates</strong> a cluster is admin by default, without appearing in any list you would think to check (set <code>bootstrapClusterCreatorAdminPermissions</code> to false and add entries yourself). And if you delete an IAM role and create it again with the same name, the old access entry no longer matches it: create the entry again.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 13" aria-labelledby="unauthorized-or-forbidden">
+<h2 id="unauthorized-or-forbidden">&quot;Unauthorized&quot; or &quot;Forbidden&quot; <a class="anchor" href="#unauthorized-or-forbidden" aria-label="Link to this section">#</a></h2>
+<p>These are different failures with different owners.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  e[&quot;kubectl fails&quot;] --&gt; q{&quot;What does it say?&quot;}
+  q --&gt;|&quot;Unauthorized&quot;| a[&quot;Authentication failed:&lt;br/&gt;the cluster does not know you&quot;]
+  q --&gt;|&quot;Forbidden&quot;| z[&quot;Authorization failed:&lt;br/&gt;it knows you and says no&quot;]
+  a --&gt; a1[&quot;wrong AWS profile, expired login,&lt;br/&gt;no access entry&quot;]
+  z --&gt; z1[&quot;access policy or RBAC is missing&lt;br/&gt;for this verb, resource, namespace&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>You see</th>
+<th>Check, in order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>You must be logged in to the server (Unauthorized)</code></td>
+<td><code>aws sts get-caller-identity</code>; is the login expired; is there an access entry for <strong>that</strong> role (not the user you expect); is the cluster name and region right</td>
+</tr>
+<tr>
+<td><code>Forbidden: User &quot;arn:...:assumed-role/shop-dev/anna&quot; cannot list resource &quot;secrets&quot; in ... namespace &quot;shop&quot;</code></td>
+<td>the message names the verb, resource and namespace: check the access policy scope and the RoleBinding for your groups</td>
+</tr>
+<tr>
+<td><code>Unable to connect</code> or a timeout</td>
+<td>not an identity problem: it is the network (<a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">aws</span> sts get-caller-identity
+<span class="k">aws</span> eks describe-cluster <span class="f">--name</span> shop <span class="f">--query</span> cluster.accessConfig.authenticationMode
+<span class="k">kubectl</span> auth whoami
+<span class="k">kubectl</span> auth can-i create pods <span class="f">--subresource</span>=exec <span class="f">-n</span> shop</code></pre></figure>
+<p><code>kubectl auth can-i create pods/exec</code> asks about a pod <strong>named</strong> exec. Use <code>--subresource=exec</code>.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 13" aria-labelledby="how-a-pod-gets-aws-permissions">
+<h2 id="how-a-pod-gets-aws-permissions">How a pod gets AWS permissions <a class="anchor" href="#how-a-pod-gets-aws-permissions" aria-label="Link to this section">#</a></h2>
+<p>A program using an AWS SDK looks for credentials in a fixed order: environment variables, a web identity token file, container credentials, and finally the <strong>instance metadata service</strong> (a local address, <code>169.254.169.254</code>, where an EC2 machine hands out its own role's credentials).</p>
+<h3 id="the-node-role-and-why-it-is-not-the-answer">The node role, and why it is not the answer</h3>
+<p>Every node has a role so it can join the cluster, pull images and (with the VPC CNI) manage addresses. If a pod can reach the metadata service, it can use that role. Every pod on the node would share the same powers, and adding your application's S3 permission to the node role gives it to <strong>all</strong> pods.</p>
+<p>So give each workload its own role, and keep pods away from the node's role: require IMDSv2 with a <strong>hop limit of 1</strong> on the nodes (the answer then cannot travel into a pod's network), and block <code>169.254.169.254</code> with a NetworkPolicy.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">aws</span> ec2 describe-instances <span class="f">--query</span> 'Reservations[].Instances[].[InstanceId,MetadataOptions.HttpTokens,MetadataOptions.HttpPutResponseHopLimit]' <span class="f">--output</span> table</code></pre></figure>
+<h3 id="iam-roles-for-service-accounts-irsa">IAM Roles for Service Accounts (IRSA)</h3>
+<p>The cluster can prove who a pod is. It signs a token for the pod's ServiceAccount, and it publishes the public keys at an <strong>OIDC</strong> (OpenID Connect) address. IAM trusts that address, and the pod exchanges its token for role credentials.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant P as Pod
+  participant S as AWS STS
+  participant I as IAM OIDC provider
+  participant B as S3
+  Note over P: token file mounted,&lt;br/&gt;audience sts.amazonaws.com
+  P-&gt;&gt;S: AssumeRoleWithWebIdentity(token, role)
+  S-&gt;&gt;I: is the signature valid?
+  S-&gt;&gt;S: does the trust policy match sub and aud?
+  S--&gt;&gt;P: temporary credentials
+  P-&gt;&gt;B: GetObject with those credentials</pre></figure>
+<p>Four pieces:</p>
+<ol>
+<li>An <strong>IAM OIDC provider</strong> for the cluster (once per cluster).</li>
+<li>A role whose <strong>trust policy</strong> names that provider and the exact ServiceAccount.</li>
+<li>An <strong>annotation</strong> on the ServiceAccount: <code>eks.amazonaws.com/role-arn</code>.</li>
+<li>A webhook that adds two environment variables (<code>AWS_ROLE_ARN</code>, <code>AWS_WEB_IDENTITY_TOKEN_FILE</code>) and a short-lived <strong>projected token</strong> file to new pods.</li>
+</ol>
+<p>The trust policy condition is the important part. <code>sub</code> is <code>system:serviceaccount:&lt;namespace&gt;:&lt;name&gt;</code>; <code>aud</code> is who the token is meant for. Without a <code>sub</code> condition, <strong>any</strong> ServiceAccount in the cluster could assume the role.</p>
+<h3 id="eks-pod-identity">EKS Pod Identity</h3>
+<p><strong>Pod Identity</strong> is the newer and simpler way. You create an <strong>association</strong> (&quot;ServiceAccount <code>reports</code> in namespace <code>shop</code> uses role <code>shop-reports</code>&quot;). An agent running on every node (an EKS add-on, <code>eks-pod-identity-agent</code>) hands credentials to the pod at <code>http://169.254.170.23</code>. No OIDC provider, no annotation, and one trust policy that works for every cluster.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant P as Pod
+  participant G as Pod Identity agent on node
+  participant E as EKS auth API
+  participant B as S3
+  P-&gt;&gt;G: give me credentials (token file)
+  G-&gt;&gt;E: exchange token for this association
+  E--&gt;&gt;G: temporary credentials for the role
+  G--&gt;&gt;P: credentials
+  P-&gt;&gt;B: GetObject</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>IRSA</th>
+<th>Pod Identity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Setup per cluster</td>
+<td>create an OIDC provider</td>
+<td>install the agent add-on</td>
+</tr>
+<tr>
+<td>Trust policy</td>
+<td>mentions the cluster's provider and ServiceAccount</td>
+<td>the same for all: <code>pods.eks.amazonaws.com</code></td>
+</tr>
+<tr>
+<td>Link</td>
+<td>annotation on the ServiceAccount</td>
+<td>association made through the EKS API</td>
+</tr>
+<tr>
+<td>Works on Fargate or outside EKS</td>
+<td>yes</td>
+<td>no (EKS on EC2 nodes, Linux)</td>
+</tr>
+<tr>
+<td>Cross-account</td>
+<td>trust the provider in the other account</td>
+<td>role chaining with a target role</td>
+</tr>
+</tbody>
+</table></div>
+<p>For new EKS clusters on EC2 nodes, use Pod Identity. Use IRSA where Pod Identity is not available or an existing setup already works.</p>
+<aside class="callout warning" data-label="Warning">
+<p>Kubernetes rights turn into AWS rights. Anyone who can <strong>create pods</strong> in a namespace can start one with any ServiceAccount there, and so use its AWS role. Keep strong roles out of namespaces where many people or pipelines can deploy.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="6 / 13" aria-labelledby="a-worked-example-read-one-bucket-nothing-else">
+<h2 id="a-worked-example-read-one-bucket-nothing-else">A worked example: read one bucket, nothing else <a class="anchor" href="#a-worked-example-read-one-bucket-nothing-else" aria-label="Link to this section">#</a></h2>
+<p>The <code>shop</code> system has a <code>reports</code> service that reads files from the bucket <code>shop-reports-123456789012</code>. It needs to list the bucket and read its objects, and no more.</p>
+<p><strong>Listing</strong> is an action on the bucket (<code>arn:aws:s3:::name</code>). <strong>Reading</strong> is an action on the objects (<code>arn:aws:s3:::name/*</code>). They need two statements.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">read-one-bucket.json</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Sid&quot;: &quot;ListOneBucket&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: &quot;s3:ListBucket&quot;,
+      &quot;Resource&quot;: &quot;arn:aws:s3:::shop-reports-123456789012&quot;
+    },
+    {
+      &quot;Sid&quot;: &quot;ReadObjectsInIt&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: &quot;s3:GetObject&quot;,
+      &quot;Resource&quot;: &quot;arn:aws:s3:::shop-reports-123456789012/*&quot;
+    }
+  ]
+}</code></pre></figure>
+<p>With <strong>Pod Identity</strong>, the trust policy names the Pod Identity service:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">trust-pod-identity.json</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Sid&quot;: &quot;EksPodIdentity&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Principal&quot;: { &quot;Service&quot;: &quot;pods.eks.amazonaws.com&quot; },
+      &quot;Action&quot;: [&quot;sts:AssumeRole&quot;, &quot;sts:TagSession&quot;]
+    }
+  ]
+}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">reports.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ServiceAccount
+<span class="k">metadata</span>:
+  <span class="k">name</span>: reports
+  <span class="k">namespace</span>: shop
+---
+<span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: reports
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: reports
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        <span class="k">app</span>: reports
+    <span class="k">spec</span>:
+      <span class="k">serviceAccountName</span>: reports
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: cli
+          <span class="k">image</span>: public.ecr.aws/aws-cli/aws-cli:latest  <span class="c"> # pin a version in real use</span>
+          <span class="k">command</span>: [&quot;sleep&quot;, &quot;3600&quot;]
+          <span class="k">resources</span>:
+            <span class="k">requests</span>:
+              <span class="k">cpu</span>: 50m
+              <span class="k">memory</span>: 128Mi
+            <span class="k">limits</span>:
+              <span class="k">memory</span>: 256Mi</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">aws</span> s3api create-bucket <span class="f">--bucket</span> shop-reports-123456789012 \
+  <span class="f">--create-bucket-configuration</span> LocationConstraint=eu-west-1
+<span class="k">aws</span> iam create-role <span class="f">--role-name</span> shop-reports \
+  <span class="f">--assume-role-policy-document</span> file://trust-pod-identity.json
+<span class="k">aws</span> iam put-role-policy <span class="f">--role-name</span> shop-reports <span class="f">--policy-name</span> read-one-bucket \
+  <span class="f">--policy-document</span> file://read-one-bucket.json
+
+<span class="k">aws</span> eks create-addon <span class="f">--cluster-name</span> shop <span class="f">--addon-name</span> eks-pod-identity-agent
+<span class="k">kubectl</span> create namespace shop
+<span class="k">kubectl</span> apply <span class="f">-f</span> reports.yaml
+<span class="k">aws</span> eks create-pod-identity-association <span class="f">--cluster-name</span> shop <span class="f">--namespace</span> shop \
+  <span class="f">--service-account</span> reports <span class="f">--role-arn</span> arn:aws:iam::123456789012:role/shop-reports
+<span class="c"># pods get credentials only if created after the association</span>
+<span class="k">kubectl</span> <span class="f">-n</span> shop rollout restart deploy/reports
+<span class="k">kubectl</span> <span class="f">-n</span> shop rollout status deploy/reports</code></pre></figure>
+<p>Then prove both directions. A permission test that only shows success proves little.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/reports -- aws sts get-caller-identity          # the shop-reports role
+<span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/reports -- aws s3 ls s3://shop-reports-123456789012   # works
+<span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/reports -- aws s3 cp /etc/hostname s3://shop-reports-123456789012/x  # AccessDenied
+<span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/reports -- aws s3 ls                              # AccessDenied: cannot list buckets</code></pre></figure>
+<h3 id="the-same-with-irsa">The same with IRSA</h3>
+<p>The role's trust policy names the cluster's OIDC provider and pins <code>sub</code> and <code>aud</code>. Replace the long ID with your cluster's.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">trust-irsa.json</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Principal&quot;: {
+        &quot;Federated&quot;: &quot;arn:aws:iam::123456789012:oidc-provider/oidc.eks.eu-west-1.amazonaws.com/id/EXAMPLE0000000000000000000000000&quot;
+      },
+      &quot;Action&quot;: &quot;sts:AssumeRoleWithWebIdentity&quot;,
+      &quot;Condition&quot;: {
+        &quot;StringEquals&quot;: {
+          &quot;oidc.eks.eu-west-1.amazonaws.com/id/EXAMPLE0000000000000000000000000:sub&quot;: &quot;system:serviceaccount:shop:reports&quot;,
+          &quot;oidc.eks.eu-west-1.amazonaws.com/id/EXAMPLE0000000000000000000000000:aud&quot;: &quot;sts.amazonaws.com&quot;
+        }
+      }
+    }
+  ]
+}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">reports-sa-irsa.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ServiceAccount
+<span class="k">metadata</span>:
+  <span class="k">name</span>: reports
+  <span class="k">namespace</span>: shop
+  <span class="k">annotations</span>:
+    <span class="k">eks.amazonaws.com/role-arn</span>: arn:aws:iam::123456789012:role/shop-reports</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">eksctl</span> utils associate-iam-oidc-provider <span class="f">--cluster</span> shop <span class="f">--approve</span>
+<span class="k">aws</span> eks describe-cluster <span class="f">--name</span> shop <span class="f">--query</span> cluster.identity.oidc.issuer <span class="f">--output</span> text
+<span class="k">aws</span> iam update-assume-role-policy <span class="f">--role-name</span> shop-reports <span class="f">--policy-document</span> file://trust-irsa.json
+<span class="k">kubectl</span> apply <span class="f">-f</span> reports-sa-irsa.yaml &amp;&amp; <span class="k">kubectl</span> <span class="f">-n</span> shop rollout restart deploy/reports
+<span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/reports -- env | grep AWS_</code></pre></figure>
+<h3 id="debugging-a-pod-s-access">Debugging a pod's access</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Unable to locate credentials</code></td>
+<td>pod older than the association or annotation; wrong ServiceAccount; agent add-on missing; egress policy blocks <code>169.254.170.23</code></td>
+</tr>
+<tr>
+<td>Caller identity shows the <strong>node</strong> role</td>
+<td>the pod fell through to the metadata service: no identity set up</td>
+</tr>
+<tr>
+<td><code>AccessDenied</code> on <code>AssumeRoleWithWebIdentity</code></td>
+<td><code>sub</code> or <code>aud</code> in the trust policy does not match exactly</td>
+</tr>
+<tr>
+<td><code>AccessDenied</code> on <code>ListBucket</code> while <code>GetObject</code> works</td>
+<td>listing needs the bucket ARN, reading needs <code>/*</code></td>
+</tr>
+<tr>
+<td>Still works minutes after you removed the permission</td>
+<td>existing sessions and cached credentials take time to change</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="7 / 13" aria-labelledby="cross-account-access">
+<h2 id="cross-account-access">Cross-account access <a class="anchor" href="#cross-account-access" aria-label="Link to this section">#</a></h2>
+<p>Companies often keep production, staging and shared services in separate AWS accounts. A pod in account <code>123456789012</code> that reads a bucket in another account needs <strong>both sides</strong> to agree:</p>
+<ol>
+<li>A role in the other account with the permission, whose trust policy allows your pod's role to assume it, or a bucket policy that allows your role.</li>
+<li>Your role's identity policy allows <code>sts:AssumeRole</code> on that role (or the S3 actions on that bucket).</li>
+</ol>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">trust-from-other-account.json</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Principal&quot;: { &quot;AWS&quot;: &quot;arn:aws:iam::123456789012:role/shop-reports&quot; },
+      &quot;Action&quot;: [&quot;sts:AssumeRole&quot;, &quot;sts:TagSession&quot;]
+    }
+  ]
+}</code></pre></figure>
+<p>Pod Identity can do this second hop for you: an association can name a <strong>target role</strong> in another account, and the pod receives that role's credentials.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 13" aria-labelledby="secrets-from-aws-into-pods">
+<h2 id="secrets-from-aws-into-pods">Secrets from AWS into pods <a class="anchor" href="#secrets-from-aws-into-pods" aria-label="Link to this section">#</a></h2>
+<p><strong>Secrets Manager</strong> stores secrets and can rotate them (change them on a schedule). <strong>Parameter Store</strong> (part of Systems Manager) stores configuration values and encrypted parameters, and is cheaper and simpler. Both charge a little, mostly per secret and per call.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Way</th>
+<th>How it works</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application calls the SDK</td>
+<td>the pod's role may read the secret</td>
+<td>nothing stored in the cluster; code change</td>
+</tr>
+<tr>
+<td>Secrets Store CSI driver with the AWS provider</td>
+<td>secrets appear as files in the pod</td>
+<td>optionally copied into a Kubernetes Secret</td>
+</tr>
+<tr>
+<td>External Secrets Operator</td>
+<td>a controller copies secrets into Kubernetes Secrets</td>
+<td>familiar to applications; the Secret exists in the cluster</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a> for the trade-offs. The permission is narrow, again:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">read-one-secret.json</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: [&quot;secretsmanager:GetSecretValue&quot;, &quot;secretsmanager:DescribeSecret&quot;],
+      &quot;Resource&quot;: &quot;arn:aws:secretsmanager:eu-west-1:123456789012:secret:shop/db-??????&quot;
+    }
+  ]
+}</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="9 / 13" aria-labelledby="who-did-it-auditing">
+<h2 id="who-did-it-auditing">Who did it: auditing <a class="anchor" href="#who-did-it-auditing" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Record</th>
+<th>Holds</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CloudTrail</strong></td>
+<td>calls to AWS APIs: who changed a role, an access entry, a security group</td>
+<td>CloudTrail → Event history (90 days, free)</td>
+</tr>
+<tr>
+<td><strong>EKS control plane audit log</strong></td>
+<td>calls to the Kubernetes API: who deleted a Deployment</td>
+<td>CloudWatch Logs; <strong>off by default</strong> and billed by volume</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">aws</span> eks update-cluster-config <span class="f">--name</span> shop \
+  <span class="f">--logging</span> '{&quot;clusterLogging&quot;:[{&quot;types&quot;:[&quot;api&quot;,&quot;audit&quot;,&quot;authenticator&quot;],&quot;enabled&quot;:true}]}'
+<span class="k">aws</span> cloudtrail lookup-events \
+  <span class="f">--lookup-attributes</span> AttributeKey=EventName,AttributeValue=CreateAccessEntry \
+  <span class="f">--query</span> 'Events[].[EventTime,Username]' <span class="f">--output</span> table</code></pre></figure>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code># CloudWatch Logs Insights on the cluster's log group: who changed something?
+fields @timestamp, user.username, verb, objectRef.resource, objectRef.name
+| filter @logStream like /kube-apiserver-audit/
+| filter verb in [&quot;create&quot;,&quot;patch&quot;,&quot;update&quot;,&quot;delete&quot;]
+| sort @timestamp desc
+| limit 50</code></pre></figure>
+<p>The user name includes the role <strong>session name</strong>. If your pipeline sets it to the build number and people use their own names, a shared role still points to one run or one person.</p>
+</section>
+<section class="band" data-tone="b" data-n="10 / 13" aria-labelledby="before-you-build-write-the-matrix">
+<h2 id="before-you-build-write-the-matrix">Before you build: write the matrix <a class="anchor" href="#before-you-build-write-the-matrix" aria-label="Link to this section">#</a></h2>
+<p>Decide who may do what <strong>before</strong> creating anything, and then test each row.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Who</th>
+<th>In AWS</th>
+<th>In the cluster</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>platform team</td>
+<td>admin role with multi-factor authentication</td>
+<td>cluster admin access policy</td>
+</tr>
+<tr>
+<td>developers</td>
+<td><code>eks:DescribeCluster</code></td>
+<td>view in their namespaces</td>
+</tr>
+<tr>
+<td>CI pipeline</td>
+<td>push images, <code>eks:DescribeCluster</code></td>
+<td>a <code>deployer</code> Role in one namespace</td>
+</tr>
+<tr>
+<td><code>reports</code> pod</td>
+<td>read one bucket</td>
+<td>no API token mounted</td>
+</tr>
+<tr>
+<td>nodes</td>
+<td>join, pull images</td>
+<td>the node identity</td>
+</tr>
+</tbody>
+</table></div>
+<p>Clean up the sandbox when you are done:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">aws</span> eks list-pod-identity-associations <span class="f">--cluster-name</span> shop
+<span class="k">aws</span> iam delete-role-policy <span class="f">--role-name</span> shop-reports <span class="f">--policy-name</span> read-one-bucket
+<span class="k">aws</span> iam delete-role <span class="f">--role-name</span> shop-reports
+<span class="k">aws</span> s3 rb s3://shop-reports-123456789012 <span class="f">--force</span></code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="11 / 13" aria-labelledby="self-check">
+<h2 id="self-check">Self-check <a class="anchor" href="#self-check" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="eksid-explain" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-eksid-explain">Explain the two locks to someone</h3>
+<p>Without notes, explain: what a trust policy and a permission policy each answer; why an AWS administrator may still get <code>Unauthorized</code> from <code>kubectl</code>; and the difference between <code>Unauthorized</code> and <code>Forbidden</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="eksid-bucket" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-eksid-bucket">Build the one-bucket pod and break it</h3>
+<p>In a sandbox account (a cluster costs money every hour), follow the worked example. Show that listing and reading work and that writing fails. Then delete the association, restart the pod and read the error. Delete everything the same day.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="eksid-matrix" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-eksid-matrix">Write the access matrix for a system you know</h3>
+<p>List every person, pipeline and pod that needs access, with its AWS rights and cluster rights, and how you would prove that each cannot do more.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="12 / 13" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A role has two documents: the trust policy (who may wear it) and the permission policy (what it may do).</li>
+<li>An explicit deny wins in IAM; RBAC can only allow.</li>
+<li>People reach the cluster through access entries; give groups meaning with RBAC.</li>
+<li><code>Unauthorized</code> is &quot;who are you?&quot;, <code>Forbidden</code> is &quot;you may not&quot;.</li>
+<li>Give each pod its own role (Pod Identity, or IRSA) and keep pods away from the node role.</li>
+<li>Pin the exact ServiceAccount in IRSA trust policies (<code>sub</code> and <code>aud</code>).</li>
+<li>Permission to create pods includes the AWS rights of every ServiceAccount in that namespace.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="13 / 13" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/identity-and-access-management.html" rel="noopener">Identity and access management</a>: the Amazon EKS Best Practices Guide. Recommendations for cluster access and pod identities, including how to protect the node role.</li>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html" rel="noopener">Policy evaluation logic</a>: the AWS IAM user guide. The full decision order, with permissions boundaries and organization policies that this chapter leaves out.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html" rel="noopener">Grant IAM users access with EKS access entries</a>: the Amazon EKS user guide on entries, access policies and groups, with the considerations to read before you switch modes.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html" rel="noopener">EKS Pod Identity</a>: the Amazon EKS user guide. Setup steps, limits and where Pod Identity is not available.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html" rel="noopener">IAM roles for service accounts</a>: the Amazon EKS user guide for IRSA, with the OpenID Connect background.</li>
+<li><a href="https://www.eksworkshop.com/docs/security/cluster-access-management/" rel="noopener">EKS Workshop: Cluster Access Management API</a>: AWS's hands-on lab, including moving away from <code>aws-auth</code>. The same security section has labs for IRSA and Pod Identity. Running them in your own account costs money.</li>
+<li><a href="https://external-secrets.io/latest/introduction/overview/" rel="noopener">External Secrets Operator</a>: the project's overview of <code>SecretStore</code> and <code>ExternalSecret</code>, and who should be allowed to write each.</li>
+<li><a href="https://kodekloud.com/courses/aws-iam" rel="noopener">AWS IAM course</a>: KodeKloud (paid). Policies, federation, STS and multi-factor authentication from the beginning, if IAM is new to you.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/eks-networking/"><span>Previous</span>AWS networking for EKS</a><a rel="next" href="/kubernetes-bootcamp/eks-production/"><span>Next</span>A production release on EKS</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

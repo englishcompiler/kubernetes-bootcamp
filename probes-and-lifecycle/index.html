@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probes, shutdown and exit codes · Kubernetes Bootcamp</title>
+<meta name="description" content="Set up liveness, readiness and startup probes, and explain what happens between deleting a pod and its program ending.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle" aria-current="page"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a><ol class="sub"><li><a href="#three-questions">Three questions</a></li><li><a href="#how-a-probe-asks">How a probe asks</a></li><li><a href="#the-timing-fields">The timing fields</a></li><li><a href="#watch-the-probes-work">Watch the probes work</a></li><li><a href="#other-handlers">Other handlers</a></li><li><a href="#the-classic-mistakes">The classic mistakes</a></li><li><a href="#when-a-container-ends">When a container ends</a></li><li><a href="#shutting-down">Shutting down</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="probes-and-lifecycle" data-lab="yes">
+<header class="title"><p class="crumb">Core objects</p><h1>Probes, shutdown and exit codes</h1><p class="lede">Set up liveness, readiness and startup probes, and explain what happens between deleting a pod and its program ending.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>4</b> tasks</li><li><b>9</b> command blocks to run</li><li><b>4</b> diagrams</li><li><b>11</b> sections</li></ul></header>
+<div class="intro">
+<p>A container can be running and still be useless: stuck, still loading, or about to be switched off. Kubernetes cannot guess which. <strong>Probes</strong> are the questions it asks your program, and the <strong>shutdown sequence</strong> is how it says goodbye. Get both right and your users do not notice restarts and releases.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#three-questions" data-tone="b">Three questions</a></li><li><a href="#how-a-probe-asks" data-tone="b">How a probe asks</a></li><li><a href="#the-timing-fields" data-tone="b">The timing fields</a></li><li><a href="#watch-the-probes-work" data-tone="b">Watch the probes work</a></li><li><a href="#other-handlers" data-tone="b">Other handlers</a></li><li><a href="#the-classic-mistakes" data-tone="r">The classic mistakes</a></li><li><a href="#when-a-container-ends" data-tone="b">When a container ends</a></li><li><a href="#shutting-down" data-tone="b">Shutting down</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 11" aria-labelledby="three-questions">
+<h2 id="three-questions">Three questions <a class="anchor" href="#three-questions" aria-label="Link to this section">#</a></h2>
+<p>A <strong>probe</strong> is a check that the kubelet (the agent on each node) runs against a container again and again. There are three, and they differ in what happens when the answer is &quot;no&quot;.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Probe</th>
+<th>The question</th>
+<th>When it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>startup</strong></td>
+<td>Has the program finished starting?</td>
+<td>The container is restarted. While it has not succeeded yet, the other two probes wait</td>
+</tr>
+<tr>
+<td><strong>readiness</strong></td>
+<td>Can this pod take requests right now?</td>
+<td>The pod is taken out of its Services. No restart</td>
+</tr>
+<tr>
+<td><strong>liveness</strong></td>
+<td>Is the program broken beyond repair?</td>
+<td>The container is killed and restarted</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>Service</strong> is a stable address in front of a group of pods (see <a href="/kubernetes-bootcamp/services/">Services and DNS</a>). Its list of pod addresses is kept in objects called <strong>EndpointSlices</strong>. Readiness controls who is on that list.</p>
+<p>Follow one container's life: startup comes first, then the other two run side by side.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  start[&quot;Container starts&quot;] --&gt; sp{&quot;startup probe&lt;br/&gt;succeeds?&quot;}
+  sp --&gt;|not yet| sp
+  sp --&gt;|&quot;too many failures&quot;| restart[&quot;Kill and restart&quot;]
+  sp --&gt;|yes| both[&quot;Both run for the rest of its life&quot;]
+  both --&gt; r{&quot;readiness&quot;}
+  both --&gt; l{&quot;liveness&quot;}
+  r --&gt;|ok| in[&quot;In the Service&quot;]
+  r --&gt;|fails| out[&quot;Out of the Service&quot;]
+  l --&gt;|&quot;fails repeatedly&quot;| restart
+  restart --&gt; start</pre></figure>
+<aside class="callout why" data-label="Why it is built this way">
+<p>Readiness and liveness are separate because the cures are different. A pod that is busy or waiting for something needs to be left alone and given no new work. A pod that is deadlocked needs to be restarted. Restarting a busy pod only makes a busy system worse.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="2 / 11" aria-labelledby="how-a-probe-asks">
+<h2 id="how-a-probe-asks">How a probe asks <a class="anchor" href="#how-a-probe-asks" aria-label="Link to this section">#</a></h2>
+<p>A probe uses one of these <strong>handlers</strong>:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Handler</th>
+<th>Success means</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>httpGet</code></td>
+<td>a status code from 200 to 399</td>
+<td>web servers: the normal choice</td>
+</tr>
+<tr>
+<td><code>tcpSocket</code></td>
+<td>the port accepts a connection</td>
+<td>databases and other non-HTTP servers</td>
+</tr>
+<tr>
+<td><code>exec</code></td>
+<td>a command in the container exits with 0</td>
+<td>anything else: check a file, run a client tool</td>
+</tr>
+<tr>
+<td><code>grpc</code></td>
+<td>the gRPC health service answers <code>SERVING</code></td>
+<td>gRPC servers</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <code>tcpSocket</code> check is weak: a program can accept connections and still answer nothing. An <code>exec</code> check starts a new process each time, so keep it cheap.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 11" aria-labelledby="the-timing-fields">
+<h2 id="the-timing-fields">The timing fields <a class="anchor" href="#the-timing-fields" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initialDelaySeconds</code></td>
+<td>0</td>
+<td>wait this long after the container starts before the first check</td>
+</tr>
+<tr>
+<td><code>periodSeconds</code></td>
+<td>10</td>
+<td>how often to check</td>
+</tr>
+<tr>
+<td><code>timeoutSeconds</code></td>
+<td>1</td>
+<td>how long to wait for one answer. Slower counts as a failure</td>
+</tr>
+<tr>
+<td><code>failureThreshold</code></td>
+<td>3</td>
+<td>how many failures in a row before acting</td>
+</tr>
+<tr>
+<td><code>successThreshold</code></td>
+<td>1</td>
+<td>how many successes in a row to count as healthy again (more than 1 only for readiness)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two sums are worth doing for every probe you write.</p>
+<ul>
+<li><strong>Time to react</strong> is about <code>periodSeconds × failureThreshold</code>. With period 10 and threshold 3, a dead program is noticed after about 30 seconds.</li>
+<li><strong>Time allowed to start</strong> is <code>initialDelaySeconds + periodSeconds × failureThreshold</code> of the <em>startup</em> probe. With period 2 and threshold 15, the program has about 30 seconds.</li>
+</ul>
+<p>Set the startup budget well above the slowest start you have seen, not the average. A generous budget costs nothing when the start is fast, because the first success ends the startup phase.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 11" aria-labelledby="watch-the-probes-work">
+<h2 id="watch-the-probes-work">Watch the probes work <a class="anchor" href="#watch-the-probes-work" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>The demo app can be told to be slow. <code>STARTUP_DELAY</code> makes it wait before it even listens on its port. <code>READY_AFTER</code> makes it listen but answer &quot;not ready&quot; for a while.</p>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">ports</span>: [{containerPort: 8080}]
+        <span class="k">env</span>:
+        - {name: STARTUP_DELAY, value: &quot;10s&quot;}
+        - {name: READY_AFTER, value: &quot;5s&quot;}
+        <span class="k">resources</span>: {limits: {memory: 64Mi}}
+        <span class="k">startupProbe</span>:
+          <span class="k">httpGet</span>: {path: /healthz, port: 8080}
+          <span class="k">periodSeconds</span>: 2
+          <span class="k">failureThreshold</span>: 15
+        <span class="k">readinessProbe</span>:
+          <span class="k">httpGet</span>: {path: /readyz, port: 8080}
+          <span class="k">periodSeconds</span>: 3
+          <span class="k">failureThreshold</span>: 2
+        <span class="k">livenessProbe</span>:
+          <span class="k">httpGet</span>: {path: /healthz, port: 8080}
+          <span class="k">periodSeconds</span>: 3
+          <span class="k">failureThreshold</span>: 3
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: web}
+  <span class="k">ports</span>: [{port: 80, targetPort: 8080}]</code></pre></figure>
+<p>A Deployment keeps two identical pods for us (<a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a> explains it). The Service <code>web</code> puts one address in front of them.</p>
+<details class="predict"><summary><span>Predict first</span> Six seconds after you apply this, what do the pods show under READY and STATUS?</summary><p><code>0/1</code> and <code>Running</code>. The container is running, but the app is still in its 10 second start. Until the probes pass, the pod is not ready.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> web.yaml
+sleep 6
+<span class="k">kubectl</span> get pods
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME                   READY   STATUS    RESTARTS   AGE
+web-6c77c69ff5-f74gf   0/1     Running   0          6s
+web-6c77c69ff5-mdvxg   0/1     Running   0          6s
+Waiting for deployment &quot;web&quot; rollout to finish: 0 of 2 updated replicas are available...
+deployment &quot;web&quot; successfully rolled out
+NAME                   READY   STATUS    RESTARTS   AGE
+web-6c77c69ff5-f74gf   1/1     Running   0          17s
+web-6c77c69ff5-mdvxg   1/1     Running   0          17s</code></pre></figure>
+<p><code>Running</code> and ready are different things. Your pod names will differ, so the next commands look one up and keep it in the variable <code>P</code>. Then they read the app's own log.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>P=$(<span class="k">kubectl</span> get pods <span class="f">-l</span> app=web <span class="f">-o</span> jsonpath='{.items[0].metadata.name}'); echo $P
+<span class="k">kubectl</span> logs $P
+<span class="k">kubectl</span> describe pod $P</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>19:34:23 warming up for 10s before listening (STARTUP_DELAY)
+19:34:33 not ready for 5s (READY_AFTER)
+19:34:33 listening on :8080
+19:34:38 ready now
+...
+    Liveness:   http-get http://:8080/healthz delay=0s timeout=1s period=3s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:8080/readyz delay=0s timeout=1s period=3s successThreshold=1 failureThreshold=2
+    Startup:    http-get http://:8080/healthz delay=0s timeout=1s period=2s successThreshold=1 failureThreshold=15
+...
+  Warning  Unhealthy  Startup probe failed: Get &quot;http://10.244.0.2:8080/healthz&quot;: ... connection refused</code></pre></figure>
+<p>The <code>Unhealthy</code> events during startup are normal here: the app was not listening yet. The startup probe tolerated them, and the liveness probe did not run at all.</p>
+<h3 id="take-a-pod-out-of-traffic">Take a pod out of traffic</h3>
+<p>The app has a switch that makes <code>/readyz</code> fail while everything else keeps working.</p>
+<details class="predict"><summary><span>Predict first</span> You switch one pod to &quot;not ready&quot;. Is it restarted? What happens to its address in the Service?</summary><p>It is not restarted. Readiness never restarts anything. The pod shows <code>0/1 Running</code> and its address is marked not ready, so the Service stops sending it new connections.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>IP=$(<span class="k">kubectl</span> get pod $P <span class="f">-o</span> jsonpath='{.status.podIP}'); <span class="k">wget</span> <span class="f">-qO-</span> &quot;http://$IP:8080/admin/ready?on=false&quot;
+sleep 10
+<span class="k">kubectl</span> get pods
+<span class="k">kubectl</span> get endpointslices <span class="f">-l</span> kubernetes.io/service-name=web
+<span class="k">kubectl</span> get endpointslices <span class="f">-l</span> kubernetes.io/service-name=web <span class="f">-o</span> jsonpath='{range .items[*].endpoints[*]}{.targetRef.name} ready={.conditions.ready}{&quot;\n&quot;}{end}'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME                   READY   STATUS    RESTARTS   AGE
+web-6c77c69ff5-f74gf   0/1     Running   0          27s
+web-6c77c69ff5-mdvxg   1/1     Running   0          27s
+NAME        ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+web-s776h   IPv4          8080    10.244.0.2,10.244.1.2   27s
+web-6c77c69ff5-f74gf ready=false
+web-6c77c69ff5-mdvxg ready=true</code></pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p>The short table still lists both addresses. The <code>ENDPOINTS</code> column shows every address, ready or not. Ask for <code>.conditions.ready</code>, as above, to see which ones receive traffic.</p>
+</aside>
+<p>Open <strong>Visualize</strong> and look at the Service: it shows its endpoints and which pods are ready. Now switch it back.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">wget</span> <span class="f">-qO-</span> &quot;http://$IP:8080/admin/ready?on=true&quot;
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/$P <span class="f">--timeout</span>=30s</code></pre></figure>
+<h3 id="break-a-pod-for-good">Break a pod for good</h3>
+<p><code>/admin/hang</code> makes <code>/healthz</code> fail for as long as the program lives, like a deadlock.</p>
+<details class="predict"><summary><span>Predict first</span> The liveness probe checks every 3 seconds and acts after 3 failures. What will RESTARTS show in 15 seconds, and does the pod get a new name or IP?</summary><p>RESTARTS becomes 1. The kubelet restarts the <strong>container</strong> inside the same pod, so the name and IP stay. The new process starts clean and is healthy again.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">wget</span> <span class="f">-qO-</span> http://$IP:8080/admin/hang
+sleep 15
+<span class="k">kubectl</span> get pods
+<span class="k">kubectl</span> describe pod $P</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>web-6c77c69ff5-f74gf   0/1     CrashLoopBackOff   1 (6s ago)   43s
+...
+  Warning  Unhealthy  Liveness probe failed: HTTP probe failed with statuscode: 500
+  Normal   Killing    Container app failed liveness probe, will be restarted</code></pre></figure>
+<p>The events name the cause. That is how you tell a liveness restart from a crash: look for <code>Killing</code> and <code>failed liveness probe</code>. Depending on the moment, you may see <code>Running</code> or <code>CrashLoopBackOff</code> in the status.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/$P <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods</code></pre></figure>
+<section class="task" data-task="health-probes" data-kind="normal" data-test="[ &quot;$(kubectl get deploy probed -o jsonpath='{.spec.template.spec.containers[0].readinessProbe.httpGet.path}')&quot; = &quot;/readyz&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy probed -o jsonpath='{.spec.template.spec.containers[0].livenessProbe.httpGet.path}')&quot; = &quot;/healthz&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy probed -o jsonpath='{.status.readyReplicas}')&quot; = &quot;1&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-health-probes">Add probes to a bare deployment</h3>
+<p>Create a Deployment <code>probed</code> with one replica of <code>bootcamp/app:v1</code>. Give it a readiness probe on <code>/readyz</code> and a liveness probe on <code>/healthz</code>, both on port 8080. It must become ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create deployment</code> cannot set probes. Write YAML, or add them afterwards with <code>kubectl patch</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment probed <span class="f">--image</span>=bootcamp/app:v1
+<span class="k">kubectl</span> patch deploy probed <span class="f">--type</span>=json <span class="f">-p</span> '[{&quot;op&quot;:&quot;add&quot;,&quot;path&quot;:&quot;/spec/template/spec/containers/0/readinessProbe&quot;,&quot;value&quot;:{&quot;httpGet&quot;:{&quot;path&quot;:&quot;/readyz&quot;,&quot;port&quot;:8080}}},{&quot;op&quot;:&quot;add&quot;,&quot;path&quot;:&quot;/spec/template/spec/containers/0/livenessProbe&quot;,&quot;value&quot;:{&quot;httpGet&quot;:{&quot;path&quot;:&quot;/healthz&quot;,&quot;port&quot;:8080}}}]'
+<span class="k">kubectl</span> rollout status deploy/probed <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="health-unready" data-kind="normal" data-test="[ &quot;$(kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{range .items[*].endpoints[*]}{.conditions.ready}{&quot;\n&quot;}{end}' | grep -c false)&quot; = &quot;1&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.status.readyReplicas}')&quot; = &quot;1&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-health-unready">Leave exactly one pod of <code>web</code> out of the Service</h3>
+<p>Without deleting or changing the Deployment, make exactly one of the two <code>web</code> pods stop receiving traffic, while its container keeps running.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The app has a switch for its readiness check. Call it on one pod's IP.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>P2=$(<span class="k">kubectl</span> get pods <span class="f">-l</span> app=web <span class="f">-o</span> jsonpath='{.items[1].metadata.name}')
+IP2=$(<span class="k">kubectl</span> get pod $P2 <span class="f">-o</span> jsonpath='{.status.podIP}'); <span class="k">wget</span> <span class="f">-qO-</span> &quot;http://$IP2:8080/admin/ready?on=false&quot;</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="5 / 11" aria-labelledby="other-handlers">
+<h2 id="other-handlers">Other handlers <a class="anchor" href="#other-handlers" aria-label="Link to this section">#</a></h2>
+<p>This pod uses an <code>exec</code> liveness probe. The program creates a file, then removes it after 20 seconds. The probe checks that the file exists.</p>
+<figure class="code file" data-file="filecheck.yaml"><figcaption><span class="where"><span class="fname">filecheck.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: filecheck
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: c
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;, &quot;touch /tmp/alive; sleep 20; rm /tmp/alive; sleep 600&quot;]
+    <span class="k">resources</span>: {limits: {memory: 48Mi}}
+    <span class="k">livenessProbe</span>:
+      <span class="k">exec</span>:
+        <span class="k">command</span>: [&quot;cat&quot;, &quot;/tmp/alive&quot;]
+      <span class="k">periodSeconds</span>: 3
+      <span class="k">failureThreshold</span>: 2</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> filecheck.yaml
+sleep 30
+<span class="k">kubectl</span> describe pod filecheck</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>  Warning  Unhealthy  Liveness probe failed: cat: can't open '/tmp/alive': No such file or directory
+  Normal   Killing    Container c failed liveness probe, will be restarted</code></pre></figure>
+<p>A <code>tcpSocket</code> probe looks like <code>tcpSocket: {port: 6379}</code>. Use it when there is no HTTP endpoint and no good command.</p>
+</section>
+<section class="band" data-tone="r" data-n="6 / 11" aria-labelledby="the-classic-mistakes">
+<h2 id="the-classic-mistakes">The classic mistakes <a class="anchor" href="#the-classic-mistakes" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Mistake</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Liveness checks the database or another service</td>
+<td>The database hiccups, and every pod restarts at once. A small problem becomes an outage</td>
+<td>Liveness checks only the process itself</td>
+</tr>
+<tr>
+<td>Slow start, liveness but no startup probe</td>
+<td>The kubelet kills the program before it has started, forever</td>
+<td>Add a <code>startupProbe</code> with a generous budget</td>
+</tr>
+<tr>
+<td>No readiness probe</td>
+<td>A pod counts as ready as soon as it starts, so requests arrive before it listens. Errors on every release</td>
+<td>Add a readiness probe</td>
+</tr>
+<tr>
+<td>Readiness checks a shared dependency</td>
+<td>One dependency blips and <em>all</em> pods leave the Service</td>
+<td>Think hard before including dependencies. Prefer to answer with a clear error</td>
+</tr>
+<tr>
+<td><code>timeoutSeconds: 1</code> on a loaded pod</td>
+<td>Healthy but busy pods fail and are restarted exactly at peak traffic</td>
+<td>Raise the timeout and threshold for liveness</td>
+</tr>
+<tr>
+<td>Probing a heavy page</td>
+<td>The probe itself adds load</td>
+<td>A tiny dedicated path such as <code>/healthz</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>If in doubt, leave the liveness probe out. A missing liveness probe means a hung pod stays hung. A wrong one restarts healthy pods.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 11" aria-labelledby="when-a-container-ends">
+<h2 id="when-a-container-ends">When a container ends <a class="anchor" href="#when-a-container-ends" aria-label="Link to this section">#</a></h2>
+<h3 id="restart-policy-and-backoff">Restart policy and backoff</h3>
+<p>A pod's <code>restartPolicy</code> decides what happens when a container exits, for any reason:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th><code>restartPolicy</code></th>
+<th>exit 0</th>
+<th>exit non-zero</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Always</code> (default)</td>
+<td>restart</td>
+<td>restart</td>
+</tr>
+<tr>
+<td><code>OnFailure</code></td>
+<td>stay <code>Completed</code></td>
+<td>restart</td>
+</tr>
+<tr>
+<td><code>Never</code></td>
+<td>stay <code>Completed</code></td>
+<td>stay <code>Error</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Restarting immediately, again and again, would burn CPU and flood logs. So the kubelet waits longer before each new try. By default the delays are about 10 s, 20 s, 40 s and then doubling, up to 5 minutes. A container that runs well for 10 minutes starts from 10 s again. While it waits, the status is <strong><code>CrashLoopBackOff</code></strong>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  run[&quot;Running&quot;] --&gt; exit[&quot;Exits&quot;]
+  exit --&gt; wait[&quot;CrashLoopBackOff&lt;br/&gt;10s, 20s, 40s ... 5 min&quot;]
+  wait --&gt; run</pre></figure>
+<aside class="callout note" data-label="Note">
+<p><code>CrashLoopBackOff</code> is not a cause. It only says &quot;it ended, and I am waiting&quot;. The cause is in the exit code, <code>Last State</code>, events and logs.</p>
+</aside>
+<details class="predict"><summary><span>Predict first</span> A program ends with status 0, &quot;success&quot;, and the pod's restart policy is <code>Always</code>. Is it restarted?</summary><p>Yes, and it ends up in <code>CrashLoopBackOff</code> too. A server is not supposed to end. One-off tasks belong in a Job (<a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a>).</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run finishes <span class="f">--image</span>=busybox:1.37 -- sh <span class="f">-c</span> 'sleep 1'
+<span class="k">kubectl</span> run fails <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--env</span>=CRASH_AFTER=2s
+sleep 40
+<span class="k">kubectl</span> get pods finishes fails
+<span class="k">kubectl</span> describe pod fails</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME       READY   STATUS             RESTARTS      AGE
+finishes   0/1     CrashLoopBackOff   3 (15s ago)   40s
+fails      0/1     CrashLoopBackOff   3 (13s ago)   40s
+...
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1</code></pre></figure>
+<h3 id="exit-codes">Exit codes</h3>
+<p>A program ends with a number. When it is ended by a <strong>signal</strong> (a short message from the operating system, see <a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a>), the number is 128 plus the signal number.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>First thought</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>finished by itself</td>
+<td>for a server: why did it think it was done?</td>
+</tr>
+<tr>
+<td>1, 2</td>
+<td>the program gave up</td>
+<td>read its last log lines</td>
+</tr>
+<tr>
+<td>126 / 127</td>
+<td>cannot execute / not found</td>
+<td>wrong command or wrong image</td>
+</tr>
+<tr>
+<td>137</td>
+<td>128 + 9, <code>SIGKILL</code>: forced to stop</td>
+<td>out of memory, or it did not stop in time</td>
+</tr>
+<tr>
+<td>139</td>
+<td>128 + 11, crashed on a memory error</td>
+<td>a bug in native code</td>
+</tr>
+<tr>
+<td>143</td>
+<td>128 + 15, <code>SIGTERM</code>: asked to stop</td>
+<td>a normal stop, if the program does not turn it into 0</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod finishes fails filecheck</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="8 / 11" aria-labelledby="shutting-down">
+<h2 id="shutting-down">Shutting down <a class="anchor" href="#shutting-down" aria-label="Link to this section">#</a></h2>
+<p>A pod ends often: every release, every scale-down, every node upgrade. The order of events decides whether users see errors.</p>
+<p>When you delete a pod, the API server marks it <code>Terminating</code>. Then <strong>two things happen at the same time</strong>, and neither waits for the other:</p>
+<ol>
+<li>The pod is removed from the Service's endpoints, and that news has to reach every node's traffic rules.</li>
+<li>The kubelet runs the <code>preStop</code> hook (if there is one), then sends <code>SIGTERM</code> to the program.</li>
+</ol>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant you as You
+  participant api as API server
+  participant net as Service routing
+  participant k as kubelet
+  participant app as Your program
+  you-&gt;&gt;api: delete pod
+  par
+    api-&gt;&gt;net: endpoint not ready
+    Note over net: takes a moment&lt;br/&gt;to reach all nodes
+  and
+    api-&gt;&gt;k: pod is terminating
+    k-&gt;&gt;app: preStop hook
+    k-&gt;&gt;app: SIGTERM
+    Note over app: finish open requests
+    app--&gt;&gt;k: exit
+  end
+  Note over k,app: still running when the grace&lt;br/&gt;period ends: SIGKILL</pre></figure>
+<ul>
+<li>The <strong>grace period</strong> (<code>terminationGracePeriodSeconds</code>, 30 by default) starts when termination begins. It <strong>includes</strong> the <code>preStop</code> time.</li>
+<li><strong>SIGTERM</strong> means &quot;please finish&quot;. A good server stops accepting new connections, finishes the requests it has, closes its database connections and exits. This is called <strong>draining</strong>.</li>
+<li><strong>SIGKILL</strong> means &quot;stop now&quot;. No program can catch it. Unfinished requests are cut.</li>
+</ul>
+<h3 id="why-a-prestop-sleep-helps">Why a preStop sleep helps</h3>
+<p>Step 1 takes time. For a second or two, some clients and proxies still send new requests to a pod that already received SIGTERM. If the program closes its door at once, those requests fail.</p>
+<p>A short sleep in <code>preStop</code> holds back SIGTERM until the routing has caught up.</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">spec</span>:
+  <span class="k">terminationGracePeriodSeconds</span>: 30
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: api
+    <span class="k">lifecycle</span>:
+      <span class="k">preStop</span>:
+        <span class="k">sleep</span>:
+          <span class="k">seconds</span>: 5</code></pre></figure>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  d[&quot;Delete&quot;] --&gt; s[&quot;preStop sleep 5s&lt;br/&gt;still serving&quot;]
+  d --&gt; r[&quot;Endpoint removed everywhere&lt;br/&gt;within those 5s&quot;]
+  s --&gt; t[&quot;SIGTERM: drain open requests&lt;br/&gt;up to 25s left&quot;]
+  t --&gt; e[&quot;Exit before 30s&quot;]</pre></figure>
+<p>Budget the whole line: <code>preStop</code> sleep + longest request you want to finish + a margin must be less than the grace period.</p>
+<h3 id="traps">Traps</h3>
+<ul>
+<li>A program that ignores SIGTERM always waits the full grace period and then gets SIGKILL (exit 137).</li>
+<li>A shell script that starts your program as a child often does not pass SIGTERM on. Start the program with <code>exec</code>, or use <code>command: [&quot;/app&quot;]</code> instead of <code>[&quot;sh&quot;, &quot;-c&quot;, &quot;/app&quot;]</code>.</li>
+<li>Long connections such as WebSockets need a longer grace period, or clients that reconnect.</li>
+</ul>
+<aside class="callout lab" data-label="In the browser cluster">
+<p>The browser cluster removes a deleted pod at once, so you cannot watch a graceful shutdown here. Try it on your own machine.</p>
+</aside>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span> create cluster <span class="f">--name</span> lifecycle
+<span class="k">docker</span> pull nginx:1.31 &amp;&amp; <span class="k">kind</span> load docker-image nginx:1.31 <span class="f">--name</span> lifecycle
+<span class="k">kubectl</span> create deployment web <span class="f">--image</span>=nginx:1.31 <span class="f">--replicas</span>=2
+<span class="k">kubectl</span> patch deploy web <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;spec&quot;:{&quot;terminationGracePeriodSeconds&quot;:20,&quot;containers&quot;:[{&quot;name&quot;:&quot;nginx&quot;,&quot;lifecycle&quot;:{&quot;preStop&quot;:{&quot;sleep&quot;:{&quot;seconds&quot;:10}}}}]}}}}'
+<span class="k">kubectl</span> rollout status deploy/web
+
+<span class="c"># in a second terminal: kubectl get pods -w</span>
+time kubectl delete pod <span class="f">-l</span> app=web <span class="f">--wait</span>=true
+<span class="k">kind</span> delete cluster <span class="f">--name</span> lifecycle</code></pre></figure>
+<p>You will see <code>Terminating</code> for about ten seconds: the sleep, then nginx stops quickly.</p>
+<p>A liveness restart follows the same rules: SIGTERM first, SIGKILL after the grace period. A program that ignores SIGTERM ends with 137 even though nothing ran out of memory.</p>
+<section class="task" data-task="health-fix-loop" data-kind="normal" data-test="[ &quot;$(kubectl get deploy slow -o jsonpath='{.spec.template.spec.containers[0].startupProbe.httpGet.path}')&quot; = &quot;/healthz&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy slow -o jsonpath='{.spec.template.spec.containers[0].livenessProbe.httpGet.path}')&quot; = &quot;/healthz&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy slow -o jsonpath='{.status.updatedReplicas}')&quot; = &quot;1&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy slow -o jsonpath='{.status.readyReplicas}')&quot; = &quot;1&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-health-fix-loop">Stop a restart loop</h3>
+<p>Create a Deployment named <code>slow</code> with one replica of <code>bootcamp/app:v1</code> and the environment variable <code>STARTUP_DELAY=15s</code>. It has a liveness probe on <code>/healthz</code> (period 2, failureThreshold 2). Run it, watch it restart, then make it stable without removing the liveness probe.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The program needs 15 seconds before it listens. The liveness probe gives it about 4. Which probe holds the others back?</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment slow <span class="f">--image</span>=bootcamp/app:v1
+<span class="k">kubectl</span> patch deploy slow <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;spec&quot;:{&quot;containers&quot;:[{&quot;name&quot;:&quot;app&quot;,&quot;env&quot;:[{&quot;name&quot;:&quot;STARTUP_DELAY&quot;,&quot;value&quot;:&quot;15s&quot;}],&quot;livenessProbe&quot;:{&quot;httpGet&quot;:{&quot;path&quot;:&quot;/healthz&quot;,&quot;port&quot;:8080},&quot;periodSeconds&quot;:2,&quot;failureThreshold&quot;:2},&quot;startupProbe&quot;:{&quot;httpGet&quot;:{&quot;path&quot;:&quot;/healthz&quot;,&quot;port&quot;:8080},&quot;periodSeconds&quot;:2,&quot;failureThreshold&quot;:30}}]}}}}'
+<span class="k">kubectl</span> rollout status deploy/slow <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="g" data-n="9 / 11" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="health-review-pods" data-kind="review" data-test="[ &quot;$(kubectl exec handover -c reader -- cat /data/greeting)&quot; = &quot;hello&quot; ] &amp;&amp; [ &quot;$(kubectl get pod handover -o jsonpath='{.spec.initContainers[0].image}')&quot; != &quot;&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-health-review-pods">Two containers, one folder</h3>
+<p>Create a pod <code>handover</code> with an init container that writes <code>hello</code> into a file <code>/data/greeting</code> on a shared <code>emptyDir</code>, and a main container named <code>reader</code> (busybox) that keeps running with the same volume at <code>/data</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>volumes</code>, <code>volumeMounts</code>, <code>initContainers</code>, <code>containers</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run handover <span class="f">--image</span>=busybox:1.37 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;volumes&quot;:[{&quot;name&quot;:&quot;d&quot;,&quot;emptyDir&quot;:{}}],&quot;initContainers&quot;:[{&quot;name&quot;:&quot;write&quot;,&quot;image&quot;:&quot;busybox:1.37&quot;,&quot;command&quot;:[&quot;sh&quot;,&quot;-c&quot;,&quot;echo hello &gt; /data/greeting&quot;],&quot;volumeMounts&quot;:[{&quot;name&quot;:&quot;d&quot;,&quot;mountPath&quot;:&quot;/data&quot;}]}],&quot;containers&quot;:[{&quot;name&quot;:&quot;reader&quot;,&quot;image&quot;:&quot;busybox:1.37&quot;,&quot;command&quot;:[&quot;sleep&quot;,&quot;3600&quot;],&quot;volumeMounts&quot;:[{&quot;name&quot;:&quot;d&quot;,&quot;mountPath&quot;:&quot;/data&quot;}]}]}}'
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/handover <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="10 / 11" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Startup answers &quot;has it started?&quot;, readiness &quot;may it take traffic?&quot;, liveness &quot;is it broken for good?&quot;.</li>
+<li>Only liveness and startup restart a container. Readiness only removes the pod from Services.</li>
+<li>Time to react is about <code>periodSeconds × failureThreshold</code>.</li>
+<li>Liveness must never depend on a database or another service.</li>
+<li><code>CrashLoopBackOff</code> means &quot;waiting before the next try&quot;. The cause is in the exit code, events and logs.</li>
+<li>Exit 137 is SIGKILL, 143 is SIGTERM.</li>
+<li>On delete, endpoint removal and SIGTERM happen in parallel. A short <code>preStop</code> sleep covers the gap, inside the grace period.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="11 / 11" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/" rel="noopener">Configure Liveness, Readiness and Startup Probes</a>: the official how-to with a manifest for every handler, including gRPC probes and named ports.</li>
+<li><a href="https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/" rel="noopener">Container Lifecycle Hooks</a>: what <code>postStart</code> and <code>preStop</code> guarantee and what they do not, and how to debug a hook that fails.</li>
+<li><a href="https://blog.colinbreck.com/kubernetes-liveness-and-readiness-probes-how-to-avoid-shooting-yourself-in-the-foot/" rel="noopener">Liveness and Readiness Probes: How to Avoid Shooting Yourself in the Foot</a>: an article by Colin Breck on how probes turn a slow service into an outage, and how to design them so they do not.</li>
+<li><a href="https://learnkube.com/graceful-shutdown" rel="noopener">Graceful shutdown in Kubernetes</a>: LearnKube's illustrated account of what happens when a pod is deleted, with <code>preStop</code>, long-running tasks and long-lived connections.</li>
+<li><a href="https://cloud.google.com/blog/products/containers-kubernetes/kubernetes-best-practices-terminating-with-grace" rel="noopener">Kubernetes best practices: terminating with grace</a>: a short Google Cloud article that lists the termination steps in order.</li>
+<li><a href="https://killercoda.com/ckad" rel="noopener">Killercoda: CKAD practice</a>: free, automatically checked tasks on a real cluster (sign-in needed), where you can watch a real grace period.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/pods/"><span>Previous</span>Pods</a><a rel="next" href="/kubernetes-bootcamp/deployments/"><span>Next</span>Deployments, rollouts and rollbacks</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting method · Kubernetes Bootcamp</title>
+<meta name="description" content="Find the cause of a fault in a cluster with a repeatable method, decision trees and a few commands.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting" aria-current="page"><span class="n">46</span><span class="t">Troubleshooting method</span></a><ol class="sub"><li><a href="#the-method">The method</a></li><li><a href="#reading-the-evidence">Reading the evidence</a></li><li><a href="#four-decision-trees">Four decision trees</a></li><li><a href="#practice-three-faults">Practice: three faults</a></li><li><a href="#when-there-is-no-shell-in-the-container">When there is no shell in the container</a></li><li><a href="#habits-that-save-hours">Habits that save hours</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="troubleshooting" data-lab="yes">
+<header class="title"><p class="crumb">Operations</p><h1>Troubleshooting method</h1><p class="lede">Find the cause of a fault in a cluster with a repeatable method, decision trees and a few commands.</p><ul class="facts"><li><b>about 70 min</b></li><li><b>4</b> tasks</li><li><b>6</b> command blocks to run</li><li><b>6</b> diagrams</li><li><b>9</b> sections</li></ul></header>
+<div class="intro">
+<p>Something is broken and people are waiting. Guessing and changing things at random is slow, and it often adds a second fault to the first. This chapter gives you a method that works when you have never seen the problem before, decision trees for the four most common complaints, and three faults to repair.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-method" data-tone="b">The method</a></li><li><a href="#reading-the-evidence" data-tone="b">Reading the evidence</a></li><li><a href="#four-decision-trees" data-tone="b">Four decision trees</a></li><li><a href="#practice-three-faults" data-tone="g">Practice: three faults</a></li><li><a href="#when-there-is-no-shell-in-the-container" data-tone="b">When there is no shell in the container</a></li><li><a href="#habits-that-save-hours" data-tone="b">Habits that save hours</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 9" aria-labelledby="the-method">
+<h2 id="the-method">The method <a class="anchor" href="#the-method" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  o[&quot;1 Observe:&lt;br/&gt;what exactly is wrong?&quot;] --&gt; n[&quot;2 Narrow:&lt;br/&gt;which layer?&quot;]
+  n --&gt; h[&quot;3 One hypothesis&quot;]
+  h --&gt; t[&quot;4 Test it&quot;]
+  t --&gt;|&quot;wrong&quot;| h
+  t --&gt;|&quot;right&quot;| c[&quot;5 Change one thing&quot;]
+  c --&gt; v[&quot;6 Verify as a user&quot;]
+  v --&gt;|&quot;still broken&quot;| n
+  v --&gt;|&quot;fixed&quot;| w[&quot;7 Write it down&quot;]</pre></figure>
+<ol>
+<li><strong>Observe.</strong> State the symptom in the user's words with a time: &quot;since 10:41, placing an order returns 502, browsing works&quot;. &quot;Kubernetes is broken&quot; is not a symptom. Ask: everyone or some? One version, one node, one region? What changed just before: a release, a setting, a certificate, traffic?</li>
+<li><strong>Narrow by layer.</strong> Find the lowest layer that still works and the first that fails.</li>
+<li><strong>One hypothesis</strong>, stated so that it could be proven wrong: &quot;the Service has no endpoints&quot;.</li>
+<li><strong>Test it</strong> with a command that only reads.</li>
+<li><strong>Change one thing.</strong> Two changes at once and you cannot say which helped, or which broke something else.</li>
+<li><strong>Verify</strong> the way the user sees it, not only that the pod turned green.</li>
+<li><strong>Write it down</strong>: symptom, evidence, cause, fix.</li>
+</ol>
+<p>If the fault started right after a change, <strong>undo the change first</strong> and investigate afterwards. Restoring service and finding the cause are different jobs.</p>
+<h3 id="the-layers">The layers</h3>
+<p>A request passes through layers. Testing the middle of the path halves the search each time.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  dns[&quot;DNS name&quot;] --&gt; net[&quot;Network path&quot;]
+  net --&gt; svc[&quot;Service and&lt;br/&gt;endpoints&quot;]
+  svc --&gt; pod[&quot;Pod&quot;]
+  pod --&gt; ctr[&quot;Container&quot;]
+  ctr --&gt; app[&quot;Application&quot;]
+  app --&gt; dep[&quot;Dependency&lt;br/&gt;(database, cache, API)&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Layer</th>
+<th>Question</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNS</td>
+<td>does the name resolve?</td>
+<td><code>kubectl exec client -- nslookup web</code></td>
+</tr>
+<tr>
+<td>Network</td>
+<td>does a packet get there, or is it blocked?</td>
+<td><code>kubectl exec client -- wget -T 3 -qO- http://web</code>, <code>kubectl get netpol</code></td>
+</tr>
+<tr>
+<td>Service</td>
+<td>does it point at ready pods?</td>
+<td><code>kubectl get endpointslices -l kubernetes.io/service-name=web</code></td>
+</tr>
+<tr>
+<td>Pod</td>
+<td>is it scheduled, running, ready?</td>
+<td><code>kubectl get pods -o wide</code></td>
+</tr>
+<tr>
+<td>Container</td>
+<td>does it start, stay up?</td>
+<td><code>kubectl describe pod</code>, <code>kubectl logs</code></td>
+</tr>
+<tr>
+<td>Application</td>
+<td>does it answer correctly?</td>
+<td>request one pod directly by IP</td>
+</tr>
+<tr>
+<td>Dependency</td>
+<td>can the app reach what it needs?</td>
+<td>logs, a request from inside the pod</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-first-five-commands">The first five commands</h3>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>kubectl get pods -o wide                        what runs, where, how often restarted
+kubectl get events --sort-by=.lastTimestamp     what the cluster tried to do, newest last
+kubectl describe pod &lt;name&gt;                     state, reasons, events of one pod
+kubectl logs &lt;name&gt; --previous                  what the run that died printed
+kubectl get svc,endpointslices                  who points at whom</code></pre></figure>
+<p>Add <code>-n &lt;namespace&gt;</code> to each, or all of them look in the wrong place. Before you restart anything, save what you see (<code>kubectl get pod &lt;name&gt; -o yaml</code>, the logs): a restart destroys the evidence.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 9" aria-labelledby="reading-the-evidence">
+<h2 id="reading-the-evidence">Reading the evidence <a class="anchor" href="#reading-the-evidence" aria-label="Link to this section">#</a></h2>
+<p><strong>Events</strong> are short records of what controllers, the scheduler and the kubelet did. They are kept for about an hour. A <code>Warning</code> usually names the cause. An object that could not be created at all has no pod to describe, so look at the ReplicaSet (<code>kubectl describe rs</code>) for quota or admission errors.</p>
+<p><strong><code>describe pod</code></strong> shows, in this order of usefulness: the events at the bottom; <code>State</code> and <code>Last State</code> with <code>Reason</code> and <code>Exit Code</code>; <code>Restart Count</code>; the image; the probes; the conditions.</p>
+<p><strong>Logs</strong> are what your program printed. After a crash, <code>--previous</code> shows the run that died, not the one that has just started. (The browser cluster does not support <code>--previous</code>; <code>kubectl logs</code> there shows the latest run.)</p>
+<p><strong>Exit codes</strong> of a finished container:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>Typical cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>ended normally</td>
+<td>a job finished, or a server that should not have exited</td>
+</tr>
+<tr>
+<td>1, 2</td>
+<td>the program reported an error</td>
+<td>missing setting, cannot reach a dependency, bad argument</td>
+</tr>
+<tr>
+<td>126</td>
+<td>the command cannot be executed</td>
+<td>wrong permissions</td>
+</tr>
+<tr>
+<td>127</td>
+<td>command not found</td>
+<td>wrong <code>command</code> or image</td>
+</tr>
+<tr>
+<td>137</td>
+<td>killed with SIGKILL (128 + 9)</td>
+<td>memory limit exceeded, or did not stop in time</td>
+</tr>
+<tr>
+<td>139</td>
+<td>segmentation fault (128 + 11)</td>
+<td>a crash in native code, wrong architecture</td>
+</tr>
+<tr>
+<td>143</td>
+<td>SIGTERM (128 + 15)</td>
+<td>asked to stop: deletion, or a failing liveness probe</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-an-error-at-each-hop-means">What an error at each hop means</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you see</th>
+<th>Who produced it</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bad address</code>, <code>no such host</code></td>
+<td>DNS</td>
+<td>wrong name or namespace, or DNS is down or blocked</td>
+</tr>
+<tr>
+<td>connection times out</td>
+<td>the network</td>
+<td>packets are dropped: NetworkPolicy, firewall, dead node</td>
+</tr>
+<tr>
+<td><code>connection refused</code></td>
+<td>the target machine</td>
+<td>nothing listens on that port: wrong <code>targetPort</code>, app bound to 127.0.0.1, or a Service with no endpoints</td>
+</tr>
+<tr>
+<td>certificate error</td>
+<td>TLS</td>
+<td>expired, wrong name, unknown authority, or a wrong clock</td>
+</tr>
+<tr>
+<td>401 / 403</td>
+<td>the app or a gateway</td>
+<td>not identified / not allowed</td>
+</tr>
+<tr>
+<td>404</td>
+<td>ingress or app</td>
+<td>no route for that host and path, or the app has no such page</td>
+</tr>
+<tr>
+<td>413, 431</td>
+<td>a proxy</td>
+<td>body or headers too large</td>
+</tr>
+<tr>
+<td>429</td>
+<td>a rate limiter</td>
+<td>too many requests</td>
+</tr>
+<tr>
+<td>499</td>
+<td>nginx's log</td>
+<td>the client gave up before the answer (often because it was slow)</td>
+</tr>
+<tr>
+<td>500</td>
+<td>the application</td>
+<td>it failed while handling the request: read its log</td>
+</tr>
+<tr>
+<td>502</td>
+<td>a proxy</td>
+<td>it reached a backend and got a broken answer or a refused connection</td>
+</tr>
+<tr>
+<td>503</td>
+<td>a proxy or app</td>
+<td>no healthy backend, or the app says it is not ready</td>
+</tr>
+<tr>
+<td>504</td>
+<td>a proxy</td>
+<td>the backend did not answer in time</td>
+</tr>
+</tbody>
+</table></div>
+<p>A timeout that always lasts exactly 30 or 60 seconds is a configured limit at some hop. Find the hop with that number.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 9" aria-labelledby="four-decision-trees">
+<h2 id="four-decision-trees">Four decision trees <a class="anchor" href="#four-decision-trees" aria-label="Link to this section">#</a></h2>
+<h3 id="a-pod-is-not-running">A pod is not Running</h3>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;kubectl get pods&quot;] --&gt; b{&quot;STATUS?&quot;}
+  b --&gt;|&quot;no pod at all&quot;| c[&quot;describe the ReplicaSet:&lt;br/&gt;quota or admission&quot;]
+  b --&gt;|&quot;Pending&quot;| d[&quot;describe pod events:&lt;br/&gt;resources, taints, volume&quot;]
+  b --&gt;|&quot;ImagePullBackOff&quot;| e[&quot;events: image name,&lt;br/&gt;tag, credentials&quot;]
+  b --&gt;|&quot;ContainerConfigError&quot;| f[&quot;a missing ConfigMap,&lt;br/&gt;Secret or key&quot;]
+  b --&gt;|&quot;CrashLoopBackOff&quot;| g[&quot;logs --previous&lt;br/&gt;and exit code&quot;]
+  b --&gt;|&quot;Running, 0/1&quot;| h[&quot;readiness probe fails:&lt;br/&gt;describe pod&quot;]</pre></figure>
+<h3 id="a-service-does-not-answer">A Service does not answer</h3>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a{&quot;Name resolves?&quot;} --&gt;|no| b[&quot;name, namespace, DNS,&lt;br/&gt;egress policy&quot;]
+  a --&gt;|yes| c{&quot;Endpoints exist?&quot;}
+  c --&gt;|no| d[&quot;selector does not match,&lt;br/&gt;or no pod is ready&quot;]
+  c --&gt;|yes| e{&quot;Pod IP answers?&quot;}
+  e --&gt;|no| f[&quot;app not listening, or&lt;br/&gt;NetworkPolicy blocks&quot;]
+  e --&gt;|yes| g[&quot;port or targetPort&lt;br/&gt;is wrong&quot;]</pre></figure>
+<h3 id="a-rollout-is-stuck">A rollout is stuck</h3>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;rollout status hangs&quot;] --&gt; b[&quot;look at the NEW pods&quot;]
+  b --&gt; c{&quot;What do they show?&quot;}
+  c --&gt;|&quot;Pending&quot;| d[&quot;no room or no volume&quot;]
+  c --&gt;|&quot;image error&quot;| e[&quot;fix the tag, or undo&quot;]
+  c --&gt;|&quot;crash&quot;| f[&quot;logs: config of the&lt;br/&gt;new version&quot;]
+  c --&gt;|&quot;not ready&quot;| g[&quot;probe path, port,&lt;br/&gt;dependency&quot;]
+  d --&gt; h[&quot;Old pods still serve:&lt;br/&gt;fix, or rollout undo&quot;]
+  e --&gt; h
+  f --&gt; h
+  g --&gt; h</pre></figure>
+<h3 id="it-is-slow">It is slow</h3>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;What is slow, since when,&lt;br/&gt;for whom?&quot;] --&gt; b{&quot;One pod or node only?&quot;}
+  b --&gt;|yes| c[&quot;that pod or node:&lt;br/&gt;remove it, inspect it&quot;]
+  b --&gt;|no| d{&quot;CPU throttled&lt;br/&gt;or at limit?&quot;}
+  d --&gt;|yes| e[&quot;limits or replicas&quot;]
+  d --&gt;|no| f{&quot;Waiting on a&lt;br/&gt;dependency?&quot;}
+  f --&gt;|yes| g[&quot;database, pool, locks,&lt;br/&gt;external API&quot;]
+  f --&gt;|no| h[&quot;DNS, network,&lt;br/&gt;memory pressure&quot;]</pre></figure>
+<p><a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a> explains how to measure each branch, and <a href="/kubernetes-bootcamp/failure-catalogue/">Failure catalogue</a> lists many more symptoms.</p>
+</section>
+<section class="band" data-tone="g" data-n="4 / 9" aria-labelledby="practice-three-faults">
+<h2 id="practice-three-faults">Practice: three faults <a class="anchor" href="#practice-three-faults" aria-label="Link to this section">#</a></h2>
+<p>For each drill, press the button, then try without the hint. Write your first guess before your first command.</p>
+<h3 id="drill-1-the-service-that-goes-nowhere">Drill 1: the Service that goes nowhere</h3>
+<p>Two <code>web</code> pods and a client pod. Users report that <code>web</code> does not answer.</p>
+<section class="setup" data-nodes="2" data-run="kubectl create deployment web --image=bootcamp/app:v1 --replicas=2
+kubectl set resources deploy web --limits=memory=64Mi
+kubectl expose deploy web --port=80 --target-port=8080
+kubectl patch svc web -p '{&quot;spec&quot;:{&quot;selector&quot;:{&quot;app&quot;:&quot;wbe&quot;}}}'
+kubectl run client --image=busybox:1.37 -- sleep 3600
+kubectl rollout status deploy/web --timeout=90s
+kubectl wait --for=condition=Ready pod/client --timeout=60s" data-reset>
+<p><strong>Drill 1: web does not answer</strong></p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<details class="predict"><summary><span>Predict first</span> The pods are <code>Running</code> and <code>1/1</code>. Will the client get an answer from <code>http://web</code>, and which layer would you check first?</summary><p>No. The name resolves, so DNS is fine, and the pods are healthy. The layer between them is the Service: check its endpoints first.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pods
+<span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> <span class="f">-T</span> 3 http://web</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>wget: can't connect to remote host (10.96.3.24): Connection refused
+command terminated with exit code 1</code></pre></figure>
+<p>Refused, immediately. Now ask who stands behind the Service. The <strong>Visualize</strong> tab also shows a warning with the reason.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get endpointslices <span class="f">-l</span> kubernetes.io/service-name=web
+<span class="k">kubectl</span> get pods <span class="f">--show-labels</span>
+<span class="k">kubectl</span> get svc web <span class="f">-o</span> wide</code></pre></figure>
+<section class="task" data-task="ts-drill-service" data-kind="drill" data-test="kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{.items[*].endpoints[*].addresses[*]}' | grep -q .">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-ts-drill-service">Make <code>web</code> answer again</h3>
+<p>Find why the Service has no endpoints and fix it, without recreating the pods.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Compare the <code>SELECTOR</code> column of the Service with the labels of the pods, letter by letter.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch svc web <span class="f">-p</span> '{&quot;spec&quot;:{&quot;selector&quot;:{&quot;app&quot;:&quot;web&quot;}}}'
+<span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> <span class="f">-T</span> 3 http://web</code></pre></figure>
+</details>
+</section>
+<h3 id="drill-2-the-pod-that-will-not-stay-up">Drill 2: the pod that will not stay up</h3>
+<section class="setup" data-nodes="2" data-run="kubectl create deployment api --image=bootcamp/app:v1
+kubectl set env deploy/api REQUIRE_ENV=DATABASE_URL
+kubectl set resources deploy api --limits=memory=64Mi
+sleep 15" data-reset>
+<p><strong>Drill 2: the api keeps restarting</strong></p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<p>Look at the pod:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pods</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The status is <code>CrashLoopBackOff</code>. Where will the reason be: in the events or in the logs?</summary><p>In the logs. The events only say that the container started and then backed off. What the program disliked is what it printed before it exited.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> logs deploy/api
+<span class="k">kubectl</span> get pod <span class="f">-l</span> app=api <span class="f">-o</span> jsonpath='{.items[0].status.containerStatuses[0].lastState.terminated.exitCode}'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>19:44:05 starting app v1 (blue) on api-697b4d5c79-4slpm, pid 1, uid 65534
+19:44:05 FATAL: the required variable DATABASE_URL is not set
+1</code></pre></figure>
+<p>If the last command prints nothing, the first restart has not happened yet: run it again. <code>CrashLoopBackOff</code> is not the fault. It is the kubelet waiting longer and longer (up to 5 minutes) between restarts.</p>
+<section class="task" data-task="ts-drill-crash" data-kind="drill" data-test="[ &quot;$(kubectl get deploy api -o jsonpath='{.status.readyReplicas}')&quot; = &quot;1&quot; ]">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-ts-drill-crash">Get the <code>api</code> pod ready</h3>
+<p>Give the program what it is missing, so that the Deployment <code>api</code> has one ready pod.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl set env</code> changes a Deployment's variables and starts a rollout.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> set env deploy/api DATABASE_URL=postgres://shop-db:5432/shop
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<h3 id="drill-3-the-release-that-never-finishes">Drill 3: the release that never finishes</h3>
+<section class="setup" data-nodes="2" data-run="kubectl create deployment shop --image=bootcamp/app:v1 --replicas=3
+kubectl set resources deploy shop --limits=memory=64Mi
+kubectl rollout status deploy/shop --timeout=90s
+kubectl set image deploy/shop app=bootcamp/app:v9" data-reset>
+<p><strong>Drill 3: a release hangs</strong></p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<details class="predict"><summary><span>Predict first</span> A new image was rolled out and the rollout does not finish. Is the shop down?</summary><p>No. A rolling update keeps the old pods until new ones are ready. The new pod never becomes ready, so the old three keep serving. A stuck rollout is usually a safe failure.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/shop <span class="f">--timeout</span>=10s</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pods
+<span class="k">kubectl</span> get rs
+<span class="k">kubectl</span> get events <span class="f">--field-selector</span> reason=Failed</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME                    READY   STATUS             RESTARTS   AGE
+shop-5556d79659-p98vp   1/1     Running            0          11s
+shop-5556d79659-qxj5x   1/1     Running            0          11s
+shop-5556d79659-r25fz   1/1     Running            0          10s
+shop-7c989bbc55-5284x   0/1     ImagePullBackOff   0          10s</code></pre></figure>
+<p>The events name the image and say it was not found. Two ways out: <strong>undo</strong> (back to what worked, the fast choice when users may be affected) or <strong>fix forward</strong> (set the right tag).</p>
+<section class="task" data-task="ts-drill-rollout" data-kind="drill" data-test="[ &quot;$(kubectl get deploy shop -o jsonpath='{.status.updatedReplicas} {.status.readyReplicas} {.status.replicas}')&quot; = &quot;3 3 3&quot; ] &amp;&amp; ! kubectl get deploy shop -o jsonpath='{.spec.template.spec.containers[0].image}' | grep -q v9">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-ts-drill-rollout">Finish or undo the release</h3>
+<p>Bring <code>shop</code> to a state where the rollout is complete: three pods, all of the newest ReplicaSet, all ready, and no missing image.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl rollout history</code> and <code>kubectl rollout undo</code>, or <code>kubectl set image</code> with a tag that exists (<code>v2</code>).</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout undo deploy/shop
+<span class="k">kubectl</span> rollout status deploy/shop <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="5 / 9" aria-labelledby="when-there-is-no-shell-in-the-container">
+<h2 id="when-there-is-no-shell-in-the-container">When there is no shell in the container <a class="anchor" href="#when-there-is-no-shell-in-the-container" aria-label="Link to this section">#</a></h2>
+<p>Production images often contain only the program: no shell, no <code>wget</code>. On a real cluster you add a temporary <strong>ephemeral container</strong> with tools to the running pod.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># join the pod and see the processes of the container &quot;api&quot;</span>
+<span class="k">kubectl</span> debug <span class="f">-it</span> api-7d9f8-abcde <span class="f">-n</span> shop <span class="f">--image</span>=busybox:1.37 <span class="f">--target</span>=api -- sh
+<span class="c"># a copy of the pod with a different command, to study a crashing container</span>
+<span class="k">kubectl</span> debug api-7d9f8-abcde <span class="f">-n</span> shop <span class="f">-it</span> <span class="f">--copy-to</span>=api-debug <span class="f">--container</span>=api -- sh
+<span class="c"># a shell on a node, with the node's disk under /host</span>
+<span class="k">kubectl</span> debug node/worker-1 <span class="f">-it</span> <span class="f">--image</span>=busybox:1.37</code></pre></figure>
+<p>Ephemeral containers cannot be removed from a pod; delete the pod when you finish. They share the pod's network, so <code>wget localhost:8080</code> tests the application without any Service in between. Debugging rights are powerful, so they are usually restricted (<a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>).</p>
+<aside class="callout lab" data-label="In the browser cluster">
+<p><code>kubectl debug</code> does not work in the browser cluster. Its images have tools, so use <code>kubectl exec</code> there.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="6 / 9" aria-labelledby="habits-that-save-hours">
+<h2 id="habits-that-save-hours">Habits that save hours <a class="anchor" href="#habits-that-save-hours" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Compare with something that works</strong>: the other environment, the previous revision, a healthy pod.</li>
+<li><strong>Test from the same place</strong> as the failing caller. A request from your terminal skips DNS and NetworkPolicy.</li>
+<li><strong>Say &quot;I do not know yet&quot;</strong> instead of presenting a guess as a fact.</li>
+<li><strong>Time-box</strong> a hypothesis. After fifteen minutes with no progress, go back to observing, or ask for a second person.</li>
+<li><strong>Check the dull causes</strong>: disk full, expired certificate, wrong clock, a change made by hand.</li>
+</ul>
+</section>
+<section class="band" data-tone="g" data-n="7 / 9" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="ts-review-store" data-kind="review" data-test="[ &quot;$(kubectl get sts store -n default -o jsonpath='{.status.readyReplicas} {.spec.volumeClaimTemplates[0].metadata.name}')&quot; = &quot;1 data&quot; ] &amp;&amp; [ &quot;$(kubectl exec store-0 -n default -- valkey-cli get status)&quot; = &quot;ok&quot; ] &amp;&amp; kubectl get sts store -n default -o jsonpath='{.spec.template.spec.containers[0].args}' | grep -q appendonly">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-ts-review-store">A store that survives</h3>
+<p>Run Valkey as a StatefulSet named <code>store</code> with one replica and a 1Gi volume claim template named <code>data</code> mounted at <code>/data</code>, with persistence switched on. Set the key <code>status</code> to <code>ok</code>, delete the pod, and show that the key is still there.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>A StatefulSet needs a headless Service name, a <code>volumeClaimTemplates</code> entry, and <code>args: [&quot;--appendonly&quot;, &quot;yes&quot;, &quot;--dir&quot;, &quot;/data&quot;]</code>. Give it <code>limits.memory: 96Mi</code> and wait about ten seconds for it to start.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: apps/v1' 'kind: StatefulSet' 'metadata:' '  name: store' 'spec:' '  serviceName: store' '  replicas: 1' '  selector:' '    matchLabels: {app: store}' '  template:' '    metadata:' '      labels: {app: store}' '    spec:' '      containers:' '        - name: valkey' '          image: valkey/valkey:9' '          args: [&quot;--appendonly&quot;, &quot;yes&quot;, &quot;--dir&quot;, &quot;/data&quot;]' '          resources:' '            limits: {memory: 96Mi}' '          volumeMounts:' '            - {name: data, mountPath: /data}' '  volumeClaimTemplates:' '    - metadata: {name: data}' '      spec:' '        accessModes: [&quot;ReadWriteOnce&quot;]' '        resources: {requests: {storage: 1Gi}}' &gt; store.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> store.yaml
+<span class="k">kubectl</span> rollout status statefulset/store <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/store-0 <span class="f">--timeout</span>=120s
+sleep 10
+<span class="k">kubectl</span> exec store-0 -- valkey-cli set status ok
+sleep 2
+<span class="k">kubectl</span> delete pod store-0
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/store-0 <span class="f">--timeout</span>=120s
+sleep 10</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="8 / 9" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>State the symptom precisely, then narrow by layer until something is proven broken.</li>
+<li>One hypothesis, one change, then verify as the user sees it.</li>
+<li>If a change caused it, undo first and understand later.</li>
+<li>Start with pods, events, describe, previous logs and endpoints.</li>
+<li>Refused means nothing listens; timeout means something drops the packets.</li>
+<li>Exit code 137 is a kill, 1 is the program's own error.</li>
+<li>A stuck rollout keeps the old pods serving. Use that time well.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="9 / 9" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/" rel="noopener">Debug Services</a>: the Kubernetes documentation walks the whole path from DNS to kube-proxy, one check at a time.</li>
+<li><a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/" rel="noopener">Debug running pods</a>: the official page on <code>describe</code>, logs, ephemeral containers and node shells.</li>
+<li><a href="https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/" rel="noopener">Debugging DNS resolution</a>: the official steps when names do not resolve.</li>
+<li><a href="https://learnkube.com/troubleshooting-deployments" rel="noopener">A visual guide on troubleshooting Kubernetes deployments</a>: LearnKube's flow chart from a pending pod to a silent Ingress.</li>
+<li><a href="https://sre.google/sre-book/effective-troubleshooting/" rel="noopener">Effective troubleshooting</a>: from Google's free SRE book. The method behind the method, with a worked case.</li>
+<li><a href="https://github.com/nicolaka/netshoot" rel="noopener">netshoot</a>: a community-maintained image full of network tools, made for <code>kubectl debug</code>.</li>
+<li><a href="https://labs.iximiuz.com/challenges" rel="noopener">iximiuz Labs challenges</a>: faults to solve on real machines in the browser, by Ivan Velichko and other authors. Needs an account; part is free, part paid.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/cluster-operations/"><span>Previous</span>Cluster operations</a><a rel="next" href="/kubernetes-bootcamp/failure-catalogue/"><span>Next</span>Failure catalogue</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheduling and node maintenance · Kubernetes Bootcamp</title>
+<meta name="description" content="Control which node each pod lands on, read why a pod is Pending, and take a node out of service without an outage.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling" aria-current="page"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a><ol class="sub"><li><a href="#the-model-filter-then-score">The model: filter, then score</a></li><li><a href="#look-at-your-nodes">Look at your nodes</a></li><li><a href="#choosing-nodes-by-label">Choosing nodes by label</a></li><li><a href="#taints-and-tolerations-keeping-pods-away">Taints and tolerations: keeping pods away</a></li><li><a href="#placing-pods-relative-to-each-other">Placing pods relative to each other</a></li><li><a href="#a-full-node-and-priority">A full node, and priority</a></li><li><a href="#taking-a-node-away">Taking a node away</a></li><li><a href="#why-spread-across-nodes-and-zones">Why spread across nodes and zones</a></li><li><a href="#in-production">In production</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="scheduling" data-lab="yes">
+<header class="title"><p class="crumb">Core objects</p><h1>Scheduling and node maintenance</h1><p class="lede">Control which node each pod lands on, read why a pod is Pending, and take a node out of service without an outage.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>5</b> tasks</li><li><b>20</b> command blocks to run</li><li><b>5</b> diagrams</li><li><b>12</b> sections</li></ul></header>
+<div class="intro">
+<p>Every new pod needs a node. The <strong>scheduler</strong> picks one. Most of the time you never notice it, until a pod sits in <code>Pending</code>, all your copies land on one machine, or you cannot empty a node for an upgrade.</p>
+<p>After this chapter you can steer pods towards or away from nodes, read the scheduler's error messages, and drain a node safely.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model-filter-then-score" data-tone="b">The model: filter, then score</a></li><li><a href="#look-at-your-nodes" data-tone="b">Look at your nodes</a></li><li><a href="#choosing-nodes-by-label" data-tone="b">Choosing nodes by label</a></li><li><a href="#taints-and-tolerations-keeping-pods-away" data-tone="b">Taints and tolerations: keeping pods away</a></li><li><a href="#placing-pods-relative-to-each-other" data-tone="b">Placing pods relative to each other</a></li><li><a href="#a-full-node-and-priority" data-tone="b">A full node, and priority</a></li><li><a href="#taking-a-node-away" data-tone="b">Taking a node away</a></li><li><a href="#why-spread-across-nodes-and-zones" data-tone="b">Why spread across nodes and zones</a></li><li><a href="#in-production" data-tone="b">In production</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 12" aria-labelledby="the-model-filter-then-score">
+<h2 id="the-model-filter-then-score">The model: filter, then score <a class="anchor" href="#the-model-filter-then-score" aria-label="Link to this section">#</a></h2>
+<p>The scheduler is a program in the control plane (see <a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a>). It watches for pods that have no node yet. For each one it does two steps:</p>
+<ol>
+<li><strong>Filter.</strong> Throw away every node that cannot run the pod. Not enough room, wrong labels, a taint the pod does not tolerate, and so on.</li>
+<li><strong>Score.</strong> Rank the nodes that are left, and pick the best one.</li>
+</ol>
+<p>Then it writes the node name into the pod. That is all it does. The <strong>kubelet</strong> (the agent on each node) notices the pod and starts its containers.</p>
+<p>In the diagram, look at where a pod can stop: if the filter leaves no node, the pod waits.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  new[&quot;New pod without a node&quot;] --&gt; filter[&quot;Filter: which nodes can run it?&quot;]
+  filter --&gt;|none left| pending[&quot;Pending&lt;br/&gt;FailedScheduling event&quot;]
+  filter --&gt;|some left| score[&quot;Score the remaining nodes&quot;]
+  score --&gt; bind[&quot;Bind: write nodeName into the pod&quot;]
+  bind --&gt; kubelet[&quot;kubelet starts the containers&quot;]
+  pending --&gt;|something changes| filter</pre></figure>
+<p>The scheduler retries a Pending pod when something changes: a node is added, a pod leaves, a label is edited.</p>
+<aside class="callout why" data-label="Why it is built this way">
+<p>The scheduler decides <strong>once</strong>. It never moves a running pod because a better node appeared. If nodes become unbalanced, they stay unbalanced until pods are recreated.</p>
+</aside>
+<h3 id="requests-are-what-the-scheduler-counts">Requests are what the scheduler counts</h3>
+<p>A container's <strong>request</strong> is the amount of CPU and memory reserved for it (see <a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>). The scheduler adds up the requests of all pods on a node. A pod fits only if its request fits in what is left.</p>
+<p>It does not look at what pods really use. A node can be 90% idle and still be &quot;full&quot;, because the pods on it asked for a lot. A node can also be packed with pods that have no requests, and then run out of memory under load.</p>
+<p>The main filters are:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Filter</th>
+<th>The question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resources</td>
+<td>Is there room for the pod's requests?</td>
+</tr>
+<tr>
+<td>Pod count</td>
+<td>Is the node below its maximum number of pods?</td>
+</tr>
+<tr>
+<td>Node selector and affinity</td>
+<td>Does the node have the labels the pod demands?</td>
+</tr>
+<tr>
+<td>Taints</td>
+<td>Does the pod tolerate the node's taints?</td>
+</tr>
+<tr>
+<td>Pod affinity and spread</td>
+<td>Would placing it here break a placement rule?</td>
+</tr>
+<tr>
+<td>Volumes</td>
+<td>Can this node attach the pod's disks?</td>
+</tr>
+<tr>
+<td>Cordon</td>
+<td>Is the node open for new pods?</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="2 / 12" aria-labelledby="look-at-your-nodes">
+<h2 id="look-at-your-nodes">Look at your nodes <a class="anchor" href="#look-at-your-nodes" aria-label="Link to this section">#</a></h2>
+<p>This chapter uses three nodes. Start with an empty cluster.</p>
+<section class="setup" data-nodes="3" data-run="" data-reset>
+<p><strong>Start with a clean cluster of three nodes</strong><br>This deletes everything in the browser cluster and gives you three nodes, tab-1, tab-2 and tab-3.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get nodes
+<span class="k">kubectl</span> get node tab-1 <span class="f">--show-labels</span>
+<span class="k">kubectl</span> describe node tab-1</code></pre></figure>
+<p>In the <code>describe</code> output, find these parts:</p>
+<ul>
+<li><strong>Labels</strong>: key and value pairs on the node. Kubernetes adds some itself, such as <code>kubernetes.io/hostname</code>.</li>
+<li><strong>Taints</strong>: marks that push pods away. More on them below.</li>
+<li><strong>Allocatable</strong>: what pods may use on this node, including <code>pods: 8</code>.</li>
+<li><strong>Allocated resources</strong>: the sum of the requests of the pods already there.</li>
+</ul>
+<aside class="callout lab" data-label="In the browser cluster">
+<p>Every node here has the taint <code>tabernetes.dev/tab=browser:PreferNoSchedule</code>. It is a soft taint that all three share, so it changes nothing in these exercises. Each node holds at most 8 pods.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="3 / 12" aria-labelledby="choosing-nodes-by-label">
+<h2 id="choosing-nodes-by-label">Choosing nodes by label <a class="anchor" href="#choosing-nodes-by-label" aria-label="Link to this section">#</a></h2>
+<p>Some pods need particular nodes: ones with fast disks, a GPU, or a certain CPU type. You mark the nodes with <strong>labels</strong> and tell the pod which labels it needs.</p>
+<p>The simplest way is <code>nodeSelector</code>: the pod only runs on nodes that have <strong>all</strong> the listed labels. Label one node first.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> label node tab-2 disk=ssd</code></pre></figure>
+<figure class="code file" data-file="pinned.yaml"><figcaption><span class="where"><span class="fname">pinned.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: pinned
+<span class="k">spec</span>:
+  <span class="k">nodeSelector</span>:
+    <span class="k">disk</span>: ssd
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: app
+    <span class="k">image</span>: bootcamp/app:v1
+    <span class="k">resources</span>:
+      <span class="k">limits</span>: {memory: 48Mi}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/pinned <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> get pod pinned <span class="f">-o</span> wide</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME     READY   STATUS    RESTARTS   AGE   IP           NODE    NOMINATED NODE   READINESS GATES
+pinned   1/1     Running   0          0s    10.244.2.2   tab-2   &lt;none&gt;           &lt;none&gt;</code></pre></figure>
+<p>Your IP and age will differ. The <code>NODE</code> column shows <code>tab-2</code>.</p>
+<h3 id="node-affinity-the-same-idea-with-more-choice">Node affinity: the same idea with more choice</h3>
+<p><code>nodeAffinity</code> can do what <code>nodeSelector</code> does, and two things more. It has operators (<code>In</code>, <code>NotIn</code>, <code>Exists</code>, <code>DoesNotExist</code>, <code>Gt</code>, <code>Lt</code>), and it has two strengths:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Strength</th>
+<th>If no node matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>requiredDuringSchedulingIgnoredDuringExecution</code></td>
+<td>a hard rule (filter)</td>
+<td>the pod stays Pending</td>
+</tr>
+<tr>
+<td><code>preferredDuringSchedulingIgnoredDuringExecution</code></td>
+<td>a wish (score), with a weight from 1 to 100</td>
+<td>the pod runs somewhere else</td>
+</tr>
+</tbody>
+</table></div>
+<p>The second half of each long name, <code>IgnoredDuringExecution</code>, means: if a node's label changes later, running pods are not moved.</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">affinity</span>:
+  <span class="k">nodeAffinity</span>:
+    <span class="k">requiredDuringSchedulingIgnoredDuringExecution</span>:
+      <span class="k">nodeSelectorTerms</span>:
+      - <span class="k">matchExpressions</span>:
+        - {key: kubernetes.io/arch, operator: In, values: [arm64]}
+    <span class="k">preferredDuringSchedulingIgnoredDuringExecution</span>:
+    - <span class="k">weight</span>: 80
+      <span class="k">preference</span>:
+        <span class="k">matchExpressions</span>:
+        - {key: disk, operator: In, values: [ssd]}</code></pre></figure>
+<p>This reads: &quot;must be an arm64 node; would like an SSD&quot;.</p>
+<h3 id="nodename-skipping-the-scheduler">nodeName: skipping the scheduler</h3>
+<p>A pod can name its node directly with <code>spec.nodeName</code>. Then the scheduler is not involved at all, so none of its checks run either. If the node does not exist or cannot take the pod, the pod just fails or hangs. You will rarely need it.</p>
+<h3 id="reading-a-pending-pod">Reading a Pending pod</h3>
+<p>What if nothing matches? Ask for a disk type that no node has.</p>
+<details class="predict"><summary><span>Predict first</span> A pod asks for <code>disk: nvme</code> and no node has that label. What status does it get, and does anything report why?</summary><p>It stays <code>Pending</code> forever. The scheduler records an event on the pod with the reason for every node.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run nope <span class="f">--image</span>=nginx:1.31 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;nodeSelector&quot;:{&quot;disk&quot;:&quot;nvme&quot;}}}'
+sleep 3
+<span class="k">kubectl</span> get pod nope
+<span class="k">kubectl</span> describe pod nope</code></pre></figure>
+<p>The last lines of <code>describe</code> are the important ones:</p>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  3s    default-scheduler  0/3 nodes are available: 3 node(s) didn't match Pod's node affinity/selector. preemption: 0/3 nodes are available: 3 Preemption is not helpful for scheduling.</code></pre></figure>
+<p>Read it like this. <code>0/3 nodes are available</code> is the result of the filter. Then comes a count for each reason: here all 3 nodes failed the selector. The part after <code>preemption:</code> says whether removing other pods could help. Here it could not.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Message part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Insufficient cpu</code> / <code>Insufficient memory</code></td>
+<td>requests are larger than the free room</td>
+</tr>
+<tr>
+<td><code>Too many pods</code></td>
+<td>the node reached its pod limit</td>
+</tr>
+<tr>
+<td><code>didn't match Pod's node affinity/selector</code></td>
+<td>labels do not match</td>
+</tr>
+<tr>
+<td><code>had untolerated taint</code></td>
+<td>a taint the pod does not tolerate</td>
+</tr>
+<tr>
+<td><code>didn't match pod topology spread constraints</code></td>
+<td>placing it would make the spread too uneven</td>
+</tr>
+<tr>
+<td><code>didn't match pod anti-affinity rules</code></td>
+<td>a pod it must avoid is already there</td>
+</tr>
+<tr>
+<td><code>were unschedulable</code></td>
+<td>the node is cordoned</td>
+</tr>
+<tr>
+<td><code>had volume node affinity conflict</code></td>
+<td>the pod's disk lives somewhere this node cannot reach</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>Visualize</strong> tab shows the same thing: the pod appears outside the nodes, with the scheduler's event.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod nope pinned</code></pre></figure>
+<section class="task" data-task="sched-pin" data-kind="normal" data-test="[ &quot;$(kubectl get pod fast -o jsonpath='{.spec.nodeSelector.disk}{&quot; &quot;}{.spec.nodeName}{&quot; &quot;}{.status.phase}')&quot; = &quot;nvme tab-3 Running&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-sched-pin">Run a pod on a node you labelled</h3>
+<p>Label the node <code>tab-3</code> with <code>disk=nvme</code>. Then run a pod named <code>fast</code> (image <code>nginx:1.31</code>) that can only run on nodes with that label.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl label node</code>, then <code>kubectl run</code> with <code>--overrides</code> as in the <code>nope</code> example, or write a YAML file with <code>nodeSelector</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> label node tab-3 disk=nvme
+<span class="k">kubectl</span> run fast <span class="f">--image</span>=nginx:1.31 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;nodeSelector&quot;:{&quot;disk&quot;:&quot;nvme&quot;}}}'
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/fast <span class="f">--timeout</span>=60s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="4 / 12" aria-labelledby="taints-and-tolerations-keeping-pods-away">
+<h2 id="taints-and-tolerations-keeping-pods-away">Taints and tolerations: keeping pods away <a class="anchor" href="#taints-and-tolerations-keeping-pods-away" aria-label="Link to this section">#</a></h2>
+<p>Labels let a pod choose nodes. A <strong>taint</strong> lets a node refuse pods. A <strong>toleration</strong> is a pod's permission to ignore a taint.</p>
+<p>A taint has the form <code>key=value:effect</code>. There are three effects:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Effect</th>
+<th>New pods without a toleration</th>
+<th>Running pods without a toleration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NoSchedule</code></td>
+<td>not scheduled here</td>
+<td>left alone</td>
+</tr>
+<tr>
+<td><code>PreferNoSchedule</code></td>
+<td>avoided if possible</td>
+<td>left alone</td>
+</tr>
+<tr>
+<td><code>NoExecute</code></td>
+<td>not scheduled here</td>
+<td>evicted</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the diagram, notice that the toleration opens the door and does not pull the pod through it.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  plain[&quot;Pod without toleration&quot;] -.-&gt;|refused| tainted[&quot;Node tab-1&lt;br/&gt;taint dedicated=batch&quot;]
+  tol[&quot;Pod with toleration&quot;] --&gt;|allowed| tainted
+  tol --&gt;|also allowed| other[&quot;Node tab-2&lt;br/&gt;no taint&quot;]
+  plain --&gt; other</pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p>A toleration does not <strong>attract</strong> a pod. To reserve a node for one kind of work you need both: a taint (keeps others out) and a label with a <code>nodeSelector</code> (brings your pods in).</p>
+</aside>
+<p>Kubernetes uses taints itself. Control-plane nodes carry one so your apps stay off them. A node that stops answering gets a <code>NoExecute</code> taint, and every pod has a default toleration for it of 300 seconds. That is why pods on a dead node are replaced after about five minutes, not at once.</p>
+<h3 id="watch-pods-avoid-a-tainted-node">Watch pods avoid a tainted node</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> taint nodes tab-1 dedicated=batch:NoSchedule</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> You create a Deployment with 3 replicas. Where do the pods go?</summary><p>Only to <code>tab-2</code> and <code>tab-3</code>. The filter removes <code>tab-1</code> for every one of them.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment plain <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=3
+<span class="k">kubectl</span> rollout status deploy/plain <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods <span class="f">-l</span> app=plain <span class="f">-o</span> wide</code></pre></figure>
+<p>Now give a pod permission. The toleration must match the taint's key, value and effect. This pod also uses a <code>nodeSelector</code>, so that it really goes to <code>tab-1</code>.</p>
+<figure class="code file" data-file="tolerant.yaml"><figcaption><span class="where"><span class="fname">tolerant.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: tolerant
+<span class="k">spec</span>:
+  <span class="k">tolerations</span>:
+  - <span class="k">key</span>: dedicated
+    <span class="k">operator</span>: Equal
+    <span class="k">value</span>: batch
+    <span class="k">effect</span>: NoSchedule
+  <span class="k">nodeSelector</span>:
+    <span class="k">kubernetes.io/hostname</span>: tab-1
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: app
+    <span class="k">image</span>: bootcamp/app:v1
+    <span class="k">resources</span>:
+      <span class="k">limits</span>: {memory: 48Mi}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/tolerant <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> get pod tolerant <span class="f">-o</span> wide</code></pre></figure>
+<h3 id="noexecute-throws-running-pods-out">NoExecute throws running pods out</h3>
+<p><code>NoSchedule</code> only affects new pods. <code>NoExecute</code> also removes pods that are already running.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> taint nodes tab-1 maintenance=now:NoExecute
+sleep 3
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide
+<span class="k">kubectl</span> get events <span class="f">--field-selector</span> involvedObject.name=tolerant</code></pre></figure>
+<p>The pod <code>tolerant</code> is gone. It tolerated <code>dedicated</code>, but not <code>maintenance</code>, and a pod must tolerate <strong>every</strong> taint that matters. The events show <code>TaintManagerEviction</code>. A bare pod like this one is not recreated. A pod from a Deployment would be.</p>
+<p>Remove both taints. A minus sign at the end removes a taint.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> taint nodes tab-1 dedicated- maintenance-
+<span class="k">kubectl</span> delete deployment plain</code></pre></figure>
+<section class="task" data-task="sched-taint" data-kind="normal" data-test="[ &quot;$(kubectl get pod etl -o jsonpath='{.spec.nodeName}{&quot; &quot;}{.status.phase}')&quot; = &quot;tab-1 Running&quot; ] &amp;&amp; kubectl get pod etl -o jsonpath='{.spec.tolerations[*].key}' | grep -qw team">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-sched-taint">Tolerate a taint</h3>
+<p>Taint <code>tab-1</code> with <code>team=data:NoSchedule</code>. Then run a pod named <code>etl</code> (image <code>bootcamp/app:v1</code>) that tolerates this taint and runs on <code>tab-1</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The pod needs two things: a toleration for key <code>team</code>, and a <code>nodeSelector</code> on <code>kubernetes.io/hostname</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> taint nodes tab-1 team=data:NoSchedule
+<span class="k">kubectl</span> run etl <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;nodeSelector&quot;:{&quot;kubernetes.io/hostname&quot;:&quot;tab-1&quot;},&quot;tolerations&quot;:[{&quot;key&quot;:&quot;team&quot;,&quot;operator&quot;:&quot;Equal&quot;,&quot;value&quot;:&quot;data&quot;,&quot;effect&quot;:&quot;NoSchedule&quot;}]}}'
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/etl <span class="f">--timeout</span>=60s</code></pre></figure>
+</details>
+</section>
+<p>Remove the taint again before you continue, so it does not disturb the next exercises.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> taint nodes tab-1 team- || true
+<span class="k">kubectl</span> delete pod etl fast <span class="f">--ignore-not-found</span></code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="5 / 12" aria-labelledby="placing-pods-relative-to-each-other">
+<h2 id="placing-pods-relative-to-each-other">Placing pods relative to each other <a class="anchor" href="#placing-pods-relative-to-each-other" aria-label="Link to this section">#</a></h2>
+<p>So far the rules looked at node labels. Some rules look at <strong>other pods</strong>.</p>
+<ul>
+<li><strong>Pod affinity</strong>: &quot;put me close to pods with these labels&quot;. For example, an API next to its cache.</li>
+<li><strong>Pod anti-affinity</strong>: &quot;keep me away from pods with these labels&quot;. For example, never two database copies on one node.</li>
+</ul>
+<p>Both need a <code>topologyKey</code>: the node label that defines what &quot;close&quot; means. With <code>kubernetes.io/hostname</code>, close means the same node. With <code>topology.kubernetes.io/zone</code>, it means the same <strong>zone</strong> (in a cloud, a zone is a separate data centre in one region). Like node affinity, both come in required and preferred forms.</p>
+<p>A required anti-affinity has a strict limit: with one copy per node at most, four replicas cannot fit on three nodes. The fourth stays Pending.</p>
+<h3 id="topology-spread-constraints">Topology spread constraints</h3>
+<p>Anti-affinity can only say &quot;not together&quot;. <strong>Topology spread constraints</strong> say &quot;keep the copies even&quot;, which is usually what you want.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>topologyKey</code></td>
+<td>what counts as one group: a node, a zone</td>
+</tr>
+<tr>
+<td><code>maxSkew</code></td>
+<td>the largest allowed difference between the fullest and the emptiest group</td>
+</tr>
+<tr>
+<td><code>whenUnsatisfiable</code></td>
+<td><code>DoNotSchedule</code> (hard) or <code>ScheduleAnyway</code> (soft)</td>
+</tr>
+<tr>
+<td><code>labelSelector</code></td>
+<td>which pods to count</td>
+</tr>
+<tr>
+<td><code>nodeTaintsPolicy</code></td>
+<td><code>Honor</code> leaves tainted nodes out of the count; the default, <code>Ignore</code>, counts them</td>
+</tr>
+</tbody>
+</table></div>
+<p>Six replicas with <code>maxSkew: 1</code> over three nodes become 2, 2 and 2:</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  dep[&quot;Deployment web, 6 replicas&lt;br/&gt;maxSkew 1 by hostname&quot;] --&gt; n1[&quot;tab-1: 2 pods&quot;]
+  dep --&gt; n2[&quot;tab-2: 2 pods&quot;]
+  dep --&gt; n3[&quot;tab-3: 2 pods&quot;]</pre></figure>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 6
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">topologySpreadConstraints</span>:
+      - <span class="k">maxSkew</span>: 1
+        <span class="k">topologyKey</span>: kubernetes.io/hostname
+        <span class="k">whenUnsatisfiable</span>: DoNotSchedule
+        <span class="k">nodeTaintsPolicy</span>: Honor
+        <span class="k">labelSelector</span>:
+          <span class="k">matchLabels</span>: {app: web}
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>:
+          <span class="k">limits</span>: {memory: 48Mi}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods <span class="f">-l</span> app=web <span class="f">-o</span> wide</code></pre></figure>
+<p>Count the pods per node in the <code>NODE</code> column: two each. The <strong>Visualize</strong> tab draws the same picture, with the pods inside their nodes.</p>
+<section class="task" data-task="sched-spread" data-kind="normal" data-test="[ &quot;$(kubectl get deploy api -o jsonpath='{.status.readyReplicas}')&quot; = &quot;3&quot; ] &amp;&amp; [ &quot;$(kubectl get pods -l app=api -o jsonpath='{range .items[*]}{.spec.nodeName}{&quot;\n&quot;}{end}' | sort -u | wc -l)&quot; -eq 3 ] &amp;&amp; kubectl get deploy api -o jsonpath='{.spec.template.spec.topologySpreadConstraints}{.spec.template.spec.affinity}' | grep -q kubernetes.io/hostname">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-sched-spread">One copy on every node</h3>
+<p>Create a Deployment named <code>api</code> (image <code>bootcamp/app:v1</code>) with 3 replicas, and add a rule so that the scheduler puts exactly one on each node.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Either a <code>topologySpreadConstraints</code> entry with <code>maxSkew: 1</code>, or a required <code>podAntiAffinity</code>, both with <code>topologyKey: kubernetes.io/hostname</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment api <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=3
+<span class="k">kubectl</span> patch deploy api <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;spec&quot;:{&quot;topologySpreadConstraints&quot;:[{&quot;maxSkew&quot;:1,&quot;topologyKey&quot;:&quot;kubernetes.io/hostname&quot;,&quot;whenUnsatisfiable&quot;:&quot;DoNotSchedule&quot;,&quot;labelSelector&quot;:{&quot;matchLabels&quot;:{&quot;app&quot;:&quot;api&quot;}}}]}}}}'
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="6 / 12" aria-labelledby="a-full-node-and-priority">
+<h2 id="a-full-node-and-priority">A full node, and priority <a class="anchor" href="#a-full-node-and-priority" aria-label="Link to this section">#</a></h2>
+<p>Now see what happens when there is no room. Delete the Deployments, then close two nodes for new pods with <code>cordon</code>, so only <code>tab-1</code> is left.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete deployment web
+<span class="k">kubectl</span> delete deployment api <span class="f">--ignore-not-found</span>
+<span class="k">kubectl</span> wait <span class="f">--for</span>=delete pod <span class="f">-l</span> app=web <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> wait <span class="f">--for</span>=delete pod <span class="f">-l</span> app=api <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> cordon tab-2 tab-3</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> A node takes 8 pods. You ask for 10 copies and only one node is open. What happens to the other two?</summary><p>8 run. 2 stay <code>Pending</code> with <code>Too many pods</code>. The Deployment keeps wanting 10 and waits.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment many <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=10
+sleep 10
+<span class="k">kubectl</span> get deployment many
+<span class="k">kubectl</span> get pods <span class="f">-l</span> app=many <span class="f">--field-selector</span>=status.phase=Pending
+<span class="k">kubectl</span> get events <span class="f">--field-selector</span> reason=FailedScheduling</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>0/3 nodes are available: 1 Too many pods, 2 node(s) were unschedulable. preemption: 0/3 nodes are available: ...</code></pre></figure>
+<p>This is a real limit on real clusters too. Each node has a maximum number of pods, often 110, and much lower on some small cloud machines.</p>
+<h3 id="priorityclass-and-preemption">PriorityClass and preemption</h3>
+<p>Not all pods matter equally. A <strong>PriorityClass</strong> is a named number. A pod points to it with <code>priorityClassName</code>.</p>
+<p>Priority does two things. Higher priority pods are scheduled first. And if a high priority pod fits nowhere, the scheduler may <strong>preempt</strong>: remove lower priority pods to make room.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create priorityclass high <span class="f">--value</span>=1000
+<span class="k">kubectl</span> run vip <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;priorityClassName&quot;:&quot;high&quot;}}'
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/vip <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide
+<span class="k">kubectl</span> get events <span class="f">--field-selector</span> reason=Preempted</code></pre></figure>
+<p><code>vip</code> runs on the full node. One of the <code>many</code> pods was removed, and its Deployment made a replacement that is now Pending.</p>
+<p>Use this with care. If everyone's pods are &quot;high&quot;, nobody is. Two common uses are: a top class for things the cluster cannot live without, and a very low class for empty placeholder pods that hold spare room until real work arrives (see <a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a>).</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete deployment many
+<span class="k">kubectl</span> delete pod vip
+<span class="k">kubectl</span> uncordon tab-2 tab-3</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="7 / 12" aria-labelledby="taking-a-node-away">
+<h2 id="taking-a-node-away">Taking a node away <a class="anchor" href="#taking-a-node-away" aria-label="Link to this section">#</a></h2>
+<p>Nodes need upgrades, reboots and replacement. You want to empty a node without an outage.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubectl cordon NODE</code></td>
+<td>no new pods here; running pods stay</td>
+</tr>
+<tr>
+<td><code>kubectl drain NODE</code></td>
+<td>cordon, then ask every pod on the node to leave</td>
+</tr>
+<tr>
+<td><code>kubectl uncordon NODE</code></td>
+<td>open the node again</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>drain</code> does not delete pods. It asks the API to <strong>evict</strong> them. An eviction is a polite delete that the API may refuse.</p>
+<h3 id="poddisruptionbudget">PodDisruptionBudget</h3>
+<p>A <strong>PodDisruptionBudget</strong> (PDB) says how many pods of a group may be down because of <strong>voluntary</strong> disruption: a drain, a node upgrade, or an autoscaler removing a node. It cannot help against a crash or a dead machine.</p>
+<p>You give one of two fields:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Says</th>
+<th>With 6 replicas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>minAvailable: 5</code></td>
+<td>at least 5 must stay healthy</td>
+<td>1 may be evicted at a time</td>
+</tr>
+<tr>
+<td><code>maxUnavailable: 1</code></td>
+<td>at most 1 may be missing</td>
+<td>1 may be evicted at a time</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>maxUnavailable</code> is usually the safer choice, because it keeps working when you change the number of replicas.</p>
+<p>The diagram shows what happens to each eviction request.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant D as kubectl drain
+  participant A as API server
+  participant R as ReplicaSet
+  D-&gt;&gt;A: evict pod 1
+  A-&gt;&gt;A: budget allows 1: yes
+  A--&gt;&gt;D: evicted
+  R-&gt;&gt;A: create a replacement
+  D-&gt;&gt;A: evict pod 2
+  A--&gt;&gt;D: refused until the replacement is Ready
+  D-&gt;&gt;A: retry every 5 seconds</pre></figure>
+<h3 id="a-budget-that-blocks-every-drain">A budget that blocks every drain</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> web.yaml
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> create poddisruptionbudget web <span class="f">--selector</span>=app=web <span class="f">--min-available</span>=6
+<span class="k">kubectl</span> get poddisruptionbudget</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME   MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+web    6               N/A               0                     0s</code></pre></figure>
+<p><code>ALLOWED DISRUPTIONS</code> is 0: six are required and six exist.</p>
+<details class="predict"><summary><span>Predict first</span> You drain tab-3 now. What happens?</summary><p>The node is cordoned, but every eviction is refused. <code>drain</code> retries until its timeout. Without <code>--timeout</code> it would retry forever.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> drain tab-3 <span class="f">--ignore-daemonsets</span> <span class="f">--delete-emptydir-data</span> <span class="f">--timeout</span>=20s</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>node/tab-3 cordoned
+evicting pod default/web-f789fcf4d-j6685
+error when evicting pods/&quot;web-f789fcf4d-j6685&quot; -n &quot;default&quot; (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+...
+error: unable to drain node &quot;tab-3&quot; due to error: ... global timeout reached: 20s</code></pre></figure>
+<p>The node is left cordoned. It looks healthy but takes no new pods, so do not forget it.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get nodes
+<span class="k">kubectl</span> uncordon tab-3</code></pre></figure>
+<p>The flags: <code>--ignore-daemonsets</code> is needed because DaemonSet pods would come straight back. <code>--delete-emptydir-data</code> accepts that <code>emptyDir</code> contents are lost. <code>drain</code> also refuses to remove a bare pod that no controller would recreate, unless you add <code>--force</code>.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p><code>minAvailable</code> equal to the number of replicas, including <code>minAvailable: 1</code> with a single replica, blocks every drain. Check <code>ALLOWED DISRUPTIONS</code> with <code>kubectl get pdb -A</code> before maintenance. Do not reach for <code>--disable-eviction</code>: it skips the protection somebody set on purpose.</p>
+</aside>
+<p>A drain can also hang when the replacement pod cannot start: no room, or a disk tied to the old node. Or a strict spread rule forbids every remaining node. That last one is why <code>web.yaml</code> sets <code>nodeTaintsPolicy: Honor</code>. A cordoned node gets a taint, and with <code>Honor</code> it no longer counts as an empty group.</p>
+<section class="task" data-task="sched-drain" data-kind="normal" data-test="[ &quot;$(kubectl get pdb web -o jsonpath='{.spec.maxUnavailable}')&quot; = &quot;1&quot; ] &amp;&amp; [ &quot;$(kubectl get node tab-3 -o jsonpath='{.spec.unschedulable}')&quot; = &quot;true&quot; ] &amp;&amp; [ -z &quot;$(kubectl get pods -l app=web --field-selector spec.nodeName=tab-3 -o name)&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.status.readyReplicas}')&quot; = &quot;6&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-sched-drain">Fix the budget and drain the node</h3>
+<p>Change the budget <code>web</code> so that one pod may be unavailable at a time. Then drain <code>tab-3</code> successfully. Leave the node cordoned.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>A budget cannot have both fields. Delete the old one and create a new one with <code>--max-unavailable=1</code>. Then run <code>drain</code> again with a longer timeout.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete poddisruptionbudget web
+<span class="k">kubectl</span> create poddisruptionbudget web <span class="f">--selector</span>=app=web <span class="f">--max-unavailable</span>=1
+<span class="k">kubectl</span> drain tab-3 <span class="f">--ignore-daemonsets</span> <span class="f">--delete-emptydir-data</span> <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<p>Watch it in the <strong>Visualize</strong> tab: pods leave <code>tab-3</code> one at a time, and the ReplicaSet makes each replacement on another node. When the machine is &quot;repaired&quot;, open it again.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> uncordon tab-3
+<span class="k">kubectl</span> get pods <span class="f">-l</span> app=web <span class="f">-o</span> wide</code></pre></figure>
+<p>Notice that nothing moves back. <code>tab-3</code> stays empty until new pods are created. <code>kubectl rollout restart deploy/web</code> would spread them again.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 12" aria-labelledby="why-spread-across-nodes-and-zones">
+<h2 id="why-spread-across-nodes-and-zones">Why spread across nodes and zones <a class="anchor" href="#why-spread-across-nodes-and-zones" aria-label="Link to this section">#</a></h2>
+<p>Three replicas on one node are one failure away from zero. A node can crash, and a zone can lose power or network. Spreading is what turns &quot;several copies&quot; into real availability.</p>
+<p>A sensible default for a service that must stay up:</p>
+<ul>
+<li>at least 2 replicas, better 3;</li>
+<li>a soft spread over zones, and a soft spread over nodes;</li>
+<li>a PDB with <code>maxUnavailable: 1</code>;</li>
+<li>requests set on every container, so the scheduler's picture is true.</li>
+</ul>
+<p>Soft rules (<code>ScheduleAnyway</code>) keep you running when the ideal is impossible. Use hard rules only when running a second copy in the wrong place is worse than not running it.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  svc[&quot;3 replicas of api&quot;] --&gt; z1[&quot;zone a: node with 1 pod&quot;]
+  svc --&gt; z2[&quot;zone b: node with 1 pod&quot;]
+  svc --&gt; z3[&quot;zone c: node with 1 pod&quot;]
+  z1 -.-&gt;|zone a fails| rest[&quot;2 of 3 keep serving&quot;]</pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="9 / 12" aria-labelledby="in-production">
+<h2 id="in-production">In production <a class="anchor" href="#in-production" aria-label="Link to this section">#</a></h2>
+<aside class="callout local" data-label="On your machine">
+<p>Cloud providers label every node with <code>topology.kubernetes.io/zone</code> and an instance type. Node upgrades are a loop of cordon, drain, replace. Managed node groups and autoscalers do this for you and respect PDBs.</p>
+</aside>
+<p>To try several nodes on your own machine, create a <code>kind</code> cluster:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">kind-3.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span>: Cluster
+<span class="k">apiVersion</span>: kind.x-k8s.io/v1alpha4
+<span class="k">nodes</span>:
+- <span class="k">role</span>: control-plane
+- <span class="k">role</span>: worker
+- <span class="k">role</span>: worker
+- <span class="k">role</span>: worker</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span> create cluster <span class="f">--name</span> sched <span class="f">--config</span> kind-3.yaml
+<span class="k">kubectl</span> get nodes <span class="f">--show-labels</span>
+<span class="k">kind</span> delete cluster <span class="f">--name</span> sched</code></pre></figure>
+</section>
+<section class="band" data-tone="g" data-n="10 / 12" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="sched-review-batch" data-kind="review" data-test="[ &quot;$(kubectl get job report -o jsonpath='{.spec.completions} {.spec.parallelism} {.status.succeeded}')&quot; = &quot;3 2 3&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-sched-review-batch">A batch job with parallel workers</h3>
+<p>Create a Job named <code>report</code> that runs the image <code>bootcamp/app:v1</code> with the argument <code>job</code>. It must finish successfully 3 times, running 2 pods at once.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>A Job has <code>spec.completions</code> and <code>spec.parallelism</code>. Start from <code>kubectl create job ... --dry-run=client -o yaml</code>, or patch before the pods finish.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf 'apiVersion: batch/v1\nkind: Job\nmetadata: {name: report}\nspec:\n  completions: 3\n  parallelism: 2\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n      - name: report\n        image: bootcamp/app:v1\n        args: [job]\n        resources: {limits: {memory: 48Mi}}\n' &gt; report.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> report.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/report <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="11 / 12" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>The scheduler filters nodes, scores the rest, and decides once. It never rebalances running pods.</li>
+<li>It counts <strong>requests</strong>, not real usage.</li>
+<li>For a Pending pod, read the <code>FailedScheduling</code> event: it counts the reasons per node.</li>
+<li><code>nodeSelector</code> and node affinity attract pods to nodes. Taints repel them. A toleration permits and does not attract.</li>
+<li>Use topology spread constraints to keep replicas even across nodes and zones.</li>
+<li><code>cordon</code> closes a node, <code>drain</code> empties it through evictions, <code>uncordon</code> opens it again.</li>
+<li>A PDB limits voluntary disruption only. If it allows zero disruptions, a drain never finishes.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="12 / 12" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/" rel="noopener">Assigning Pods to Nodes</a>: the Kubernetes documentation. Read &quot;Inter-pod affinity and anti-affinity&quot; for the YAML that this chapter only describes, and &quot;Operators&quot; for the full list.</li>
+<li><a href="https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/" rel="noopener">Pod Topology Spread Constraints</a>: the Kubernetes documentation. The examples with two constraints and with conflicting constraints show why a pod can stay Pending under a spread rule; also read &quot;Known limitations&quot;.</li>
+<li><a href="https://kubernetes.io/docs/tasks/run-application/configure-pdb/" rel="noopener">Specifying a Disruption Budget for your Application</a>: the Kubernetes documentation. It adds how percentages are rounded and the &quot;Unhealthy Pod Eviction Policy&quot;, which matters when broken pods block a drain.</li>
+<li><a href="https://learnkube.com/kubernetes-node-size" rel="noopener">Choosing a worker node size</a>: LearnKube (formerly Learnk8s). How much of a node is reserved and not available to pods, and how node size affects resilience and scaling.</li>
+<li><a href="https://github.com/kubernetes-sigs/descheduler" rel="noopener">Descheduler</a>: a Kubernetes SIG project for the gap this chapter points out: the scheduler never rebalances. The README explains the strategies that evict badly placed pods so that they are scheduled again.</li>
+<li><a href="https://killercoda.com/playgrounds/scenario/kubernetes" rel="noopener">Kubernetes playground</a>: Killercoda, a kubeadm cluster in the browser (needs an account). Use it to repeat the taint and drain steps on a cluster with a real control-plane node.</li>
+<li><a href="https://kodekloud.com/courses/cka-certification-course-certified-kubernetes-administrator/" rel="noopener">Certified Kubernetes Administrator (CKA) course</a>: KodeKloud (paid), with practice labs. The &quot;Scheduling&quot; and &quot;Cluster Maintenance&quot; sections drill this chapter's skills for the exam.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/jobs-daemonsets/"><span>Previous</span>Jobs, CronJobs and DaemonSets</a><a rel="next" href="/kubernetes-bootcamp/autoscaling/"><span>Next</span>Autoscaling</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

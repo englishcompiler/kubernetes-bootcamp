@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cluster operations · Kubernetes Bootcamp</title>
+<meta name="description" content="Upgrade, back up, repair and secure a running cluster, and plan for the day something large is lost.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations" aria-current="page"><span class="n">45</span><span class="t">Cluster operations</span></a><ol class="sub"><li><a href="#the-model-what-you-operate">The model: what you operate</a></li><li><a href="#upgrades">Upgrades</a></li><li><a href="#backups">Backups</a></li><li><a href="#certificates">Certificates</a></li><li><a href="#node-life-and-node-problems">Node life and node problems</a></li><li><a href="#predict-then-do-maintenance-on-a-node">Predict, then do: maintenance on a node</a></li><li><a href="#control-plane-availability-and-zones">Control plane availability and zones</a></li><li><a href="#disaster-recovery">Disaster recovery</a></li><li><a href="#sharing-the-cluster-capacity-and-quotas">Sharing the cluster: capacity and quotas</a></li><li><a href="#add-ons-ownership-and-hygiene">Add-ons, ownership and hygiene</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="cluster-operations" data-lab="yes">
+<header class="title"><p class="crumb">Operations</p><h1>Cluster operations</h1><p class="lede">Upgrade, back up, repair and secure a running cluster, and plan for the day something large is lost.</p><ul class="facts"><li><b>about 75 min</b></li><li><b>4</b> tasks</li><li><b>5</b> command blocks to run</li><li><b>4</b> diagrams</li><li><b>13</b> sections</li></ul></header>
+<div class="intro">
+<p>Building a cluster takes a day. Keeping it healthy takes years. <strong>Day-2 operations</strong> is everything after the first install: upgrades, backups, certificates, broken nodes, and the disaster nobody wants to think about. This chapter shows how each is done, what goes wrong, and how you tell.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model-what-you-operate" data-tone="b">The model: what you operate</a></li><li><a href="#upgrades" data-tone="b">Upgrades</a></li><li><a href="#backups" data-tone="b">Backups</a></li><li><a href="#certificates" data-tone="b">Certificates</a></li><li><a href="#node-life-and-node-problems" data-tone="b">Node life and node problems</a></li><li><a href="#predict-then-do-maintenance-on-a-node" data-tone="b">Predict, then do: maintenance on a node</a></li><li><a href="#control-plane-availability-and-zones" data-tone="b">Control plane availability and zones</a></li><li><a href="#disaster-recovery" data-tone="b">Disaster recovery</a></li><li><a href="#sharing-the-cluster-capacity-and-quotas" data-tone="b">Sharing the cluster: capacity and quotas</a></li><li><a href="#add-ons-ownership-and-hygiene" data-tone="b">Add-ons, ownership and hygiene</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 13" aria-labelledby="the-model-what-you-operate">
+<h2 id="the-model-what-you-operate">The model: what you operate <a class="anchor" href="#the-model-what-you-operate" aria-label="Link to this section">#</a></h2>
+<p>A cluster has parts with different owners, lifetimes and failure modes. See <a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a> for what each does.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  cp[&quot;Control plane&lt;br/&gt;API server, scheduler, controllers&quot;] --- etcd[(&quot;etcd&lt;br/&gt;all objects&quot;)]
+  cp --- nodes[&quot;Nodes&lt;br/&gt;kubelet, runtime, proxy&quot;]
+  nodes --- addons[&quot;Add-ons&lt;br/&gt;network, DNS, storage, ingress, monitoring&quot;]
+  addons --- work[&quot;Workloads&lt;br/&gt;your applications and their data&quot;]</pre></figure>
+<p>With a <strong>managed</strong> cluster (EKS, GKE, AKS) the provider runs the control plane and etcd. Nodes, add-ons and workloads are still mostly yours. Always find out exactly where that line is.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Part</th>
+<th>If it is lost</th>
+<th>What brings it back</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A node</td>
+<td>its pods move elsewhere</td>
+<td>a new node; automatic with a node group</td>
+</tr>
+<tr>
+<td>Control plane</td>
+<td>running pods keep serving, but nothing can change</td>
+<td>restart it, or restore etcd</td>
+</tr>
+<tr>
+<td>etcd data</td>
+<td>the cluster forgets every object</td>
+<td>a snapshot, or re-applying from git</td>
+</tr>
+<tr>
+<td>A volume</td>
+<td>the data is gone</td>
+<td>only a backup</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="2 / 13" aria-labelledby="upgrades">
+<h2 id="upgrades">Upgrades <a class="anchor" href="#upgrades" aria-label="Link to this section">#</a></h2>
+<p>Kubernetes releases about three <strong>minor</strong> versions a year (1.36, 1.37, 1.38), and each gets fixes for about 14 months. Skipping upgrades does not save work: it makes a larger, riskier one later.</p>
+<h3 id="version-skew">Version skew</h3>
+<p>Components may differ in version only within limits, called the <strong>version skew policy</strong>. In short:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Component</th>
+<th>Compared with the API server</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Other API servers in the same cluster</td>
+<td>at most 1 minor apart</td>
+</tr>
+<tr>
+<td>controller-manager, scheduler</td>
+<td>same, or 1 minor older</td>
+</tr>
+<tr>
+<td>kubelet, kube-proxy</td>
+<td>same, or up to 3 minors older, never newer</td>
+</tr>
+<tr>
+<td>kubectl</td>
+<td>1 minor older or newer</td>
+</tr>
+</tbody>
+</table></div>
+<p>Check the <a href="https://kubernetes.io/releases/version-skew-policy/" rel="noopener">current policy</a> before you plan. Because nothing below the API server may be newer than it, the order is fixed:</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  prep[&quot;1 Read notes,&lt;br/&gt;check APIs, back up&quot;] --&gt; cp[&quot;2 Control plane,&lt;br/&gt;one minor&quot;]
+  cp --&gt; add[&quot;3 Add-ons&quot;]
+  add --&gt; nodes[&quot;4 Nodes,&lt;br/&gt;a few at a time&quot;]
+  nodes --&gt; check[&quot;5 Verify&quot;]</pre></figure>
+<ol>
+<li><strong>Read</strong> the release notes, above all the <em>removed</em> APIs and changed defaults.</li>
+<li><strong>Check add-ons.</strong> The network plugin, storage driver, ingress controller and operators each support a range of Kubernetes versions. This is the usual blocker.</li>
+<li><strong>Back up</strong> etcd, or confirm that git can recreate every object.</li>
+<li><strong>Rehearse</strong> on a copy.</li>
+<li>Upgrade the control plane one minor version at a time.</li>
+<li>Upgrade nodes, watching your dashboards between batches.</li>
+</ol>
+<aside class="callout warning" data-label="Warning">
+<p>On a self-built cluster you cannot downgrade a control plane. The way back is a new cluster, or restoring the backup you made in step 3.</p>
+</aside>
+<h3 id="nodes-replace-do-not-repair">Nodes: replace, do not repair</h3>
+<p>The safest node upgrade is to <strong>add new nodes</strong> with the new version, move pods off the old ones, and delete them. The new machine comes from a known image, and the old one remains until you are satisfied. Updating a node in place is possible with <code>kubeadm</code>, but it leaves behind whatever was changed by hand over the years.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># kubeadm, control plane node (version numbers are examples)</span>
+<span class="c"># first upgrade the kubeadm package itself to the target version</span>
+kubeadm upgrade plan
+kubeadm upgrade apply v1.38.1
+<span class="c"># then on each node</span>
+<span class="k">kubectl</span> drain worker-1 <span class="f">--ignore-daemonsets</span> <span class="f">--delete-emptydir-data</span> <span class="f">--timeout</span>=10m
+<span class="c"># upgrade the kubeadm, kubelet and kubectl packages, then:</span>
+kubeadm upgrade node &amp;&amp; systemctl restart kubelet
+<span class="k">kubectl</span> uncordon worker-1</code></pre></figure>
+<h3 id="deprecated-apis">Deprecated APIs</h3>
+<p>An API version such as <code>policy/v1beta1</code> is <strong>deprecated</strong> first, then <strong>removed</strong> some releases later. Manifests that use a removed version fail to apply after the upgrade. Three ways to find them:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># the API server counts requests to deprecated APIs</span>
+<span class="k">kubectl</span> get <span class="f">--raw</span> /metrics | grep apiserver_requested_deprecated_apis
+<span class="c"># check what you are about to apply against a cluster of the NEW version</span>
+<span class="k">kubectl</span> apply <span class="f">--dry-run</span>=server <span class="f">-f</span> manifests/
+<span class="c"># scan Helm releases and files (a third-party tool)</span>
+pluto detect-files <span class="f">-d</span> manifests/</code></pre></figure>
+<p>Remember that Helm releases, CI scripts, operators and monitoring tools call APIs too, not only your YAML.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 13" aria-labelledby="backups">
+<h2 id="backups">Backups <a class="anchor" href="#backups" aria-label="Link to this section">#</a></h2>
+<p>Two different things need backups: the cluster's <strong>objects</strong> and the <strong>data</strong> in volumes and databases. An etcd snapshot covers only the first.</p>
+<h3 id="etcd">etcd</h3>
+<p><strong>etcd</strong> is the small database that holds every object. Several copies agree with each other using the <em>Raft</em> protocol: a change counts when a majority has written it. A snapshot is a copy of that data.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># on a kubeadm control plane node</span>
+ETCD=&quot;etcdctl <span class="f">--endpoints</span>=https://127.0.0.1:2379 <span class="f">--cacert</span>=/etc/kubernetes/pki/etcd/ca.crt <span class="f">--cert</span>=/etc/kubernetes/pki/etcd/server.crt <span class="f">--key</span>=/etc/kubernetes/pki/etcd/server.key&quot;
+$ETCD snapshot save /var/backups/etcd-snap.db
+etcdutl snapshot status /var/backups/etcd-snap.db <span class="f">-w</span> table</code></pre></figure>
+<p>Restoring is a planned outage of the control plane:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># a single control plane node; with several etcd members, follow the etcd recovery guide</span>
+etcdutl snapshot restore /var/backups/etcd-snap.db <span class="f">--data-dir</span> /var/lib/etcd-restored \
+  <span class="f">--bump-revision</span> 1000000000 <span class="f">--mark-compacted</span>
+mkdir <span class="f">-p</span> /root/manifests-off
+mv /etc/kubernetes/manifests/*.yaml /root/manifests-off/   # stops the control plane
+<span class="c"># wait until crictl ps shows no etcd and no kube-apiserver</span>
+mv /var/lib/etcd /var/lib/etcd.old                         # your way back
+mv /var/lib/etcd-restored /var/lib/etcd
+mv /root/manifests-off/*.yaml /etc/kubernetes/manifests/   # starts it again</code></pre></figure>
+<p>The extra flags matter. Controllers remember how far they have read etcd by a revision number. After a restore the numbers would go backwards and a controller could keep acting on old information, so the restore jumps far ahead.</p>
+<details class="predict"><summary><span>Predict first</span> You take a snapshot. Then someone deletes ConfigMap A and creates ConfigMap B. You restore the snapshot. Which exist?</summary><p>A is back and B is gone. The cluster's memory returns to the moment of the snapshot. Containers that B's objects had created are cleaned up, because no object owns them any more.</p>
+</details>
+<p>A snapshot file contains every Secret. Store it encrypted and away from the cluster.</p>
+<h3 id="workloads-and-volumes-velero">Workloads and volumes: Velero</h3>
+<aside class="callout note" data-label="Note">
+<p>Velero is covered with the other cluster add-ons in <a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a>: schedules, restores, and what it does not back up.</p>
+</aside>
+<p><strong>Velero</strong> is a common tool that backs up Kubernetes objects to object storage and can snapshot volumes. You choose what to include by namespace or label, and you can restore into another cluster.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">velero-schedule.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: velero.io/v1
+<span class="k">kind</span>: Schedule
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-daily
+  <span class="k">namespace</span>: velero
+<span class="k">spec</span>:
+  <span class="k">schedule</span>: &quot;0 1 * * *&quot;
+  <span class="k">template</span>:
+    <span class="k">includedNamespaces</span>: [&quot;shop&quot;]
+    <span class="k">snapshotVolumes</span>: true
+    <span class="k">ttl</span>: 720h           <span class="c"> # keep for 30 days</span></code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>velero backup create before-upgrade <span class="f">--include-namespaces</span> shop
+velero backup describe before-upgrade <span class="f">--details</span>
+velero restore create <span class="f">--from-backup</span> before-upgrade <span class="f">--namespace-mappings</span> shop:shop-check</code></pre></figure>
+<p>A volume snapshot of a running database may be inconsistent. For databases, use the database's own backup (<a href="/kubernetes-bootcamp/data-services/">Databases and caches</a>).</p>
+<p>Ask of every system: <strong>can we rebuild all objects from git, including the ones someone made by hand?</strong> If yes (see <a href="/kubernetes-bootcamp/gitops/">GitOps</a>), the etcd backup is your second line, not your only one.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 13" aria-labelledby="certificates">
+<h2 id="certificates">Certificates <a class="anchor" href="#certificates" aria-label="Link to this section">#</a></h2>
+<p>Every component proves its identity with a certificate. <code>kubeadm</code> issues them for <strong>one year</strong> (its certificate authority lasts ten). <code>kubeadm upgrade</code> renews them, so a cluster that is upgraded yearly never notices, and a neglected one stops on its birthday.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>kubeadm certs check-expiration
+kubeadm certs renew all     # then restart the control plane pods</code></pre></figure>
+<p>When the API server's certificate expires, running pods carry on serving, but <code>kubectl</code> reports <code>x509: certificate has expired</code>, kubelets cannot report, and nothing new is scheduled. The repair happens <strong>on the node</strong>, so node access is part of your recovery plan. Put every expiry date (cluster certificates, public TLS, domains, tokens, licences) in one list and one alert. See <a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a>.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 13" aria-labelledby="node-life-and-node-problems">
+<h2 id="node-life-and-node-problems">Node life and node problems <a class="anchor" href="#node-life-and-node-problems" aria-label="Link to this section">#</a></h2>
+<h3 id="cordon-drain-replace">Cordon, drain, replace</h3>
+<ul>
+<li><strong>Cordon</strong>: mark a node so that no new pod is placed there.</li>
+<li><strong>Drain</strong>: cordon, then ask each pod to leave through the <strong>eviction API</strong>.</li>
+<li><strong>Uncordon</strong>: allow pods again.</li>
+</ul>
+<p>The eviction API respects a <strong>PodDisruptionBudget</strong> (PDB), which says how many pods of a set must stay available. A budget protects against planned disruption by people and tools. It does nothing against a crash.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant You
+  participant API as API server
+  participant Pod
+  You-&gt;&gt;API: drain node
+  API-&gt;&gt;API: cordon
+  You-&gt;&gt;API: evict pod
+  API-&gt;&gt;API: would the budget be broken?
+  alt yes
+    API--&gt;&gt;You: 429, try again later
+  else no
+    API-&gt;&gt;Pod: delete (graceful)
+  end</pre></figure>
+<h3 id="when-a-node-goes-bad">When a node goes bad</h3>
+<p>The <strong>kubelet</strong> on each node reports <strong>conditions</strong>. You see them with <code>kubectl describe node</code>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Condition or symptom</th>
+<th>Means</th>
+<th>What happens</th>
+<th>First checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Ready: False</code> or <code>Unknown</code> (NotReady)</td>
+<td>kubelet, runtime or network down, or the machine is gone</td>
+<td>taints are added; after about 5 minutes pods are evicted and replaced</td>
+<td><code>describe node</code>, then on the node <code>systemctl status kubelet containerd</code>, <code>journalctl -u kubelet</code></td>
+</tr>
+<tr>
+<td><code>DiskPressure</code></td>
+<td>little disk left for images, logs, <code>emptyDir</code></td>
+<td>kubelet deletes unused images, then evicts pods</td>
+<td><code>df -h</code>, <code>df -i</code> (inodes), large logs</td>
+</tr>
+<tr>
+<td><code>MemoryPressure</code></td>
+<td>the node is running out of memory</td>
+<td>kubelet evicts pods</td>
+<td>pods using far more than requested</td>
+</tr>
+<tr>
+<td><code>PIDPressure</code></td>
+<td>too many processes</td>
+<td>kubelet evicts pods</td>
+<td>a process leak or fork bomb</td>
+</tr>
+</tbody>
+</table></div>
+<p>With the default settings the kubelet starts <strong>evicting</strong> when free memory falls below 100 MiB, free node disk below 10%, image disk below 15%, or free inodes below 5%. It picks pods that use more than their request first, and considers priority. So pods with honest requests are the last to go. This is <strong>node-pressure eviction</strong>, and unlike a drain it <strong>ignores PodDisruptionBudgets</strong>. The evicted pod shows status <code>Failed</code>, reason <code>Evicted</code>.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>A StatefulSet pod on an unreachable node is not replaced automatically, because the old one might still be running and writing. Confirm the machine is really off before you delete the pod or node object.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="6 / 13" aria-labelledby="predict-then-do-maintenance-on-a-node">
+<h2 id="predict-then-do-maintenance-on-a-node">Predict, then do: maintenance on a node <a class="anchor" href="#predict-then-do-maintenance-on-a-node" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment web <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=3
+<span class="k">kubectl</span> set resources deploy web <span class="f">--limits</span>=memory=64Mi
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> create pdb web <span class="f">--selector</span>=app=web <span class="f">--min-available</span>=3
+<span class="k">kubectl</span> get pdb
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME   MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+web    3               N/A               0                     0s</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The budget demands 3 available pods and there are 3. You drain <code>tab-2</code>. What happens?</summary><p>The node is cordoned, then every eviction is refused, because removing any pod would break the budget. The drain retries until the timeout and gives up. The node stays cordoned.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> drain tab-2 <span class="f">--ignore-daemonsets</span> <span class="f">--timeout</span>=15s</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>node/tab-2 cordoned
+evicting pod default/web-f546dc9f7-v9rhl
+error when evicting pods/&quot;web-f546dc9f7-v9rhl&quot; -n &quot;default&quot; (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+...
+error: unable to drain node &quot;tab-2&quot; due to error: error when evicting pods/&quot;web-f546dc9f7-v9rhl&quot; -n &quot;default&quot;: global timeout reached: 15s, continuing command...</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get nodes</code></pre></figure>
+<p><code>SchedulingDisabled</code>: a failed drain does not undo the cordon. Always look, and uncordon when you give up. Now loosen the budget so that one pod may be away, and drain again:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch pdb web <span class="f">-p</span> '{&quot;spec&quot;:{&quot;minAvailable&quot;:2}}'
+<span class="k">kubectl</span> get pdb
+<span class="k">kubectl</span> drain tab-2 <span class="f">--ignore-daemonsets</span> <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide</code></pre></figure>
+<p>The evicted pod was replaced on <code>tab-1</code>. Watch this in the <strong>Visualize</strong> tab. Now return the node:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> uncordon tab-2
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide</code></pre></figure>
+<p>All three pods are <strong>still on <code>tab-1</code></strong>. Uncordon moves nothing back; the scheduler acts only on pods that need a place. A <code>kubectl rollout restart</code> would spread them again, and topology spread constraints (<a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a>) help keep them spread.</p>
+<aside class="callout tip" data-label="Tip">
+<p>A drain that hangs on a real cluster usually has one of three causes: a budget with <code>ALLOWED DISRUPTIONS 0</code> (<code>kubectl get pdb -A</code>), a replacement pod that cannot start (no room, or a volume tied to this node), or a very long grace period. Fix the replacement and the drain finishes by itself. <code>--force</code> and <code>--disable-eviction</code> skip the protection somebody put there.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="7 / 13" aria-labelledby="control-plane-availability-and-zones">
+<h2 id="control-plane-availability-and-zones">Control plane availability and zones <a class="anchor" href="#control-plane-availability-and-zones" aria-label="Link to this section">#</a></h2>
+<p>A <strong>high-availability</strong> control plane has several copies of each part.</p>
+<ul>
+<li><strong>API servers</strong> are identical and sit behind a load balancer.</li>
+<li>The <strong>scheduler</strong> and <strong>controller manager</strong> run several copies, but only the elected <strong>leader</strong> works.</li>
+<li><strong>etcd</strong> needs a majority (<strong>quorum</strong>). With 3 members it survives the loss of 1, with 5 the loss of 2. An even number adds no tolerance. Without quorum, nothing can change.</li>
+</ul>
+<p>A <strong>zone</strong> is one or more data centres with separate power and network inside a region. Spread across three:</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  lb[&quot;Load balancer&quot;] --&gt; a[&quot;Zone A&lt;br/&gt;control plane, nodes, DB primary&quot;]
+  lb --&gt; b[&quot;Zone B&lt;br/&gt;control plane, nodes, DB standby&quot;]
+  lb --&gt; c[&quot;Zone C&lt;br/&gt;control plane, nodes, DB standby&quot;]</pre></figure>
+<p>Spreading needs all of these: nodes in each zone, <code>topologySpreadConstraints</code> on workloads, capacity so that two zones can carry the load (<a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a>), and data that is replicated, because a block volume usually exists in <strong>one</strong> zone only. A pod with such a volume cannot move to another zone. Traffic between zones also costs money and adds latency.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 13" aria-labelledby="disaster-recovery">
+<h2 id="disaster-recovery">Disaster recovery <a class="anchor" href="#disaster-recovery" aria-label="Link to this section">#</a></h2>
+<p>A <strong>disaster</strong> is losing something that normal self-healing cannot replace: a region, a cluster, a database, or an account. A plan states, for each system:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Item</th>
+<th>Example for <code>shop</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RPO</strong> (data you may lose)</td>
+<td>5 minutes for orders, 24 hours for reports</td>
+</tr>
+<tr>
+<td><strong>RTO</strong> (time to be back)</td>
+<td>2 hours</td>
+</tr>
+<tr>
+<td>Where the backups are</td>
+<td>object storage in another region and account</td>
+</tr>
+<tr>
+<td>Order of rebuild</td>
+<td>network, cluster, add-ons, database restore, applications, DNS</td>
+</tr>
+<tr>
+<td>Who decides to fail over</td>
+<td>the incident commander</td>
+</tr>
+<tr>
+<td>What is outside the cluster</td>
+<td>DNS, container registry, secrets, certificates, the CI system</td>
+</tr>
+</tbody>
+</table></div>
+<p>The common surprises: the backups were in the same place that was lost; the secrets needed to restore were stored only inside the cluster; the images could not be pulled because the registry was down too.</p>
+<p>A <strong>game day</strong> is a planned exercise where you break something (in a safe place, with a stop button) and follow the plan. It finds the missing password and the outdated step while it is cheap. See <a href="/kubernetes-bootcamp/incidents/">Incidents and postmortems</a>.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 13" aria-labelledby="sharing-the-cluster-capacity-and-quotas">
+<h2 id="sharing-the-cluster-capacity-and-quotas">Sharing the cluster: capacity and quotas <a class="anchor" href="#sharing-the-cluster-capacity-and-quotas" aria-label="Link to this section">#</a></h2>
+<p>When several teams share a cluster, give each a namespace with limits, so that one mistake cannot take all the room. A <strong>ResourceQuota</strong> caps the total; a <strong>LimitRange</strong> gives defaults to containers that declare nothing (see <a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>).</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">team-limits.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ResourceQuota
+<span class="k">metadata</span>:
+  <span class="k">name</span>: team
+  <span class="k">namespace</span>: team-a
+<span class="k">spec</span>:
+  <span class="k">hard</span>:
+    <span class="k">requests.cpu</span>: &quot;8&quot;
+    <span class="k">requests.memory</span>: 16Gi
+    <span class="k">limits.memory</span>: 24Gi
+    <span class="k">pods</span>: &quot;60&quot;
+    <span class="k">persistentvolumeclaims</span>: &quot;10&quot;
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: LimitRange
+<span class="k">metadata</span>:
+  <span class="k">name</span>: defaults
+  <span class="k">namespace</span>: team-a
+<span class="k">spec</span>:
+  <span class="k">limits</span>:
+    - <span class="k">type</span>: Container
+      <span class="k">defaultRequest</span>: {cpu: 100m, memory: 128Mi}
+      <span class="k">default</span>: {memory: 256Mi}</code></pre></figure>
+<p>Quotas are promises, so their sum can exceed the cluster. Review requested against allocatable every month, and keep room for one node or zone to fail.</p>
+</section>
+<section class="band" data-tone="b" data-n="10 / 13" aria-labelledby="add-ons-ownership-and-hygiene">
+<h2 id="add-ons-ownership-and-hygiene">Add-ons, ownership and hygiene <a class="anchor" href="#add-ons-ownership-and-hygiene" aria-label="Link to this section">#</a></h2>
+<p>Keep one list of everything installed in the cluster. An add-on nobody owns is the one that blocks the upgrade.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Add-on</th>
+<th>Version</th>
+<th>Owner</th>
+<th>Supports up to</th>
+<th>If it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>network plugin</td>
+<td>...</td>
+<td>platform team</td>
+<td>1.38</td>
+<td>pods cannot talk</td>
+</tr>
+<tr>
+<td>CoreDNS</td>
+<td>...</td>
+<td>platform team</td>
+<td></td>
+<td>name lookups fail</td>
+</tr>
+<tr>
+<td>storage driver</td>
+<td>...</td>
+<td>platform team</td>
+<td></td>
+<td>volumes do not attach</td>
+</tr>
+<tr>
+<td>ingress or gateway</td>
+<td>...</td>
+<td>platform team</td>
+<td></td>
+<td>no traffic from outside</td>
+</tr>
+<tr>
+<td>cert-manager</td>
+<td>...</td>
+<td>platform team</td>
+<td></td>
+<td>certificates stop renewing</td>
+</tr>
+<tr>
+<td>monitoring</td>
+<td>...</td>
+<td>platform team</td>
+<td></td>
+<td>you are blind</td>
+</tr>
+</tbody>
+</table></div>
+<p>Routine hygiene, on a calendar:</p>
+<ul>
+<li><strong>Audit logs</strong>: the API server can record who did what and when. Keep them outside the cluster and be able to answer &quot;who deleted this?&quot;.</li>
+<li><strong>Images</strong>: rebuild and redeploy often so that fixed libraries reach production; scan for known holes (<a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a>).</li>
+<li><strong>API deprecations</strong>: check before each upgrade, not during it.</li>
+<li><strong>Access</strong>: remove people who left and unused ServiceAccount tokens (<a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>).</li>
+<li><strong>Cost</strong>: find unattached disks, idle load balancers and forgotten namespaces.</li>
+</ul>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">audit-policy.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: audit.k8s.io/v1
+<span class="k">kind</span>: Policy
+<span class="k">rules</span>:
+  - <span class="k">level</span>: Metadata                <span class="c"> # who, what, when; no request bodies</span>
+    <span class="k">resources</span>:
+      - <span class="k">group</span>: &quot;&quot;
+        <span class="k">resources</span>: [&quot;secrets&quot;, &quot;configmaps&quot;]
+  - <span class="k">level</span>: RequestResponse         <span class="c"> # full detail for changes to access rules</span>
+    <span class="k">verbs</span>: [&quot;create&quot;, &quot;update&quot;, &quot;patch&quot;, &quot;delete&quot;]
+    <span class="k">resources</span>:
+      - <span class="k">group</span>: rbac.authorization.k8s.io
+  - <span class="k">level</span>: None
+    <span class="k">verbs</span>: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+  - <span class="k">level</span>: Metadata</code></pre></figure>
+</section>
+<section class="band" data-tone="g" data-n="11 / 13" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="clops-drain-tab1" data-kind="normal" data-test="[ &quot;$(kubectl get deploy web -o jsonpath='{.status.readyReplicas}')&quot; = &quot;3&quot; ] &amp;&amp; [ -z &quot;$(kubectl get pods -l app=web -o jsonpath='{.items[?(@.spec.nodeName==&quot;tab-1&quot;)].metadata.name}')&quot; ] &amp;&amp; [ -z &quot;$(kubectl get nodes -o jsonpath='{.items[*].spec.unschedulable}')&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-clops-drain-tab1">Take <code>tab-1</code> out for maintenance and bring it back</h3>
+<p>All three <code>web</code> pods are on <code>tab-1</code>. Move them off it safely, then make <code>tab-1</code> schedulable again. At the end, no <code>web</code> pod runs on <code>tab-1</code>, three are ready, and no node is cordoned.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Drain with <code>--ignore-daemonsets</code> and a <code>--timeout</code>, then uncordon. With <code>minAvailable: 2</code> the pods move one at a time.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> drain tab-1 <span class="f">--ignore-daemonsets</span> <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> uncordon tab-1
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="clops-quota" data-kind="normal" data-test="[ &quot;$(kubectl get resourcequota team -n team-a -o jsonpath='{.spec.hard.pods} {.spec.hard.requests\.cpu}')&quot; = &quot;5 1&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-clops-quota">Give a team a quota</h3>
+<p>Create a namespace <code>team-a</code> with a ResourceQuota named <code>team</code> that allows at most 5 pods and <code>1</code> CPU of requests.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create quota team --hard=...</code> takes a comma-separated list.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace team-a
+<span class="k">kubectl</span> create quota team <span class="f">-n</span> team-a <span class="f">--hard</span>=pods=5,requests.cpu=1</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="clops-upgrade-plan" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-clops-upgrade-plan">Write an upgrade plan</h3>
+<p>For a cluster three minor versions behind, write the plan: how many control plane upgrades, what you check before each, how nodes are replaced, how you know it worked, and how you get back. (A good plan does the control plane one minor at a time, checks removed APIs and add-on support each time, and has a backup it has tested.)</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="clops-dr-questions" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-clops-dr-questions">Test your recovery plan on paper</h3>
+<p>Imagine the cluster and everything in it disappears tonight. List what you would need to rebuild it, and mark where each item is stored. Any item whose only copy was inside the cluster is your first fix.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="12 / 13" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Upgrade the control plane first, one minor version at a time, then add-ons, then nodes.</li>
+<li>Removed APIs and unsupported add-ons are what break upgrades.</li>
+<li>etcd snapshots restore objects, not data. Volumes and databases need their own backups.</li>
+<li>Certificates expire on a known date: track and alert.</li>
+<li>Drain respects PodDisruptionBudgets; node-pressure eviction does not; uncordon moves nothing back.</li>
+<li>etcd needs a majority, so run 3 or 5 members, spread over zones.</li>
+<li>A recovery plan names RPO, RTO, order and owner, and is practised.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="13 / 13" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/" rel="noopener">Upgrading kubeadm clusters</a>: the official procedure, command by command, for the version you are moving to.</li>
+<li><a href="https://kubernetes.io/docs/reference/using-api/deprecation-guide/" rel="noopener">Deprecated API migration guide</a>: the official list of APIs removed in each release. Read it before every upgrade.</li>
+<li><a href="https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/" rel="noopener">Operating etcd clusters</a>: the Kubernetes page on running, backing up and restoring etcd; the <a href="https://etcd.io/docs/v3.6/op-guide/recovery/" rel="noopener">etcd project's recovery guide</a> covers several members.</li>
+<li><a href="https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/" rel="noopener">Certificate management with kubeadm</a>: how to check, renew and replace cluster certificates.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html" rel="noopener">Amazon EKS: best practices for cluster upgrades</a>: AWS's checklist, useful for any managed cluster.</li>
+<li><a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades" rel="noopener">GKE cluster upgrades</a> and <a href="https://learn.microsoft.com/en-us/azure/aks/upgrade-options" rel="noopener">AKS upgrade options</a>: Google's and Microsoft's own guides for their managed services.</li>
+<li><a href="https://velero.io/docs/" rel="noopener">Velero documentation</a>: the project's guide to backing up and restoring objects and volumes.</li>
+<li><a href="https://github.com/kelseyhightower/kubernetes-the-hard-way" rel="noopener">Kubernetes The Hard Way</a>: Kelsey Hightower's free tutorial that builds a cluster by hand, so that each certificate and component stops being a mystery.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/data-services/"><span>Previous</span>Databases and caches</a><a rel="next" href="/kubernetes-bootcamp/troubleshooting/"><span>Next</span>Troubleshooting method</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

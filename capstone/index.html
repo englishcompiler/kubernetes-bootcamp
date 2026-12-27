@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final assessment · Kubernetes Bootcamp</title>
+<meta name="description" content="Show what you can do without notes, by repairing a broken system and building one from a written specification.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone" aria-current="page"><span class="n">56</span><span class="t">Final assessment</span></a><ol class="sub"><li><a href="#the-rules">The rules</a></li><li><a href="#part-a-the-system-you-inherit">Part A: the system you inherit</a></li><li><a href="#part-b-build-from-a-specification">Part B: build from a specification</a></li><li><a href="#reading-your-result">Reading your result</a></li><li><a href="#what-to-study-next">What to study next</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="capstone" data-lab="yes">
+<header class="title"><p class="crumb">Projects</p><h1>Final assessment</h1><p class="lede">Show what you can do without notes, by repairing a broken system and building one from a written specification.</p><ul class="facts"><li><b>about 2 h</b></li><li><b>13</b> tasks</li><li><b>3</b> diagrams</li><li><b>6</b> sections</li></ul></header>
+<div class="intro">
+<p>This is the final assessment. It uses the whole course: one system with several faults at once, and one system that you build from a description. Nothing here teaches. It shows you what you can do on your own.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-rules" data-tone="b">The rules</a></li><li><a href="#part-a-the-system-you-inherit" data-tone="b">Part A: the system you inherit</a></li><li><a href="#part-b-build-from-a-specification" data-tone="b">Part B: build from a specification</a></li><li><a href="#reading-your-result" data-tone="b">Reading your result</a></li><li><a href="#what-to-study-next" data-tone="b">What to study next</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 6" aria-labelledby="the-rules">
+<h2 id="the-rules">The rules <a class="anchor" href="#the-rules" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>No notes, no earlier chapters, no hints. <code>kubectl explain</code> and <code>kubectl &lt;command&gt; --help</code> are allowed: they are part of the job.</li>
+<li>Each hint and solution is folded under its task. A task you solved after opening one does not count: repeat it on another day.</li>
+<li>Part A and Part B each have their own button that prepares the cluster. It wipes the cluster, so finish and check Part A before you start Part B.</li>
+<li>Every task is checked against your cluster. Press <strong>Check my cluster</strong> after each one.</li>
+<li>Take about 90 minutes for Part A and 25 for Part B. Stopping and coming back is allowed; the cluster does not survive a page reload.</li>
+</ul>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  a[&quot;Part A: 12 faults and requests in one system&quot;] --&gt; b[&quot;Part B: build from a specification&quot;] --&gt; p[&quot;Read your skill map&quot;]</pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="2 / 6" aria-labelledby="part-a-the-system-you-inherit">
+<h2 id="part-a-the-system-you-inherit">Part A: the system you inherit <a class="anchor" href="#part-a-the-system-you-inherit" aria-label="Link to this section">#</a></h2>
+<p>You are handed the namespace <code>final</code>. Some things in it are broken, and some things are missing. The faults are independent: fix them in any order.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  ns[&quot;namespace final&quot;] --&gt; w[&quot;web and its Service&quot;]
+  ns --&gt; t[&quot;thumbs, mailer&quot;]
+  ns --&gt; s[&quot;shop: blue and green&quot;]
+  ns --&gt; o[&quot;report, audit: single pods&quot;]
+  ns --&gt; m[&quot;six ConfigMaps&quot;]
+  ns --&gt; l[&quot;ledger: not built yet&quot;]</pre></figure>
+<p>First look around, with <code>kubectl get all,configmaps -n final</code> and the <strong>Visualize</strong> tab. The pod <code>client</code> is yours for calling things from inside the cluster.</p>
+<section class="setup" data-nodes="2" data-run="kubectl create namespace final
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mailer-manifest
+  namespace: final
+data:
+  mailer.yaml: |
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: mailer
+      namespace: final
+    spec:
+      replica: 2
+      selector:
+        matchLabels:
+          app: mailer
+      template:
+        metadata:
+          labels:
+            app: mailer
+        spec:
+          containers:
+          - name: app
+            image: bootcamp/app:v1
+            port:
+            - containerPort: 8080
+            readinessProbe:
+              httpget:
+                path: /readyz
+                port: 8080
+            resources:
+              limit:
+                memory: 48Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: final
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v1
+        resources:
+          limits:
+            memory: 48Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: final
+spec:
+  selector:
+    app: web
+  ports:
+  - port: 8000
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: thumbs
+  namespace: final
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: thumbs}
+  template:
+    metadata:
+      labels: {app: thumbs}
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v1-typo
+        resources:
+          limits:
+            memory: 32Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: report-script
+  namespace: final
+data:
+  report.sh: |
+    #!/bin/sh
+    echo &quot;running as uid $(id -u)&quot;
+    echo &quot;report done&quot;
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: report
+  namespace: final
+spec:
+  restartPolicy: Never
+  containers:
+  - name: report
+    image: busybox:1.37
+    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;/scripts/report.sh&quot;]
+    resources:
+      limits:
+        memory: 48Mi
+    volumeMounts:
+    - name: scripts
+      mountPath: /scripts
+  volumes:
+  - name: scripts
+    configMap:
+      name: report-script
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: audit
+  namespace: final
+  labels:
+    app: audit
+spec:
+  schedulerName: reporting-scheduler
+  containers:
+  - name: audit
+    image: busybox:1.37
+    command: [&quot;sleep&quot;, &quot;86400&quot;]
+    resources:
+      limits:
+        memory: 48Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: billing
+  namespace: final
+  labels:
+    tier: backend
+    env: prod
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders
+  namespace: final
+  labels:
+    tier: backend
+    env: prod
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: search
+  namespace: final
+  labels:
+    tier: backend
+    env: prod
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sandbox
+  namespace: final
+  labels:
+    tier: backend
+    env: dev
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: landing
+  namespace: final
+  labels:
+    tier: frontend
+    env: prod
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: docs
+  namespace: final
+  labels:
+    tier: frontend
+    env: prod
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-blue
+  namespace: final
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: shop, version: blue}
+  template:
+    metadata:
+      labels: {app: shop, version: blue}
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v1
+        resources:
+          limits:
+            memory: 48Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-green
+  namespace: final
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: shop, version: green}
+  template:
+    metadata:
+      labels: {app: shop, version: green}
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v2
+        resources:
+          limits:
+            memory: 48Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+  namespace: final
+spec:
+  selector:
+    app: shop
+    version: blue
+  ports:
+  - port: 80
+    targetPort: 8080
+EOF
+kubectl -n final run client --image=busybox:1.37 -- sleep 86400
+kubectl -n final wait --for=condition=Ready pod/client --timeout=90s" data-reset>
+<p><strong>&quot;Part A: build the system&quot;</strong><br>This wipes the cluster, creates the namespace final and saves the folder base in your terminal.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare Part A</button><span class="result" role="status"></span></p>
+</section>
+<p>The three files below are saved in your terminal for one of the tasks. Leave them as they are.</p>
+<figure class="code file" data-file="base/status.yaml"><figcaption><span class="where"><span class="fname">base/status.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: status
+  <span class="k">labels</span>:
+    <span class="k">part</span>: status-page
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: status
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        <span class="k">app</span>: status
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>:
+          <span class="k">limits</span>:
+            <span class="k">memory</span>: 48Mi</code></pre></figure>
+<figure class="code file" data-file="base/service.yaml"><figcaption><span class="where"><span class="fname">base/service.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: status
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">app</span>: status
+  <span class="k">ports</span>:
+  - <span class="k">port</span>: 80
+    <span class="k">targetPort</span>: 8080</code></pre></figure>
+<figure class="code file" data-file="base/kustomization.yaml"><figcaption><span class="where"><span class="fname">base/kustomization.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">resources</span>:
+- status.yaml
+- service.yaml</code></pre></figure>
+<section class="task" data-task="final-network" data-kind="drill" data-test="kubectl -n final exec client -- wget -qO- -T 3 http://web | grep -q &quot;Hello from web-&quot;">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-network">Callers cannot reach <code>web</code> on port 80</h3>
+<p>Other programs call <code>http://web</code>, with no port in the address. Make that work from the pod <code>client</code> in <code>final</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Which port does an <code>http://</code> address use, and which port does the Service listen on?</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> final patch svc web <span class="f">--type</span>=json <span class="f">-p</span> '[{&quot;op&quot;:&quot;replace&quot;,&quot;path&quot;:&quot;/spec/ports/0/port&quot;,&quot;value&quot;:80}]'</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="final-containers" data-kind="drill" data-test="[ &quot;$(kubectl -n final get deploy thumbs -o jsonpath='{.spec.template.spec.containers[0].image}/{.status.readyReplicas}/{.status.updatedReplicas}/{.status.replicas}')&quot; = &quot;bootcamp/app:v1/1/1/1&quot; ] &amp;&amp; [ -n &quot;$(kubectl -n final get deploy thumbs -o jsonpath='{.spec.template.spec.containers[0].resources.limits.memory}')&quot; ] &amp;&amp; kubectl -n final logs deploy/thumbs | grep -q &quot;holding 120 MiB now&quot;">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-containers"><code>thumbs</code> does not run</h3>
+<p>The Deployment <code>thumbs</code> must run the image <code>bootcamp/app:v1</code>. While it works it holds 120 MiB of memory, so give it a suitable memory limit. Then prove it: inside the new pod, request <code>http://127.0.0.1:8080/admin/hog?mb=120</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl set image</code> and <code>kubectl set resources</code>. <code>kubectl exec</code> runs <code>wget</code> inside the pod.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> final set image deploy/thumbs app=bootcamp/app:v1
+<span class="k">kubectl</span> <span class="f">-n</span> final set resources deploy thumbs <span class="f">--limits</span>=memory=256Mi
+<span class="k">kubectl</span> <span class="f">-n</span> final rollout status deploy/thumbs <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> <span class="f">-n</span> final exec deploy/thumbs -- wget <span class="f">-qO-</span> 'http://127.0.0.1:8080/admin/hog?mb=120'</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="final-linux" data-kind="drill" data-test="[ &quot;$(kubectl -n final get pod report -o jsonpath='{.status.phase}/{.spec.volumes[0].configMap.name}')&quot; = &quot;Succeeded/report-script&quot; ] &amp;&amp; kubectl -n final logs report | grep -q &quot;running as uid 10001&quot; &amp;&amp; kubectl -n final logs report | grep -q &quot;report done&quot;">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-linux">The report pod fails</h3>
+<p>The pod <code>report</code> must finish successfully (exit code 0), and its script must run as user id <code>10001</code>. Keep the script in the ConfigMap <code>report-script</code>, mounted into the pod. Keep the pod's name.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Read the exit code. Then ask what permissions a file from a ConfigMap has, and how a script can run without permission to execute.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> final delete pod report
+printf 'apiVersion: v1\nkind: Pod\nmetadata: {name: report, namespace: final}\nspec:\n  restartPolicy: Never\n  securityContext: {runAsUser: 10001}\n  containers:\n  - name: report\n    image: busybox:1.37\n    command: [sh, /scripts/report.sh]\n    resources: {limits: {memory: 48Mi}}\n    volumeMounts: [{name: scripts, mountPath: /scripts}]\n  volumes:\n  - name: scripts\n    configMap: {name: report-script}\n' | <span class="k">kubectl</span> apply <span class="f">-f</span> -</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="final-api" data-kind="drill" data-test="[ &quot;$(kubectl -n final get deploy mailer -o jsonpath='{.spec.replicas}/{.status.readyReplicas}')&quot; = &quot;2/2&quot; ] &amp;&amp; [ &quot;$(kubectl -n final get deploy mailer -o jsonpath='{.spec.template.spec.containers[0].ports[0].containerPort}/{.spec.template.spec.containers[0].readinessProbe.httpGet.path}/{.spec.template.spec.containers[0].resources.limits.memory}')&quot; = &quot;8080//readyz/48Mi&quot; ]">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-api">The manifest that the API server rejects</h3>
+<p>The ConfigMap <code>mailer-manifest</code> holds a Deployment manifest in its key <code>mailer.yaml</code>. It contains mistakes. Save it to a file, correct it, and apply it. The result must be what its author meant.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl get configmap mailer-manifest -n final -o jsonpath='{.data.mailer\\.yaml}' &gt; mailer.yaml</code>. The error from <code>apply</code> names each unknown field, and <code>kubectl explain deployment.spec</code> lists the real ones.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf 'apiVersion: apps/v1\nkind: Deployment\nmetadata: {name: mailer, namespace: final}\nspec:\n  replicas: 2\n  selector: {matchLabels: {app: mailer}}\n  template:\n    metadata: {labels: {app: mailer}}\n    spec:\n      containers:\n      - name: app\n        image: bootcamp/app:v1\n        ports: [{containerPort: 8080}]\n        readinessProbe: {httpGet: {path: /readyz, port: 8080}}\n        resources: {limits: {memory: 48Mi}}\n' &gt; mailer.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> mailer.yaml</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="final-architecture" data-kind="drill" data-test="[ &quot;$(kubectl -n final get pod audit -o jsonpath='{.status.phase}/{.spec.schedulerName}/{.spec.containers[0].image}')&quot; = &quot;Running/default-scheduler/busybox:1.37&quot; ]">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-architecture">A pod that nothing picks up</h3>
+<p>The pod <code>audit</code> has been waiting since the start, with no events at all. Make it run. Keep its name and image.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Which component gives a pod its node, and how does it know that a pod is its job?</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> final delete pod audit
+<span class="k">kubectl</span> <span class="f">-n</span> final run audit <span class="f">--image</span>=busybox:1.37 <span class="f">--labels</span>=app=audit -- sleep 86400
+<span class="k">kubectl</span> <span class="f">-n</span> final wait <span class="f">--for</span>=condition=Ready pod/audit <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="final-kubectl" data-kind="drill" data-test="[ &quot;$(kubectl -n final get configmaps -l tier=backend,env=prod -o jsonpath='{range .items[*]}{.metadata.annotations.owner}{&quot;\n&quot;}{end}' | grep -c '^platform$')&quot; = &quot;3&quot; ] &amp;&amp; [ &quot;$(kubectl -n final get configmaps -o jsonpath='{range .items[*]}{.metadata.annotations.owner}{&quot;\n&quot;}{end}' | grep -c .)&quot; = &quot;3&quot; ]">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-kubectl">Mark the production back end</h3>
+<p>Add the annotation <code>owner=platform</code> to every ConfigMap in <code>final</code> that has both labels <code>tier=backend</code> and <code>env=prod</code>, and to no other ConfigMap. Use one command.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>-l</code> takes several labels, separated by commas. <code>kubectl annotate</code> accepts <code>-l</code> too.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> final annotate configmaps <span class="f">-l</span> tier=backend,env=prod owner=platform</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="final-autoscaling" data-kind="drill" data-test="[ &quot;$(kubectl -n final get hpa web -o jsonpath='{.spec.scaleTargetRef.kind}/{.spec.scaleTargetRef.name}/{.spec.minReplicas}/{.spec.maxReplicas}/{.spec.metrics[0].resource.name}/{.spec.metrics[0].resource.target.averageUtilization}')&quot; = &quot;Deployment/web/2/5/cpu/60&quot; ] &amp;&amp; [ -n &quot;$(kubectl -n final get deploy web -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}')&quot; ] &amp;&amp; [ &quot;$(kubectl -n final get deploy web -o jsonpath='{.status.readyReplicas}/{.status.updatedReplicas}')&quot; = &quot;2/2&quot; ]">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-autoscaling">Let <code>web</code> scale with load</h3>
+<p>Create a HorizontalPodAutoscaler called <code>web</code> that keeps between 2 and 5 pods of the Deployment <code>web</code>, aiming at an average CPU use of 60%. Make sure the autoscaler has what it needs to calculate that percentage. (The browser cluster has no metrics, so the current value stays unknown.)</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>A percentage of what? Look at <a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> final set resources deploy web <span class="f">--requests</span>=cpu=100m
+<span class="k">kubectl</span> <span class="f">-n</span> final autoscale deploy web <span class="f">--name</span>=web <span class="f">--min</span>=2 <span class="f">--max</span>=5 <span class="f">--cpu</span>=60%
+<span class="k">kubectl</span> <span class="f">-n</span> final rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="final-ingress" data-kind="drill" data-test="[ &quot;$(kubectl -n final get ingress web -o jsonpath='{.spec.rules[0].host} {.spec.rules[0].http.paths[0].path} {.spec.rules[0].http.paths[0].pathType} {.spec.rules[0].http.paths[0].backend.service.name} {.spec.rules[0].http.paths[0].backend.service.port.number}')&quot; = &quot;shop.example.com / Prefix web 80&quot; ]">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-ingress">Publish <code>web</code> under a host name</h3>
+<p>Create an Ingress called <code>web</code> that sends requests for the host <code>shop.example.com</code>, any path starting with <code>/</code>, to the Service <code>web</code> on port 80. (No Ingress controller runs here, so only the object is checked.)</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create ingress --help</code>. A <code>*</code> at the end of a rule's path means a prefix.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> final create ingress web <span class="f">--rule</span>='shop.example.com/*=web:80'</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="final-kustomize" data-kind="drill" data-test="[ &quot;$(kubectl -n final get deploy public-status -o jsonpath='{.spec.replicas}/{.status.readyReplicas}/{.metadata.labels.part}')&quot; = &quot;2/2/status-page&quot; ] &amp;&amp; kubectl -n final get svc public-status &amp;&amp; ! kubectl -n final get deploy status">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-kustomize">Deploy the base through an overlay</h3>
+<p>The folder <code>base</code> in your terminal holds a small application, <code>status</code>. Without changing any file in <code>base</code>, deploy it into <code>final</code> with the name prefix <code>public-</code> and two replicas, using an overlay you write.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>An overlay is a <code>kustomization.yaml</code> with <code>resources: [../base]</code>, plus <code>namespace</code>, <code>namePrefix</code> and <code>replicas</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>mkdir <span class="f">-p</span> overlay
+printf 'resources:\n- ../base\nnamespace: final\nnamePrefix: public-\nreplicas:\n- name: status\n  count: 2\n' &gt; overlay/kustomization.yaml
+<span class="k">kubectl</span> apply <span class="f">-k</span> overlay
+<span class="k">kubectl</span> <span class="f">-n</span> final rollout status deploy/public-status <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="final-releases" data-kind="drill" data-test="[ &quot;$(kubectl -n final get svc shop -o jsonpath='{.spec.selector.version}/{.spec.selector.app}')&quot; = &quot;green/shop&quot; ] &amp;&amp; [ &quot;$(kubectl -n final get deploy shop-blue -o jsonpath='{.status.readyReplicas}')&quot; = &quot;1&quot; ] &amp;&amp; [ &quot;$(kubectl -n final get deploy shop-green -o jsonpath='{.status.readyReplicas}')&quot; = &quot;1&quot; ] &amp;&amp; kubectl -n final exec client -- wget -qO- -T 3 http://shop | grep -q &quot;version v2&quot;">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-releases">Switch <code>shop</code> to the new version</h3>
+<p><code>shop-blue</code> serves version v1 through the Service <code>shop</code>. <code>shop-green</code> runs v2 and waits. Do a blue-green switch: all traffic of <code>shop</code> goes to green, and blue stays running so that you can switch back at once.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>What decides which pods a Service sends to?</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> final patch svc shop <span class="f">-p</span> '{&quot;spec&quot;:{&quot;selector&quot;:{&quot;version&quot;:&quot;green&quot;}}}'</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="final-operators" data-kind="drill" data-test="[ -n &quot;$(kubectl -n final get backups.ops.example.com nightly -o jsonpath='{.spec.schedule}')&quot; ] &amp;&amp; printf 'apiVersion: ops.example.com/v1\nkind: Backup\nmetadata: {name: probe-empty, namespace: final}\nspec: {}\n' | kubectl create --dry-run=server -f - 2&gt;&amp;1 | grep -q &quot;spec.schedule&quot; &amp;&amp; printf 'apiVersion: ops.example.com/v1\nkind: Backup\nmetadata: {name: probe-nospec, namespace: final}\n' | kubectl create --dry-run=server -f - 2&gt;&amp;1 | grep -q &quot;Required value&quot;">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-operators">Teach the API a new kind</h3>
+<p>Create a CustomResourceDefinition for the kind <code>Backup</code> in the group <code>ops.example.com</code>, version <code>v1</code>, plural <code>backups</code>, namespaced. Its <code>spec.schedule</code> is a required string: the API server must reject a Backup without it. Then create one valid Backup called <code>nightly</code> in <code>final</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a> shows the shape. <code>required:</code> appears at two levels: <code>spec</code> at the top, and <code>schedule</code> inside <code>spec</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf 'apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata: {name: backups.ops.example.com}\nspec:\n  group: ops.example.com\n  scope: Namespaced\n  names: {kind: Backup, plural: backups, singular: backup}\n  versions:\n  - name: v1\n    served: true\n    storage: true\n    schema:\n      openAPIV3Schema:\n        type: object\n        required: [spec]\n        properties:\n          spec:\n            type: object\n            required: [schedule]\n            properties:\n              schedule: {type: string}\n' | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Established crd/backups.ops.example.com <span class="f">--timeout</span>=60s
+printf 'apiVersion: ops.example.com/v1\nkind: Backup\nmetadata: {name: nightly, namespace: final}\nspec: {schedule: &quot;0 2 * * *&quot;}\n' | <span class="k">kubectl</span> apply <span class="f">-f</span> -</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="final-data" data-kind="drill" data-test="u=$(kubectl -n final get sts ledger -o jsonpath='{.metadata.annotations.first-uid}') &amp;&amp; [ -n &quot;$u&quot; ] &amp;&amp; [ &quot;$u&quot; != &quot;$(kubectl -n final get pod ledger-0 -o jsonpath='{.metadata.uid}')&quot; ] &amp;&amp; [ &quot;$(kubectl -n final get pvc data-ledger-0 -o jsonpath='{.status.phase}')&quot; = &quot;Bound&quot; ] &amp;&amp; [ &quot;$(kubectl -n final exec ledger-0 -- valkey-cli get balance)&quot; = &quot;42&quot; ]">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-data">A ledger that does not forget</h3>
+<p>Run Valkey as a StatefulSet called <code>ledger</code> in <code>final</code>, one replica, with a volume claim template called <code>data</code> mounted at <code>/data</code>. It must not lose a write when its pod is deleted. Then:</p>
+<ol>
+<li>set the key <code>balance</code> to <code>42</code>;</li>
+<li>record the pod's UID in the annotation <code>first-uid</code> on the StatefulSet;</li>
+<li>delete the pod, and check that the key is still there in the new one.</li>
+</ol>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Valkey keeps data in memory. Without a setting, a pod that disappears at once takes recent writes with it. See <a href="/kubernetes-bootcamp/data-services/">Databases and caches</a>. The UID is <code>.metadata.uid</code> of the pod.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf 'apiVersion: apps/v1\nkind: StatefulSet\nmetadata: {name: ledger, namespace: final}\nspec:\n  serviceName: ledger\n  replicas: 1\n  selector: {matchLabels: {app: ledger}}\n  template:\n    metadata: {labels: {app: ledger}}\n    spec:\n      containers:\n      - name: valkey\n        image: valkey/valkey:9\n        args: [valkey-server, <span class="f">--appendonly</span>, &quot;yes&quot;, <span class="f">--appendfsync</span>, always]\n        resources: {limits: {memory: 96Mi}}\n        volumeMounts: [{name: data, mountPath: /data}]\n  volumeClaimTemplates:\n  - metadata: {name: data}\n    spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 100Mi}}}\n' | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+<span class="k">kubectl</span> <span class="f">-n</span> final rollout status sts/ledger <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> <span class="f">-n</span> final exec ledger-0 -- valkey-cli set balance 42
+<span class="k">kubectl</span> <span class="f">-n</span> final annotate sts ledger first-uid=$(<span class="k">kubectl</span> <span class="f">-n</span> final get pod ledger-0 <span class="f">-o</span> jsonpath='{.metadata.uid}')
+<span class="k">kubectl</span> <span class="f">-n</span> final delete pod ledger-0
+<span class="k">kubectl</span> <span class="f">-n</span> final rollout status sts/ledger <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> <span class="f">-n</span> final wait <span class="f">--for</span>=condition=Ready pod/ledger-0 <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="3 / 6" aria-labelledby="part-b-build-from-a-specification">
+<h2 id="part-b-build-from-a-specification">Part B: build from a specification <a class="anchor" href="#part-b-build-from-a-specification" aria-label="Link to this section">#</a></h2>
+<p>Start from an empty cluster and build this. The specification says what must be true, not which commands to type.</p>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>&quot;Part B: start empty&quot;</strong><br>This wipes the cluster, including your work of Part A.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare Part B</button><span class="result" role="status"></span></p>
+</section>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>#</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A namespace <code>launch</code> holds everything below.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A ConfigMap <code>site</code> has the key <code>message</code> with the value <code>open for business</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A Deployment <code>front</code> runs two ready copies of <code>bootcamp/app:v1</code>, and takes its <code>MESSAGE</code> variable from that key.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Traffic only goes to a copy that says it is ready (<code>/readyz</code>), and a stuck copy is restarted (<code>/healthz</code>). The app listens on 8080.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The scheduler reserves CPU for it, and a memory limit protects the node.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>It runs as its own ServiceAccount <code>front</code>, and no API token is mounted through that account.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>A Service <code>front</code> offers it on port 80.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>A planned node drain can never take down both copies: a PodDisruptionBudget <code>front</code> keeps one available.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Only pods with the label <code>role=caller</code> can reach it. Create a long-running busybox pod <code>caller</code> with that label, and one called <code>stranger</code> without it, to prove both sides.</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  caller[&quot;pod caller&quot;] --&gt;|allowed| svc[Service front]
+  stranger[&quot;pod stranger&quot;] -.-&gt;|blocked| svc
+  svc --&gt; pods[&quot;front: 2 pods&quot;]
+  cm[ConfigMap site] --&gt; pods</pre></figure>
+<section class="task" data-task="final-build" data-kind="drill" data-test="[ &quot;$(kubectl -n launch get deploy front -o jsonpath='{.spec.replicas}/{.status.readyReplicas}/{.status.updatedReplicas}/{.spec.template.spec.containers[0].image}')&quot; = &quot;2/2/2/bootcamp/app:v1&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n launch get deploy front -o jsonpath='{.spec.template.spec.containers[0].readinessProbe.httpGet.path}{.spec.template.spec.containers[0].livenessProbe.httpGet.path}')&quot; = &quot;/readyz/healthz&quot; ] &amp;&amp;
+[ -n &quot;$(kubectl -n launch get deploy front -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}')&quot; ] &amp;&amp;
+[ -n &quot;$(kubectl -n launch get deploy front -o jsonpath='{.spec.template.spec.containers[0].resources.limits.memory}')&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n launch get deploy front -o jsonpath='{.spec.template.spec.serviceAccountName}')&quot; = &quot;front&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n launch get serviceaccount front -o jsonpath='{.automountServiceAccountToken}')&quot; = &quot;false&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n launch get pdb front -o jsonpath='{.spec.minAvailable}/{.status.currentHealthy}')&quot; = &quot;1/2&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n launch get configmap site -o jsonpath='{.data.message}')&quot; = &quot;open for business&quot; ] &amp;&amp;
+kubectl -n launch get deploy front -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name==&quot;MESSAGE&quot;)].valueFrom.configMapKeyRef.name}' | grep -q site &amp;&amp;
+kubectl -n launch exec caller -- wget -qO- -T 3 http://front | grep -q &quot;message: open for business&quot; &amp;&amp;
+kubectl -n launch get pod stranger &amp;&amp;
+! kubectl -n launch exec stranger -- wget -qO- -T 3 http://front">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-final-build">Build the system to the specification</h3>
+<p>Everything in the specification above, in the namespace <code>launch</code>. One check tests all of it. If it fails, find the unmet line yourself: test each point the way a user or an auditor would.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Work down the list, one object per line. For the last lines: create the two pods first, then the policy, and test from both.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace launch
+<span class="k">kubectl</span> <span class="f">-n</span> launch create configmap site <span class="f">--from-literal</span>=message='open for business'
+printf 'apiVersion: v1\nkind: ServiceAccount\nmetadata: {name: front, namespace: launch}\nautomountServiceAccountToken: false\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata: {name: front, namespace: launch}\nspec:\n  replicas: 2\n  selector: {matchLabels: {app: front}}\n  template:\n    metadata: {labels: {app: front}}\n    spec:\n      serviceAccountName: front\n      containers:\n      - name: app\n        image: bootcamp/app:v1\n        env: [{name: MESSAGE, valueFrom: {configMapKeyRef: {name: site, key: message}}}]\n        readinessProbe: {httpGet: {path: /readyz, port: 8080}}\n        livenessProbe: {httpGet: {path: /healthz, port: 8080}}\n        resources: {requests: {cpu: 50m, memory: 32Mi}, limits: {memory: 48Mi}}\n---\napiVersion: v1\nkind: Service\nmetadata: {name: front, namespace: launch}\nspec:\n  selector: {app: front}\n  ports: [{port: 80, targetPort: 8080}]\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: {name: front, namespace: launch}\nspec:\n  podSelector: {matchLabels: {app: front}}\n  policyTypes: [Ingress]\n  ingress:\n  - from: [{podSelector: {matchLabels: {role: caller}}}]\n    ports: [{port: 8080}]\n' | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+<span class="k">kubectl</span> <span class="f">-n</span> launch create pdb front <span class="f">--selector</span>=app=front <span class="f">--min-available</span>=1
+<span class="k">kubectl</span> <span class="f">-n</span> launch run caller <span class="f">--image</span>=busybox:1.37 <span class="f">--labels</span>=role=caller -- sleep 86400
+<span class="k">kubectl</span> <span class="f">-n</span> launch run stranger <span class="f">--image</span>=busybox:1.37 -- sleep 86400
+<span class="k">kubectl</span> <span class="f">-n</span> launch rollout status deploy/front <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> <span class="f">-n</span> launch wait <span class="f">--for</span>=condition=Ready pod/caller pod/stranger <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="4 / 6" aria-labelledby="reading-your-result">
+<h2 id="reading-your-result">Reading your result <a class="anchor" href="#reading-your-result" aria-label="Link to this section">#</a></h2>
+<p>Open the <a href="/kubernetes-bootcamp/progress/">skill map</a>. A drill task you passed raises its skill to the highest level, 5. That level means: you did it from the symptom or the requirement, with no instructions.</p>
+<p>Be strict with yourself where the page cannot be:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>How you solved it</th>
+<th>What it means</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No hint, no notes</td>
+<td>You own this skill</td>
+<td>Repeat the task in a few weeks</td>
+</tr>
+<tr>
+<td>With <code>--help</code> or <code>explain</code></td>
+<td>Also good: that is how the job is done</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>After a hint</td>
+<td>You recognise it but cannot yet recall it</td>
+<td>Repeat in two days</td>
+</tr>
+<tr>
+<td>After the solution</td>
+<td>Not yet</td>
+<td>Reread the chapter, then redo the task from an empty cluster</td>
+</tr>
+</tbody>
+</table></div>
+<p>A skill that is not on this assessment list shows only the level it reached in its own chapters and in the <a href="/kubernetes-bootcamp/break-fix-drills/">Break-fix drills</a>.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 6" aria-labelledby="what-to-study-next">
+<h2 id="what-to-study-next">What to study next <a class="anchor" href="#what-to-study-next" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Repeat on a real cluster. Create one with <code>kind create cluster</code> on Docker Desktop, and build the <a href="/kubernetes-bootcamp/project-shop/">shop project</a> again with an Ingress controller and metrics.</li>
+<li>Practise the weakest row of your skill map first, not the chapter you like most.</li>
+<li>Learn the delivery tools on a real repository: <a href="/kubernetes-bootcamp/helm/">Helm</a>, <a href="/kubernetes-bootcamp/gitops/">GitOps</a>, <a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a>.</li>
+<li>Run an imaginary incident: break something for a friend, and write the report afterwards (<a href="/kubernetes-bootcamp/incidents/">Incidents and postmortems</a>).</li>
+<li>Take over a system you did not build, using <a href="/kubernetes-bootcamp/taking-over/">Taking over an unknown system</a>.</li>
+<li>If you want a certificate, the official exams are described on <a href="https://kubernetes.io/training/" rel="noopener">kubernetes.io</a>.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="6 / 6" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://github.com/cncf/curriculum" rel="noopener">CNCF exam curricula</a>: the official domains and weights of CKA, CKAD, CKS and the other exams. Use it to find gaps.</li>
+<li><a href="https://training.linuxfoundation.org/training/certification/certified-kubernetes-administrator-cka/" rel="noopener">Certified Kubernetes Administrator</a>: the Linux Foundation's page for the CKA exam; paid.</li>
+<li><a href="https://training.linuxfoundation.org/training/certification/certified-kubernetes-application-developer-ckad/" rel="noopener">Certified Kubernetes Application Developer</a>: the page for the CKAD exam; paid.</li>
+<li><a href="https://killer.sh/" rel="noopener">Killer Shell exam simulators</a>: timed practice exams with solutions; paid, and two sessions come with a Linux Foundation exam purchase.</li>
+<li><a href="https://kubernetes.io/docs/reference/kubectl/quick-reference/" rel="noopener">kubectl quick reference</a>: the Kubernetes documentation. Practise until these commands need no looking up.</li>
+<li><a href="https://github.com/kelseyhightower/kubernetes-the-hard-way" rel="noopener">Kubernetes The Hard Way</a>: Kelsey Hightower's free lab that builds a cluster by hand, a good next project after this assessment.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/platform-drills/"><span>Previous</span>Platform drills: be the controller</a><a rel="next" href="/kubernetes-bootcamp/commands/"><span>Next</span>Command cheatsheet</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

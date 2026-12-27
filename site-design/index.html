@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How this site works · Kubernetes Bootcamp</title>
+<meta name="description" content="How this site is put together: the generator, the cluster in the page, the Run buttons, the Visualize tab, the checks and the publishing, with the reason for each choice.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design" aria-current="page"><span class="n">63</span><span class="t">How this site works</span></a><ol class="sub"><li><a href="#the-goals">The goals</a></li><li><a href="#the-pieces">The pieces</a></li><li><a href="#from-markdown-to-a-page">From Markdown to a page</a></li><li><a href="#the-look-of-a-page">The look of a page</a></li><li><a href="#the-cluster-in-the-page">The cluster in the page</a></li><li><a href="#what-happens-when-you-press-run">What happens when you press Run</a></li><li><a href="#how-the-visualize-tab-works">How the Visualize tab works</a></li><li><a href="#how-progress-is-stored">How progress is stored</a></li><li><a href="#how-the-site-is-checked">How the site is checked</a></li><li><a href="#publishing">Publishing</a></li><li><a href="#limits-and-what-would-lift-them">Limits, and what would lift them</a></li><li><a href="#run-it-yourself">Run it yourself</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="site-design" data-lab="no">
+<header class="title"><p class="crumb">Reference</p><h1>How this site works</h1><p class="lede">How this site is put together: the generator, the cluster in the page, the Run buttons, the Visualize tab, the checks and the publishing, with the reason for each choice.</p><ul class="facts"><li><b>about 25 min</b></li><li><b>3</b> diagrams</li><li><b>13</b> sections</li></ul></header>
+<div class="intro">
+<p>This chapter is about the site itself. Read it if you want to change the course, build something similar, or simply know what happens when you press <strong>Run</strong>. Everything described here is in the <a href="https://github.com/englishcompiler/kubernetes-bootcamp" rel="noopener">repository</a>.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-goals" data-tone="b">The goals</a></li><li><a href="#the-pieces" data-tone="b">The pieces</a></li><li><a href="#from-markdown-to-a-page" data-tone="b">From Markdown to a page</a></li><li><a href="#the-look-of-a-page" data-tone="b">The look of a page</a></li><li><a href="#the-cluster-in-the-page" data-tone="b">The cluster in the page</a></li><li><a href="#what-happens-when-you-press-run" data-tone="b">What happens when you press Run</a></li><li><a href="#how-the-visualize-tab-works" data-tone="b">How the Visualize tab works</a></li><li><a href="#how-progress-is-stored" data-tone="b">How progress is stored</a></li><li><a href="#how-the-site-is-checked" data-tone="b">How the site is checked</a></li><li><a href="#publishing" data-tone="b">Publishing</a></li><li><a href="#limits-and-what-would-lift-them" data-tone="b">Limits, and what would lift them</a></li><li><a href="#run-it-yourself" data-tone="b">Run it yourself</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 13" aria-labelledby="the-goals">
+<h2 id="the-goals">The goals <a class="anchor" href="#the-goals" aria-label="Link to this section">#</a></h2>
+<p>Four goals decided most of the design.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Goal</th>
+<th>What follows from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Notes you can run</td>
+<td>Commands sit inside the text, each with a button, next to a terminal that stays open while you read.</td>
+</tr>
+<tr>
+<td>Nothing to install, no account</td>
+<td>The cluster must run in the browser, and progress must be stored in the browser.</td>
+</tr>
+<tr>
+<td>No server</td>
+<td>The site is static files. That makes it free to host and impossible to overload, and it means even the container images must be plain files.</td>
+</tr>
+<tr>
+<td>Honest checks</td>
+<td>A task is checked against the real state of the cluster, and every command in the course is run against a real cluster before the site is published.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="2 / 13" aria-labelledby="the-pieces">
+<h2 id="the-pieces">The pieces <a class="anchor" href="#the-pieces" aria-label="Link to this section">#</a></h2>
+<p>There are two halves. The upper part of the picture happens once, when the site is built. The lower part happens in your browser.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  md[&quot;content/*.md&lt;br/&gt;the chapters&quot;] --&gt; gen[&quot;scripts/build.mjs&lt;br/&gt;the generator&quot;]
+  src[&quot;src/&lt;br/&gt;page shell, scripts, styles&quot;] --&gt; gen
+  imgs[&quot;images.json&lt;br/&gt;list of images&quot;] --&gt; reg[&quot;scripts/registry.mjs&quot;]
+  reg --&gt; regdir[&quot;registry/&lt;br/&gt;image layers as files&quot;]
+  eng[&quot;Tabernetes package&lt;br/&gt;Kubernetes as WebAssembly&quot;] --&gt; dist
+  gen --&gt; dist[&quot;dist/&lt;br/&gt;the finished site&quot;]
+  regdir --&gt; dist
+  dist --&gt;|&quot;scripts/deploy.mjs&quot;| pages[&quot;GitHub Pages&lt;br/&gt;static hosting&quot;]
+  pages --&gt;|&quot;pages and scripts&quot;| page[&quot;The page in your browser&lt;br/&gt;app.js, viz.js&quot;]
+  pages --&gt;|&quot;image layers&quot;| cluster[&quot;The cluster in your browser&lt;br/&gt;control plane and two nodes&quot;]
+  page --&gt; cluster</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Folder</th>
+<th>What is in it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content/</code></td>
+<td>One Markdown file per chapter, and <code>course.json</code>: the parts, the chapter order and the list of skills.</td>
+</tr>
+<tr>
+<td><code>src/</code></td>
+<td><code>template.html</code> (the page shell), <code>site.css</code>, <code>app.js</code> (navigation, buttons, progress, the cluster panel), <code>viz.js</code> (the Visualize tab), <code>shell.js</code> (splits a block into commands), <code>probe.html</code> (the hidden second session).</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td><code>build.mjs</code> (generator and linter), <code>registry.mjs</code> (images), <code>test.mjs</code> (runs every chapter against a real cluster), <code>diagrams.mjs</code> (checks every diagram), <code>ui.mjs</code> (tests the site in a browser), <code>serve.mjs</code> (local web server), <code>deploy.mjs</code> (publishing), <code>lab.mjs</code> (run any commands in a fresh cluster from the command line).</td>
+</tr>
+<tr>
+<td><code>images/app/</code></td>
+<td>The demo application, one Go file without dependencies.</td>
+</tr>
+<tr>
+<td><code>lab/</code></td>
+<td>The full local lab that the <em>Your machine</em> parts refer to: a kind cluster, a Helm chart, a pipeline, break scripts and cloud templates. Described in <a href="/kubernetes-bootcamp/automation-index/">Every automation, explained</a>.</td>
+</tr>
+<tr>
+<td><code>docs/AUTHORING.md</code></td>
+<td>The rules for writing a chapter: every block type, the shape of a chapter, what the browser cluster can and cannot do.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="3 / 13" aria-labelledby="from-markdown-to-a-page">
+<h2 id="from-markdown-to-a-page">From Markdown to a page <a class="anchor" href="#from-markdown-to-a-page" aria-label="Link to this section">#</a></h2>
+<p>A chapter is ordinary Markdown with a few special code blocks. The generator turns each of them into an interactive element.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>In the Markdown file</th>
+<th>Becomes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>```sh run</code></td>
+<td>A <em>Cluster terminal</em> block with <strong>Run</strong> and <strong>Copy</strong></td>
+</tr>
+<tr>
+<td><code>```yaml file=web.yaml apply</code></td>
+<td>A file block that the page saves into the terminal, with <strong>Apply</strong></td>
+</tr>
+<tr>
+<td><code>```sh local</code></td>
+<td>A <em>Your machine</em> block with <strong>Copy</strong> only</td>
+</tr>
+<tr>
+<td><code>```output</code></td>
+<td>Example output</td>
+</tr>
+<tr>
+<td><code>```mermaid</code></td>
+<td>A diagram, drawn in the browser by Mermaid</td>
+</tr>
+<tr>
+<td><code>```predict</code></td>
+<td>A folded question with its answer</td>
+</tr>
+<tr>
+<td><code>```task id=...</code></td>
+<td>A task with a test, a hint and a solution</td>
+</tr>
+<tr>
+<td><code>```setup</code></td>
+<td>A button that resets and prepares the cluster</td>
+</tr>
+<tr>
+<td><code>&gt; [!WHY]</code> and friends</td>
+<td>A coloured note</td>
+</tr>
+<tr>
+<td><code>[[deployments]]</code></td>
+<td>A link to another chapter</td>
+</tr>
+</tbody>
+</table></div>
+<p>The generator (<code>scripts/build.mjs</code>, about 500 lines, one dependency: markdown-it) does four more things:</p>
+<ol>
+<li><strong>It writes every page as complete HTML.</strong> The text is readable without JavaScript, by search engines and by screen readers. JavaScript adds the cluster, the buttons and the progress.</li>
+<li><strong>It lints.</strong> A command that uses a tool the browser terminal does not have, an image that the site does not serve, a link to a chapter that does not exist, a task without a solution: each stops the build with the file name and the reason.</li>
+<li><strong>It records the steps of each chapter</strong> in page order (prepare, file, run, task), which is what the chapter test replays.</li>
+<li><strong>It writes two data files:</strong> <code>course.json</code> (chapters, tasks and skills, for the progress display) and <code>search.json</code> (one entry per section, for the search box).</li>
+</ol>
+<aside class="callout why" data-label="Why it is built this way">
+<p>A general site generator would have rendered the Markdown, but the special blocks, the lint rules and the list of steps for the tests are the actual work. A small generator of its own keeps all three in one place and has nothing to upgrade.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="4 / 13" aria-labelledby="the-look-of-a-page">
+<h2 id="the-look-of-a-page">The look of a page <a class="anchor" href="#the-look-of-a-page" aria-label="Link to this section">#</a></h2>
+<p>A chapter is long, so the page is built to be scanned first and read second.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Part of the look</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A thick band above every section, in one of five colours</td>
+<td>Says what kind of section follows: blue explains, green is your turn, red is what goes wrong, amber leads outside the page, black is the summary. The generator picks the colour from the section's title.</td>
+</tr>
+<tr>
+<td>A counter such as <code>3 / 9</code> under the band</td>
+<td>Shows where you are in the chapter.</td>
+</tr>
+<tr>
+<td>The facts under the title</td>
+<td>Reading time, and the number of tasks, command blocks, diagrams and sections.</td>
+</tr>
+<tr>
+<td>&quot;In this chapter&quot;</td>
+<td>Every section as a link, numbered in its colour.</td>
+</tr>
+<tr>
+<td>Soft grey panels</td>
+<td>Hold code, contents and setup steps. The coloured left edge of a code block says where it runs: blue here, amber on your machine.</td>
+</tr>
+<tr>
+<td>Boxes with a strong outline</td>
+<td>Mark what must not be missed: tasks (green), mistakes (red), your own machine and predictions (amber), &quot;What to remember&quot; (black).</td>
+</tr>
+<tr>
+<td>Text at most 70 characters wide, tables and diagrams wider</td>
+<td>Lines stay easy to follow while wide content gets room.</td>
+</tr>
+<tr>
+<td>One typeface in two weights</td>
+<td>Figtree: heavy for headings, regular for text. It is served by the site itself, so nothing is loaded from elsewhere.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The colours come in a light and a dark set with the same meanings, and each pair was chosen so that text stays readable against its background. Diagrams take their colours from the same variables and are drawn again when you switch theme.</p>
+<aside class="callout why" data-label="Why it is built this way">
+<p>Colour carries meaning only if it is used sparingly and always for the same thing. Four colours and black are few enough to learn in a minute.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="5 / 13" aria-labelledby="the-cluster-in-the-page">
+<h2 id="the-cluster-in-the-page">The cluster in the page <a class="anchor" href="#the-cluster-in-the-page" aria-label="Link to this section">#</a></h2>
+<p>The engine is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a>, used as published. It contains the real Kubernetes programs compiled to WebAssembly:</p>
+<ul>
+<li><strong>The control plane</strong> (API server, an etcd-compatible store, controller manager, scheduler) runs in a background worker that all sessions of the site share.</li>
+<li><strong>Each session is a node.</strong> The visible terminal registers as <code>tab-1</code>. The site opens <code>probe.html</code> in a hidden frame, which registers as <code>tab-2</code>. A chapter that asks for three or four nodes gets more hidden frames.</li>
+<li><strong>Each pod runs an unmodified <code>linux/arm64</code> image</strong> on a Linux kernel that is itself compiled to WebAssembly, with an emulated CPU. That is why real images work, and why pods are slower than on a server.</li>
+<li><strong>Pod networking</strong> is implemented in the page: pods reach each other, Services and cluster DNS work between pods, and NetworkPolicy is enforced. Nothing leaves the browser.</li>
+</ul>
+<p>The hidden second session has three jobs: it is the second node, it reads the cluster for the Visualize tab, and it runs task checks. Because it is a separate session, a long command in the visible terminal never blocks a check or the picture.</p>
+<h3 id="images-without-a-registry-server">Images without a registry server</h3>
+<p>A container registry is an HTTP API, but pulling an image needs only two kinds of GET request: one for the manifest (the list of layers) and one for each layer. <code>scripts/registry.mjs</code> downloads the images named in <code>images.json</code> from their public registries, verifies every digest, and writes them as files in exactly the paths those requests use:</p>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>registry/v2/library/busybox/manifests/1.37
+registry/v2/library/busybox/blobs/sha256:a820ce83...</code></pre></figure>
+<p>Any static web server then acts as a read-only registry. The cluster is told to pull from this site, so there is no second origin and no cross-origin set-up.</p>
+<p>The demo image <code>bootcamp/app</code> is built by the same script <strong>without Docker</strong>: the Go compiler produces a Linux binary, the script packs it into a layer (a tar archive), writes the image configuration and the manifest as JSON, and puts the new layer on top of the busybox layer. An image is only that: some archives and two JSON files. The <a href="/kubernetes-bootcamp/containers/">Containers and images</a> chapter uses this fact.</p>
+</section>
+<section class="band" data-tone="b" data-n="6 / 13" aria-labelledby="what-happens-when-you-press-run">
+<h2 id="what-happens-when-you-press-run">What happens when you press Run <a class="anchor" href="#what-happens-when-you-press-run" aria-label="Link to this section">#</a></h2>
+<p>Look at who talks to whom. The page never sends your commands anywhere except into the terminal of your own cluster.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant you as You
+  participant page as Page (app.js)
+  participant viz as Visualize (viz.js)
+  participant term as Visible terminal
+  participant helper as Hidden session
+  you-&gt;&gt;page: press Run
+  page-&gt;&gt;term: save the chapter's files (hidden)
+  loop each command of the block
+    page-&gt;&gt;viz: bring the picture up to date
+    viz-&gt;&gt;helper: kubectl get everything
+    page-&gt;&gt;viz: this command starts now
+    page-&gt;&gt;term: type the command and Enter
+    term--&gt;&gt;page: the prompt is back
+  end
+  viz-&gt;&gt;helper: kubectl get everything, about once a second
+  helper--&gt;&gt;viz: objects and events
+  viz--&gt;&gt;you: what changed, who did it, the cluster now</pre></figure>
+<p>Details that matter:</p>
+<ul>
+<li><strong>One command at a time.</strong> <code>shell.js</code> splits a block into statements. It keeps continued lines, pipes, quoted text and loops together. Each statement is typed as one line, and the page waits until the prompt returns before it types the next. This is why a block with <code>kubectl rollout status</code> in the middle behaves the same as when you type it.</li>
+<li><strong>Files come first.</strong> Every file block of the chapter is written into the terminal's home folder before the first command, by a hidden command. A reset wipes the files, so they are written again after it.</li>
+<li><strong>Typing by hand counts.</strong> When you press Enter in the terminal, the page reads the line at the prompt and tells the Visualize tab that this command has started.</li>
+<li><strong>Stop</strong> sends the Ctrl-C character to the terminal. <strong>Reset</strong> asks the engine to wipe its state, then opens the hidden sessions again and waits until all nodes are ready.</li>
+</ul>
+</section>
+<section class="band" data-tone="b" data-n="7 / 13" aria-labelledby="how-the-visualize-tab-works">
+<h2 id="how-the-visualize-tab-works">How the Visualize tab works <a class="anchor" href="#how-the-visualize-tab-works" aria-label="Link to this section">#</a></h2>
+<p>The tab has no special access to the cluster. It asks the same API that you do, through <code>kubectl</code>, and compares answers.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  poll[&quot;Every 0.3 to 3 seconds:&lt;br/&gt;one kubectl get of 26 kinds, as JSON&quot;] --&gt; strip[&quot;Drop secret values,&lt;br/&gt;keep only key names&quot;]
+  strip --&gt; facts[&quot;Reduce each object to a few facts&lt;br/&gt;status, ready, node, image, replicas, selector&quot;]
+  facts --&gt; diff[&quot;Compare with the facts of the last look&quot;]
+  diff --&gt; file[&quot;File the differences under the last&lt;br/&gt;command that changed something&quot;]
+  events[&quot;Events of the cluster&quot;] --&gt; who[&quot;Who acted: controllers,&lt;br/&gt;scheduler, kubelet&quot;]
+  file --&gt; draw[&quot;Draw: what changed&quot;]
+  who --&gt; draw
+  facts --&gt; map[&quot;Draw: the cluster now&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Decision</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Polling, not a watch</td>
+<td>One request for everything is about a tenth of a second and 100 KB here. It is simple, and it cannot fall out of step. The interval is short right after a command and longer when nothing happens or the tab is in the background.</td>
+</tr>
+<tr>
+<td>Compare a few <em>facts</em> per object, not the whole object</td>
+<td>Kubernetes updates many fields that say nothing to a learner (timestamps, generations, managed fields). Comparing only status, readiness, node, image, replica counts, selectors and labels gives lines such as <code>ready: 1/2 → 2/2</code>.</td>
+</tr>
+<tr>
+<td>Changes belong to the last command that <em>changed</em> something</td>
+<td>A rollout continues for seconds after <code>kubectl apply</code> returns, while you already run <code>kubectl get pods</code>. If each command got its own list, the pods would be filed under <code>get pods</code>. So read-only commands (<code>get</code>, <code>describe</code>, <code>logs</code>, <code>rollout status</code>, <code>wait</code> and the like) start no new list. The tab says that they only read.</td>
+</tr>
+<tr>
+<td>&quot;Who acted&quot; comes from Events</td>
+<td>Every Kubernetes event names the component that reported it: <code>deployment-controller</code>, <code>replicaset-controller</code>, <code>default-scheduler</code>, <code>kubelet</code>. The row of five stations lights up from those names. Nothing is guessed.</td>
+</tr>
+<tr>
+<td>Pod status is computed the way <code>kubectl</code> does it</td>
+<td>The <code>STATUS</code> column of <code>kubectl get pods</code> is not a field of the pod. It is derived from the container states. The tab uses the same rules, so the chip says <code>CrashLoopBackOff</code> exactly when the terminal does.</td>
+</tr>
+<tr>
+<td>Services explain themselves</td>
+<td>For a Service without ready endpoints the tab checks three things in order: does any pod have the selector's labels, is any of them ready, does the target port exist on the pods. Those are the three usual causes.</td>
+</tr>
+<tr>
+<td>Secret values never reach the page's memory</td>
+<td>They are deleted from the answer before anything else looks at it. Only the names of the keys are shown.</td>
+</tr>
+<tr>
+<td>A drill's preparation is not listed</td>
+<td>After a hidden set-up the tab starts from a clean slate, because a list of what the set-up broke would be the solution.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="8 / 13" aria-labelledby="how-progress-is-stored">
+<h2 id="how-progress-is-stored">How progress is stored <a class="anchor" href="#how-progress-is-stored" aria-label="Link to this section">#</a></h2>
+<p>Progress is one small JSON object in the browser's local storage: the ids of passed tasks and of opened chapters, with dates. Levels are not stored. They are computed each time from that object and from <code>course.json</code>, with the rules on <a href="/kubernetes-bootcamp/progress/">the skill map page</a>. Changing a rule or adding a task therefore never corrupts anyone's progress.</p>
+<p><strong>Save state</strong> encodes the same object as text. There is no account and no server, and so nothing to leak.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 13" aria-labelledby="how-the-site-is-checked">
+<h2 id="how-the-site-is-checked">How the site is checked <a class="anchor" href="#how-the-site-is-checked" aria-label="Link to this section">#</a></h2>
+<p>A course that teaches commands must not contain a command that fails. Five checks run before publishing, from fast to slow.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Check</th>
+<th>Command</th>
+<th>What it proves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lint</td>
+<td><code>node scripts/build.mjs --lint</code></td>
+<td>Every block is well formed and uses only tools and images that exist in the browser cluster. Every link has a target.</td>
+</tr>
+<tr>
+<td>Diagrams</td>
+<td><code>node scripts/diagrams.mjs</code></td>
+<td>Every diagram parses with the same Mermaid that the site ships, and none is too wide.</td>
+</tr>
+<tr>
+<td>Links</td>
+<td><code>node scripts/links.mjs</code></td>
+<td>Every link to another site in the text answers. Sites that refuse automated requests are listed separately, to be opened by hand.</td>
+</tr>
+<tr>
+<td>Chapters</td>
+<td><code>node scripts/test.mjs</code></td>
+<td>For each chapter, in a fresh cluster in a headless browser: every prepare step works, every command exits successfully (or fails where the text says it will), every task's test fails before its solution and passes after it.</td>
+</tr>
+<tr>
+<td>Site</td>
+<td><code>node scripts/ui.mjs</code></td>
+<td>The page loads without errors, the cluster starts, <strong>Run</strong> types, the Visualize tab reports the change under the right command, a hand-typed command is noticed, moving to another chapter keeps the cluster, search and reset work, and the phone layout does not overflow.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The chapter test uses the same engine and the same images as the site, so &quot;it passed&quot; means &quot;it works for the reader&quot;. It also found most of the differences between this cluster and a real one that the <a href="/kubernetes-bootcamp/lab-tour/#what-is-different-from-a-real-cluster">lab tour</a> lists.</p>
+</section>
+<section class="band" data-tone="b" data-n="10 / 13" aria-labelledby="publishing">
+<h2 id="publishing">Publishing <a class="anchor" href="#publishing" aria-label="Link to this section">#</a></h2>
+<p><code>scripts/deploy.mjs</code> builds the site and pushes the result as the single commit of the branch <code>gh-pages</code>. GitHub Pages serves that branch. The source lives on <code>main</code>.</p>
+<ul>
+<li><strong>Why a branch and not a workflow:</strong> the built site is plain files, and pushing a branch needs no build minutes and no extra permissions. A CI workflow that runs the four checks and then the same script is the natural next step. The <a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a> chapter shows the shape.</li>
+<li><strong>Why one forced commit:</strong> the branch holds about 100 MB of generated files (the engine, the image layers). Their history has no value and would only grow the repository.</li>
+<li><strong>Why <code>registry/</code> is not on <code>main</code>:</strong> it is build output, and some file names contain a colon, which Windows cannot check out. <code>npm run images</code> recreates it.</li>
+<li><strong>The base path:</strong> a project site is served under <code>/kubernetes-bootcamp/</code>. Every link and every asset path is written with that prefix at build time, and the local server uses the same prefix, so what works locally works when published.</li>
+</ul>
+</section>
+<section class="band" data-tone="b" data-n="11 / 13" aria-labelledby="limits-and-what-would-lift-them">
+<h2 id="limits-and-what-would-lift-them">Limits, and what would lift them <a class="anchor" href="#limits-and-what-would-lift-them" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Limit</th>
+<th>Cause</th>
+<th>What would change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No Helm, <code>curl</code> or <code>jq</code> in the terminal</td>
+<td>The published engine release does not include them.</td>
+<td>A newer engine release that does. The course text marks these parts as <em>Your machine</em>, so nothing else has to change.</td>
+</tr>
+<tr>
+<td>Eight pods per node, slow pods</td>
+<td>Each pod is a virtual machine in WebAssembly.</td>
+<td>Nothing short of a real machine.</td>
+</tr>
+<tr>
+<td>No metrics, no ingress controller, no outside traffic</td>
+<td>They need components that cannot run in a page.</td>
+<td>The local lab in <code>lab/</code> covers them.</td>
+</tr>
+<tr>
+<td>Progress is tied to one browser</td>
+<td>No server, by design.</td>
+<td>The save and resume block.</td>
+</tr>
+<tr>
+<td>Needs a current browser</td>
+<td>Pods need a recent WebAssembly feature.</td>
+<td>Time.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="12 / 13" aria-labelledby="run-it-yourself">
+<h2 id="run-it-yourself">Run it yourself <a class="anchor" href="#run-it-yourself" aria-label="Link to this section">#</a></h2>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">git</span> clone https://github.com/englishcompiler/kubernetes-bootcamp
+cd kubernetes-bootcamp
+<span class="k">npm</span> install
+
+<span class="k">npm</span> run images     # downloads and builds the container images into ./registry (needs Go)
+<span class="k">npm</span> run build      # writes ./dist
+<span class="k">npm</span> run serve      # http://127.0.0.1:4173/kubernetes-bootcamp/</code></pre></figure>
+<p>The checks need Google Chrome on the machine:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>node scripts/build.mjs <span class="f">--lint</span>            # all chapters
+node scripts/diagrams.mjs
+node scripts/test.mjs deployments        # one chapter, or none for all
+node scripts/ui.mjs
+node scripts/lab.mjs <span class="f">-c</span> 'kubectl get nodes'   # any commands, in a fresh cluster</code></pre></figure>
+<p>To add a chapter: add its slug and title to <code>content/course.json</code>, write <code>content/&lt;slug&gt;.md</code> following <code>docs/AUTHORING.md</code>, and run the lint and the chapter test for it.</p>
+</section>
+<section class="band deeper" data-tone="a" data-n="13 / 13" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://github.com/jkroepke/tabernetes/wiki/Architecture" rel="noopener">Tabernetes: architecture</a>: the engine's wiki. Follows <code>kubectl run</code> to a running pod and lists the changes made to Kubernetes.</li>
+<li><a href="https://github.com/jkroepke/tabernetes/wiki/Pods" rel="noopener">Tabernetes: pods</a>: how each pod gets its own WebAssembly Linux kernel, and how images and volumes work.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Concepts" rel="noopener">WebAssembly concepts</a>: MDN. What WebAssembly is and how it runs next to JavaScript.</li>
+<li><a href="https://mermaid.js.org/syntax/flowchart.html" rel="noopener">Mermaid flowchart syntax</a>: the Mermaid documentation, for drawing diagrams like the ones in this course.</li>
+<li><a href="https://github.com/markdown-it/markdown-it" rel="noopener">markdown-it</a>: the Markdown parser behind the generator, with its rules for writing plugins.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/automation-index/"><span>Previous</span>Every automation, explained</a><span></span></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

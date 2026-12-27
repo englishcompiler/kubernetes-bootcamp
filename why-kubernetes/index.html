@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The problem Kubernetes solves · Kubernetes Bootcamp</title>
+<meta name="description" content="Explain what Kubernetes does for you, when it is worth it, and watch it repair and scale a small application.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes" aria-current="page"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a><ol class="sub"><li><a href="#one-server-then-many">One server, then many</a></li><li><a href="#containers-and-virtual-machines-in-short">Containers and virtual machines, in short</a></li><li><a href="#desired-state-the-one-idea-to-keep">Desired state: the one idea to keep</a></li><li><a href="#what-kubernetes-is-and-is-not">What Kubernetes is, and is not</a></li><li><a href="#when-it-is-too-much-and-what-else-there-is">When it is too much, and what else there is</a></li><li><a href="#your-first-cluster">Your first cluster</a></li><li><a href="#delete-a-pod">Delete a pod</a></li><li><a href="#scale-it">Scale it</a></li><li><a href="#what-the-course-will-teach">What the course will teach</a></li><li><a href="#in-a-real-cluster">In a real cluster</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="why-kubernetes" data-lab="yes">
+<header class="title"><p class="crumb">Foundations</p><h1>The problem Kubernetes solves</h1><p class="lede">Explain what Kubernetes does for you, when it is worth it, and watch it repair and scale a small application.</p><ul class="facts"><li><b>about 35 min</b></li><li><b>2</b> tasks</li><li><b>4</b> command blocks to run</li><li><b>5</b> diagrams</li><li><b>13</b> sections</li></ul></header>
+<div class="intro">
+<p>Running a program on one server is easy. Keeping it running when it crashes, when the server dies, when you release a new version and when ten times more people arrive is not. This chapter shows where the difficulty comes from, what Kubernetes does about it, and gives you a first look at it doing the work.</p>
+<p>At the end you can say what problem Kubernetes solves, what &quot;desired state&quot; means, and when you should use something simpler.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#one-server-then-many" data-tone="b">One server, then many</a></li><li><a href="#containers-and-virtual-machines-in-short" data-tone="b">Containers and virtual machines, in short</a></li><li><a href="#desired-state-the-one-idea-to-keep" data-tone="b">Desired state: the one idea to keep</a></li><li><a href="#what-kubernetes-is-and-is-not" data-tone="b">What Kubernetes is, and is not</a></li><li><a href="#when-it-is-too-much-and-what-else-there-is" data-tone="b">When it is too much, and what else there is</a></li><li><a href="#your-first-cluster" data-tone="b">Your first cluster</a></li><li><a href="#delete-a-pod" data-tone="b">Delete a pod</a></li><li><a href="#scale-it" data-tone="b">Scale it</a></li><li><a href="#what-the-course-will-teach" data-tone="b">What the course will teach</a></li><li><a href="#in-a-real-cluster" data-tone="a">In a real cluster</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 13" aria-labelledby="one-server-then-many">
+<h2 id="one-server-then-many">One server, then many <a class="anchor" href="#one-server-then-many" aria-label="Link to this section">#</a></h2>
+<p>Suppose you have a web shop. It is one program, the <strong>shop API</strong>, listening on port 8080. A small virtual machine (a computer that you rent, which is really a slice of a bigger one) is enough for it.</p>
+<p>You copy the program to the machine, start it, and it works. Then real life starts.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  one[&quot;One server, one program&quot;] --&gt; crash[&quot;The program crashes&quot;]
+  one --&gt; dead[&quot;The server dies&quot;]
+  one --&gt; deploy[&quot;You release a new version&quot;]
+  one --&gt; load[&quot;Traffic grows&quot;]
+  crash --&gt; who[&quot;Who restarts it?&quot;]
+  dead --&gt; where[&quot;Where does it run now?&quot;]
+  deploy --&gt; down[&quot;How do users not notice?&quot;]
+  load --&gt; more[&quot;How do you add copies?&quot;]</pre></figure>
+<p>Each question has an answer on one server. A process manager such as <code>systemd</code> restarts the program. A second server covers a dead one. A script copies the new version. A load balancer (a program that shares requests between several copies) spreads the traffic.</p>
+<p>The trouble starts when you do all of that at once, on several servers, for several programs. You now have a list of things to keep in your head:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Problem</th>
+<th>On one server you...</th>
+<th>With many servers and programs...</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Crashes</strong></td>
+<td>restart it</td>
+<td>need something to notice on every machine</td>
+</tr>
+<tr>
+<td><strong>Dead machine</strong></td>
+<td>restore a backup</td>
+<td>need to move the program somewhere with room</td>
+</tr>
+<tr>
+<td><strong>Deploys</strong></td>
+<td>stop, copy, start</td>
+<td>must replace copies one at a time, and stop if the new one is broken</td>
+</tr>
+<tr>
+<td><strong>Scaling</strong></td>
+<td>buy a bigger machine</td>
+<td>must start and stop copies, on whichever machine has space</td>
+</tr>
+<tr>
+<td><strong>Placement</strong></td>
+<td>there is no choice</td>
+<td>must decide which copy goes where, without overloading any machine</td>
+</tr>
+<tr>
+<td><strong>Finding each other</strong></td>
+<td>use <code>localhost</code></td>
+<td>addresses change every time something moves</td>
+</tr>
+<tr>
+<td><strong>Configuration</strong></td>
+<td>edit a file by hand</td>
+<td>must give the right settings and passwords to every copy, everywhere</td>
+</tr>
+</tbody>
+</table></div>
+<p>None of these is hard alone. Together they are a full-time job, and the job is mostly repeating the same reactions to the same events. That is exactly the kind of work a program can do. A program that does it is called an <strong>orchestrator</strong>, and Kubernetes is the most widely used one.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 13" aria-labelledby="containers-and-virtual-machines-in-short">
+<h2 id="containers-and-virtual-machines-in-short">Containers and virtual machines, in short <a class="anchor" href="#containers-and-virtual-machines-in-short" aria-label="Link to this section">#</a></h2>
+<p>Kubernetes does not run your program directly. It runs <strong>containers</strong>. A container is a program packaged with all the files it needs, and run with walls around it so that it cannot see the rest of the machine.</p>
+<p>The walls are provided by the operating system's core, the <strong>kernel</strong>. All containers on a machine share that one kernel. A <strong>virtual machine</strong> (VM) is different: it imitates a whole computer, so it boots its own kernel.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  subgraph vm[&quot;Virtual machines&quot;]
+    hw1[&quot;Hardware&quot;] --&gt; hv[&quot;Hypervisor&quot;]
+    hv --&gt; g1[&quot;Guest kernel + app A&quot;]
+    hv --&gt; g2[&quot;Guest kernel + app B&quot;]
+  end
+  subgraph ct[&quot;Containers&quot;]
+    hw2[&quot;Hardware&quot;] --&gt; k[&quot;One shared kernel&quot;]
+    k --&gt; c1[&quot;App A and its files&quot;]
+    k --&gt; c2[&quot;App B and its files&quot;]
+  end</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Virtual machine</th>
+<th>Container</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contains</td>
+<td>a whole operating system</td>
+<td>your program and its files</td>
+</tr>
+<tr>
+<td>Starts in</td>
+<td>tens of seconds or minutes</td>
+<td>usually under a second</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>gigabytes</td>
+<td>often tens of megabytes</td>
+</tr>
+<tr>
+<td>Isolation</td>
+<td>strong: separate kernels</td>
+<td>weaker: one shared kernel</td>
+</tr>
+</tbody>
+</table></div>
+<p>Containers solve the packaging problem: the same package runs on your laptop and on a server. They do not solve the list above. Something still has to start them, restart them and place them. The <a href="/kubernetes-bootcamp/containers/">Containers and images</a> chapter looks inside a container.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 13" aria-labelledby="desired-state-the-one-idea-to-keep">
+<h2 id="desired-state-the-one-idea-to-keep">Desired state: the one idea to keep <a class="anchor" href="#desired-state-the-one-idea-to-keep" aria-label="Link to this section">#</a></h2>
+<p>Almost everything in Kubernetes follows from one idea. You do not tell it what to <strong>do</strong>. You tell it what you <strong>want</strong>.</p>
+<p>An instruction sounds like &quot;start three copies&quot;. A wish sounds like &quot;there should be three copies&quot;. The difference matters when something goes wrong. An instruction is finished once it has run. A wish stays true, so it can be checked again and again.</p>
+<p>The wish is called the <strong>desired state</strong>. What is really there is the <strong>actual state</strong>. A <strong>controller</strong> is a program that compares the two in a loop and takes a step to make them match. This is called a <strong>reconcile loop</strong> (to reconcile means to bring two things into agreement).</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  you[&quot;You write: 3 copies&quot;] --&gt; store[&quot;Desired state (stored)&quot;]
+  store --&gt; compare{&quot;Compare&quot;}
+  world[&quot;Actual state: 2 running&quot;] --&gt; compare
+  compare --&gt;|&quot;differs&quot;| act[&quot;Act: start 1 more&quot;]
+  compare --&gt;|&quot;same&quot;| wait[&quot;Do nothing&quot;]
+  act --&gt; world</pre></figure>
+<p>Look at what this gives you without any extra code:</p>
+<ul>
+<li>A copy crashes. Actual is 2, desired is 3, the controller starts one.</li>
+<li>A machine dies. Its copies disappear from the actual state, so new ones are started elsewhere.</li>
+<li>You change the wish to 5. The controller starts two.</li>
+<li>A controller was restarted and missed an event. It does not matter: it compares the current numbers, not a history of events.</li>
+</ul>
+<p>That last point is important. A controller looks at the situation as it is now, not at what changed. This is called <strong>level-triggered</strong> behaviour, and it makes the system hard to confuse. The <a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a> chapter shows the loops one by one.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>People new to Kubernetes delete a broken copy and expect it to stay gone. A controller puts it back, because your wish still says it should exist. To remove it, change the wish: scale down, or delete the thing that declares it.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="4 / 13" aria-labelledby="what-kubernetes-is-and-is-not">
+<h2 id="what-kubernetes-is-and-is-not">What Kubernetes is, and is not <a class="anchor" href="#what-kubernetes-is-and-is-not" aria-label="Link to this section">#</a></h2>
+<p>Kubernetes is a system that stores your wishes and runs controllers that make them come true on a group of machines. The group is called a <strong>cluster</strong> and each machine in it is a <strong>node</strong>.</p>
+<p>It is <strong>not</strong> any of these:</p>
+<ul>
+<li><strong>Not a build tool.</strong> It runs container images that already exist. Turning your source code into an image is a separate step, done by a CI pipeline (see <a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a>).</li>
+<li><strong>Not a platform that writes your app's logic.</strong> It restarts a crashed program, but it cannot fix the bug.</li>
+<li><strong>Not a database service.</strong> It can run databases, but backups, upgrades and recovery are still your work (see <a href="/kubernetes-bootcamp/data-services/">Databases and caches</a>).</li>
+<li><strong>Not automatically secure.</strong> It gives you tools. You have to use them.</li>
+<li><strong>Not free of effort.</strong> A cluster is itself software that needs upgrades, monitoring and someone who understands it.</li>
+</ul>
+</section>
+<section class="band" data-tone="b" data-n="5 / 13" aria-labelledby="when-it-is-too-much-and-what-else-there-is">
+<h2 id="when-it-is-too-much-and-what-else-there-is">When it is too much, and what else there is <a class="anchor" href="#when-it-is-too-much-and-what-else-there-is" aria-label="Link to this section">#</a></h2>
+<p>Kubernetes is worth its weight when you have several services, several copies of each, frequent releases, or a need to survive a machine failing. For smaller things, it costs more than it gives.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>You have</th>
+<th>Consider</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One program, one server, short downtime is fine</td>
+<td>A VM with <code>systemd</code></td>
+<td>Restart on crash, logs, start at boot</td>
+</tr>
+<tr>
+<td>A few containers on one server</td>
+<td><strong>Docker Compose</strong> (one file that describes several containers)</td>
+<td>Easy to start them together, no cluster</td>
+</tr>
+<tr>
+<td>Containers, no wish to run servers</td>
+<td>A <strong>managed container service</strong> from a cloud provider (for example AWS ECS or Google Cloud Run)</td>
+<td>The provider places and restarts them</td>
+</tr>
+<tr>
+<td>Many workloads, some not containers</td>
+<td><strong>HashiCorp Nomad</strong></td>
+<td>A smaller orchestrator</td>
+</tr>
+<tr>
+<td>Many services, teams and releases, a need for one standard way</td>
+<td><strong>Kubernetes</strong>, usually managed by a cloud provider</td>
+<td>Everything in this course, at the cost of learning it</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ask these questions before you choose it: How many services? How often do you release? What happens if one machine dies at night? Who will keep the cluster up to date? If the answers are &quot;one&quot;, &quot;monthly&quot;, &quot;we fix it in the morning&quot; and &quot;nobody&quot;, use a single server.</p>
+<aside class="callout why" data-label="Why it is built this way">
+<p>Kubernetes feels large because it is a general machine: the same small set of ideas (store a wish, run a loop) is reused for dozens of kinds of things. You learn the ideas once, and each new kind of object is mostly new field names.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="6 / 13" aria-labelledby="your-first-cluster">
+<h2 id="your-first-cluster">Your first cluster <a class="anchor" href="#your-first-cluster" aria-label="Link to this section">#</a></h2>
+<p>The panel on this page holds a real Kubernetes cluster with two nodes. It runs inside your browser. The <strong>Terminal</strong> tab is its shell, where <code>kubectl</code> (the command line tool for Kubernetes) talks to it. The <strong>Visualize</strong> tab shows what each command changed and which part of the cluster did it. The <a href="/kubernetes-bootcamp/lab-tour/">Your cluster in the browser</a> chapter explains both.</p>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>First, state a wish: run two copies of the course's demo web application. A <strong>pod</strong> is the smallest thing Kubernetes runs: one or more containers that live together on one node. A <strong>Deployment</strong> is the object that says &quot;keep this many identical pods of this image running&quot;.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment web <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=2
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME                   READY   STATUS    RESTARTS   AGE   IP           NODE
+web-69d488c465-b2nlt   1/1     Running   0          1s    10.244.0.2   tab-1
+web-69d488c465-qrl8z   1/1     Running   0          1s    10.244.1.2   tab-2</code></pre></figure>
+<p>The names end in random letters, so yours will differ. Notice two things. You never said which node to use, yet the two pods went to different nodes. And each pod has its own IP address.</p>
+<p>Open <strong>Visualize</strong>. You see the Deployment, under it a <strong>ReplicaSet</strong> (the object that keeps the right number of pods), and under that the two pods. You asked for a Deployment, and the cluster made the rest.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  d[&quot;Deployment web: wants 2 pods&quot;] --&gt; rs[&quot;ReplicaSet web-69d488c465&quot;]
+  rs --&gt; p1[&quot;Pod on tab-1&quot;]
+  rs --&gt; p2[&quot;Pod on tab-2&quot;]</pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="7 / 13" aria-labelledby="delete-a-pod">
+<h2 id="delete-a-pod">Delete a pod <a class="anchor" href="#delete-a-pod" aria-label="Link to this section">#</a></h2>
+<p>Now break something. You will delete one of the two pods.</p>
+<details class="predict"><summary><span>Predict first</span> You delete one of the two pods. How many pods exist a few seconds later, and is the new one the old one brought back?</summary><p>Two. The ReplicaSet controller sees one pod where the wish says two and creates a new one. It is a different pod with a different name and usually a different IP address. Nothing is &quot;repaired&quot;; it is replaced.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete $(<span class="k">kubectl</span> get pods <span class="f">-l</span> app=web <span class="f">-o</span> name | head <span class="f">-n</span> 1)
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>pod &quot;web-69d488c465-b2nlt&quot; deleted from default namespace
+NAME                   READY   STATUS    RESTARTS   AGE   IP           NODE
+web-69d488c465-6m6th   1/1     Running   0          0s    10.244.0.3   tab-1
+web-69d488c465-qrl8z   1/1     Running   0          1s    10.244.1.2   tab-2</code></pre></figure>
+<p>The first command picks one pod with the label <code>app=web</code> (a <strong>label</strong> is a key and value stuck on an object) and deletes it. The new pod has a fresh name, a new IP address and an age of a few seconds. In <strong>Visualize</strong>, look for the event from <code>replicaset-controller</code> that says it created a pod.</p>
+<p>This is why you never depend on one pod's name or address. Something stable has to sit in front of the pods. That is a <strong>Service</strong>, covered in <a href="/kubernetes-bootcamp/services/">Services and DNS</a>.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 13" aria-labelledby="scale-it">
+<h2 id="scale-it">Scale it <a class="anchor" href="#scale-it" aria-label="Link to this section">#</a></h2>
+<p>Change the wish from two copies to four.</p>
+<details class="predict"><summary><span>Predict first</span> After you scale from 2 to 4, does the Deployment controller create the two new pods itself?</summary><p>No. The Deployment controller only changes the number on the ReplicaSet. The ReplicaSet controller creates the pods, the scheduler picks a node for each, and the kubelet on that node starts them. Each part does one small job.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy web <span class="f">--replicas</span>=4
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get deploy,rs,pods</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME                  READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/web   4/4     4            4           1s
+
+NAME                             DESIRED   CURRENT   READY   AGE
+replicaset.apps/web-69d488c465   4         4         4       1s</code></pre></figure>
+<p><code>READY 4/4</code> means four pods are ready out of four wished for. Now ask what the cluster did:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get events <span class="f">--sort-by</span>=.lastTimestamp | grep <span class="f">-E</span> &quot;ScalingReplicaSet|SuccessfulCreate|Scheduled&quot;</code></pre></figure>
+<p>An <strong>event</strong> is a short note a component writes about an object. You will see <code>ScalingReplicaSet</code> from the Deployment, <code>SuccessfulCreate</code> from the ReplicaSet and <code>Scheduled</code> from the scheduler. Events are the first place to look when something does not work.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 13" aria-labelledby="what-the-course-will-teach">
+<h2 id="what-the-course-will-teach">What the course will teach <a class="anchor" href="#what-the-course-will-teach" aria-label="Link to this section">#</a></h2>
+<p>Kubernetes has many kinds of objects, but each one answers a question from the list at the top of this chapter.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  run[&quot;Run programs&quot;] --&gt; pods[&quot;Pod, Deployment, StatefulSet, Job, DaemonSet&quot;]
+  reach[&quot;Find and reach them&quot;] --&gt; svc[&quot;Service, Ingress, Gateway, NetworkPolicy&quot;]
+  conf[&quot;Configure them&quot;] --&gt; cfg[&quot;ConfigMap, Secret&quot;]
+  keep[&quot;Keep data&quot;] --&gt; vol[&quot;PersistentVolumeClaim, StorageClass&quot;]
+  share[&quot;Share the cluster safely&quot;] --&gt; ns[&quot;Namespace, Quota, RBAC&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Object</th>
+<th>The question it answers</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pod</td>
+<td>What runs?</td>
+<td><a href="/kubernetes-bootcamp/pods/">Pods</a></td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>How many copies, and how are they updated?</td>
+<td><a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a></td>
+</tr>
+<tr>
+<td>Service</td>
+<td>How do others find them?</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>ConfigMap, Secret</td>
+<td>Where do settings and passwords come from?</td>
+<td><a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a></td>
+</tr>
+<tr>
+<td>PersistentVolumeClaim</td>
+<td>Where does data live when a pod dies?</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>Job, CronJob</td>
+<td>How do you run a task that ends?</td>
+<td><a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a></td>
+</tr>
+<tr>
+<td>Ingress, Gateway</td>
+<td>How does traffic get in from outside?</td>
+<td><a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a></td>
+</tr>
+<tr>
+<td>ResourceQuota, RBAC</td>
+<td>How do several teams share one cluster?</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>, <a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Before the objects, the next chapters cover what lies underneath: <a href="/kubernetes-bootcamp/linux-processes/">processes</a>, <a href="/kubernetes-bootcamp/containers/">Containers and images</a>, <a href="/kubernetes-bootcamp/networking-basics/">networking</a> and <a href="/kubernetes-bootcamp/yaml-and-api/">YAML</a>.</p>
+</section>
+<section class="band" data-tone="a" data-n="10 / 13" aria-labelledby="in-a-real-cluster">
+<h2 id="in-a-real-cluster">In a real cluster <a class="anchor" href="#in-a-real-cluster" aria-label="Link to this section">#</a></h2>
+<p>A real cluster differs from the one on this page in ways you should know now:</p>
+<ul>
+<li>The nodes are servers, not parts of a web page. A cloud provider usually runs the control plane (the part that stores wishes and runs the loops) for you: Amazon EKS, Google GKE and Azure AKS are examples.</li>
+<li>A load balancer from the cloud brings traffic in from the internet.</li>
+<li>You would not type <code>create deployment</code>. You would write files that describe your wishes, keep them in version control, and apply them. See <a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a> and <a href="/kubernetes-bootcamp/gitops/">GitOps</a>.</li>
+</ul>
+<p>To try a cluster on your own computer, install Docker Desktop, then use <code>kind</code>, a tool that runs a cluster inside containers.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span> create cluster <span class="f">--name</span> shop
+<span class="k">kubectl</span> get nodes
+<span class="k">kind</span> delete cluster <span class="f">--name</span> shop</code></pre></figure>
+</section>
+<section class="band" data-tone="g" data-n="11 / 13" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="why-second-app" data-kind="normal" data-test="[ &quot;$(kubectl get deploy api -o jsonpath='{.status.readyReplicas}')&quot; = &quot;2&quot; ] &amp;&amp; kubectl get deploy api -o jsonpath='{.spec.template.spec.containers[0].image}' | grep -q 'bootcamp/app:v2'">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-why-second-app">Run a second application</h3>
+<p>Create a Deployment called <code>api</code> from the image <code>bootcamp/app:v2</code> with two ready pods.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>You used <code>kubectl create deployment</code> with <code>--image</code> and <code>--replicas</code> above.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment api <span class="f">--image</span>=bootcamp/app:v2 <span class="f">--replicas</span>=2
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="why-scale-down" data-kind="normal" data-test="[ &quot;$(kubectl get deploy web -o jsonpath='{.spec.replicas}')&quot; = &quot;1&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.status.readyReplicas}')&quot; = &quot;1&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-why-scale-down">Change the wish for <code>web</code> to one pod</h3>
+<p>Make the Deployment <code>web</code> run exactly one pod. Deleting pods is not enough: change what you want.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl scale</code> edits <code>spec.replicas</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy web <span class="f">--replicas</span>=1
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="12 / 13" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>The hard part of running software is reacting to crashes, deploys, load and dead machines, over and over.</li>
+<li>A container packages a program and its files; it shares the machine's kernel. A VM has its own.</li>
+<li>You declare the desired state. Controllers compare it with the actual state and act, forever.</li>
+<li>A deleted pod is replaced by a new one with a new name and address, never brought back.</li>
+<li>A Deployment makes a ReplicaSet, which makes pods. Each controller does one small job.</li>
+<li>Kubernetes is not a build tool, not a fix for bugs and not free to operate. A single server is often enough.</li>
+<li>When something does not happen, look at events.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="13 / 13" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/overview/" rel="noopener">Kubernetes: Overview</a>: the project's own answer to &quot;why&quot;. Read &quot;What Kubernetes is not&quot;, which marks the edges of what it will do for you, and &quot;Historical context&quot;.</li>
+<li><a href="https://kubernetes.io/docs/concepts/architecture/controller/" rel="noopener">Controllers</a>: the official page on the control loop, the one idea behind self-healing. It explains desired and current state with a thermostat.</li>
+<li><a href="https://12factor.net/" rel="noopener">The Twelve-Factor App</a>: a short, free method for writing applications that run well on platforms like this, first written by developers at Heroku. &quot;Config&quot;, &quot;Processes&quot; and &quot;Disposability&quot; matter most here.</li>
+<li><a href="https://kubernetes.io/blog/2024/06/06/10-years-of-kubernetes/" rel="noopener">10 Years of Kubernetes</a>: the project's blog on where Kubernetes came from and how it grew, for the background to the design.</li>
+<li><a href="https://www.cncf.io/phippy/" rel="noopener">Phippy &amp; Friends: The Illustrated Children's Guide to Kubernetes</a>: picture books from the Cloud Native Computing Foundation. The guide tells the problem as a story, handy when you have to explain it to someone else.</li>
+<li><a href="https://training.linuxfoundation.org/training/introduction-to-kubernetes/" rel="noopener">Introduction to Kubernetes (LFS158)</a>: a free Linux Foundation course (needs an account) that places Kubernetes next to the older ways of running software.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/progress/"><span>Previous</span>Your skill map</a><a rel="next" href="/kubernetes-bootcamp/linux-processes/"><span>Next</span>Linux: processes, signals, files and ports</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

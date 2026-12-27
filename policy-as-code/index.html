@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy as code: Kyverno, Gatekeeper and admission policies · Kubernetes Bootcamp</title>
+<meta name="description" content="Write rules that the cluster enforces itself, test them like code, and roll them out without breaking the teams that live under them.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code" aria-current="page"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a><ol class="sub"><li><a href="#why-the-cluster-has-to-say-no">Why the cluster has to say no</a></li><li><a href="#the-path-of-every-write">The path of every write</a></li><li><a href="#what-is-built-in">What is built in</a></li><li><a href="#predict-then-do-your-first-policy">Predict, then do: your first policy</a></li><li><a href="#parameters-one-rule-different-limits">Parameters: one rule, different limits</a></li><li><a href="#break-it-a-deployment-with-no-pods">Break it: a Deployment with no pods</a></li><li><a href="#changing-objects-mutatingadmissionpolicy">Changing objects: MutatingAdmissionPolicy</a></li><li><a href="#admission-webhooks">Admission webhooks</a></li><li><a href="#kyverno">Kyverno</a></li><li><a href="#gatekeeper">Gatekeeper</a></li><li><a href="#which-one-should-you-use">Which one should you use?</a></li><li><a href="#rolling-a-policy-out-safely">Rolling a policy out safely</a></li><li><a href="#policies-and-gitops">Policies and GitOps</a></li><li><a href="#what-goes-wrong">What goes wrong</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="policy-as-code" data-lab="yes">
+<header class="title"><p class="crumb">Platform tools</p><h1>Policy as code: Kyverno, Gatekeeper and admission policies</h1><p class="lede">Write rules that the cluster enforces itself, test them like code, and roll them out without breaking the teams that live under them.</p><ul class="facts"><li><b>about 150 min</b></li><li><b>6</b> tasks</li><li><b>13</b> command blocks to run</li><li><b>12</b> diagrams</li><li><b>17</b> sections</li></ul></header>
+<div class="intro">
+<p>Every team has rules: images come from our registry, every workload has an owner, nobody runs a privileged container. A rule written on a wiki page is a wish. In this chapter you turn rules into objects that the API server enforces, try them on the browser cluster, and then see what the two large policy engines, Kyverno and Gatekeeper, add.</p>
+<p>You will also learn the part that matters most in production: how to introduce a rule without stopping everyone's work, and how a badly run policy engine can stop a whole cluster.</p>
+<aside class="callout note" data-label="Note">
+<p>Checked against Kubernetes 1.38, Kyverno v1.20.0 (Helm chart 3.10.0) and Gatekeeper v3.24.0 in December 2026. Both engines have changed their APIs and defaults recently: compare with the documentation of your version.</p>
+</aside>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#why-the-cluster-has-to-say-no" data-tone="b">Why the cluster has to say no</a></li><li><a href="#the-path-of-every-write" data-tone="b">The path of every write</a></li><li><a href="#what-is-built-in" data-tone="b">What is built in</a></li><li><a href="#predict-then-do-your-first-policy" data-tone="b">Predict, then do: your first policy</a></li><li><a href="#parameters-one-rule-different-limits" data-tone="b">Parameters: one rule, different limits</a></li><li><a href="#break-it-a-deployment-with-no-pods" data-tone="b">Break it: a Deployment with no pods</a></li><li><a href="#changing-objects-mutatingadmissionpolicy" data-tone="b">Changing objects: MutatingAdmissionPolicy</a></li><li><a href="#admission-webhooks" data-tone="b">Admission webhooks</a></li><li><a href="#kyverno" data-tone="b">Kyverno</a></li><li><a href="#gatekeeper" data-tone="b">Gatekeeper</a></li><li><a href="#which-one-should-you-use" data-tone="b">Which one should you use?</a></li><li><a href="#rolling-a-policy-out-safely" data-tone="b">Rolling a policy out safely</a></li><li><a href="#policies-and-gitops" data-tone="b">Policies and GitOps</a></li><li><a href="#what-goes-wrong" data-tone="r">What goes wrong</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 17" aria-labelledby="why-the-cluster-has-to-say-no">
+<h2 id="why-the-cluster-has-to-say-no">Why the cluster has to say no <a class="anchor" href="#why-the-cluster-has-to-say-no" aria-label="Link to this section">#</a></h2>
+<p>A rule that depends on people reading it fails in ordinary ways. A new colleague never saw the page. Someone copies an old manifest at two in the morning. A chart from the internet sets <code>privileged: true</code> and nobody reads all of its templates.</p>
+<p>A <strong>policy</strong> is a rule that a program checks. <strong>Policy as code</strong> means that you treat those rules like any other code:</p>
+<ul>
+<li>They live in Git, so you can see who changed a rule and why.</li>
+<li>A change is reviewed in a pull request.</li>
+<li>They have tests with examples that must pass and examples that must fail.</li>
+<li>They reach the cluster through the same pipeline or GitOps tool as your applications.</li>
+<li>They are rolled out in steps, first watching, then blocking.</li>
+</ul>
+<p>Follow the life of one rule. Notice that it is checked twice: early in the pipeline, where a mistake is cheap, and again in the cluster, where nobody can skip it.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  idea[&quot;A rule in words&quot;] --&gt; code[&quot;Policy file in Git&lt;br/&gt;with test cases&quot;]
+  code --&gt; review[&quot;Pull request&lt;br/&gt;and review&quot;]
+  review --&gt; ci[&quot;CI: run the tests,&lt;br/&gt;check all manifests&quot;]
+  ci --&gt; cluster[&quot;GitOps applies the policy&lt;br/&gt;to the cluster&quot;]
+  cluster --&gt; enforce[&quot;API server enforces it&lt;br/&gt;on every write&quot;]
+  enforce --&gt; report[&quot;Reports and alerts&quot;]
+  report --&gt;|&quot;the rule was wrong&lt;br/&gt;or unclear&quot;| idea</pre></figure>
+<p>The pipeline check is a courtesy that gives fast feedback. The cluster check is the guarantee. You need both, because <code>kubectl</code>, operators and other pipelines never pass through your CI.</p>
+<p>A policy is also not a replacement for RBAC (<a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>). RBAC answers <em>may this account create a Deployment?</em> A policy answers <em>is this particular Deployment acceptable?</em></p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 17" aria-labelledby="the-path-of-every-write">
+<h2 id="the-path-of-every-write">The path of every write <a class="anchor" href="#the-path-of-every-write" aria-label="Link to this section">#</a></h2>
+<p>Each time anyone creates, changes or deletes an object, the request walks through the same stations inside the API server. <strong>Admission</strong> is the group of stations after you are identified and authorised, where the content of the request can be changed or refused.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  req[&quot;Request:&lt;br/&gt;create a Deployment&quot;] --&gt; authn[&quot;1 Authentication:&lt;br/&gt;who are you?&quot;]
+  authn --&gt; authz[&quot;2 Authorization (RBAC):&lt;br/&gt;may you do this?&quot;]
+  authz --&gt; mut[&quot;3 Mutating admission:&lt;br/&gt;change the object&quot;]
+  mut --&gt; schema[&quot;4 Schema validation:&lt;br/&gt;are the fields legal?&quot;]
+  schema --&gt; val[&quot;5 Validating admission:&lt;br/&gt;is it acceptable?&quot;]
+  val --&gt; etcd[(&quot;6 Stored in etcd&quot;)]</pre></figure>
+<p>The order matters. Mutation comes first, so validating rules judge the object as it will really be stored. If a mutating step adds a missing label, the validating rule that demands the label is satisfied.</p>
+<p>Admission sees <strong>writes only</strong>: create, update, delete and a few special actions such as <code>exec</code>. It does not see reads, and it does not look at objects that are already stored. A new rule says nothing about yesterday's Deployments until somebody changes them. Finding old violations is a separate job, done by a <strong>background scan</strong> or <strong>audit</strong>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>Where it sits</th>
+<th>How the API server reaches it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Built-in admission plugins (quota, LimitRange, Pod Security Admission)</td>
+<td>stations 3 and 5</td>
+<td>compiled into the API server</td>
+</tr>
+<tr>
+<td><code>MutatingAdmissionPolicy</code></td>
+<td>3</td>
+<td>evaluated inside the API server</td>
+</tr>
+<tr>
+<td><code>ValidatingAdmissionPolicy</code></td>
+<td>5</td>
+<td>evaluated inside the API server</td>
+</tr>
+<tr>
+<td>Admission webhooks, including Kyverno and Gatekeeper</td>
+<td>3 and 5</td>
+<td>an HTTPS call to a Service</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last row is different from the others. A webhook is a network call to software that you run. It can be slow or down, and you must decide what happens then.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 17" aria-labelledby="what-is-built-in">
+<h2 id="what-is-built-in">What is built in <a class="anchor" href="#what-is-built-in" aria-label="Link to this section">#</a></h2>
+<p>Kubernetes already has three policy tools. Use them before you install anything.</p>
+<p><strong>Pod Security Admission</strong> applies three fixed levels (<code>privileged</code>, <code>baseline</code>, <code>restricted</code>) to the pods of a namespace, chosen with a label. It is the right tool for &quot;no privileged pods&quot;. You cannot add your own rules to it. See <a href="/kubernetes-bootcamp/pod-security/">Pod security</a>.</p>
+<p><strong>ValidatingAdmissionPolicy</strong> (stable since Kubernetes 1.30) lets you write your own rules as short expressions that the API server evaluates. No server to run, nothing to call, nothing that can be down.</p>
+<p><strong>MutatingAdmissionPolicy</strong> (stable since Kubernetes 1.36) does the same for changing objects. Clusters older than 1.36 need a webhook or an engine for this.</p>
+<p>The expressions are written in <strong>CEL</strong>, the Common Expression Language. It is a small language without loops or side effects: an expression reads the object and returns a value. Because it always finishes quickly, the API server can safely run it inside the request.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 17" aria-labelledby="predict-then-do-your-first-policy">
+<h2 id="predict-then-do-your-first-policy">Predict, then do: your first policy <a class="anchor" href="#predict-then-do-your-first-policy" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>A built-in policy takes two objects. The <strong>policy</strong> says what is allowed. The <strong>binding</strong> says where that rule applies and what happens on a violation. Without a binding, a policy does nothing.</p>
+<p>This pair asks every Deployment for a <code>team</code> label, but only in namespaces that carry the label <code>policy=on</code>. The binding starts with <code>Warn</code>.</p>
+<figure class="code file" data-file="team-label.yaml"><figcaption><span class="where"><span class="fname">team-label.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Namespace
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+  <span class="k">labels</span>:
+    <span class="k">policy</span>: &quot;on&quot;
+---
+<span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: ValidatingAdmissionPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: need-team
+<span class="k">spec</span>:
+  <span class="k">failurePolicy</span>: Fail                 <span class="c"> # if the expression itself breaks, refuse</span>
+  <span class="k">matchConstraints</span>:                   <span class="c"> # which requests this rule can look at</span>
+    <span class="k">resourceRules</span>:
+    - <span class="k">apiGroups</span>: [&quot;apps&quot;]
+      <span class="k">apiVersions</span>: [&quot;v1&quot;]
+      <span class="k">operations</span>: [&quot;CREATE&quot;, &quot;UPDATE&quot;]
+      <span class="k">resources</span>: [&quot;deployments&quot;]
+  <span class="k">variables</span>:                          <span class="c"> # named helpers, computed when first used</span>
+  - <span class="k">name</span>: labels
+    <span class="k">expression</span>: &quot;object.metadata.?labels.orValue({})&quot;
+  <span class="k">validations</span>:                        <span class="c"> # each must be true, or the rule is broken</span>
+  - <span class="k">expression</span>: &quot;'team' in variables.labels&quot;
+    <span class="k">messageExpression</span>: &quot;'Deployment ' + object.metadata.name + ' needs a team label'&quot;
+---
+<span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: ValidatingAdmissionPolicyBinding
+<span class="k">metadata</span>:
+  <span class="k">name</span>: need-team
+<span class="k">spec</span>:
+  <span class="k">policyName</span>: need-team
+  <span class="k">validationActions</span>: [Warn]           <span class="c"> # Deny, Warn, Audit</span>
+  <span class="k">matchResources</span>:
+    <span class="k">namespaceSelector</span>:
+      <span class="k">matchLabels</span>:
+        <span class="k">policy</span>: &quot;on&quot;</code></pre></figure>
+<p>Two pieces of CEL appear here:</p>
+<ul>
+<li><code>object</code> is the object in the request. On a delete there is no new object, and you use <code>oldObject</code>.</li>
+<li><code>object.metadata.?labels.orValue({})</code> means &quot;the labels, or an empty map if the object has none&quot;. Without the <code>?</code>, reading a field that does not exist is an <strong>error</strong>, not <code>false</code>.</li>
+</ul>
+<details class="predict"><summary><span>Predict first</span> The binding says <code>Warn</code>. You create a Deployment in <code>shop</code> without a team label. Is it created?</summary><p>Yes. The API server creates it and sends a warning back with the answer. <code>kubectl</code> prints the warning.</p>
+</details>
+<p>A new policy takes a few seconds to start working.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 8
+<span class="k">kubectl</span> <span class="f">-n</span> shop create deployment web <span class="f">--image</span>=bootcamp/app:v1</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Warning: Validation failed for ValidatingAdmissionPolicy 'need-team' with binding 'need-team': Deployment web needs a team label
+deployment.apps/web created</code></pre></figure>
+<p>That is a rule being introduced politely. Now make it block.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch validatingadmissionpolicybinding need-team <span class="f">--type</span>=merge <span class="f">-p</span> '{&quot;spec&quot;:{&quot;validationActions&quot;:[&quot;Deny&quot;]}}'
+sleep 8</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop create deployment web2 <span class="f">--image</span>=bootcamp/app:v1</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>error: failed to create deployment: deployments.apps &quot;web2&quot; is forbidden: ValidatingAdmissionPolicy 'need-team' with binding 'need-team' denied request: Deployment web2 needs a team label</code></pre></figure>
+<p>Read a rejection from left to right: the object, the policy, the binding, then your message. The message is the only documentation most people will ever read, so make it say what to do.</p>
+<details class="predict"><summary><span>Predict first</span> <code>web</code> was created while the rule only warned. It still has no team label and it keeps running. What happens if you now try to set an environment variable on it?</summary><p>It is refused. The update is a write, and the object as it would be stored still has no label. The running pods are not touched: admission never removes anything.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop set env deployment/web MESSAGE=hello</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>error: failed to patch env update to pod template: deployments.apps &quot;web&quot; is forbidden: ValidatingAdmissionPolicy 'need-team' with binding 'need-team' denied request: Deployment web needs a team label</code></pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p>A new <code>Deny</code> rule can block an urgent fix to an old workload that was fine yesterday. Before you enforce a rule, find the existing violations and get them fixed.</p>
+</aside>
+<p>The fix is to meet the rule in the same write or before it:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop label deployment web team=checkout
+<span class="k">kubectl</span> <span class="f">-n</span> shop set env deployment/web MESSAGE=hello
+<span class="k">kubectl</span> <span class="f">-n</span> shop rollout status deployment/web <span class="f">--timeout</span>=90s</code></pre></figure>
+<p>In a namespace without the <code>policy=on</code> label, nothing changes:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment anything <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=0
+<span class="k">kubectl</span> delete deployment anything</code></pre></figure>
+<h3 id="the-parts-of-a-policy">The parts of a policy</h3>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  b[&quot;Binding&lt;br/&gt;where, and what to do&quot;] --&gt;|&quot;policyName&quot;| p[&quot;Policy&lt;br/&gt;the rule in CEL&quot;]
+  b --&gt;|&quot;matchResources&quot;| ns[&quot;Namespaces and objects&lt;br/&gt;it applies to&quot;]
+  b --&gt;|&quot;paramRef (optional)&quot;| param[&quot;Parameter object&lt;br/&gt;the numbers or lists&quot;]
+  p --&gt;|&quot;paramKind&quot;| param</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field of the policy</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>matchConstraints</code></td>
+<td>API groups, versions, operations and resources the rule can see. It must be narrow.</td>
+</tr>
+<tr>
+<td><code>matchConditions</code></td>
+<td>extra CEL filters. If one is false, the rule is skipped. Good for &quot;except requests from the GitOps controller&quot;.</td>
+</tr>
+<tr>
+<td><code>variables</code></td>
+<td>named expressions, used as <code>variables.name</code>. Order matters: one may use those above it.</td>
+</tr>
+<tr>
+<td><code>validations</code></td>
+<td>the rules: <code>expression</code>, and <code>message</code> or <code>messageExpression</code></td>
+</tr>
+<tr>
+<td><code>paramKind</code></td>
+<td>the kind of object that holds parameters</td>
+</tr>
+<tr>
+<td><code>auditAnnotations</code></td>
+<td>extra values written into the audit log</td>
+</tr>
+<tr>
+<td><code>failurePolicy</code></td>
+<td><code>Fail</code> (default) or <code>Ignore</code>: what happens when evaluating the rule raises an error</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field of the binding</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>policyName</code></td>
+<td>which policy this binds</td>
+</tr>
+<tr>
+<td><code>validationActions</code></td>
+<td><code>Deny</code> refuses. <code>Warn</code> returns a warning. <code>Audit</code> adds a note to the API audit log. <code>Deny</code> and <code>Warn</code> cannot be combined.</td>
+</tr>
+<tr>
+<td><code>matchResources</code></td>
+<td>narrows the scope, usually with <code>namespaceSelector</code></td>
+</tr>
+<tr>
+<td><code>paramRef</code></td>
+<td>which parameter object, by <code>name</code> or <code>selector</code>, and <code>parameterNotFoundAction: Allow</code> or <code>Deny</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>One policy can have several bindings. The usual pattern is one rule, bound with <code>Deny</code> to production namespaces and with <code>Warn</code> to development namespaces.</p>
+<p>A <code>matchConditions</code> example that leaves the controller manager's own requests alone:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">match-condition.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>  <span class="k">matchConditions</span>:
+  - <span class="k">name</span>: not-from-the-system
+    <span class="k">expression</span>: &quot;!request.userInfo.username.startsWith('system:')&quot;</code></pre></figure>
+<p><code>request</code> describes who is asking and how. Other variables you can use are <code>namespaceObject</code> (the namespace of the object, with its labels), <code>params</code>, and <code>authorizer</code> (to ask RBAC a question).</p>
+<aside class="callout tip" data-label="Tip">
+<p>Type mistakes are reported in <code>status.typeChecking</code> of the policy. Check it after you apply one, and test with an object that should pass as well as one that should fail.</p>
+</aside>
+<section class="task" data-task="policy-require-owner" data-kind="normal" data-test="[ &quot;$(kubectl get namespace lab1 -o jsonpath='{.metadata.labels.owner-check}')&quot; = &quot;on&quot; ] &amp;&amp;
+! kubectl -n lab1 run probe --image=busybox:1.37 --dry-run=server &gt;/dev/null 2&gt;&amp;1 &amp;&amp;
+kubectl -n lab1 run probe --image=busybox:1.37 --labels=owner=me --dry-run=server &gt;/dev/null 2&gt;&amp;1 &amp;&amp;
+kubectl -n default run probe --image=busybox:1.37 --dry-run=server &gt;/dev/null 2&gt;&amp;1">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-policy-require-owner">Write your own rule: pods need an owner</h3>
+<p>Write a ValidatingAdmissionPolicy and a binding (name both <code>need-owner</code>) that <strong>deny</strong> any pod without the label <code>owner</code>, only in namespaces labelled <code>owner-check=on</code>. Create the namespace <code>lab1</code> with that label. Pods in <code>default</code> must stay unaffected. Write the YAML in a file with <code>vi</code>, then apply it.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Start from <code>team-label.yaml</code>. Pods are in the API group <code>&quot;&quot;</code>, resource <code>pods</code>. A pod with no labels at all must also be refused. <code>--dry-run=server</code> runs admission without creating anything.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: admissionregistration.k8s.io/v1' 'kind: ValidatingAdmissionPolicy' 'metadata: {name: need-owner}' 'spec:' '  matchConstraints:' '    resourceRules:' '    - {apiGroups: [&quot;&quot;], apiVersions: [&quot;v1&quot;], operations: [&quot;CREATE&quot;,&quot;UPDATE&quot;], resources: [&quot;pods&quot;]}' '  validations:' '  - expression: has(object.metadata.labels) &amp;&amp; &quot;owner&quot; in object.metadata.labels' '    message: every pod needs an owner label' '---' 'apiVersion: admissionregistration.k8s.io/v1' 'kind: ValidatingAdmissionPolicyBinding' 'metadata: {name: need-owner}' 'spec:' '  policyName: need-owner' '  validationActions: [Deny]' '  matchResources:' '    namespaceSelector:' '      matchLabels: {owner-check: &quot;on&quot;}' &gt; owner.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> owner.yaml
+<span class="k">kubectl</span> create namespace lab1
+<span class="k">kubectl</span> label namespace lab1 owner-check=on</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="5 / 17" aria-labelledby="parameters-one-rule-different-limits">
+<h2 id="parameters-one-rule-different-limits">Parameters: one rule, different limits <a class="anchor" href="#parameters-one-rule-different-limits" aria-label="Link to this section">#</a></h2>
+<p>Hard-coding a number in a rule means one policy per team. A <strong>parameter object</strong> holds the numbers, and the rule reads them as <code>params</code>. Any kind can be a parameter: a ConfigMap, or your own CustomResourceDefinition (<a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a>) when you want the API server to check the parameters themselves.</p>
+<figure class="code file" data-file="replica-limit.yaml"><figcaption><span class="where"><span class="fname">replica-limit.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: replica-limit
+  <span class="k">namespace</span>: shop
+<span class="k">data</span>:
+  <span class="k">maxReplicas</span>: &quot;3&quot;
+---
+<span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: ValidatingAdmissionPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: replica-limit
+<span class="k">spec</span>:
+  <span class="k">paramKind</span>:
+    <span class="k">apiVersion</span>: v1
+    <span class="k">kind</span>: ConfigMap
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+    - <span class="k">apiGroups</span>: [&quot;apps&quot;]
+      <span class="k">apiVersions</span>: [&quot;v1&quot;]
+      <span class="k">operations</span>: [&quot;CREATE&quot;, &quot;UPDATE&quot;]
+      <span class="k">resources</span>: [&quot;deployments&quot;]
+    - <span class="k">apiGroups</span>: [&quot;apps&quot;]
+      <span class="k">apiVersions</span>: [&quot;v1&quot;]
+      <span class="k">operations</span>: [&quot;UPDATE&quot;]
+      <span class="k">resources</span>: [&quot;deployments/scale&quot;]    <span class="c"> # kubectl scale and autoscalers write here</span>
+  <span class="k">validations</span>:
+  - <span class="k">expression</span>: &quot;object.spec.replicas &lt;= int(params.data.maxReplicas)&quot;
+    <span class="k">messageExpression</span>: &quot;'at most ' + params.data.maxReplicas + ' replicas here, asked for ' + string(object.spec.replicas)&quot;
+---
+<span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: ValidatingAdmissionPolicyBinding
+<span class="k">metadata</span>:
+  <span class="k">name</span>: replica-limit
+<span class="k">spec</span>:
+  <span class="k">policyName</span>: replica-limit
+  <span class="k">validationActions</span>: [Deny]
+  <span class="k">paramRef</span>:
+    <span class="k">name</span>: replica-limit                   <span class="c"> # no namespace: look in the request's namespace</span>
+    <span class="k">parameterNotFoundAction</span>: Deny
+  <span class="k">matchResources</span>:
+    <span class="k">namespaceSelector</span>:
+      <span class="k">matchLabels</span>:
+        <span class="k">policy</span>: &quot;on&quot;</code></pre></figure>
+<p>Because <code>paramRef</code> names no namespace, each namespace brings its own <code>replica-limit</code> ConfigMap.</p>
+<details class="predict"><summary><span>Predict first</span> The policy is bound to every namespace labelled <code>policy=on</code>, and <code>parameterNotFoundAction</code> is <code>Deny</code>. What happens to a Deployment in such a namespace that has no <code>replica-limit</code> ConfigMap?</summary><p>It is refused: a missing parameter counts as a failure. With <code>Allow</code>, the rule would simply not apply there.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 8
+<span class="k">kubectl</span> <span class="f">-n</span> shop scale deployment web <span class="f">--replicas</span>=2</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop scale deployment web <span class="f">--replicas</span>=5</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>The deployments &quot;web&quot; is invalid: : ValidatingAdmissionPolicy 'replica-limit' with binding 'replica-limit' denied request: at most 3 replicas here, asked for 5</code></pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p><code>kubectl scale</code> and the HorizontalPodAutoscaler do not update the Deployment. They write to the <strong>subresource</strong> <code>deployments/scale</code>. A rule that lists only <code>deployments</code> does not see them. Every rule about replicas must list both.</p>
+</aside>
+<p>Note the second trap hidden here: whoever may edit the parameter ConfigMap may change the limit. Protect parameter objects with RBAC as carefully as the policy.</p>
+<section class="task" data-task="policy-limit" data-kind="normal" data-test="[ &quot;$(kubectl -n sandbox get deployment demo -o jsonpath='{.spec.replicas}')&quot; = &quot;1&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n shop get configmap replica-limit -o jsonpath='{.data.maxReplicas}')&quot; = &quot;3&quot; ] &amp;&amp;
+kubectl -n sandbox scale deployment demo --replicas=1 --dry-run=server &gt;/dev/null 2&gt;&amp;1 &amp;&amp;
+! kubectl -n sandbox scale deployment demo --replicas=2 --dry-run=server &gt;/dev/null 2&gt;&amp;1">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-policy-limit">Give a new namespace its own limit</h3>
+<p>Create the namespace <code>sandbox</code>, put it under the two policies above (label <code>policy=on</code>), and allow <strong>one</strong> replica there. Then run a Deployment <code>demo</code> there with one replica of <code>bootcamp/app:v1</code>. Leave the limit of <code>shop</code> as it is.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The namespace needs its own ConfigMap named <code>replica-limit</code> with the key <code>maxReplicas</code>. The Deployment also needs a <code>team</code> label.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace sandbox
+<span class="k">kubectl</span> label namespace sandbox policy=on
+<span class="k">kubectl</span> <span class="f">-n</span> sandbox create configmap replica-limit <span class="f">--from-literal</span>=maxReplicas=1
+sleep 3
+printf '%s\n' 'apiVersion: apps/v1' 'kind: Deployment' 'metadata: {name: demo, namespace: sandbox, labels: {team: checkout}}' 'spec:' '  replicas: 1' '  selector: {matchLabels: {app: demo}}' '  template:' '    metadata: {labels: {app: demo}}' '    spec:' '      containers:' '      - {name: app, image: &quot;bootcamp/app:v1&quot;, resources: {limits: {memory: 64Mi}}}' &gt; demo.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> demo.yaml</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="6 / 17" aria-labelledby="break-it-a-deployment-with-no-pods">
+<h2 id="break-it-a-deployment-with-no-pods">Break it: a Deployment with no pods <a class="anchor" href="#break-it-a-deployment-with-no-pods" aria-label="Link to this section">#</a></h2>
+<p>A tag such as <code>latest</code> can point at a different image tomorrow, so a common rule refuses it. The rule belongs on <strong>pods</strong>, because pods are what runs.</p>
+<figure class="code file" data-file="no-latest.yaml"><figcaption><span class="where"><span class="fname">no-latest.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: ValidatingAdmissionPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: no-latest
+<span class="k">spec</span>:
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+    - <span class="k">apiGroups</span>: [&quot;&quot;]
+      <span class="k">apiVersions</span>: [&quot;v1&quot;]
+      <span class="k">operations</span>: [&quot;CREATE&quot;, &quot;UPDATE&quot;]
+      <span class="k">resources</span>: [&quot;pods&quot;]
+  <span class="k">variables</span>:
+  - <span class="k">name</span>: containers               <span class="c"> # init containers run images too</span>
+    <span class="k">expression</span>: &quot;object.spec.containers + object.spec.?initContainers.orValue([])&quot;
+  <span class="k">validations</span>:
+  - <span class="k">expression</span>: &gt;-
+      variables.containers.all(c, c.image.contains('@') ||
+      (c.image.matches(':[^/]+$') &amp;&amp; !c.image.endsWith(':latest')))
+    <span class="k">message</span>: give every image a tag other than latest, or a digest
+---
+<span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: ValidatingAdmissionPolicyBinding
+<span class="k">metadata</span>:
+  <span class="k">name</span>: no-latest
+<span class="k">spec</span>:
+  <span class="k">policyName</span>: no-latest
+  <span class="k">validationActions</span>: [Deny]
+  <span class="k">matchResources</span>:
+    <span class="k">namespaceSelector</span>:
+      <span class="k">matchLabels</span>:
+        <span class="k">policy</span>: &quot;on&quot;</code></pre></figure>
+<p><code>matches(':[^/]+$')</code> asks for a colon after the last slash. That way the port in <code>registry.example.com:5000/app</code> is not mistaken for a tag.</p>
+<p>Now somebody deploys nginx without a tag.</p>
+<figure class="code file" data-file="cache.yaml"><figcaption><span class="where"><span class="fname">cache.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: cache
+  <span class="k">namespace</span>: shop
+  <span class="k">labels</span>:
+    <span class="k">team</span>: checkout
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: cache}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: cache}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: nginx
+        <span class="k">resources</span>: {limits: {memory: 64Mi}}</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The rule looks at pods. Will <code>kubectl apply</code> of this Deployment fail?</summary><p>No. A Deployment is not a pod, so the apply succeeds. The refusal happens later, when the ReplicaSet controller tries to create the pod, and nobody is watching that request.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 8
+<span class="k">kubectl</span> apply <span class="f">-f</span> cache.yaml
+sleep 5
+<span class="k">kubectl</span> <span class="f">-n</span> shop get deployment cache</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME    READY   UP-TO-DATE   AVAILABLE   AGE
+cache   0/1     0            0           5s</code></pre></figure>
+<p>No pods, no error. Follow the chain to see who was told.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  you[&quot;You: apply Deployment&quot;] --&gt;|&quot;accepted&quot;| d[&quot;Deployment cache&quot;]
+  d --&gt; rs[&quot;ReplicaSet&quot;]
+  rs --&gt;|&quot;create pod&quot;| adm{&quot;no-latest&quot;}
+  adm --&gt;|&quot;denied&quot;| ev[&quot;Event FailedCreate&lt;br/&gt;on the ReplicaSet&quot;]
+  ev -.-&gt; rs</pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop get events <span class="f">--field-selector</span> reason=FailedCreate</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>LAST SEEN   TYPE      REASON         OBJECT                     MESSAGE
+3s          Warning   FailedCreate   replicaset/cache-5d9b6c7   Error creating: pods &quot;cache-5d9b6c7-x2k8q&quot; is forbidden: ValidatingAdmissionPolicy 'no-latest' with binding 'no-latest' denied request: give every image a tag other than latest, or a digest</code></pre></figure>
+<p>You will see many such lines, because the controller keeps trying. Your names and ages will differ. <code>kubectl -n shop describe replicaset</code> shows the same events. Whenever a Deployment has <code>0</code> pods and there is no <code>Pending</code> pod, look there: admission or a quota refused the create.</p>
+<p>To give the person who applies a faster answer, write a second rule for Deployments that checks <code>object.spec.template.spec</code>, or let an engine generate it (Kyverno can).</p>
+<section class="task" data-task="policy-fix-latest" data-kind="normal" data-test="[ &quot;$(kubectl -n shop get deployment cache -o jsonpath='{.status.readyReplicas}')&quot; = &quot;1&quot; ] &amp;&amp;
+kubectl get validatingadmissionpolicybinding no-latest -o jsonpath='{.spec.validationActions}' | grep -q Deny &amp;&amp;
+! kubectl -n shop run probe --image=nginx --dry-run=server &gt;/dev/null 2&gt;&amp;1">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-policy-fix-latest">Get the cache running without weakening the rule</h3>
+<p><code>cache</code> in <code>shop</code> has no pod. Fix the workload so that its one replica becomes ready. The policy <code>no-latest</code> must stay, still denying.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The browser cluster has <code>nginx:1.31</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop set image deployment/cache app=nginx:1.31
+<span class="k">kubectl</span> <span class="f">-n</span> shop rollout status deployment/cache <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<h3 id="warn-before-you-deny">Warn before you deny</h3>
+<p>The next rule in the queue is &quot;every container has a memory limit&quot;. Some old workloads do not. You start it in <code>Warn</code>.</p>
+<section class="task" data-task="policy-warn" data-kind="normal" data-test="! kubectl get validatingadmissionpolicybinding need-limits -o jsonpath='{.spec.validationActions}' | grep -q Deny &amp;&amp;
+kubectl get validatingadmissionpolicybinding need-limits -o jsonpath='{.spec.validationActions}' | grep -q Warn &amp;&amp;
+kubectl -n shop run probe --image=busybox:1.37 --dry-run=server 2&gt;&amp;1 | grep -q &quot;need-limits&quot;">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-policy-warn">Introduce a rule without blocking anyone</h3>
+<p>Create a policy and binding named <code>need-limits</code> for pods in namespaces labelled <code>policy=on</code>. Every container must set <code>resources.limits.memory</code>. It must <strong>warn</strong> (and may audit), not deny.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>has()</code> checks that a field exists. A container without <code>resources.limits</code> must not raise an error: check each level, or use <code>c.?resources.?limits.?memory.hasValue()</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: admissionregistration.k8s.io/v1' 'kind: ValidatingAdmissionPolicy' 'metadata: {name: need-limits}' 'spec:' '  matchConstraints:' '    resourceRules:' '    - {apiGroups: [&quot;&quot;], apiVersions: [&quot;v1&quot;], operations: [&quot;CREATE&quot;,&quot;UPDATE&quot;], resources: [&quot;pods&quot;]}' '  validations:' '  - expression: object.spec.containers.all(c, c.?resources.?limits.?memory.hasValue())' '    message: every container needs a memory limit' '---' 'apiVersion: admissionregistration.k8s.io/v1' 'kind: ValidatingAdmissionPolicyBinding' 'metadata: {name: need-limits}' 'spec:' '  policyName: need-limits' '  validationActions: [Warn]' '  matchResources:' '    namespaceSelector:' '      matchLabels: {policy: &quot;on&quot;}' &gt; limits.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> limits.yaml</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="7 / 17" aria-labelledby="changing-objects-mutatingadmissionpolicy">
+<h2 id="changing-objects-mutatingadmissionpolicy">Changing objects: MutatingAdmissionPolicy <a class="anchor" href="#changing-objects-mutatingadmissionpolicy" aria-label="Link to this section">#</a></h2>
+<p>Refusing is not the only option. Some rules are easier to satisfy for people if the cluster fills in the value. A <code>MutatingAdmissionPolicy</code> changes the object on the way in. It also needs a binding.</p>
+<figure class="code file" data-file="default-label.yaml"><figcaption><span class="where"><span class="fname">default-label.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: MutatingAdmissionPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: default-cost-centre
+<span class="k">spec</span>:
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+    - <span class="k">apiGroups</span>: [&quot;apps&quot;]
+      <span class="k">apiVersions</span>: [&quot;v1&quot;]
+      <span class="k">operations</span>: [&quot;CREATE&quot;]
+      <span class="k">resources</span>: [&quot;deployments&quot;]
+  <span class="k">matchConditions</span>:                      <span class="c"> # only when the label is missing</span>
+  - <span class="k">name</span>: no-cost-centre
+    <span class="k">expression</span>: &quot;!('cost-centre' in object.metadata.?labels.orValue({}))&quot;
+  <span class="k">failurePolicy</span>: Fail
+  <span class="k">reinvocationPolicy</span>: Never             <span class="c"> # IfNeeded: run again if a later step changes the object</span>
+  <span class="k">mutations</span>:
+  - <span class="k">patchType</span>: ApplyConfiguration       <span class="c"> # merge these fields, like server-side apply</span>
+    <span class="k">applyConfiguration</span>:
+      <span class="k">expression</span>: &gt;-
+        Object{metadata: Object.metadata{labels: {&quot;cost-centre&quot;: &quot;unassigned&quot;}}}
+---
+<span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: MutatingAdmissionPolicyBinding
+<span class="k">metadata</span>:
+  <span class="k">name</span>: default-cost-centre
+<span class="k">spec</span>:
+  <span class="k">policyName</span>: default-cost-centre</code></pre></figure>
+<p><code>Object{...}</code> builds the piece of the object that you want to merge in. The other patch type, <code>JSONPatch</code>, gives a list of add, replace and remove operations when a merge is not enough.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 8
+<span class="k">kubectl</span> create deployment tagged <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=0
+<span class="k">kubectl</span> get deployment tagged <span class="f">--show-labels</span>
+<span class="k">kubectl</span> delete deployment tagged</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME     READY   UP-TO-DATE   AVAILABLE   AGE   LABELS
+tagged   0/0     0            0           0s    app=tagged,cost-centre=unassigned</code></pre></figure>
+<aside class="callout warning" data-label="Warning">
+<p>Mutation makes the stored object differ from the file in Git. A GitOps tool may then report <code>OutOfSync</code> for ever, or undo the change and trigger it again. Mutate only fields that your files do not set, and tell the GitOps tool how to compare (see the last part of this chapter).</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="8 / 17" aria-labelledby="admission-webhooks">
+<h2 id="admission-webhooks">Admission webhooks <a class="anchor" href="#admission-webhooks" aria-label="Link to this section">#</a></h2>
+<p>When CEL is not enough, for example to verify an image signature or to look something up, the API server can call your own server. That is an <strong>admission webhook</strong>. You register it with a <code>ValidatingWebhookConfiguration</code> or a <code>MutatingWebhookConfiguration</code>.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant u as Client
+  participant a as API server
+  participant w as Webhook Service
+  u-&gt;&gt;a: create pod
+  a-&gt;&gt;w: AdmissionReview with the object (HTTPS)
+  Note over a,w: waits at most timeoutSeconds
+  w--&gt;&gt;a: allowed, or denied with a message, or a patch
+  a--&gt;&gt;u: created, or refused</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">webhook.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: ValidatingWebhookConfiguration
+<span class="k">metadata</span>:
+  <span class="k">name</span>: example-check
+<span class="k">webhooks</span>:
+  - <span class="k">name</span>: check.example.com
+    <span class="k">admissionReviewVersions</span>: [&quot;v1&quot;]
+    <span class="k">sideEffects</span>: None                 <span class="c"> # the server changes nothing else</span>
+    <span class="k">failurePolicy</span>: Fail               <span class="c"> # Fail or Ignore when it cannot be reached</span>
+    <span class="k">timeoutSeconds</span>: 5                 <span class="c"> # 1 to 30, default 10</span>
+    <span class="k">matchPolicy</span>: Equivalent
+    <span class="k">namespaceSelector</span>:                <span class="c"> # never call it for these namespaces</span>
+      <span class="k">matchExpressions</span>:
+        - <span class="k">key</span>: kubernetes.io/metadata.name
+          <span class="k">operator</span>: NotIn
+          <span class="k">values</span>: [kube-system, policy-system]
+    <span class="k">clientConfig</span>:
+      <span class="k">service</span>: {name: check, namespace: policy-system, path: /validate}
+      <span class="k">caBundle</span>: &lt;base64 CA certificate&gt;
+    <span class="k">rules</span>:
+      - <span class="k">apiGroups</span>: [&quot;&quot;]
+        <span class="k">apiVersions</span>: [&quot;v1&quot;]
+        <span class="k">operations</span>: [CREATE, UPDATE]
+        <span class="k">resources</span>: [pods]</code></pre></figure>
+<p><code>failurePolicy</code> is the important choice.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th><code>Fail</code> (closed)</th>
+<th><code>Ignore</code> (open)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Webhook down</td>
+<td>matching writes are refused</td>
+<td>matching writes pass unchecked</td>
+</tr>
+<tr>
+<td>Risk</td>
+<td>an outage of your cluster</td>
+<td>a hole in your policy</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>security rules you must not miss, run with several replicas</td>
+<td>tidiness rules</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="break-it-a-webhook-with-nobody-behind-it">Break it: a webhook with nobody behind it</h3>
+<p>Register a webhook that points at a Service that does not exist, only for namespaces labelled <code>hook=broken</code>.</p>
+<figure class="code file" data-file="broken-webhook.yaml"><figcaption><span class="where"><span class="fname">broken-webhook.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Namespace
+<span class="k">metadata</span>:
+  <span class="k">name</span>: hooked
+  <span class="k">labels</span>:
+    <span class="k">hook</span>: broken
+---
+<span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: ValidatingWebhookConfiguration
+<span class="k">metadata</span>:
+  <span class="k">name</span>: broken
+<span class="k">webhooks</span>:
+- <span class="k">name</span>: check.example.com
+  <span class="k">admissionReviewVersions</span>: [&quot;v1&quot;]
+  <span class="k">sideEffects</span>: None
+  <span class="k">failurePolicy</span>: Fail
+  <span class="k">timeoutSeconds</span>: 3
+  <span class="k">namespaceSelector</span>:
+    <span class="k">matchLabels</span>: {hook: broken}
+  <span class="k">clientConfig</span>:
+    <span class="k">service</span>: {name: missing, namespace: default, path: /validate}
+  <span class="k">rules</span>:
+  - <span class="k">apiGroups</span>: [&quot;&quot;]
+    <span class="k">apiVersions</span>: [&quot;v1&quot;]
+    <span class="k">operations</span>: [&quot;CREATE&quot;]
+    <span class="k">resources</span>: [&quot;pods&quot;, &quot;configmaps&quot;]</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 5
+<span class="k">kubectl</span> <span class="f">-n</span> hooked create configmap settings <span class="f">--from-literal</span>=a=b</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>error: failed to create configmap: Internal error occurred: failed calling webhook &quot;check.example.com&quot;: failed to call webhook: Post &quot;https://missing.default.svc:443/validate?timeout=3s&quot;: service &quot;missing&quot; not found</code></pre></figure>
+<p>The words <strong>failed calling webhook</strong> tell you that no rule was evaluated: the call itself failed. Compare that with <strong>denied the request</strong>, which means a rule said no.</p>
+<p>Now imagine the same configuration with no <code>namespaceSelector</code>, matching all pods. Every pod in the cluster is refused, including the replacement pods of the webhook's own server. Nothing can heal.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  down[&quot;Webhook pods are gone&lt;br/&gt;(node loss, bad upgrade)&quot;] --&gt; create[&quot;Controller creates&lt;br/&gt;a replacement pod&quot;]
+  create --&gt; ask[&quot;API server calls&lt;br/&gt;the webhook&quot;]
+  ask --&gt;|&quot;nobody answers,&lt;br/&gt;failurePolicy Fail&quot;| refused[&quot;Pod refused&quot;]
+  refused --&gt; down</pre></figure>
+<p>The way out is to remove or relax the configuration. The API server never sends webhook configurations to webhooks, so this always works:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get validatingwebhookconfigurations
+<span class="k">kubectl</span> patch validatingwebhookconfiguration broken <span class="f">--type</span>=json <span class="f">-p</span> '[{&quot;op&quot;:&quot;replace&quot;,&quot;path&quot;:&quot;/webhooks/0/failurePolicy&quot;,&quot;value&quot;:&quot;Ignore&quot;}]'
+<span class="k">kubectl</span> <span class="f">-n</span> hooked create configmap settings <span class="f">--from-literal</span>=a=b
+<span class="k">kubectl</span> delete validatingwebhookconfiguration broken</code></pre></figure>
+<aside class="callout note" data-label="Note">
+<p>Some engines rewrite their own webhook configurations. During an outage, delete the configuration or scale the engine back up; a manual patch may be reverted when the controller returns.</p>
+</aside>
+<p>Protect a real webhook like this:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Protection</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 or 3 replicas on different nodes, with a PodDisruptionBudget</td>
+<td>one node loss must not stop all writes</td>
+</tr>
+<tr>
+<td>exclude <code>kube-system</code> and the engine's own namespace</td>
+<td>the cluster and the engine can repair themselves</td>
+</tr>
+<tr>
+<td>narrow <code>rules</code>, plus <code>matchConditions</code> and selectors</td>
+<td>fewer calls, smaller blast radius. Never match <code>*</code> without a reason</td>
+</tr>
+<tr>
+<td>short <code>timeoutSeconds</code></td>
+<td>every matching write waits this long when the webhook hangs</td>
+</tr>
+<tr>
+<td><code>priorityClassName</code> for the engine pods</td>
+<td>they are not evicted first (<a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a>)</td>
+</tr>
+<tr>
+<td>alerts on webhook errors and latency</td>
+<td><code>apiserver_admission_webhook_rejection_count</code> and <code>apiserver_admission_webhook_admission_duration_seconds</code></td>
+</tr>
+<tr>
+<td>a written break-glass step, tried once</td>
+<td>who may delete the configuration, and with which command</td>
+</tr>
+</tbody>
+</table></div>
+<p>On managed clusters check one more thing: the control plane must be able to reach the webhook Service. A firewall rule that blocks that port looks exactly like a webhook that is down.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 17" aria-labelledby="kyverno">
+<h2 id="kyverno">Kyverno <a class="anchor" href="#kyverno" aria-label="Link to this section">#</a></h2>
+<p><strong>Kyverno</strong> is a policy engine made for Kubernetes. Policies are Kubernetes objects, and expressions are CEL. It does what the built-in policies cannot: create other objects, change existing ones, delete on a schedule, verify image signatures, scan what already exists and report results.</p>
+<p>It runs as four controllers.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  api[&quot;API server&quot;] --&gt;|&quot;webhooks&quot;| adm[&quot;Admission controller&lt;br/&gt;validate, mutate,&lt;br/&gt;verify images&quot;]
+  adm --&gt; bg[&quot;Background controller&lt;br/&gt;generate, mutate existing&quot;]
+  rep[&quot;Reports controller&lt;br/&gt;scans existing objects&quot;] --&gt; pr[(&quot;Policy reports&quot;)]
+  adm --&gt; pr
+  cl[&quot;Cleanup controller&lt;br/&gt;deletes on a schedule&quot;]
+  bg --&gt; api
+  cl --&gt; api</pre></figure>
+<h3 id="the-policy-kinds">The policy kinds</h3>
+<p>There are two generations. The current one is a set of kinds in the group <code>policies.kyverno.io/v1</code>, one kind per job, written in CEL and shaped like the built-in policies.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Kind</th>
+<th>Job</th>
+<th>Older equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ValidatingPolicy</code></td>
+<td>allow, warn or refuse</td>
+<td><code>validate</code> rules</td>
+</tr>
+<tr>
+<td><code>MutatingPolicy</code></td>
+<td>change new or existing objects</td>
+<td><code>mutate</code> rules</td>
+</tr>
+<tr>
+<td><code>GeneratingPolicy</code></td>
+<td>create or copy objects when something happens</td>
+<td><code>generate</code> rules</td>
+</tr>
+<tr>
+<td><code>ImageValidatingPolicy</code></td>
+<td>verify signatures and attestations</td>
+<td><code>verifyImages</code> rules</td>
+</tr>
+<tr>
+<td><code>DeletingPolicy</code></td>
+<td>delete matching objects on a cron schedule</td>
+<td><code>CleanupPolicy</code></td>
+</tr>
+<tr>
+<td><code>PolicyException</code></td>
+<td>exempt chosen resources</td>
+<td><code>PolicyException</code> in <code>kyverno.io</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each policy kind has a <code>Namespaced...</code> variant that works only in its own namespace, so a team can own rules without cluster-wide rights.</p>
+<p>The older generation is <code>ClusterPolicy</code> and <code>Policy</code> (<code>kyverno.io/v1</code>), with a list of rules of type <code>validate</code>, <code>mutate</code>, <code>generate</code> and <code>verifyImages</code>. You will meet them in many clusters and blog posts. They were deprecated in 1.19, and the migration guide names 1.20 as the release that removes them. Check whether your version still serves them, write new policies in the new kinds, and follow the <a href="https://kyverno.io/docs/guides/migration-to-cel/" rel="noopener">migration guide</a> before you upgrade.</p>
+<h3 id="install-it">Install it</h3>
+<p>The files of this part are in <code>lab/policy/</code> in the course repository.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">kyverno-values.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">admissionController</span>:
+  <span class="k">replicas</span>: 3             <span class="c"> # this one answers the API server</span>
+<span class="k">backgroundController</span>:
+  <span class="k">replicas</span>: 2
+<span class="k">reportsController</span>:
+  <span class="k">replicas</span>: 2
+<span class="k">cleanupController</span>:
+  <span class="k">replicas</span>: 2
+<span class="k">features</span>:
+  <span class="k">policyExceptions</span>:
+    <span class="k">enabled</span>: true
+    <span class="k">namespace</span>: policy-exceptions   <span class="c"> # only exceptions written here count</span></code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span> create cluster <span class="f">--name</span> policy
+<span class="k">helm</span> repo add kyverno https://kyverno.github.io/kyverno/
+<span class="k">helm</span> repo update
+<span class="k">helm</span> install kyverno kyverno/kyverno <span class="f">--version</span> 3.10.0 <span class="f">-n</span> kyverno <span class="f">--create-namespace</span> <span class="f">-f</span> kyverno-values.yaml <span class="f">--wait</span>
+<span class="k">kubectl</span> get pods <span class="f">-n</span> kyverno
+<span class="k">kubectl</span> get crd | grep policies.kyverno.io</code></pre></figure>
+<p>Kyverno configures its webhooks to fail closed by default. The chart excludes <code>kube-system</code> and Kyverno's own namespace. Read the values of your version before you change that.</p>
+<h3 id="a-starter-library">A starter library</h3>
+<p>Every rule here is a <code>ValidatingPolicy</code> with the shape you already know. The new field is <code>autogen</code>: a rule written for pods is also applied to the objects that create pods, so the person who applies a Deployment gets the answer at once.</p>
+<p><strong>Required labels.</strong> Start in <code>Audit</code>: the object is admitted and the failure appears in a report.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">require-team-label.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: policies.kyverno.io/v1
+<span class="k">kind</span>: ValidatingPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: require-team-label
+<span class="k">spec</span>:
+  <span class="k">validationActions</span>: [Audit]          <span class="c"> # Deny, Warn, Audit</span>
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+      - <span class="k">apiGroups</span>: [apps]
+        <span class="k">apiVersions</span>: [v1]
+        <span class="k">operations</span>: [CREATE, UPDATE]
+        <span class="k">resources</span>: [deployments, statefulsets, daemonsets]
+  <span class="k">validations</span>:
+    - <span class="k">expression</span>: &quot;'team' in object.metadata.?labels.orValue({})&quot;
+      <span class="k">messageExpression</span>: &quot;object.kind + ' ' + object.metadata.name + ' needs a team label'&quot;</code></pre></figure>
+<p><strong>Requests and limits.</strong> Requests drive scheduling and cost, and a memory limit protects the node (<a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>).</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">require-requests-limits.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: policies.kyverno.io/v1
+<span class="k">kind</span>: ValidatingPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: require-requests-limits
+<span class="k">spec</span>:
+  <span class="k">validationActions</span>: [Audit]
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+      - <span class="k">apiGroups</span>: [&quot;&quot;]
+        <span class="k">apiVersions</span>: [v1]
+        <span class="k">operations</span>: [CREATE, UPDATE]
+        <span class="k">resources</span>: [pods]
+  <span class="k">autogen</span>:
+    <span class="k">podControllers</span>:
+      <span class="k">controllers</span>: [deployments, statefulsets, daemonsets, jobs, cronjobs]
+  <span class="k">validations</span>:
+    - <span class="k">expression</span>: &gt;-
+        object.spec.containers.all(c,
+          has(c.resources) &amp;&amp; has(c.resources.requests) &amp;&amp; has(c.resources.limits) &amp;&amp;
+          'cpu' in c.resources.requests &amp;&amp; 'memory' in c.resources.requests &amp;&amp;
+          'memory' in c.resources.limits)
+      <span class="k">message</span>: every container needs CPU and memory requests and a memory limit</code></pre></figure>
+<p><strong>No <code>latest</code>, only allowed registries.</strong> The second rule closes the door on images from anywhere.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">allowed-registries.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: policies.kyverno.io/v1
+<span class="k">kind</span>: ValidatingPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: allowed-registries
+<span class="k">spec</span>:
+  <span class="k">validationActions</span>: [Deny]
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+      - <span class="k">apiGroups</span>: [&quot;&quot;]
+        <span class="k">apiVersions</span>: [v1]
+        <span class="k">operations</span>: [CREATE, UPDATE]
+        <span class="k">resources</span>: [pods]
+  <span class="k">autogen</span>:
+    <span class="k">podControllers</span>:
+      <span class="k">controllers</span>: [deployments, statefulsets, daemonsets, jobs, cronjobs]
+  <span class="k">variables</span>:
+    - <span class="k">name</span>: containers
+      <span class="k">expression</span>: &gt;-
+        object.spec.containers + object.spec.?initContainers.orValue([])
+    - <span class="k">name</span>: allowed
+      <span class="k">expression</span>: &quot;['registry.example.com/', 'ghcr.io/example-org/']&quot;
+  <span class="k">validations</span>:
+    - <span class="k">expression</span>: &gt;-
+        variables.containers.all(c,
+          variables.allowed.exists(prefix, c.image.startsWith(prefix)))
+      <span class="k">message</span>: images must come from registry.example.com or ghcr.io/example-org</code></pre></figure>
+<p>The <code>no-latest</code> rule has the same expression as the built-in one above (file <code>disallow-latest.yaml</code>). Keep the trailing slash in every prefix: without it, <code>registry.example.com.attacker.test/app</code> would pass.</p>
+<p><strong>No privileged pods.</strong> Pod Security Admission at <code>baseline</code> does this already. Write it as a policy when you need exceptions per workload, or reports.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">disallow-privileged.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: policies.kyverno.io/v1
+<span class="k">kind</span>: ValidatingPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: disallow-privileged
+<span class="k">spec</span>:
+  <span class="k">validationActions</span>: [Deny]
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+      - <span class="k">apiGroups</span>: [&quot;&quot;]
+        <span class="k">apiVersions</span>: [v1]
+        <span class="k">operations</span>: [CREATE, UPDATE]
+        <span class="k">resources</span>: [pods]
+  <span class="k">autogen</span>:
+    <span class="k">podControllers</span>:
+      <span class="k">controllers</span>: [deployments, statefulsets, daemonsets, jobs, cronjobs]
+  <span class="k">variables</span>:
+    - <span class="k">name</span>: containers
+      <span class="k">expression</span>: &gt;-
+        object.spec.containers + object.spec.?initContainers.orValue([])
+  <span class="k">validations</span>:
+    - <span class="k">expression</span>: &gt;-
+        variables.containers.all(c,
+          c.?securityContext.?privileged.orValue(false) == false)
+      <span class="k">message</span>: privileged containers are not allowed</code></pre></figure>
+<p><strong>Probes required</strong> for long-running workloads (<a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a>). Jobs do not need them, so this rule names only Deployments and StatefulSets.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">require-probes.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: policies.kyverno.io/v1
+<span class="k">kind</span>: ValidatingPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: require-probes
+<span class="k">spec</span>:
+  <span class="k">validationActions</span>: [Audit]
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+      - <span class="k">apiGroups</span>: [apps]
+        <span class="k">apiVersions</span>: [v1]
+        <span class="k">operations</span>: [CREATE, UPDATE]
+        <span class="k">resources</span>: [deployments, statefulsets]
+  <span class="k">validations</span>:
+    - <span class="k">expression</span>: &gt;-
+        object.spec.template.spec.containers.all(c,
+          has(c.readinessProbe) &amp;&amp; has(c.livenessProbe))
+      <span class="k">message</span>: every container needs a readiness probe and a liveness probe</code></pre></figure>
+<p><strong>Replica limit</strong> from a namespace label, with a default of 10:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">replica-limit-kyverno.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: policies.kyverno.io/v1
+<span class="k">kind</span>: ValidatingPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: replica-limit
+<span class="k">spec</span>:
+  <span class="k">validationActions</span>: [Deny]
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+      - <span class="k">apiGroups</span>: [apps]
+        <span class="k">apiVersions</span>: [v1]
+        <span class="k">operations</span>: [CREATE, UPDATE]
+        <span class="k">resources</span>: [deployments]
+  <span class="k">variables</span>:
+    - <span class="k">name</span>: max
+      <span class="k">expression</span>: &gt;-
+        int(namespaceObject.metadata.?labels['example.com/max-replicas'].orValue('10'))
+  <span class="k">validations</span>:
+    - <span class="k">expression</span>: &quot;object.spec.replicas &lt;= variables.max&quot;
+      <span class="k">messageExpression</span>: &quot;'at most ' + string(variables.max) + ' replicas in this namespace'&quot;</code></pre></figure>
+<p>As written it does not see <code>kubectl scale</code>. Add the <code>deployments/scale</code> subresource, as you did earlier, if an autoscaler must obey it too.</p>
+<p>A <code>MutatingPolicy</code> looks like the built-in mutating policy, without a binding:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">add-default-labels.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: policies.kyverno.io/v1
+<span class="k">kind</span>: MutatingPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: add-managed-by
+<span class="k">spec</span>:
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+      - <span class="k">apiGroups</span>: [apps]
+        <span class="k">apiVersions</span>: [v1]
+        <span class="k">operations</span>: [CREATE]
+        <span class="k">resources</span>: [deployments]
+  <span class="k">matchConditions</span>:
+    - <span class="k">name</span>: label-is-missing
+      <span class="k">expression</span>: &quot;!('example.com/cost-centre' in object.metadata.?labels.orValue({}))&quot;
+  <span class="k">mutations</span>:
+    - <span class="k">patchType</span>: ApplyConfiguration
+      <span class="k">applyConfiguration</span>:
+        <span class="k">expression</span>: &gt;-
+          Object{metadata: Object.metadata{labels: {&quot;example.com/cost-centre&quot;: &quot;unassigned&quot;}}}</code></pre></figure>
+<h3 id="generate-defaults-for-each-new-namespace">Generate defaults for each new namespace</h3>
+<p>A new namespace should not start wide open. This policy gives every namespace with a <code>team</code> label a network policy that denies all traffic (<a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a>) and a quota.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">namespace-defaults.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: policies.kyverno.io/v1
+<span class="k">kind</span>: GeneratingPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: namespace-defaults
+<span class="k">spec</span>:
+  <span class="k">evaluation</span>:
+    <span class="k">synchronize</span>:
+      <span class="k">enabled</span>: true         <span class="c"> # put the objects back if someone edits or deletes them</span>
+    <span class="k">generateExisting</span>:
+      <span class="k">enabled</span>: false        <span class="c"> # true would also change namespaces that already exist</span>
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+      - <span class="k">apiGroups</span>: [&quot;&quot;]
+        <span class="k">apiVersions</span>: [v1]
+        <span class="k">operations</span>: [CREATE]
+        <span class="k">resources</span>: [namespaces]
+  <span class="k">matchConditions</span>:
+    - <span class="k">name</span>: only-team-namespaces
+      <span class="k">expression</span>: &quot;'team' in object.metadata.?labels.orValue({})&quot;
+  <span class="k">variables</span>:
+    - <span class="k">name</span>: ns
+      <span class="k">expression</span>: object.metadata.name
+  <span class="k">generate</span>:
+    - <span class="k">template</span>:
+        <span class="k">interpolate</span>: cel      <span class="c"> # (( ... )) is replaced by the CEL value</span>
+        <span class="k">value</span>: |
+          <span class="k">apiVersion</span>: networking.k8s.io/v1
+          <span class="k">kind</span>: NetworkPolicy
+          <span class="k">metadata</span>:
+            <span class="k">name</span>: default-deny
+            <span class="k">namespace</span>: (( variables.ns ))
+          <span class="k">spec</span>:
+            <span class="k">podSelector</span>: {}
+            <span class="k">policyTypes</span>: [Ingress, Egress]
+          ---
+          <span class="k">apiVersion</span>: v1
+          <span class="k">kind</span>: ResourceQuota
+          <span class="k">metadata</span>:
+            <span class="k">name</span>: team-quota
+            <span class="k">namespace</span>: (( variables.ns ))
+          <span class="k">spec</span>:
+            <span class="k">hard</span>:
+              <span class="k">requests.cpu</span>: &quot;4&quot;
+              <span class="k">requests.memory</span>: 8Gi
+              <span class="k">limits.memory</span>: 8Gi
+              <span class="k">pods</span>: &quot;40&quot;</code></pre></figure>
+<p>The YAML <code>template</code> form is newer than the CEL <code>generator.Apply()</code> form; check its status in your version. Denying egress also blocks DNS, so teams need an allow rule for it.</p>
+<p>The background controller creates these objects with its own account, so it needs the right to do so. You grant it with a ClusterRole that carries an aggregation label:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">generate-rbac.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: rbac.authorization.k8s.io/v1
+<span class="k">kind</span>: ClusterRole
+<span class="k">metadata</span>:
+  <span class="k">name</span>: kyverno-generate-namespace-defaults
+  <span class="k">labels</span>:
+    <span class="k">rbac.kyverno.io/aggregate-to-background-controller</span>: &quot;true&quot;
+    <span class="k">rbac.kyverno.io/aggregate-to-admission-controller</span>: &quot;true&quot;
+<span class="k">rules</span>:
+  - <span class="k">apiGroups</span>: [networking.k8s.io]
+    <span class="k">resources</span>: [networkpolicies]
+    <span class="k">verbs</span>: [get, list, watch, create, update, patch, delete]
+  - <span class="k">apiGroups</span>: [&quot;&quot;]
+    <span class="k">resources</span>: [resourcequotas]
+    <span class="k">verbs</span>: [get, list, watch, create, update, patch, delete]</code></pre></figure>
+<p>A <code>DeletingPolicy</code> is the opposite: it takes a <code>schedule</code> in cron form and <code>conditions</code> in CEL, and removes what matches, for example finished Jobs older than a day.</p>
+<h3 id="verify-image-signatures">Verify image signatures</h3>
+<p>In <a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a> you signed images with cosign. A signature protects nothing until admission checks it.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant a as API server
+  participant k as Kyverno
+  participant r as Registry
+  a-&gt;&gt;k: pod with image shop/api:1.4.0
+  k-&gt;&gt;r: resolve the tag to a digest, fetch signature
+  r--&gt;&gt;k: digest and signature
+  Note over k: signed by the release workflow?
+  k--&gt;&gt;a: allow, image rewritten to @sha256:...</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">verify-images.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: policies.kyverno.io/v1
+<span class="k">kind</span>: ImageValidatingPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: verify-signatures
+<span class="k">spec</span>:
+  <span class="k">validationActions</span>: [Deny]
+  <span class="k">webhookConfiguration</span>:
+    <span class="k">timeoutSeconds</span>: 15                <span class="c"> # a registry call takes longer than a field check</span>
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+      - <span class="k">apiGroups</span>: [&quot;&quot;]
+        <span class="k">apiVersions</span>: [v1]
+        <span class="k">operations</span>: [CREATE, UPDATE]
+        <span class="k">resources</span>: [pods]
+  <span class="k">matchImageReferences</span>:
+    - <span class="k">glob</span>: &quot;registry.example.com/shop/*&quot;
+  <span class="k">validationConfigurations</span>:
+    <span class="k">mutateDigest</span>: true                <span class="c"> # replace the tag with the verified digest</span>
+    <span class="k">required</span>: true
+    <span class="k">verifyDigest</span>: true
+  <span class="k">attestors</span>:                          <span class="c"> # whose signature counts</span>
+    - <span class="k">name</span>: release
+      <span class="k">cosign</span>:
+        <span class="k">keyless</span>:
+          <span class="k">identities</span>:
+            - <span class="k">subject</span>: https://github.com/example-org/shop/.github/workflows/release.yml@refs/heads/main
+              <span class="k">issuer</span>: https://token.actions.githubusercontent.com
+  <span class="k">validations</span>:
+    - <span class="k">expression</span>: &gt;-
+        images.containers.map(image, verifyImageSignatures(image, [attestors.release])).all(n, n &gt; 0)
+      <span class="k">message</span>: the image is not signed by the release workflow of the shop</code></pre></figure>
+<p>Name the exact signer. A pattern that accepts any workflow accepts a signature from anyone who can create a repository. This check depends on your registry being reachable: when it is down, new pods of these images are refused. That is a real availability trade-off.</p>
+<h3 id="audit-background-scans-and-reports">Audit, background scans and reports</h3>
+<p>With <code>Audit</code>, or for objects that existed before the policy, results go into <strong>policy reports</strong>: <code>PolicyReport</code> objects in each namespace and <code>ClusterPolicyReport</code> for cluster-scoped objects. The reports controller scans existing objects periodically (every hour by default). A scan never deletes or blocks anything.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get policyreport <span class="f">-A</span>
+<span class="k">kubectl</span> get policyreport <span class="f">-n</span> shop <span class="f">-o</span> wide
+<span class="k">kubectl</span> describe policyreport <span class="f">-n</span> shop</code></pre></figure>
+<p>A result is <code>pass</code>, <code>fail</code>, <code>warn</code>, <code>error</code> or <code>skip</code> (an exception applied). Reports describe the state <strong>now</strong>, not history: delete the object and its report goes too. For requests that were refused, look at events and metrics. The separate project Policy Reporter shows reports in a web page and can send them to chat.</p>
+<p>Rules that depend on who is asking (<code>request.userInfo</code>) cannot be checked by a scan. Turn the scan off for them with <code>spec.evaluation.background.enabled: false</code>.</p>
+<h3 id="exceptions">Exceptions</h3>
+<p>Sooner or later a workload has a good reason to break a rule. Do not edit the rule. Write a <code>PolicyException</code>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">policy-exception.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: policies.kyverno.io/v1
+<span class="k">kind</span>: PolicyException
+<span class="k">metadata</span>:
+  <span class="k">name</span>: legacy-importer-latest-tag
+  <span class="k">namespace</span>: policy-exceptions
+  <span class="k">labels</span>:
+    <span class="k">cleanup.kyverno.io/ttl</span>: &quot;2027-03-31&quot;     <span class="c"> # Kyverno deletes the exception then</span>
+  <span class="k">annotations</span>:
+    <span class="k">example.com/owner</span>: team-data
+    <span class="k">example.com/reason</span>: the vendor publishes only a latest tag
+<span class="k">spec</span>:
+  <span class="k">policyRefs</span>:
+    - <span class="k">name</span>: disallow-latest
+      <span class="k">kind</span>: ValidatingPolicy
+  <span class="k">matchConditions</span>:
+    - <span class="k">name</span>: only-the-importer
+      <span class="k">expression</span>: &gt;-
+        object.metadata.namespace == 'data' &amp;&amp;
+        object.metadata.name.startsWith('legacy-importer')</code></pre></figure>
+<p>The end date uses Kyverno's time-to-live label. The cleanup controller needs permission to delete exceptions for it (the lab file includes that ClusterRole). Exceptions are off until you enable them, and <code>namespace</code> says where they may be written: allow only the platform team to create objects there.</p>
+<h3 id="the-command-line-in-ci">The command line in CI</h3>
+<p>The <code>kyverno</code> command line tool runs policies against files, with no cluster.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">kyverno-test.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: cli.kyverno.io/v1alpha1
+<span class="k">kind</span>: Test
+<span class="k">metadata</span>:
+  <span class="k">name</span>: starter-library
+<span class="k">policies</span>:
+  - ../kyverno/require-team-label.yaml
+<span class="k">resources</span>:
+  - resources.yaml           <span class="c"> # one Deployment with the label, one without</span>
+<span class="k">results</span>:
+  - <span class="k">isValidatingPolicy</span>: true
+    <span class="k">policy</span>: require-team-label
+    <span class="k">kind</span>: Deployment
+    <span class="k">resources</span>: [good]
+    <span class="k">result</span>: pass
+  - <span class="k">isValidatingPolicy</span>: true
+    <span class="k">policy</span>: require-team-label
+    <span class="k">kind</span>: Deployment
+    <span class="k">resources</span>: [bad]
+    <span class="k">result</span>: fail</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>brew install kyverno                                   # or download a release binary
+kyverno test tests/                                    # do the policies behave as written down?
+kyverno apply kyverno/ <span class="f">--resource</span> rendered/            # do our manifests follow them?</code></pre></figure>
+<p><code>kyverno test</code> tests the <strong>policy</strong>. <code>kyverno apply</code> tests your <strong>manifests</strong>. Run both.</p>
+<section class="task" data-task="policy-local-kyverno" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-policy-local-kyverno">Watch Kyverno audit, then enforce</h3>
+<p>On your machine, on a <code>kind</code> cluster: create a Deployment without a team label. Install Kyverno, apply <code>require-team-label.yaml</code>, and find the failure with <code>kubectl get policyreport -A</code> (the first scan can take a moment). Change <code>Audit</code> to <code>Deny</code> and try to create a second such Deployment. Then delete the cluster.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band" data-tone="b" data-n="10 / 17" aria-labelledby="gatekeeper">
+<h2 id="gatekeeper">Gatekeeper <a class="anchor" href="#gatekeeper" aria-label="Link to this section">#</a></h2>
+<p><strong>OPA</strong> (Open Policy Agent) is a general policy engine with its own language, <strong>Rego</strong>. <strong>Gatekeeper</strong> is the Kubernetes front end for it. Its idea is to split a rule into two objects:</p>
+<ul>
+<li>A <strong>ConstraintTemplate</strong> holds the code and declares which parameters it takes. Applying it creates a new CustomResourceDefinition.</li>
+<li>A <strong>Constraint</strong> is an object of that new kind. It says where the rule applies and with which parameters.</li>
+</ul>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  t[&quot;ConstraintTemplate&lt;br/&gt;k8srequiredlabels&lt;br/&gt;code and parameter schema&quot;] --&gt;|&quot;Gatekeeper creates&quot;| crd[&quot;CRD&lt;br/&gt;K8sRequiredLabels&quot;]
+  crd --&gt; c1[&quot;Constraint&lt;br/&gt;deployments need team&quot;]
+  crd --&gt; c2[&quot;Constraint&lt;br/&gt;namespaces need owner&quot;]
+  c1 --&gt; w[&quot;Webhook and audit&quot;]
+  c2 --&gt; w</pre></figure>
+<p>A platform team writes templates once. Others only write constraints, which are short and hard to get wrong.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> repo add gatekeeper https://open-policy-agent.github.io/gatekeeper/charts
+<span class="k">helm</span> install gatekeeper gatekeeper/gatekeeper <span class="f">--version</span> 3.24.0 <span class="f">-n</span> gatekeeper-system <span class="f">--create-namespace</span> <span class="f">--wait</span>
+<span class="k">kubectl</span> get pods <span class="f">-n</span> gatekeeper-system      # controller-manager (webhook) and audit</code></pre></figure>
+<h3 id="a-template-in-rego">A template in Rego</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">template-required-labels.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: templates.gatekeeper.sh/v1
+<span class="k">kind</span>: ConstraintTemplate
+<span class="k">metadata</span>:
+  <span class="k">name</span>: k8srequiredlabels             <span class="c"> # the kind name, in lower case</span>
+<span class="k">spec</span>:
+  <span class="k">crd</span>:
+    <span class="k">spec</span>:
+      <span class="k">names</span>:
+        <span class="k">kind</span>: K8sRequiredLabels
+      <span class="k">validation</span>:
+        <span class="k">openAPIV3Schema</span>:              <span class="c"> # schema of spec.parameters</span>
+          <span class="k">type</span>: object
+          <span class="k">properties</span>:
+            <span class="k">labels</span>:
+              <span class="k">type</span>: array
+              <span class="k">items</span>: {type: string}
+  <span class="k">targets</span>:
+    - <span class="k">target</span>: admission.k8s.gatekeeper.sh
+      <span class="k">code</span>:
+        - <span class="k">engine</span>: Rego
+          <span class="k">source</span>:
+            <span class="k">version</span>: &quot;v1&quot;
+            <span class="k">rego</span>: |
+              package k8srequiredlabels
+
+              violation contains {&quot;msg&quot;: msg} if {
+                provided := {label | input.review.object.metadata.labels[label]}
+                required := {label | label := input.parameters.labels[_]}
+                missing := required - provided
+                count(missing) &gt; 0
+                msg := sprintf(&quot;missing labels: %v&quot;, [missing])
+              }</code></pre></figure>
+<p>Read Rego as &quot;there is a violation <strong>if</strong> all these lines are true&quot;. <code>input.review.object</code> is the object, and <code>input.parameters</code> comes from the constraint. Note the direction: built-in policies state what must be true, Gatekeeper states what is wrong.</p>
+<p>Older templates use a <code>rego:</code> field directly under the target, in the older Rego syntax.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">constraint-team-label.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: constraints.gatekeeper.sh/v1beta1
+<span class="k">kind</span>: K8sRequiredLabels
+<span class="k">metadata</span>:
+  <span class="k">name</span>: deployments-need-team
+<span class="k">spec</span>:
+  <span class="k">enforcementAction</span>: dryrun           <span class="c"> # deny (default), warn, dryrun</span>
+  <span class="k">match</span>:
+    <span class="k">kinds</span>:
+      - <span class="k">apiGroups</span>: [apps]
+        <span class="k">kinds</span>: [Deployment]
+    <span class="k">excludedNamespaces</span>: [kube-system, gatekeeper-system]
+  <span class="k">parameters</span>:
+    <span class="k">labels</span>: [team]</code></pre></figure>
+<p><code>match</code> can also use <code>namespaces</code>, <code>namespaceSelector</code>, <code>labelSelector</code>, <code>scope</code> and <code>name</code>.</p>
+<h3 id="a-template-in-cel">A template in CEL</h3>
+<p>The same template can carry CEL instead, with the engine <code>K8sNativeValidation</code>. Gatekeeper then can generate a built-in <code>ValidatingAdmissionPolicy</code> and binding from it, so the API server enforces the rule without a webhook call.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">template-replica-limit-cel.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: templates.gatekeeper.sh/v1
+<span class="k">kind</span>: ConstraintTemplate
+<span class="k">metadata</span>:
+  <span class="k">name</span>: k8smaxreplicas
+<span class="k">spec</span>:
+  <span class="k">crd</span>:
+    <span class="k">spec</span>:
+      <span class="k">names</span>:
+        <span class="k">kind</span>: K8sMaxReplicas
+      <span class="k">validation</span>:
+        <span class="k">openAPIV3Schema</span>:
+          <span class="k">type</span>: object
+          <span class="k">properties</span>:
+            <span class="k">max</span>: {type: integer}
+  <span class="k">targets</span>:
+    - <span class="k">target</span>: admission.k8s.gatekeeper.sh
+      <span class="k">code</span>:
+        - <span class="k">engine</span>: K8sNativeValidation
+          <span class="k">source</span>:
+            <span class="k">validations</span>:
+              - <span class="k">expression</span>: &quot;object.spec.replicas &lt;= variables.params.max&quot;
+                <span class="k">messageExpression</span>: &quot;'at most ' + string(variables.params.max) + ' replicas'&quot;</code></pre></figure>
+<p>Keep Rego for rules CEL cannot express, such as &quot;no two Ingresses may use the same host&quot;, which needs a copy of other objects synced into Gatekeeper (<code>data.inventory</code>).</p>
+<h3 id="audit-mutation-and-the-library">Audit, mutation and the library</h3>
+<p>The <strong>audit</strong> process re-checks existing objects (every 60 seconds by default) and writes violations into the constraint's status. It keeps only a limited number per constraint (20 by default), and the total count is separate.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get constraints
+<span class="k">kubectl</span> describe k8srequiredlabels deployments-need-team     # status.violations</code></pre></figure>
+<p><strong>Failing open.</strong> Gatekeeper's validating webhook uses <code>failurePolicy: Ignore</code> by default: if it is down, objects pass, and the audit catches them later. Change it to <code>Fail</code> only with several replicas and excluded namespaces. Kyverno's default is the opposite. Know which one you run.</p>
+<p><strong>Mutation</strong> uses separate objects (<code>Assign</code>, <code>AssignMetadata</code>, <code>ModifySet</code>, <code>AssignImage</code>):</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">mutation-pull-policy.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: mutations.gatekeeper.sh/v1
+<span class="k">kind</span>: Assign
+<span class="k">metadata</span>:
+  <span class="k">name</span>: always-pull
+<span class="k">spec</span>:
+  <span class="k">applyTo</span>:
+    - <span class="k">groups</span>: [&quot;&quot;]
+      <span class="k">versions</span>: [v1]
+      <span class="k">kinds</span>: [Pod]
+  <span class="k">match</span>:
+    <span class="k">scope</span>: Namespaced
+    <span class="k">namespaces</span>: [shop]
+  <span class="k">location</span>: &quot;spec.containers[name: *].imagePullPolicy&quot;
+  <span class="k">parameters</span>:
+    <span class="k">assign</span>:
+      <span class="k">value</span>: Always</code></pre></figure>
+<p>The <a href="https://open-policy-agent.github.io/gatekeeper-library/website/" rel="noopener">Gatekeeper policy library</a> has ready templates for required labels and probes, allowed repositories, disallowed tags, container limits, replica limits and the Pod Security rules. Read a template before you use it, and pin the version you copied.</p>
+<h3 id="gator">gator</h3>
+<p><code>gator</code> is Gatekeeper's offline tool. <code>gator test</code> checks manifests against templates and constraints. <code>gator verify</code> runs test suites.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">suite.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span>: Suite
+<span class="k">apiVersion</span>: test.gatekeeper.sh/v1alpha1
+<span class="k">metadata</span>:
+  <span class="k">name</span>: required-labels
+<span class="k">tests</span>:
+  - <span class="k">name</span>: deployments-need-team
+    <span class="k">template</span>: template-required-labels.yaml
+    <span class="k">constraint</span>: constraint-team-label.yaml
+    <span class="k">cases</span>:
+      - <span class="k">name</span>: with-team-label
+        <span class="k">object</span>: samples/allowed.yaml
+        <span class="k">assertions</span>:
+          - <span class="k">violations</span>: no
+      - <span class="k">name</span>: without-team-label
+        <span class="k">object</span>: samples/disallowed.yaml
+        <span class="k">assertions</span>:
+          - <span class="k">violations</span>: yes
+            <span class="k">message</span>: team</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>brew install gator
+gator verify gatekeeper/suite.yaml
+gator test <span class="f">-f</span> gatekeeper/template-required-labels.yaml <span class="f">-f</span> gatekeeper/constraint-team-label.yaml <span class="f">-f</span> rendered/</code></pre></figure>
+<p><code>gator test</code> returns a failing exit status for <code>deny</code> violations. A constraint in <code>dryrun</code> or <code>warn</code> reports without failing the job.</p>
+</section>
+<section class="band" data-tone="b" data-n="11 / 17" aria-labelledby="which-one-should-you-use">
+<h2 id="which-one-should-you-use">Which one should you use? <a class="anchor" href="#which-one-should-you-use" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Built-in policies</th>
+<th>Kyverno</th>
+<th>Gatekeeper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runs where</td>
+<td>inside the API server</td>
+<td>controllers and webhooks</td>
+<td>controllers and webhooks</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>CEL</td>
+<td>CEL (older kinds: YAML patterns)</td>
+<td>Rego or CEL</td>
+</tr>
+<tr>
+<td>Refuse or warn</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Mutate</td>
+<td>yes (1.36 and later)</td>
+<td>yes, also existing objects</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Generate objects</td>
+<td>no</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Verify image signatures</td>
+<td>no</td>
+<td>yes</td>
+<td>only through an external data provider you run</td>
+</tr>
+<tr>
+<td>Scan existing objects</td>
+<td>no</td>
+<td>yes, policy reports</td>
+<td>yes, audit in constraint status</td>
+</tr>
+<tr>
+<td>Exceptions as objects</td>
+<td>no (use the binding scope or <code>matchConditions</code>)</td>
+<td>yes</td>
+<td>by scope in <code>match</code></td>
+</tr>
+<tr>
+<td>Offline testing</td>
+<td>server dry run on a test cluster</td>
+<td><code>kyverno test</code></td>
+<td><code>gator verify</code></td>
+</tr>
+<tr>
+<td>Also used outside Kubernetes</td>
+<td>no</td>
+<td>JSON payloads</td>
+<td>OPA is widely used elsewhere</td>
+</tr>
+<tr>
+<td>Cost of running it</td>
+<td>none</td>
+<td>four controllers to size, upgrade and watch</td>
+<td>two controllers to size, upgrade and watch</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a{&quot;Is it a fixed pod security rule?&quot;} --&gt;|yes| psa[&quot;Pod Security Admission&quot;]
+  a --&gt;|no| b{&quot;Can the object alone&lt;br/&gt;(plus parameters) answer it?&quot;}
+  b --&gt;|yes| c{&quot;Do you need reports on&lt;br/&gt;old objects or exceptions?&quot;}
+  c --&gt;|no| vap[&quot;Built-in policy&quot;]
+  c --&gt;|yes| engine[&quot;A policy engine&quot;]
+  b --&gt;|&quot;no: registry, other&lt;br/&gt;objects, generate&quot;| engine
+  engine --&gt; d{&quot;Team already knows&lt;br/&gt;OPA and Rego?&quot;}
+  d --&gt;|yes| gk[&quot;Gatekeeper&quot;]
+  d --&gt;|no| ky[&quot;Kyverno&quot;]</pre></figure>
+<p>Start with the built-in tools. Add one engine when you have a rule they cannot express, and only one: two engines make every rejection a puzzle.</p>
+</section>
+<section class="band" data-tone="b" data-n="12 / 17" aria-labelledby="rolling-a-policy-out-safely">
+<h2 id="rolling-a-policy-out-safely">Rolling a policy out safely <a class="anchor" href="#rolling-a-policy-out-safely" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  t[&quot;1 Write the rule and its tests&quot;] --&gt; au[&quot;2 Audit: nothing is blocked,&lt;br/&gt;count the violations&quot;]
+  au --&gt; fix[&quot;3 Fix workloads with their owners,&lt;br/&gt;grant dated exceptions&quot;]
+  fix --&gt; wa[&quot;4 Warn: authors see&lt;br/&gt;the message at apply time&quot;]
+  wa --&gt; de[&quot;5 Deny in one namespace,&lt;br/&gt;then in more&quot;]
+  de --&gt; mo[&quot;6 Watch rejections&lt;br/&gt;and reports&quot;]</pre></figure>
+<ul>
+<li><strong>Count before you block.</strong> Zero failures in the reports for a week is a good sign. It proves nothing about workloads that run monthly, so also check CronJobs.</li>
+<li><strong>Tell people.</strong> A date, the rule, why, and how to fix it. Put a link in the message.</li>
+<li><strong>Exempt the plumbing deliberately.</strong> System namespaces and add-ons often need privileges. Exempt them by name, not with a wildcard.</li>
+<li><strong>Every exception has an owner, a reason and an end date.</strong> Without an end date, exceptions become the real policy.</li>
+<li><strong>Keep a way back.</strong> Returning a binding from <code>Deny</code> to <code>Warn</code> is one line in Git.</li>
+</ul>
+<h3 id="checks-before-the-cluster">Checks before the cluster</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Check</th>
+<th>Tool</th>
+<th>Catches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is it valid Kubernetes?</td>
+<td><code>kubeconform</code></td>
+<td>misspelt fields, wrong types</td>
+</tr>
+<tr>
+<td>Do the policies work?</td>
+<td><code>kyverno test</code>, <code>gator verify</code></td>
+<td>a rule that lets the bad example through</td>
+</tr>
+<tr>
+<td>Do the manifests follow them?</td>
+<td><code>kyverno apply</code>, <code>gator test</code>, <code>conftest</code></td>
+<td>violations before merge</td>
+</tr>
+<tr>
+<td>Would this cluster accept it?</td>
+<td><code>kubectl apply --dry-run=server</code></td>
+<td>admission, quotas, webhooks of the real cluster</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Conftest</strong> runs Rego rules against any structured file, which helps when you also want to check Dockerfiles or Terraform plans.</p>
+<figure class="code plain"><figcaption><span class="where">rego</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>package main
+
+deny contains msg if {
+	input.kind == &quot;Deployment&quot;
+	not input.metadata.labels.team
+	msg := sprintf(&quot;Deployment %v needs a team label&quot;, [input.metadata.name])
+}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> template shop ./chart <span class="f">-f</span> env/prod.yaml &gt; rendered/shop.yaml      # check what will be applied
+kubeconform <span class="f">-strict</span> <span class="f">-ignore-missing-schemas</span> <span class="f">-summary</span> rendered/
+conftest test <span class="f">--policy</span> conftest/policy rendered/
+<span class="k">kubectl</span> apply <span class="f">--dry-run</span>=server <span class="f">-f</span> rendered/</code></pre></figure>
+<p>Check the <strong>rendered</strong> YAML, not the chart or the Kustomize folder (<a href="/kubernetes-bootcamp/helm/">Helm</a>, <a href="/kubernetes-bootcamp/kustomize/">Kustomize</a>). <code>--dry-run=server</code> needs credentials and write permissions on the cluster, so run it from a job you trust. <code>lab/policy/ci.sh</code> puts the offline checks in one script.</p>
+<h3 id="reports-and-alerts">Reports and alerts</h3>
+<p>Alert on the things that mean something is wrong now:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Signal</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the engine's pods are not ready</td>
+<td>ordinary workload alerts</td>
+</tr>
+<tr>
+<td>webhook calls fail or slow down</td>
+<td>API server webhook metrics above</td>
+</tr>
+<tr>
+<td>sudden rise in refusals</td>
+<td><code>apiserver_validating_admission_policy_check_total</code>, the engine's own metrics</td>
+</tr>
+<tr>
+<td>new failures in reports</td>
+<td>Policy Reporter, or a scheduled query</td>
+</tr>
+<tr>
+<td><code>FailedCreate</code> events</td>
+<td>event export (<a href="/kubernetes-bootcamp/observability/">Observability</a>)</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="13 / 17" aria-labelledby="policies-and-gitops">
+<h2 id="policies-and-gitops">Policies and GitOps <a class="anchor" href="#policies-and-gitops" aria-label="Link to this section">#</a></h2>
+<p>With <a href="/kubernetes-bootcamp/argo-cd/">Argo CD</a> or Flux the person who wrote the manifest is not the one who applies it. So the rejection appears in the tool, not in their terminal.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  pr[&quot;Merge to Git&quot;] --&gt; sync[&quot;GitOps controller applies&quot;]
+  sync --&gt; adm{&quot;Admission&quot;}
+  adm --&gt;|&quot;object refused&quot;| failed[&quot;Sync failed:&lt;br/&gt;the message of the policy,&lt;br/&gt;app stays OutOfSync&quot;]
+  adm --&gt;|&quot;object accepted,&lt;br/&gt;pods refused&quot;| degraded[&quot;Synced, but Progressing&lt;br/&gt;then Degraded&quot;]
+  adm --&gt;|&quot;accepted&quot;| ok[&quot;Synced and Healthy&quot;]</pre></figure>
+<ul>
+<li><strong>A refused object</strong>: the sync operation is marked failed, and the resource shows the API server's message with the policy name. Argo CD may retry according to its retry settings, but the same manifest fails the same way. Fix Git.</li>
+<li><strong>Refused pods</strong>: the Deployment itself syncs. The app stays <code>Progressing</code> and then <code>Degraded</code>, and the reason is only in the ReplicaSet's events. Rules on Deployments (autogen) turn this case into the first, clearer one.</li>
+<li><strong>Mutated objects</strong>: if a policy adds fields, comparison may report a difference. Argo CD can compare with a server-side diff (the annotation <code>argocd.argoproj.io/compare-options: ServerSideDiff=true,IncludeMutationWebhook=true</code>), or ignore chosen fields with <code>ignoreDifferences</code>.</li>
+<li><strong>Generated objects</strong> are not in Git. Do not let pruning remove them, and do not manage the same object from both sides.</li>
+<li><strong>Order</strong>: the engine first, then templates and policies, then applications. With sync waves or separate applications, so that a new cluster does not reject its own add-ons (<a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a>).</li>
+</ul>
+<p>Also send your policies through GitOps. A rule that someone edited by hand is a rule nobody reviewed.</p>
+</section>
+<section class="band" data-tone="r" data-n="14 / 17" aria-labelledby="what-goes-wrong">
+<h2 id="what-goes-wrong">What goes wrong <a class="anchor" href="#what-goes-wrong" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>How to confirm</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All writes to some kind fail with <code>failed calling webhook</code></td>
+<td>the engine is down or unreachable, <code>failurePolicy: Fail</code></td>
+<td><code>kubectl get pods -n kyverno</code> (or <code>gatekeeper-system</code>); <code>kubectl get validatingwebhookconfigurations</code></td>
+<td>restore the pods; if they cannot start, delete or relax the configuration; then add replicas and exclusions</td>
+</tr>
+<tr>
+<td>Writes are slow, sometimes time out</td>
+<td>overloaded or starved webhook</td>
+<td>webhook duration metric; CPU and memory of the engine</td>
+<td>more replicas and resources, narrower rules</td>
+</tr>
+<tr>
+<td>Deployment has 0 pods, apply succeeded</td>
+<td>a pod rule refused the create</td>
+<td><code>kubectl describe replicaset</code></td>
+<td>fix the pod template; add the rule for Deployments too</td>
+</tr>
+<tr>
+<td>A new policy does nothing</td>
+<td>no binding, wrong scope, or wrong resource list</td>
+<td>read the binding's selector and the namespace labels; test with <code>--dry-run=server</code></td>
+<td>add the binding or label; wait a few seconds after applying</td>
+</tr>
+<tr>
+<td><code>failed expression</code> or <code>no such key</code> errors</td>
+<td>the rule reads a field that is missing</td>
+<td>the message names the expression</td>
+<td>use <code>has()</code>, <code>in</code> or <code>?.orValue()</code></td>
+</tr>
+<tr>
+<td>Scaling ignores the replica rule</td>
+<td><code>deployments/scale</code> is not matched</td>
+<td><code>kubectl scale</code> succeeds</td>
+<td>add the subresource</td>
+</tr>
+<tr>
+<td>Old violations remain after enforcing</td>
+<td>admission only sees writes</td>
+<td>reports or audit</td>
+<td>fix them, then they stay fixed</td>
+</tr>
+<tr>
+<td>An urgent fix to an old workload is refused</td>
+<td>enforced before old objects were fixed</td>
+<td>the message</td>
+<td>a short dated exception or back to <code>Warn</code>, then fix</td>
+</tr>
+<tr>
+<td>Sync loops or permanent <code>OutOfSync</code></td>
+<td>a mutating policy and Git disagree</td>
+<td>the diff in the GitOps tool</td>
+<td>server-side diff, ignore the field, or set it in Git</td>
+</tr>
+<tr>
+<td>Image check refuses everything</td>
+<td>registry unreachable, wrong signer identity, missing credentials</td>
+<td>engine logs; <code>cosign verify</code> by hand</td>
+<td>correct the identity and credentials; decide what a registry outage should do</td>
+</tr>
+<tr>
+<td>Upgrade of the engine removes rules</td>
+<td>old policy kinds removed, CRDs not upgraded</td>
+<td>release notes; <code>kubectl get crd</code></td>
+<td>migrate first, upgrade in a test cluster</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="g" data-n="15 / 17" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="policy-review-secret" data-kind="review" data-test="[ &quot;$(kubectl -n payments get pod charger -o jsonpath='{.status.containerStatuses[0].ready}')&quot; = &quot;true&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n payments get pod charger -o jsonpath='{.spec.automountServiceAccountToken}')&quot; = &quot;false&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n payments get pod charger -o jsonpath='{.spec.volumes[?(@.secret.secretName==&quot;db&quot;)].secret.secretName}')&quot; = &quot;db&quot; ] &amp;&amp;
+[ -z &quot;$(kubectl -n payments get pod charger -o jsonpath='{.spec.containers[0].env}{.spec.containers[0].envFrom}')&quot; ] &amp;&amp;
+kubectl -n payments exec charger -- cat /etc/db/password &gt;/dev/null 2&gt;&amp;1">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-policy-review-secret">Give a pod its secret the careful way</h3>
+<p>In a new namespace <code>payments</code>, create a Secret <code>db</code> with the key <code>password</code>. Run a pod <code>charger</code> from <code>bootcamp/app:v1</code> that reads the Secret as <strong>files</strong> under <code>/etc/db</code> (not as environment variables) and has <strong>no</strong> ServiceAccount token mounted. Get it Ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>A <code>secret</code> volume with a <code>volumeMounts</code> entry, and <code>automountServiceAccountToken: false</code> in the pod spec.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace payments
+<span class="k">kubectl</span> <span class="f">-n</span> payments create secret generic db <span class="f">--from-literal</span>=password=example-only
+printf '%s\n' 'apiVersion: v1' 'kind: Pod' 'metadata: {name: charger, namespace: payments}' 'spec:' '  automountServiceAccountToken: false' '  containers:' '  - name: app' '    image: bootcamp/app:v1' '    resources: {limits: {memory: 64Mi}}' '    volumeMounts: [{name: db, mountPath: /etc/db, readOnly: true}]' '  volumes:' '  - {name: db, secret: {secretName: db}}' &gt; charger.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> charger.yaml
+<span class="k">kubectl</span> <span class="f">-n</span> payments wait <span class="f">--for</span>=condition=Ready pod/charger <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="16 / 17" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Admission runs after RBAC: mutate first, then validate, then store. It sees writes only.</li>
+<li>A built-in policy needs a binding. Start with <code>Warn</code> or <code>Audit</code>, then <code>Deny</code>.</li>
+<li>A rule about pods refuses pods, not Deployments: look at the ReplicaSet's events.</li>
+<li>A webhook that fails closed and is down can stop the whole cluster. Use replicas, exclusions, narrow rules and a break-glass step.</li>
+<li>Use built-in policies first. Add Kyverno or Gatekeeper for what needs generation, signatures, reports or exceptions.</li>
+<li>Test policies with good and bad examples in CI, and check rendered manifests.</li>
+<li>Every exception has an owner, a reason and an end date.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="17 / 17" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/" rel="noopener">Validating Admission Policy</a>: the Kubernetes reference, with parameters, type checking and variables.</li>
+<li><a href="https://kubernetes.io/docs/concepts/cluster-administration/admission-webhooks-good-practices/" rel="noopener">Admission webhook good practices</a>: the Kubernetes project's advice on failure policies, scope and avoiding deadlocks. Read it before you run any engine.</li>
+<li><a href="https://kyverno.io/policies/" rel="noopener">Kyverno policy library</a>: many ready policies by the Kyverno project. Check which policy kind and version each one uses.</li>
+<li><a href="https://open-policy-agent.github.io/gatekeeper/website/docs/" rel="noopener">Gatekeeper documentation</a>: the project's guide to templates, audit, mutation and <code>gator</code>.</li>
+<li><a href="https://www.openpolicyagent.org/docs/policy-language" rel="noopener">OPA policy language</a>: the official reference for Rego.</li>
+<li><a href="https://playcel.undistro.io/" rel="noopener">CEL Playground</a>: a free web page by Undistro to try CEL expressions against a sample object.</li>
+<li><a href="https://killercoda.com/kyverno" rel="noopener">Kyverno scenarios on Killercoda</a>: free browser labs.</li>
+<li><a href="https://training.linuxfoundation.org/certification/kyverno-certified-associate-kca/" rel="noopener">Kyverno Certified Associate</a>: the paid exam of the Linux Foundation; its topic list is a useful study plan.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/keda/"><span>Previous</span>KEDA: scaling on events, and to zero</a><a rel="next" href="/kubernetes-bootcamp/platform-addons/"><span>Next</span>The add-ons every cluster needs</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

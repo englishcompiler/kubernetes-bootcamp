@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networking basics · Kubernetes Bootcamp</title>
+<meta name="description" content="Follow a request from name to answer, and read refused, timed out, name not found and HTTP errors as clues to where the fault is.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics" aria-current="page"><span class="n">7</span><span class="t">Networking basics</span></a><ol class="sub"><li><a href="#the-path-of-one-request">The path of one request</a></li><li><a href="#addresses-ranges-and-ports">Addresses, ranges and ports</a></li><li><a href="#tcp-and-udp">TCP and UDP</a></li><li><a href="#names-dns">Names: DNS</a></li><li><a href="#http">HTTP</a></li><li><a href="#tls-in-brief">TLS in brief</a></li><li><a href="#nat-and-load-balancing">NAT and load balancing</a></li><li><a href="#try-it">Try it</a></li><li><a href="#break-it">Break it</a></li><li><a href="#the-table-to-keep">The table to keep</a></li><li><a href="#timeouts-and-retries">Timeouts and retries</a></li><li><a href="#in-a-real-cluster">In a real cluster</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="networking-basics" data-lab="yes">
+<header class="title"><p class="crumb">Foundations</p><h1>Networking basics</h1><p class="lede">Follow a request from name to answer, and read refused, timed out, name not found and HTTP errors as clues to where the fault is.</p><ul class="facts"><li><b>about 50 min</b></li><li><b>3</b> tasks</li><li><b>16</b> command blocks to run</li><li><b>5</b> diagrams</li><li><b>15</b> sections</li></ul></header>
+<div class="intro">
+<p>Most &quot;the application is down&quot; reports are a broken step somewhere between a client and a server. If you know the steps, the error message tells you which one broke. This chapter walks through them and lets you cause each failure yourself.</p>
+<p>You will finish able to say what each common network error proves, and what it does not.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-path-of-one-request" data-tone="b">The path of one request</a></li><li><a href="#addresses-ranges-and-ports" data-tone="b">Addresses, ranges and ports</a></li><li><a href="#tcp-and-udp" data-tone="b">TCP and UDP</a></li><li><a href="#names-dns" data-tone="b">Names: DNS</a></li><li><a href="#http" data-tone="b">HTTP</a></li><li><a href="#tls-in-brief" data-tone="b">TLS in brief</a></li><li><a href="#nat-and-load-balancing" data-tone="b">NAT and load balancing</a></li><li><a href="#try-it" data-tone="b">Try it</a></li><li><a href="#break-it" data-tone="b">Break it</a></li><li><a href="#the-table-to-keep" data-tone="b">The table to keep</a></li><li><a href="#timeouts-and-retries" data-tone="b">Timeouts and retries</a></li><li><a href="#in-a-real-cluster" data-tone="a">In a real cluster</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 15" aria-labelledby="the-path-of-one-request">
+<h2 id="the-path-of-one-request">The path of one request <a class="anchor" href="#the-path-of-one-request" aria-label="Link to this section">#</a></h2>
+<p>When a program asks for <code>http://web/</code>, several things happen in order. Each can fail on its own.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  n[&quot;1 Look up the name&quot;] --&gt; c[&quot;2 Open a TCP connection&quot;]
+  c --&gt; t[&quot;3 TLS handshake (if https)&quot;]
+  t --&gt; r[&quot;4 Send the HTTP request&quot;]
+  r --&gt; a[&quot;5 Read the answer&quot;]</pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="2 / 15" aria-labelledby="addresses-ranges-and-ports">
+<h2 id="addresses-ranges-and-ports">Addresses, ranges and ports <a class="anchor" href="#addresses-ranges-and-ports" aria-label="Link to this section">#</a></h2>
+<p>An <strong>IP address</strong> identifies a network interface. An IPv4 address is four numbers from 0 to 255, such as <code>10.244.0.2</code>.</p>
+<p>A <strong>CIDR block</strong> (Classless Inter-Domain Routing) writes a range of addresses as a starting address and a count of fixed bits: <code>10.244.0.0/24</code> means the first 24 bits are fixed, so the last number is free. That is 256 addresses.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Block</th>
+<th>Fixed bits</th>
+<th>Addresses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>10.0.0.0/8</code></td>
+<td>8</td>
+<td>16,777,216</td>
+</tr>
+<tr>
+<td><code>10.244.0.0/16</code></td>
+<td>16</td>
+<td>65,536</td>
+</tr>
+<tr>
+<td><code>10.244.1.0/24</code></td>
+<td>24</td>
+<td>256</td>
+</tr>
+<tr>
+<td><code>192.0.2.10/32</code></td>
+<td>32</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every bit more halves the range. Clusters give each node a small block for its pods, taken from a bigger one. The private ranges <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> and <code>192.168.0.0/16</code> are not routed on the public internet.</p>
+<p>A <strong>port</strong> is a number from 1 to 65535 that picks one service on a machine. An address plus a port, such as <code>10.244.0.2:8080</code>, names one listening program. Common ones: 53 DNS, 80 HTTP, 443 HTTPS, 5432 PostgreSQL, 6379 Redis.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 15" aria-labelledby="tcp-and-udp">
+<h2 id="tcp-and-udp">TCP and UDP <a class="anchor" href="#tcp-and-udp" aria-label="Link to this section">#</a></h2>
+<p>These are the two usual ways to send data between programs.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>TCP</th>
+<th>UDP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connection</td>
+<td>set up first, then used</td>
+<td>none, just send</td>
+</tr>
+<tr>
+<td>Delivery</td>
+<td>guaranteed, in order, resent if lost</td>
+<td>may be lost or reordered</td>
+</tr>
+<tr>
+<td>Used by</td>
+<td>HTTP, databases, almost everything</td>
+<td>DNS lookups, video, voice</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before TCP carries data, client and server exchange three packets, the <strong>three-way handshake</strong>.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant c as Client
+  participant s as Server
+  c-&gt;&gt;s: SYN (may I connect?)
+  s--&gt;&gt;c: SYN-ACK (yes, and may I?)
+  c-&gt;&gt;s: ACK (yes)
+  Note over c,s: connection open, data can flow
+  c-&gt;&gt;s: GET / HTTP/1.1
+  s--&gt;&gt;c: HTTP/1.1 200 OK</pre></figure>
+<p>What happens to that first packet decides your error message:</p>
+<ul>
+<li>The server answers with SYN-ACK: connected.</li>
+<li>The server answers with <strong>RST</strong> (reset): nothing listens on that port. You see <strong>connection refused</strong>, at once.</li>
+<li>Nothing answers: the packet was dropped by a firewall, a policy or a wrong route. The client waits and gives up: <strong>timed out</strong>.</li>
+</ul>
+</section>
+<section class="band" data-tone="b" data-n="4 / 15" aria-labelledby="names-dns">
+<h2 id="names-dns">Names: DNS <a class="anchor" href="#names-dns" aria-label="Link to this section">#</a></h2>
+<p>People and programs use names. <strong>DNS</strong> (Domain Name System) turns a name into an address. The part of your system that asks is the <strong>resolver</strong>; it sends the question to a <strong>DNS server</strong>. Common <strong>records</strong>:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Record</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A</code> / <code>AAAA</code></td>
+<td>an IPv4 / IPv6 address for a name</td>
+</tr>
+<tr>
+<td><code>CNAME</code></td>
+<td>another name (an alias)</td>
+</tr>
+<tr>
+<td><code>SRV</code></td>
+<td>a name and a port for a service</td>
+</tr>
+</tbody>
+</table></div>
+<p>A cluster runs its own DNS server. Every Service gets a name of the form <code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</code>.</p>
+<h3 id="search-domains-and-ndots">Search domains and <code>ndots</code></h3>
+<p>You can write <code>web</code> instead of the full name because the resolver tries endings from a list called the <strong>search domains</strong>. The file <code>/etc/resolv.conf</code> in each pod says which. The line <code>options ndots:5</code> means: if the name has fewer than five dots, try it with each search ending <strong>first</strong>, and only then as written.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  q[&quot;Ask for: web&quot;] --&gt; a[&quot;web.default.svc.cluster.local ?&quot;]
+  a --&gt;|&quot;found&quot;| done[&quot;Done&quot;]
+  a --&gt;|&quot;no&quot;| b[&quot;web.svc.cluster.local ?&quot;]
+  b --&gt;|&quot;no&quot;| c[&quot;web.cluster.local ?&quot;]
+  c --&gt;|&quot;no&quot;| d[&quot;web ?&quot;]</pre></figure>
+<p>The effect: inside a cluster, a lookup of an outside name such as <code>api.example.com</code> (two dots) first tries all the cluster endings and fails each time, before the real lookup. It is usually harmless, but on a busy service it multiplies DNS traffic. Writing a full name with a trailing dot (<code>api.example.com.</code>) skips the search.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 15" aria-labelledby="http">
+<h2 id="http">HTTP <a class="anchor" href="#http" aria-label="Link to this section">#</a></h2>
+<p><strong>HTTP</strong> is the request-and-response language of the web. A request has a <strong>method</strong>, a path, <strong>headers</strong> (extra lines of information) and sometimes a body. The answer has a <strong>status code</strong>, headers and a body.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Method</th>
+<th>Meaning</th>
+<th>Safe to repeat?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td>read</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td>create or do something</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td>replace</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td>remove</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td>change part</td>
+<td>not necessarily</td>
+</tr>
+</tbody>
+</table></div>
+<p>&quot;Safe to repeat&quot; (the word is <strong>idempotent</strong>) means doing it twice has the same effect as once. It matters for retries.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Status family</th>
+<th>Meaning</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2xx</td>
+<td>success</td>
+<td>200 OK, 201 Created</td>
+</tr>
+<tr>
+<td>3xx</td>
+<td>look elsewhere</td>
+<td>301, 302 redirects</td>
+</tr>
+<tr>
+<td>4xx</td>
+<td>the request is wrong</td>
+<td>401 not logged in, 403 not allowed, 404 not found, 429 too many</td>
+</tr>
+<tr>
+<td>5xx</td>
+<td>the server side failed</td>
+<td>500 program error, 502 bad gateway, 503 unavailable, 504 gateway timeout</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 502 or 504 comes from a proxy in the middle: it reached you but had trouble with whatever is behind it.</p>
+<p><strong>Keep-alive</strong>: HTTP/1.1 keeps a connection open and sends several requests over it, avoiding a new handshake each time. Remember this for load balancing below.</p>
+</section>
+<section class="band" data-tone="b" data-n="6 / 15" aria-labelledby="tls-in-brief">
+<h2 id="tls-in-brief">TLS in brief <a class="anchor" href="#tls-in-brief" aria-label="Link to this section">#</a></h2>
+<p><strong>TLS</strong> (Transport Layer Security) encrypts a connection and lets the client check who the server is, using a <strong>certificate</strong> signed by an authority the client trusts. HTTPS is HTTP over TLS. Typical failures: the certificate expired, the name does not match, or the authority is unknown. <a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a> covers certificates in the cluster.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 15" aria-labelledby="nat-and-load-balancing">
+<h2 id="nat-and-load-balancing">NAT and load balancing <a class="anchor" href="#nat-and-load-balancing" aria-label="Link to this section">#</a></h2>
+<p><strong>NAT</strong> (Network Address Translation) rewrites addresses in packets as they pass. Your home router does it so that many devices share one public address. In a cluster a Service works the same way: you send to a stable virtual address, and the network rewrites it to the address of one pod.</p>
+<p>A <strong>load balancer</strong> spreads work over several servers. It can work at two levels:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Layer 4 (TCP/UDP)</th>
+<th>Layer 7 (HTTP)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sees</td>
+<td>addresses and ports</td>
+<td>paths, headers, hostnames</td>
+</tr>
+<tr>
+<td>Balances</td>
+<td><strong>connections</strong></td>
+<td>each <strong>request</strong></td>
+</tr>
+<tr>
+<td>Can route <code>/api</code> and <code>/img</code> differently</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Examples in Kubernetes</td>
+<td>a Service</td>
+<td>an Ingress or Gateway</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  c1[&quot;Client&quot;] --&gt;|&quot;one long connection&quot;| l4[&quot;Layer 4: Service&quot;]
+  l4 --&gt; p1[&quot;Pod A gets all requests&quot;]
+  c2[&quot;Client&quot;] --&gt;|&quot;many requests&quot;| l7[&quot;Layer 7: proxy&quot;]
+  l7 --&gt; p2[&quot;Pod A&quot;]
+  l7 --&gt; p3[&quot;Pod B&quot;]</pre></figure>
+<p>Because a Service picks a pod when the <strong>connection</strong> starts, a client that keeps one connection open talks to one pod for as long as it lasts, even after you scale up.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 15" aria-labelledby="try-it">
+<h2 id="try-it">Try it <a class="anchor" href="#try-it" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>Create a web application with two pods and a Service in front of it, and a client pod to send requests from. A <strong>Service</strong> is a stable name and address for a set of pods, chosen by their labels. <a href="/kubernetes-bootcamp/services/">Services and DNS</a> covers it fully.</p>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: app
+          <span class="k">image</span>: bootcamp/app:v1
+          <span class="k">resources</span>:
+            <span class="k">limits</span>:
+              <span class="k">memory</span>: 64Mi
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: web}
+  <span class="k">ports</span>:
+    - <span class="k">port</span>: 80
+      <span class="k">targetPort</span>: 8080</code></pre></figure>
+<p><code>port</code> is what clients connect to. <code>targetPort</code> is where the application listens in the pod.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run client <span class="f">--image</span>=busybox:1.37 -- sleep 3600
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/client <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide
+<span class="k">kubectl</span> get service web</code></pre></figure>
+<p>Note the pod IPs (<code>10.244.x.x</code>) and the Service's address (<code>10.96.x.x</code>). Your numbers will differ.</p>
+<h3 id="look-at-the-resolver">Look at the resolver</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- cat /etc/resolv.conf</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>search default.svc.cluster.local svc.cluster.local cluster.local
+nameserver 10.96.0.10
+options ndots:5</code></pre></figure>
+<p>The DNS server is at <code>10.96.0.10</code>. Ask it for the Service's full name:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- nslookup web.default.svc.cluster.local</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Name:	web.default.svc.cluster.local
+Address: 10.96.158.135</code></pre></figure>
+<p>The answer is the Service's address, not a pod's.</p>
+<details class="predict"><summary><span>Predict first</span> You ask for a name that does not exist, <code>nosuchthing</code>. How many different full names will the resolver try?</summary><p>Three search endings, each asked for IPv4 and IPv6 addresses, and every answer is &quot;no such name&quot;. The output lists <code>NXDOMAIN</code> for each.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- nslookup nosuchthing</code></pre></figure>
+<p><code>NXDOMAIN</code> means &quot;that name does not exist&quot;. Note the endings in the messages: they are the search domains from <code>resolv.conf</code>.</p>
+<h3 id="request-by-name-and-by-ip">Request by name and by IP</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> http://web/
+<span class="k">kubectl</span> exec client -- sh <span class="f">-c</span> 'for i in 1 2 3 4 5 6; do wget <span class="f">-qO-</span> http://web/; done'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Hello from web-f546dc9f7-8h9lw | version v1 | color blue
+Hello from web-f546dc9f7-52sqb | version v1 | color blue
+...</code></pre></figure>
+<p>Each <code>wget</code> opens a new connection, so the Service picks a pod each time, and both pods appear. Now use a pod's address directly, on the port the application listens on.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>POD=$(<span class="k">kubectl</span> get pod <span class="f">-l</span> app=web <span class="f">-o</span> jsonpath='{.items[0].status.podIP}')
+<span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> http://$POD:8080/</code></pre></figure>
+<p>This skips DNS and the Service. Comparing the two is a classic way to narrow down a fault: if the pod IP works and the name does not, the problem is above the pod.</p>
+<h3 id="see-what-the-server-saw">See what the server saw</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> http://web/headers
+<span class="k">kubectl</span> exec client -- wget <span class="f">-S</span> <span class="f">-qO-</span> http://web/</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>GET /headers from 10.244.0.2:32772
+Host: web
+Connection: close
+User-Agent: Wget
+  HTTP/1.1 200 OK
+  Date: ...
+  Content-Length: 57
+  Content-Type: text/plain; charset=utf-8
+  Connection: close</code></pre></figure>
+<p>The first request shows the method, the client's address and the headers as the server received them. The server saw the <strong>pod IP of the client</strong>: inside the cluster the source address is kept. <code>wget -S</code> prints the status line and headers of the answer.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 15" aria-labelledby="break-it">
+<h2 id="break-it">Break it <a class="anchor" href="#break-it" aria-label="Link to this section">#</a></h2>
+<p>Cause each failure and read the message. Use <code>-T 3</code>, a three-second timeout, so nothing hangs.</p>
+<h3 id="wrong-port-refused">Wrong port: refused</h3>
+<details class="predict"><summary><span>Predict first</span> You connect to the Service on port 8080 instead of 80. Refused, timed out or not found?</summary><p>Refused, almost at once. The name resolves, the packet arrives, and nothing is set up on that port.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://web:8080/</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>wget: can't connect to remote host (10.96.158.135): Connection refused</code></pre></figure>
+<p>The same happens with a pod IP on port 80, where the application does not listen.</p>
+<h3 id="wrong-name">Wrong name</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://webb/</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>wget: bad address 'webb'</code></pre></figure>
+<p>&quot;Bad address&quot; is this tool's way of saying the name did not resolve. Nothing was ever sent to any server.</p>
+<h3 id="a-silent-drop-timed-out">A silent drop: timed out</h3>
+<p>A <strong>NetworkPolicy</strong> is a rule about which pods may talk to which. This one forbids all incoming connections to the <code>web</code> pods (<a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a> explains it).</p>
+<figure class="code file" data-file="deny.yaml"><figcaption><span class="where"><span class="fname">deny.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: networking.k8s.io/v1
+<span class="k">kind</span>: NetworkPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: deny-web
+<span class="k">spec</span>:
+  <span class="k">podSelector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">policyTypes</span>: [Ingress]</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> deny.yaml
+sleep 3</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://web/</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>wget: download timed out</code></pre></figure>
+<p>Three seconds of silence: the packets are dropped, so no refusal comes back. Remove the policy:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete networkpolicy deny-web
+sleep 3
+<span class="k">kubectl</span> exec client -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://web/</code></pre></figure>
+<h3 id="the-application-answers-with-an-error">The application answers with an error</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://web/nothing</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> &quot;http://web/call?url=http://nosuchbackend/&quot;</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>wget: server returned error: HTTP/1.1 404 Not Found
+wget: server returned error: HTTP/1.1 502 Bad Gateway</code></pre></figure>
+<p>Both prove that DNS, TCP and the application all work. A 404 means the path is wrong. The second URL asks the application to call another server that does not exist, so it answers <strong>502</strong>: the fault is behind it.</p>
+<h3 id="a-slow-answer">A slow answer</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> &quot;http://web/slow?ms=5000&quot;</code></pre></figure>
+<p>The connection opens, but the answer takes five seconds and the client gave up after three. The message is the same &quot;timed out&quot; as for a dropped packet. To tell them apart, test whether the port opens at all:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- nc <span class="f">-zv</span> <span class="f">-w</span> 3 web 80</code></pre></figure>
+<p><code>nc -z</code> only opens a connection. If it reports <code>open</code>, the network is fine and the application is slow.</p>
+</section>
+<section class="band" data-tone="b" data-n="10 / 15" aria-labelledby="the-table-to-keep">
+<h2 id="the-table-to-keep">The table to keep <a class="anchor" href="#the-table-to-keep" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you see</th>
+<th>What it proves</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Name not found</strong> (<code>bad address</code>, <code>NXDOMAIN</code>)</td>
+<td>DNS answered &quot;no&quot;, or could not be reached. No connection was tried</td>
+<td>spelling, namespace, whether the Service exists, DNS</td>
+</tr>
+<tr>
+<td><strong>Connection refused</strong></td>
+<td>the name resolved and something answered, but nothing accepts that port</td>
+<td>port numbers, is the app listening, <code>0.0.0.0</code> vs <code>127.0.0.1</code>, does the Service have pods</td>
+</tr>
+<tr>
+<td><strong>Timed out</strong> while connecting</td>
+<td>packets vanish</td>
+<td>NetworkPolicy, firewall, routing, a node that is down</td>
+</tr>
+<tr>
+<td><strong>Timed out</strong> after connecting</td>
+<td>the server accepted and is slow or stuck</td>
+<td>the application and what it waits for</td>
+</tr>
+<tr>
+<td><strong>4xx</strong></td>
+<td>the server is up and rejects the request</td>
+<td>path, login, permissions, rate limit</td>
+</tr>
+<tr>
+<td><strong>5xx</strong></td>
+<td>the server side failed</td>
+<td>the application's log, its dependencies</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout note" data-label="Note">
+<p>A Service with no pods behind it gives &quot;refused&quot; on some clusters (including this one) and &quot;timed out&quot; on others. Never guess from the message alone: check <code>kubectl get endpointslices</code>, which lists the pod addresses behind a Service.</p>
+</aside>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  e[&quot;Request fails&quot;] --&gt; d{&quot;Did the name resolve?&quot;}
+  d --&gt;|&quot;no&quot;| dns[&quot;DNS or the name&quot;]
+  d --&gt;|&quot;yes&quot;| con{&quot;Did TCP connect?&quot;}
+  con --&gt;|&quot;refused&quot;| port[&quot;Port or listener&quot;]
+  con --&gt;|&quot;silence&quot;| drop[&quot;Something drops packets&quot;]
+  con --&gt;|&quot;yes&quot;| app[&quot;Read the status code and logs&quot;]</pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="11 / 15" aria-labelledby="timeouts-and-retries">
+<h2 id="timeouts-and-retries">Timeouts and retries <a class="anchor" href="#timeouts-and-retries" aria-label="Link to this section">#</a></h2>
+<p>Every call across a network needs a <strong>timeout</strong>. Without one, a stuck server makes its callers stick too, and the trouble spreads. Set the caller's timeout a bit longer than the slowest normal answer.</p>
+<p>A <strong>retry</strong> can hide a brief failure, but it multiplies traffic exactly when the server is struggling. Rules that work:</p>
+<ul>
+<li>Retry only <strong>idempotent</strong> requests (or make them idempotent with a request ID).</li>
+<li>Wait longer between each try (<strong>backoff</strong>) and add randomness (<strong>jitter</strong>) so that clients do not all retry together.</li>
+<li>Limit the number of tries, and retry in one layer only: three layers that each retry three times make 27 requests.</li>
+</ul>
+</section>
+<section class="band" data-tone="a" data-n="12 / 15" aria-labelledby="in-a-real-cluster">
+<h2 id="in-a-real-cluster">In a real cluster <a class="anchor" href="#in-a-real-cluster" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Traffic from the internet enters through a cloud load balancer and an Ingress or Gateway (<a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a>).</li>
+<li>Packets usually show the true problem when messages do not. On a Linux node or a debugging container, <code>tcpdump -nni any port 8080</code> shows SYN packets with no reply (dropped) or with RST (refused).</li>
+<li>Tools for your own machine:</li>
+</ul>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">curl</span> <span class="f">-v</span> http://example.com/
+<span class="k">curl</span> <span class="f">--resolve</span> shop.example.com:443:203.0.113.5 https://shop.example.com/
+dig example.com</code></pre></figure>
+<p><code>curl -v</code> shows each step. <code>--resolve</code> sends a request to a chosen address with the right name, useful before DNS is changed.</p>
+</section>
+<section class="band" data-tone="g" data-n="13 / 15" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="net-front" data-kind="normal" data-test="kubectl exec client -- wget -T 3 -qO- http://front:8000/ | grep -q Hello">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-net-front">Put a second Service in front of <code>web</code></h3>
+<p>Create a Service named <code>front</code> in <code>default</code> that forwards port <code>8000</code> to the <code>web</code> pods. <code>http://front:8000/</code> from the client pod must answer.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl expose deploy web --name=... --port=... --target-port=...</code></p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> expose deploy web <span class="f">--name</span>=front <span class="f">--port</span>=8000 <span class="f">--target-port</span>=8080</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="net-wrong-port" data-kind="normal" data-test="kubectl exec client -- wget -T 3 -qO- http://shop/ | grep -q Hello">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-net-wrong-port">Repair a Service that refuses connections</h3>
+<p>Run <code>kubectl expose deploy web --name=shop --port=80</code>, then call <code>http://shop/</code> from the client. It is refused. Fix the Service <code>shop</code> so that it answers.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Without <code>--target-port</code>, the target port equals the port. The application listens on 8080.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> expose deploy web <span class="f">--name</span>=shop <span class="f">--port</span>=80
+<span class="k">kubectl</span> delete service shop
+<span class="k">kubectl</span> expose deploy web <span class="f">--name</span>=shop <span class="f">--port</span>=80 <span class="f">--target-port</span>=8080</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="net-namespace" data-kind="normal" data-test="kubectl exec client -- wget -T 3 -qO- http://api.backend/ | grep -q Hello">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-net-namespace">Call a Service in another namespace by name</h3>
+<p>In a new namespace <code>backend</code>, run a Deployment <code>api</code> from <code>bootcamp/app:v1</code> with a Service <code>api</code> on port 80. The <code>client</code> pod in <code>default</code> must reach it as <code>http://api.backend/</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create namespace</code>, then use <code>-n backend</code>. The name <code>api.backend</code> is completed by the search domains.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace backend
+<span class="k">kubectl</span> <span class="f">-n</span> backend create deployment api <span class="f">--image</span>=bootcamp/app:v1
+<span class="k">kubectl</span> <span class="f">-n</span> backend expose deploy api <span class="f">--port</span>=80 <span class="f">--target-port</span>=8080
+<span class="k">kubectl</span> <span class="f">-n</span> backend rollout status deploy/api <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="14 / 15" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A request is: name lookup, TCP connection, maybe TLS, request, answer. Find which step failed.</li>
+<li>&quot;Refused&quot; means something answered but nothing listens there. &quot;Timed out&quot; means silence or a slow answer.</li>
+<li>Cluster names are <code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</code>; search domains and <code>ndots:5</code> let you write less.</li>
+<li>4xx blames the request, 5xx the server side, 502 and 504 the thing behind a proxy.</li>
+<li>A Service balances connections, not requests.</li>
+<li>Every network call needs a timeout; retry carefully and only what is safe to repeat.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="15 / 15" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/" rel="noopener">DNS for Services and Pods</a>: the official rules for cluster names, search domains and each pod's DNS policy.</li>
+<li><a href="https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/" rel="noopener">Debugging DNS Resolution</a>: the Kubernetes documentation's step by step checks for &quot;name not found&quot; in a cluster, from the resolver file to the DNS pods.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview" rel="noopener">Overview of HTTP</a>: MDN's introduction to requests, responses, headers and proxies. Its HTTP section is also the place to look up status codes.</li>
+<li><a href="https://hpbn.co/" rel="noopener">High Performance Browser Networking</a>: a free online book by Ilya Grigorik. &quot;Networking 101&quot; explains latency, TCP and TLS, and why a new connection costs time.</li>
+<li><a href="https://labs.iximiuz.com/courses/computer-networking-fundamentals" rel="noopener">Computer Networking Fundamentals</a>: an illustrated course by Ivan Velichko on Ethernet and IP, the layers under this chapter (needs an account; some content may be paid).</li>
+<li><a href="https://sre.google/sre-book/addressing-cascading-failures/" rel="noopener">Addressing Cascading Failures</a>: a chapter of Google's free SRE book. Read &quot;Retries&quot; and &quot;Latency and Deadlines&quot; for why careless retries make an outage worse.</li>
+<li><a href="https://pracucci.com/kubernetes-dns-resolution-ndots-options-and-why-it-may-affect-application-performances.html" rel="noopener">Kubernetes pods, ndots:5 and application performance</a>: an article by Marco Pracucci (2018) that traces the extra DNS queries caused by search domains and shows two ways to avoid them.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/containers/"><span>Previous</span>Containers and images</a><a rel="next" href="/kubernetes-bootcamp/yaml-and-api/"><span>Next</span>YAML and the Kubernetes API</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Databases and caches · Kubernetes Bootcamp</title>
+<meta name="description" content="Decide where a database should run, operate PostgreSQL and Valkey with backups you can restore, and recognise how data services fail.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services" aria-current="page"><span class="n">44</span><span class="t">Databases and caches</span></a><ol class="sub"><li><a href="#in-the-cluster-or-managed">In the cluster or managed?</a></li><li><a href="#statefulset-recap">StatefulSet recap</a></li><li><a href="#lab-a-cache-with-a-password-and-a-disk">Lab: a cache with a password and a disk</a></li><li><a href="#how-valkey-and-redis-behave">How Valkey and Redis behave</a></li><li><a href="#postgresql-in-depth">PostgreSQL in depth</a></li><li><a href="#what-breaks">What breaks</a></li><li><a href="#back-up-the-lab-store">Back up the lab store</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="data-services" data-lab="yes">
+<header class="title"><p class="crumb">Operations</p><h1>Databases and caches</h1><p class="lede">Decide where a database should run, operate PostgreSQL and Valkey with backups you can restore, and recognise how data services fail.</p><ul class="facts"><li><b>about 80 min</b></li><li><b>4</b> tasks</li><li><b>8</b> command blocks to run</li><li><b>4</b> diagrams</li><li><b>11</b> sections</li></ul></header>
+<div class="intro">
+<p>Stateless pods are easy: delete one and another takes its place. Data is different. A database has one copy of the truth that must survive restarts, upgrades, mistakes and dead disks. This chapter shows how that is built, what fails, and how you tell. You run Valkey (the open, Redis-compatible store) in the browser cluster, and study PostgreSQL with configuration for your own machine.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#in-the-cluster-or-managed" data-tone="b">In the cluster or managed?</a></li><li><a href="#statefulset-recap" data-tone="b">StatefulSet recap</a></li><li><a href="#lab-a-cache-with-a-password-and-a-disk" data-tone="b">Lab: a cache with a password and a disk</a></li><li><a href="#how-valkey-and-redis-behave" data-tone="b">How Valkey and Redis behave</a></li><li><a href="#postgresql-in-depth" data-tone="b">PostgreSQL in depth</a></li><li><a href="#what-breaks" data-tone="r">What breaks</a></li><li><a href="#back-up-the-lab-store" data-tone="b">Back up the lab store</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 11" aria-labelledby="in-the-cluster-or-managed">
+<h2 id="in-the-cluster-or-managed">In the cluster or managed? <a class="anchor" href="#in-the-cluster-or-managed" aria-label="Link to this section">#</a></h2>
+<p>A <strong>managed service</strong> is a database that a cloud provider runs for you. You connect to it; they handle the servers, patches, backups and failover.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Question</th>
+<th>Run it in the cluster</th>
+<th>Use a managed service</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who gets up at night?</td>
+<td>you, so someone needs real database skill</td>
+<td>the provider, for the server (your queries are still yours)</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>cheaper in raw resources</td>
+<td>a markup, but less staff time</td>
+</tr>
+<tr>
+<td>Backups and point-in-time recovery</td>
+<td>you set them up and test them</td>
+<td>built in; you still test restores</td>
+</tr>
+<tr>
+<td>Portability</td>
+<td>same everywhere, also on your own hardware</td>
+<td>tied to the provider</td>
+</tr>
+<tr>
+<td>Special needs (extensions, versions)</td>
+<td>anything</td>
+<td>only what is offered</td>
+</tr>
+<tr>
+<td>Good fit</td>
+<td>development and test, many small databases, no managed option</td>
+<td>the main production data of a small team</td>
+</tr>
+</tbody>
+</table></div>
+<p>A useful default: <strong>managed for the data you cannot lose, in the cluster for data you can rebuild</strong> (caches, queues with replayable input, test databases). Run a primary database in the cluster when you have an operator, tested restores and someone who understands the database.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 11" aria-labelledby="statefulset-recap">
+<h2 id="statefulset-recap">StatefulSet recap <a class="anchor" href="#statefulset-recap" aria-label="Link to this section">#</a></h2>
+<p>A <a href="/kubernetes-bootcamp/storage/">StatefulSet</a> gives each pod a stable name (<code>db-0</code>, <code>db-1</code>), its own PersistentVolumeClaim from a template, and a DNS name through a headless Service. A new <code>db-0</code> gets the same disk back. That is all it does.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  svc[&quot;Headless Service&lt;br/&gt;cache&quot;] --&gt; p0[&quot;Pod cache-0&quot;]
+  p0 --&gt; pvc0[(&quot;PVC data-cache-0&quot;)]
+  p0 -.-&gt;|&quot;deleted and recreated&quot;| p1[&quot;New pod cache-0&quot;]
+  p1 --&gt; pvc0</pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p>A StatefulSet does not know what a database is. Two replicas of a database image are two separate, empty databases, not a primary and a replica. Replication has to be configured by you or by an operator.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="3 / 11" aria-labelledby="lab-a-cache-with-a-password-and-a-disk">
+<h2 id="lab-a-cache-with-a-password-and-a-disk">Lab: a cache with a password and a disk <a class="anchor" href="#lab-a-cache-with-a-password-and-a-disk" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>First the password, in a <a href="/kubernetes-bootcamp/config/">Secret</a> rather than in the manifest:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create secret generic cache-auth <span class="f">--from-literal</span>=password=change-me-please</code></pre></figure>
+<p>Then the store. Read the comments before you apply it:</p>
+<figure class="code file" data-file="cache.yaml"><figcaption><span class="where"><span class="fname">cache.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: cache
+<span class="k">spec</span>:
+  <span class="k">clusterIP</span>: None         <span class="c"> # headless: DNS gives the pod's own address</span>
+  <span class="k">selector</span>:
+    <span class="k">app</span>: cache
+  <span class="k">ports</span>:
+    - <span class="k">port</span>: 6379
+---
+<span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: StatefulSet
+<span class="k">metadata</span>:
+  <span class="k">name</span>: cache
+<span class="k">spec</span>:
+  <span class="k">serviceName</span>: cache
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: cache
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        <span class="k">app</span>: cache
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: valkey
+          <span class="k">image</span>: valkey/valkey:9
+          <span class="k">args</span>: [&quot;--requirepass&quot;, &quot;$(VALKEY_PASSWORD)&quot;, &quot;--appendonly&quot;, &quot;yes&quot;, &quot;--dir&quot;, &quot;/data&quot;]
+          <span class="k">env</span>:
+            - <span class="k">name</span>: VALKEY_PASSWORD
+              <span class="k">valueFrom</span>: {secretKeyRef: {name: cache-auth, key: password}}
+            - <span class="k">name</span>: REDISCLI_AUTH     <span class="c"> # lets valkey-cli log in by itself</span>
+              <span class="k">valueFrom</span>: {secretKeyRef: {name: cache-auth, key: password}}
+          <span class="k">ports</span>:
+            - <span class="k">containerPort</span>: 6379
+          <span class="k">readinessProbe</span>:
+            <span class="k">exec</span>: {command: [&quot;valkey-cli&quot;, &quot;ping&quot;]}
+            <span class="k">periodSeconds</span>: 3
+          <span class="k">resources</span>:
+            <span class="k">limits</span>: {memory: 96Mi}
+          <span class="k">volumeMounts</span>:
+            - {name: data, mountPath: /data}
+  <span class="k">volumeClaimTemplates</span>:
+    - <span class="k">metadata</span>:
+        <span class="k">name</span>: data
+      <span class="k">spec</span>:
+        <span class="k">accessModes</span>: [&quot;ReadWriteOnce&quot;]
+        <span class="k">resources</span>: {requests: {storage: 1Gi}}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status statefulset/cache <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> get pods,pvc</code></pre></figure>
+<p>The store takes about ten seconds to start. The claim <code>data-cache-0</code> is <code>Bound</code> to a new volume. Now write a value and read it back:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec cache-0 -- valkey-cli set greeting hello
+<span class="k">kubectl</span> exec cache-0 -- valkey-cli get greeting
+<span class="k">kubectl</span> exec cache-0 -- sh <span class="f">-c</span> 'REDISCLI_AUTH= valkey-cli get greeting'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>OK
+hello
+AUTH failed: WRONGPASS invalid username-password pair or user is disabled.
+NOAUTH Authentication required.</code></pre></figure>
+<p>The last command cleared the password on purpose: without it, the store refuses.</p>
+<h3 id="connect-an-application">Connect an application</h3>
+<p>The demo app counts visits in the store. It needs <code>REDIS_ADDR</code> and <code>REDIS_PASSWORD</code>:</p>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: web
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        <span class="k">app</span>: web
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: web
+          <span class="k">image</span>: bootcamp/app:v1
+          <span class="k">env</span>:
+            - <span class="k">name</span>: REDIS_ADDR
+              <span class="k">value</span>: cache:6379
+            - <span class="k">name</span>: REDIS_PASSWORD
+              <span class="k">valueFrom</span>: {secretKeyRef: {name: cache-auth, key: password}}
+          <span class="k">resources</span>:
+            <span class="k">limits</span>: {memory: 64Mi}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">app</span>: web
+  <span class="k">ports</span>:
+    - <span class="k">port</span>: 80
+      <span class="k">targetPort</span>: 8080</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+IP=$(<span class="k">kubectl</span> get svc web <span class="f">-o</span> jsonpath='{.spec.clusterIP}')
+<span class="k">wget</span> <span class="f">-qO-</span> http://$IP/visits
+<span class="k">wget</span> <span class="f">-qO-</span> http://$IP/visits
+<span class="k">kubectl</span> exec cache-0 -- valkey-cli <span class="f">--scan</span></code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>visit number 1 (counted in Redis at cache:6379, answered by web-58b485fd97-drjtr)
+visit number 2 (counted in Redis at cache:6379, answered by web-58b485fd97-drjtr)
+greeting
+visits</code></pre></figure>
+<p>The app keeps nothing itself. The number lives in the store.</p>
+<h3 id="delete-the-pod">Delete the pod</h3>
+<details class="predict"><summary><span>Predict first</span> You delete <code>cache-0</code>. Do <code>greeting</code> and the visit counter come back, and from where?</summary><p>Yes. The StatefulSet creates a pod with the same name, it mounts the same claim <code>data-cache-0</code>, and the store reads its append-only file from <code>/data</code>. Without the volume (or without persistence switched on) you would get an empty store.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod cache-0
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/cache-0 <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> exec cache-0 -- valkey-cli get greeting
+<span class="k">wget</span> <span class="f">-qO-</span> http://$IP/visits
+<span class="k">kubectl</span> exec cache-0 -- ls <span class="f">-R</span> /data</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>pod/cache-0 condition met
+hello
+visit number 3 (counted in Redis at cache:6379, answered by web-58b485fd97-drjtr)
+/data:
+appendonlydir
+
+/data/appendonlydir:
+appendonly.aof.1.base.rdb
+appendonly.aof.1.incr.aof
+appendonly.aof.manifest</code></pre></figure>
+<p>Watch the <strong>Visualize</strong> tab while you run it: the pod goes, the claim and volume stay.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 11" aria-labelledby="how-valkey-and-redis-behave">
+<h2 id="how-valkey-and-redis-behave">How Valkey and Redis behave <a class="anchor" href="#how-valkey-and-redis-behave" aria-label="Link to this section">#</a></h2>
+<p>Everything is held <strong>in memory</strong>. Commands run one at a time on one main thread, so one slow command (<code>KEYS *</code> on millions of keys, a huge range read) stalls everyone. Use <code>SCAN</code> instead of <code>KEYS</code>.</p>
+<h3 id="persistence-rdb-and-aof">Persistence: RDB and AOF</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>RDB snapshot</th>
+<th>AOF (append-only file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What is written</td>
+<td>the whole dataset, now and then</td>
+<td>every write command</td>
+</tr>
+<tr>
+<td>You can lose</td>
+<td>everything since the last snapshot</td>
+<td>about one second with <code>appendfsync everysec</code></td>
+</tr>
+<tr>
+<td>Restart speed</td>
+<td>fast</td>
+<td>slower (the file is replayed; it is rewritten to keep it small)</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>a <code>fork</code> that can need much extra memory</td>
+<td>more disk writes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use both for data that matters, neither for a pure cache.</p>
+<h3 id="memory-maxmemory-and-eviction">Memory: maxmemory and eviction</h3>
+<p><code>maxmemory</code> is the store's own ceiling. When it is reached, the <strong>eviction policy</strong> decides:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Policy</th>
+<th>What happens when full</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>noeviction</code> (default)</td>
+<td>writes are refused with an <code>OOM</code> error</td>
+<td>queues, anything that must not vanish</td>
+</tr>
+<tr>
+<td><code>allkeys-lru</code> / <code>allkeys-lfu</code></td>
+<td>drop the least recently / frequently used keys</td>
+<td>a cache</td>
+</tr>
+<tr>
+<td><code>volatile-lru</code>, <code>volatile-ttl</code></td>
+<td>only keys with an expiry are dropped</td>
+<td>mixed use (risky to reason about)</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout trap" data-label="Common mistake">
+<p>Without <code>maxmemory</code>, the store grows until the container's memory limit and is killed (exit code 137). With a fork for a snapshot it can need much more than the data itself. Set <code>maxmemory</code> to roughly half to three quarters of the limit.</p>
+</aside>
+<p>Break it. Set a ceiling below what is already used:</p>
+<details class="predict"><summary><span>Predict first</span> The policy is <code>noeviction</code>. You lower <code>maxmemory</code> to 1 MB, less than the store uses now. What happens to a write, and to a read?</summary><p>The write is refused with <code>OOM command not allowed</code>. Reads still work. The application sees errors on writes only, so a health check that only reads stays green.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec cache-0 -- valkey-cli config set maxmemory 1mb
+<span class="k">kubectl</span> exec cache-0 -- valkey-cli <span class="f">-e</span> set big value
+<span class="k">kubectl</span> exec cache-0 -- valkey-cli get greeting</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">wget</span> <span class="f">-qO-</span> http://$IP/visits</code></pre></figure>
+<p>(<code>-e</code> makes <code>valkey-cli</code> exit with an error code when the command fails.) The app cannot count any more, while the pod is <code>Running</code> and <code>Ready</code>. To tell, look at memory and policy:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec cache-0 -- valkey-cli info memory | grep <span class="f">-E</span> '^used_memory_human|^maxmemory'
+<span class="k">kubectl</span> exec cache-0 -- valkey-cli config set maxmemory 0</code></pre></figure>
+<p><code>0</code> means no limit, which puts things back for now. <code>config set</code> lasts only until the next restart. A real change belongs in the manifest.</p>
+<h3 id="replication-sentinel-and-cluster">Replication, Sentinel and Cluster</h3>
+<p>A <strong>replica</strong> receives a copy of every write from the primary, <strong>asynchronously</strong>: the primary answers before the replica has it, so a failover can lose the newest writes.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  app[&quot;Application&quot;] --&gt;|&quot;1 who is primary?&quot;| s[&quot;Sentinels (3)&quot;]
+  app --&gt;|&quot;2 writes&quot;| p[&quot;Primary&quot;]
+  p --&gt;|&quot;async copy&quot;| r[&quot;Replica&quot;]
+  s -.-&gt;|&quot;watch, and promote the replica&lt;br/&gt;if the primary dies&quot;| p</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Setup</th>
+<th>Gives you</th>
+<th>Does not give you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One pod with a volume</td>
+<td>simplicity</td>
+<td>availability while the pod moves</td>
+</tr>
+<tr>
+<td>Primary, replica, <strong>Sentinel</strong> (3 of them)</td>
+<td>automatic failover</td>
+<td>more memory than one node holds</td>
+</tr>
+<tr>
+<td><strong>Cluster</strong> (sharded)</td>
+<td>data split over many primaries</td>
+<td>multi-key operations across shards; simple clients</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sentinel needs a majority to agree, so run three, on different nodes. A client must ask Sentinel for the current primary. A client that remembers an old address keeps writing to a node that is now a replica and gets <code>READONLY</code> errors.</p>
+<h3 id="cache-queue-or-lock">Cache, queue or lock</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Use</th>
+<th>Settings</th>
+<th>Failure to design for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cache</strong></td>
+<td>eviction on, persistence off, a TTL on every key</td>
+<td>cold cache: all requests hit the database at once. Expiring many keys together causes the same</td>
+</tr>
+<tr>
+<td><strong>Queue</strong></td>
+<td><code>noeviction</code>, persistence, streams with acknowledgement</td>
+<td>a lost write or a crashed consumer loses or repeats messages: make consumers safe to run twice</td>
+</tr>
+<tr>
+<td><strong>Lock</strong></td>
+<td><code>SET key id NX PX 30000</code>, release only your own id</td>
+<td>the lock expires while the holder still works, or a failover forgets it: never the only protection for money</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="5 / 11" aria-labelledby="postgresql-in-depth">
+<h2 id="postgresql-in-depth">PostgreSQL in depth <a class="anchor" href="#postgresql-in-depth" aria-label="Link to this section">#</a></h2>
+<p><strong>PostgreSQL</strong> writes every change first to an append-only journal, the <strong>write-ahead log</strong> (WAL), and only later into the table files. Three things follow. After a crash it replays the journal. A replica is another server replaying your journal. And an old copy plus the journal gives you any moment in between.</p>
+<h3 id="settings-that-matter">Settings that matter</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">postgresql.conf</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>max_connections = 100
+shared_buffers = 2GB                 # about 25% of the memory given to PostgreSQL
+effective_cache_size = 6GB           # what the planner may assume is cached
+work_mem = 16MB                      # PER sort or hash, per query: multiplies quickly
+maintenance_work_mem = 512MB
+wal_level = replica
+max_wal_size = 4GB
+idle_in_transaction_session_timeout = 60s
+statement_timeout = 30s              # set lower per application role
+log_min_duration_statement = 500ms   # log slow queries
+shared_preload_libraries = 'pg_stat_statements'</code></pre></figure>
+<p>The memory trap: <code>work_mem</code> x sorts per query x connections can exceed the pod's limit, and the kernel kills the server.</p>
+<h3 id="connections">Connections</h3>
+<p>Each connection is a process. Count them before you scale: pods x pool size must stay under <code>max_connections</code> (<a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a> has the arithmetic and a PgBouncer example). To see who is connected and what they do:</p>
+<figure class="code plain"><figcaption><span class="where">sql</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">SELECT</span> usename, state, count(*) FROM pg_stat_activity GROUP BY 1, 2 ORDER BY 3 DESC;
+
+<span class="k">SELECT</span> pid, now() - query_start AS age, state, wait_event_type, left(query, 60)
+<span class="k">FROM</span> pg_stat_activity WHERE state &lt;&gt; 'idle' ORDER BY age DESC;
+
+<span class="k">SELECT</span> calls, round(mean_exec_time) AS ms, left(query, 60)
+<span class="k">FROM</span> pg_stat_statements ORDER BY total_exec_time DESC LIMIT 5;</code></pre></figure>
+<p><code>EXPLAIN (ANALYZE, BUFFERS)</code> in front of a query shows how it really ran. A sequential scan of a large table usually means a missing index.</p>
+<h3 id="replication">Replication</h3>
+<p>With <strong>streaming replication</strong> a standby receives WAL as it is written.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant App
+  participant P as Primary
+  participant S as Standby
+  App-&gt;&gt;P: COMMIT
+  P-&gt;&gt;P: write WAL to disk
+  P-&gt;&gt;S: stream WAL
+  Note over P,App: asynchronous: answer now
+  S--&gt;&gt;P: WAL written
+  Note over P,App: synchronous: answer only now
+  P--&gt;&gt;App: committed</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Asynchronous</th>
+<th>Synchronous</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Commit waits for a standby</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Data lost if the primary dies</td>
+<td>the last moments</td>
+<td>none that was confirmed</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>none</td>
+<td>slower commits; if no standby can confirm, writes <strong>stop</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Synchronous replication therefore needs at least two standbys, so that one can fail.</p>
+<h3 id="failover-and-operators">Failover and operators</h3>
+<p><strong>Failover</strong> means a standby becomes the primary. The hard part is being sure the old primary is really gone. If both accept writes, you have <strong>split brain</strong>: two histories that cannot be merged automatically.</p>
+<p>A database <strong>operator</strong> is a controller that knows these steps (see <a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a>). You declare a cluster as one object; it creates pods and volumes, sets up replication, fails over, and fences the old primary. <strong>CloudNativePG</strong> is a widely used one for PostgreSQL. These files are examples for your own cluster; check the documentation of the version you install.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-db.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: postgresql.cnpg.io/v1
+<span class="k">kind</span>: Cluster
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-db
+<span class="k">spec</span>:
+  <span class="k">instances</span>: 3
+  <span class="k">imageName</span>: ghcr.io/cloudnative-pg/postgresql:17
+  <span class="k">storage</span>:
+    <span class="k">size</span>: 20Gi
+  <span class="k">walStorage</span>:
+    <span class="k">size</span>: 5Gi
+  <span class="k">resources</span>:
+    <span class="k">requests</span>: {cpu: &quot;1&quot;, memory: 4Gi}
+    <span class="k">limits</span>: {memory: 4Gi}
+  <span class="k">postgresql</span>:
+    <span class="k">synchronous</span>:
+      <span class="k">method</span>: any
+      <span class="k">number</span>: 1
+    <span class="k">parameters</span>:
+      <span class="k">shared_buffers</span>: 1GB
+      <span class="k">max_connections</span>: &quot;200&quot;
+  <span class="k">affinity</span>:
+    <span class="k">enablePodAntiAffinity</span>: true
+    <span class="k">topologyKey</span>: topology.kubernetes.io/zone
+  <span class="k">plugins</span>:
+    - <span class="k">name</span>: barman-cloud.cloudnative-pg.io
+      <span class="k">isWALArchiver</span>: true
+      <span class="k">parameters</span>:
+        <span class="k">barmanObjectName</span>: shop-backups</code></pre></figure>
+<p>The operator creates Services with clear roles: <code>shop-db-rw</code> always points at the primary, <code>shop-db-ro</code> at standbys. Applications connect to the Service, not to a pod.</p>
+<h3 id="backups">Backups</h3>
+<p>A replica is <strong>not</strong> a backup: <code>DROP TABLE</code> reaches it within milliseconds. You need copies that are separate from the database, outside the cluster.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Backup</th>
+<th>Gives you</th>
+<th>Does not give you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pg_dump</code></td>
+<td>one database as a portable file</td>
+<td>anything newer than the dump; slow to restore when large</td>
+</tr>
+<tr>
+<td>Base backup + <strong>WAL archive</strong></td>
+<td>any moment since the backup (<strong>point-in-time recovery</strong>)</td>
+<td>a single table on its own</td>
+</tr>
+<tr>
+<td>Volume snapshot</td>
+<td>speed</td>
+<td>proof of consistency, unless the tool guarantees it</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  db[&quot;Primary&quot;] --&gt;|&quot;base backup, nightly&quot;| store[(&quot;Object storage&quot;)]
+  db --&gt;|&quot;every finished WAL file&quot;| store
+  store --&gt;|&quot;1 restore base backup&quot;| new[&quot;New cluster&quot;]
+  store --&gt;|&quot;2 replay WAL up to 10:41&quot;| new</pre></figure>
+<p>Two numbers to agree with the owner of the product <em>before</em> a disaster:</p>
+<ul>
+<li><strong>RPO</strong> (recovery point objective): how much data may we lose? A nightly dump means up to 24 hours. WAL archiving means minutes or less.</li>
+<li><strong>RTO</strong> (recovery time objective): how long may we be down? Only a timed restore can tell you what yours is.</li>
+</ul>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-db-backup.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: barmancloud.cnpg.io/v1
+<span class="k">kind</span>: ObjectStore
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-backups
+<span class="k">spec</span>:
+  <span class="k">retentionPolicy</span>: 30d
+  <span class="k">configuration</span>:
+    <span class="k">destinationPath</span>: s3://example-shop-backups/db
+    <span class="k">s3Credentials</span>:
+      <span class="k">accessKeyId</span>: {name: backup-creds, key: id}
+      <span class="k">secretAccessKey</span>: {name: backup-creds, key: secret}
+    <span class="k">wal</span>:
+      <span class="k">compression</span>: gzip
+---
+<span class="k">apiVersion</span>: postgresql.cnpg.io/v1
+<span class="k">kind</span>: ScheduledBackup
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-nightly
+<span class="k">spec</span>:
+  <span class="k">schedule</span>: &quot;0 0 2 * * *&quot;     <span class="c"> # seconds first: 02:00 every day</span>
+  <span class="k">cluster</span>: {name: shop-db}
+  <span class="k">method</span>: plugin
+  <span class="k">pluginConfiguration</span>:
+    <span class="k">name</span>: barman-cloud.cloudnative-pg.io</code></pre></figure>
+<p>Point-in-time recovery creates a <strong>new</strong> cluster from the archive. You never restore over the broken one.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-db-restore.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: postgresql.cnpg.io/v1
+<span class="k">kind</span>: Cluster
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-db-restored
+<span class="k">spec</span>:
+  <span class="k">instances</span>: 1
+  <span class="k">storage</span>: {size: 20Gi}
+  <span class="k">bootstrap</span>:
+    <span class="k">recovery</span>:
+      <span class="k">source</span>: origin
+      <span class="k">recoveryTarget</span>:
+        <span class="k">targetTime</span>: &quot;2030-05-04 10:41:00+00&quot;
+  <span class="k">externalClusters</span>:
+    - <span class="k">name</span>: origin
+      <span class="k">plugin</span>:
+        <span class="k">name</span>: barman-cloud.cloudnative-pg.io
+        <span class="k">parameters</span>:
+          <span class="k">barmanObjectName</span>: shop-backups
+          <span class="k">serverName</span>: shop-db</code></pre></figure>
+<p>A <strong>restore drill</strong> is doing exactly this on a schedule: restore into a new cluster, run a few checks (row counts, newest timestamp), write down the minutes, delete it. A backup that was never restored is a hope.</p>
+<h3 id="schema-migrations">Schema migrations</h3>
+<p>A migration changes tables. Run it as a <a href="/kubernetes-bootcamp/jobs-daemonsets/">Job</a> before the new version of the application rolls out, not from every pod at startup, where ten pods race each other.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">migrate-job.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-migrate-42
+<span class="k">spec</span>:
+  <span class="k">backoffLimit</span>: 0           <span class="c"> # a half-applied migration needs a human, not a retry</span>
+  <span class="k">activeDeadlineSeconds</span>: 600
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: migrate
+          <span class="k">image</span>: shop/api:1.4.0
+          <span class="k">args</span>: [&quot;migrate&quot;]
+          <span class="k">env</span>:
+            - <span class="k">name</span>: PGOPTIONS
+              <span class="k">value</span>: &quot;-c lock_timeout=5s&quot;
+            - <span class="k">name</span>: DATABASE_URL
+              <span class="k">valueFrom</span>: {secretKeyRef: {name: shop-db-app, key: uri}}</code></pre></figure>
+<p>Old and new code run side by side during a rollout, so change schemas in steps: <strong>expand</strong> (add the column), deploy code that writes both, backfill, deploy code that reads the new one, <strong>contract</strong> (drop the old column) later. An <code>ALTER TABLE</code> waiting for a lock blocks every query behind it, which is why you set <code>lock_timeout</code>. Build indexes with <code>CREATE INDEX CONCURRENTLY</code>.</p>
+<h3 id="upgrades">Upgrades</h3>
+<p>A <strong>minor</strong> upgrade (17.2 to 17.4) replaces the image; an operator does the standbys first, then switches over. A <strong>major</strong> upgrade (16 to 17) changes the file format: use <code>pg_upgrade</code>, or replicate logically into a new cluster and switch. Rehearse it on a restored copy, and take a backup first.</p>
+</section>
+<section class="band" data-tone="r" data-n="6 / 11" aria-labelledby="what-breaks">
+<h2 id="what-breaks">What breaks <a class="anchor" href="#what-breaks" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>How to tell</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>writes stop, <code>No space left on device</code></td>
+<td>disk full: WAL kept by a dead replica's <strong>replication slot</strong>, table bloat, logs</td>
+<td>disk metrics; <code>SELECT slot_name, active FROM pg_replication_slots;</code></td>
+<td>grow the volume, drop the unused slot; alert at 70%</td>
+</tr>
+<tr>
+<td><code>too many clients already</code></td>
+<td>pods x pools too large</td>
+<td>count in <code>pg_stat_activity</code></td>
+<td>smaller pools, a pooler, fewer replicas</td>
+</tr>
+<tr>
+<td>everything slow, high database CPU</td>
+<td>slow query or missing index</td>
+<td><code>pg_stat_statements</code>, <code>EXPLAIN</code></td>
+<td>add the index, fix the query</td>
+</tr>
+<tr>
+<td>queries hang, CPU low</td>
+<td>a lock held by a long transaction or migration</td>
+<td><code>wait_event_type = 'Lock'</code></td>
+<td>end the blocking session, set timeouts</td>
+</tr>
+<tr>
+<td>two primaries, diverging data</td>
+<td>split brain after a bad failover</td>
+<td>both accept writes</td>
+<td>fence one, keep one history; let an operator manage failover</td>
+</tr>
+<tr>
+<td>pod <code>Pending</code> after a node dies</td>
+<td>the volume is tied to that node or zone</td>
+<td><code>kubectl describe pod</code> events</td>
+<td>a replica elsewhere, or restore from backup</td>
+</tr>
+<tr>
+<td>empty database after a restart</td>
+<td>no volume, or data written outside it</td>
+<td>check <code>volumeMounts</code></td>
+<td>restore from backup</td>
+</tr>
+<tr>
+<td>Valkey <code>OOM command not allowed</code></td>
+<td><code>maxmemory</code> with <code>noeviction</code></td>
+<td><code>info memory</code></td>
+<td>more memory, expiry on keys, or the right policy</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="7 / 11" aria-labelledby="back-up-the-lab-store">
+<h2 id="back-up-the-lab-store">Back up the lab store <a class="anchor" href="#back-up-the-lab-store" aria-label="Link to this section">#</a></h2>
+<p>The same idea in small: a Job asks the store for a snapshot and writes it to a <strong>different</strong> volume. This file is saved in your terminal and not yet applied.</p>
+<figure class="code file" data-file="cache-backup.yaml"><figcaption><span class="where"><span class="fname">cache-backup.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: PersistentVolumeClaim
+<span class="k">metadata</span>:
+  <span class="k">name</span>: backup
+<span class="k">spec</span>:
+  <span class="k">accessModes</span>: [&quot;ReadWriteOnce&quot;]
+  <span class="k">resources</span>: {requests: {storage: 1Gi}}
+---
+<span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: cache-backup
+<span class="k">spec</span>:
+  <span class="k">backoffLimit</span>: 2
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: backup
+          <span class="k">image</span>: valkey/valkey:9
+          <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;, &quot;valkey-cli -h cache --rdb /backup/dump.rdb &amp;&amp; ls -l /backup&quot;]
+          <span class="k">env</span>:
+            - <span class="k">name</span>: REDISCLI_AUTH
+              <span class="k">valueFrom</span>: {secretKeyRef: {name: cache-auth, key: password}}
+          <span class="k">resources</span>:
+            <span class="k">limits</span>: {memory: 96Mi}
+          <span class="k">volumeMounts</span>:
+            - {name: backup, mountPath: /backup}
+      <span class="k">volumes</span>:
+        - <span class="k">name</span>: backup
+          <span class="k">persistentVolumeClaim</span>: {claimName: backup}</code></pre></figure>
+<p>In production the Job would be a CronJob, the target would be object storage outside the cluster, and someone would restore the file regularly.</p>
+</section>
+<section class="band" data-tone="g" data-n="8 / 11" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="data-cache-policy" data-kind="normal" data-test="kubectl get sts cache -o jsonpath='{.spec.template.spec.containers[0].args}' | grep -q maxmemory &amp;&amp; kubectl exec cache-0 -- valkey-cli config get maxmemory-policy | grep -q allkeys-lru &amp;&amp; kubectl exec cache-0 -- valkey-cli config get maxmemory | grep -q 67108864">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-data-cache-policy">Make the memory rules permanent</h3>
+<p>This store is a cache. Change the StatefulSet <code>cache</code> so that it always starts with a <code>maxmemory</code> of <code>64mb</code> and the policy <code>allkeys-lru</code>. <code>config set</code> is not enough: it is forgotten at the next restart.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Add <code>&quot;--maxmemory&quot;, &quot;64mb&quot;, &quot;--maxmemory-policy&quot;, &quot;allkeys-lru&quot;</code> to <code>args</code>, then apply the file again. You can edit <code>cache.yaml</code> with <code>vi</code>, or use <code>kubectl patch</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch sts cache <span class="f">--type</span>=json <span class="f">-p</span> '[{&quot;op&quot;:&quot;add&quot;,&quot;path&quot;:&quot;/spec/template/spec/containers/0/args/-&quot;,&quot;value&quot;:&quot;--maxmemory&quot;},{&quot;op&quot;:&quot;add&quot;,&quot;path&quot;:&quot;/spec/template/spec/containers/0/args/-&quot;,&quot;value&quot;:&quot;64mb&quot;},{&quot;op&quot;:&quot;add&quot;,&quot;path&quot;:&quot;/spec/template/spec/containers/0/args/-&quot;,&quot;value&quot;:&quot;--maxmemory-policy&quot;},{&quot;op&quot;:&quot;add&quot;,&quot;path&quot;:&quot;/spec/template/spec/containers/0/args/-&quot;,&quot;value&quot;:&quot;allkeys-lru&quot;}]'
+<span class="k">kubectl</span> rollout status statefulset/cache <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/cache-0 <span class="f">--timeout</span>=120s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="data-rotate-password" data-kind="normal" data-test="[ &quot;$(kubectl get secret cache-auth -o jsonpath='{.data.password}' | base64 -d)&quot; != &quot;change-me-please&quot; ] &amp;&amp; ! kubectl exec cache-0 -- sh -c 'REDISCLI_AUTH=change-me-please valkey-cli ping' | grep -q PONG &amp;&amp; IP=$(kubectl get svc web -o jsonpath='{.spec.clusterIP}') &amp;&amp; wget -qO- http://$IP/visits | grep -q &quot;visit number&quot;">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-data-rotate-password">Change the password without losing the counter</h3>
+<p>The password <code>change-me-please</code> must go. Put a new one in the Secret <code>cache-auth</code> and make both the store and the app use it. <code>/visits</code> must work again, and the old password must be refused.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Pods read a Secret used in environment variables only when they start. Change the Secret, then restart the StatefulSet and the Deployment.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create secret generic cache-auth <span class="f">--from-literal</span>=password=a-new-long-password <span class="f">--dry-run</span>=client <span class="f">-o</span> yaml | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+<span class="k">kubectl</span> rollout restart statefulset/cache
+<span class="k">kubectl</span> rollout status statefulset/cache <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/cache-0 <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> rollout restart deploy/web
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<p>Between the two restarts, the app and the store disagree and requests fail. Real systems avoid this by allowing two passwords for a while (Valkey's ACL users can have several).</p>
+<section class="task" data-task="data-backup-job" data-kind="normal" data-test="[ &quot;$(kubectl get job cache-backup -o jsonpath='{.status.succeeded}')&quot; = &quot;1&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-data-backup-job">Back up the store with a Job</h3>
+<p>Apply <code>cache-backup.yaml</code>, wait for the Job to finish, and read its log: it lists the snapshot file on the <code>backup</code> volume.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl apply</code>, <code>kubectl wait --for=condition=Complete job/...</code>, <code>kubectl logs job/...</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> cache-backup.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/cache-backup <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> logs job/cache-backup</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="g" data-n="9 / 11" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="data-review-crd" data-kind="review" data-test="[ &quot;$(kubectl get backupplans.shop.example.com nightly -n default -o jsonpath='{.spec.schedule}')&quot; = &quot;0 2 * * *&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-data-review-crd">Add your own object type</h3>
+<p>Create a CustomResourceDefinition for objects of kind <code>BackupPlan</code> (group <code>shop.example.com</code>, plural <code>backupplans</code>, namespaced, version <code>v1</code>) with a string field <code>spec.schedule</code>. Then create a <code>BackupPlan</code> named <code>nightly</code> in <code>default</code> with the schedule <code>0 2 * * *</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The CRD's name is <code>&lt;plural&gt;.&lt;group&gt;</code>. Each version needs <code>served</code>, <code>storage</code> and an <code>openAPIV3Schema</code>. Write the YAML with <code>vi</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: apiextensions.k8s.io/v1' 'kind: CustomResourceDefinition' 'metadata:' '  name: backupplans.shop.example.com' 'spec:' '  group: shop.example.com' '  scope: Namespaced' '  names: {kind: BackupPlan, plural: backupplans, singular: backupplan}' '  versions:' '    - name: v1' '      served: true' '      storage: true' '      schema:' '        openAPIV3Schema:' '          type: object' '          properties:' '            spec:' '              type: object' '              properties:' '                schedule: {type: string}' &gt; crd.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> crd.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Established crd/backupplans.shop.example.com <span class="f">--timeout</span>=60s
+printf '%s\n' 'apiVersion: shop.example.com/v1' 'kind: BackupPlan' 'metadata:' '  name: nightly' 'spec:' '  schedule: &quot;0 2 * * *&quot;' &gt; plan.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> plan.yaml</code></pre></figure>
+</details>
+</section>
+<p>Nothing happens after you create it. A custom object is only data until a controller acts on it.</p>
+</section>
+<section class="band remember" data-tone="k" data-n="10 / 11" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A StatefulSet gives stable names and disks. It does not replicate data; a database or an operator does.</li>
+<li>Set <code>maxmemory</code> and an eviction policy that matches the use: cache, queue and lock fail differently.</li>
+<li>PostgreSQL's WAL gives crash safety, replication and point-in-time recovery.</li>
+<li>Synchronous replication loses nothing confirmed but can stop writes; asynchronous can lose the newest.</li>
+<li>A replica is not a backup. Only a restore that you timed proves a backup.</li>
+<li>Run migrations as a Job, with lock timeouts, in expand and contract steps.</li>
+<li>Alert on disk space, connections, replication lag and the age of the last good backup.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="11 / 11" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://cloudnative-pg.io/docs/current/quickstart" rel="noopener">CloudNativePG documentation</a>: the operator's own quickstart for a PostgreSQL cluster on a local machine. Continue with <a href="https://cloudnative-pg.io/docs/current/failover" rel="noopener">automated failover</a> and <a href="https://cloudnative-pg.io/docs/current/recovery" rel="noopener">recovery</a>.</li>
+<li><a href="https://www.postgresql.org/docs/current/continuous-archiving.html" rel="noopener">PostgreSQL: continuous archiving and point-in-time recovery</a>: the PostgreSQL manual on what a WAL archive really does, worth knowing even if an operator runs it for you.</li>
+<li><a href="https://www.postgresql.org/docs/current/using-explain.html" rel="noopener">PostgreSQL: using EXPLAIN</a>: the manual's guide to reading a query plan.</li>
+<li><a href="https://postgres.ai/blog/20210923-zero-downtime-postgres-schema-migrations-lock-timeout-and-retries" rel="noopener">Zero-downtime migrations: lock_timeout and retries</a>: an article by PostgresAI that shows how one waiting <code>ALTER TABLE</code> blocks a whole table, and how to prevent it.</li>
+<li><a href="https://valkey.io/topics/persistence/" rel="noopener">Valkey persistence</a>: the Valkey project on RDB and AOF, what each can lose and how to combine them.</li>
+<li><a href="https://valkey.io/topics/sentinel/" rel="noopener">Valkey Sentinel</a>: how failover is decided, and what a client must do to follow it.</li>
+<li><a href="https://sre.google/sre-book/data-integrity/" rel="noopener">Data integrity</a>: from Google's free SRE book. Why the goal is restoring, not backing up.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/performance-capacity/"><span>Previous</span>Performance, capacity and cost</a><a rel="next" href="/kubernetes-bootcamp/cluster-operations/"><span>Next</span>Cluster operations</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

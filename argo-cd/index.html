@@ -1,0 +1,1866 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argo CD in depth · Kubernetes Bootcamp</title>
+<meta name="description" content="Install, design and operate Argo CD - the Application object, ordering, multi-tenancy, ApplicationSets, many clusters, secrets, and how to debug it.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd" aria-current="page"><span class="n">35</span><span class="t">Argo CD in depth</span></a><ol class="sub"><li><a href="#the-problem-it-solves">The problem it solves</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#install-on-your-own-machine">Install on your own machine</a></li><li><a href="#the-application-field-by-field">The Application, field by field</a></li><li><a href="#be-the-controller-yourself">Be the controller yourself</a></li><li><a href="#order-phases-hooks-and-waves">Order: phases, hooks and waves</a></li><li><a href="#projects-rbac-and-multi-tenancy">Projects, RBAC and multi-tenancy</a></li><li><a href="#many-applications">Many applications</a></li><li><a href="#many-clusters">Many clusters</a></li><li><a href="#rendering-helm-kustomize-and-plugins">Rendering: Helm, Kustomize and plugins</a></li><li><a href="#secrets">Secrets</a></li><li><a href="#living-with-other-controllers">Living with other controllers</a></li><li><a href="#sync-windows-notifications-image-updates-health">Sync windows, notifications, image updates, health</a></li><li><a href="#operating-argo-cd">Operating Argo CD</a></li><li><a href="#promotion-ci-and-rollouts">Promotion, CI and Rollouts</a></li><li><a href="#a-full-lab-on-your-machine">A full lab on your machine</a></li><li><a href="#what-goes-wrong">What goes wrong</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="argo-cd" data-lab="yes">
+<header class="title"><p class="crumb">Platform tools</p><h1>Argo CD in depth</h1><p class="lede">Install, design and operate Argo CD - the Application object, ordering, multi-tenancy, ApplicationSets, many clusters, secrets, and how to debug it.</p><ul class="facts"><li><b>about 120 min</b></li><li><b>5</b> tasks</li><li><b>17</b> command blocks to run</li><li><b>12</b> diagrams</li><li><b>21</b> sections</li></ul></header>
+<div class="intro">
+<p><a href="/kubernetes-bootcamp/gitops/">GitOps</a> showed the idea: an agent in the cluster keeps the cluster equal to a Git repository. This chapter is about running that agent for real. You learn how Argo CD is built, every important field of its <code>Application</code> object, how to order a release, how to share one Argo CD between teams and clusters, and what to do when it says <code>OutOfSync</code> and you do not know why.</p>
+<aside class="callout note" data-label="Note">
+<p>Checked against Argo CD 3.6 (release 3.6.7, Helm chart <code>argo-cd</code> 10.20.14) in December 2026. Field names and defaults change between versions: compare with the documentation of your version.</p>
+</aside>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-problem-it-solves" data-tone="b">The problem it solves</a></li><li><a href="#architecture" data-tone="b">Architecture</a></li><li><a href="#install-on-your-own-machine" data-tone="a">Install on your own machine</a></li><li><a href="#the-application-field-by-field" data-tone="b">The Application, field by field</a></li><li><a href="#be-the-controller-yourself" data-tone="b">Be the controller yourself</a></li><li><a href="#order-phases-hooks-and-waves" data-tone="b">Order: phases, hooks and waves</a></li><li><a href="#projects-rbac-and-multi-tenancy" data-tone="b">Projects, RBAC and multi-tenancy</a></li><li><a href="#many-applications" data-tone="b">Many applications</a></li><li><a href="#many-clusters" data-tone="b">Many clusters</a></li><li><a href="#rendering-helm-kustomize-and-plugins" data-tone="b">Rendering: Helm, Kustomize and plugins</a></li><li><a href="#secrets" data-tone="b">Secrets</a></li><li><a href="#living-with-other-controllers" data-tone="b">Living with other controllers</a></li><li><a href="#sync-windows-notifications-image-updates-health" data-tone="b">Sync windows, notifications, image updates, health</a></li><li><a href="#operating-argo-cd" data-tone="b">Operating Argo CD</a></li><li><a href="#promotion-ci-and-rollouts" data-tone="b">Promotion, CI and Rollouts</a></li><li><a href="#a-full-lab-on-your-machine" data-tone="a">A full lab on your machine</a></li><li><a href="#what-goes-wrong" data-tone="r">What goes wrong</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 21" aria-labelledby="the-problem-it-solves">
+<h2 id="the-problem-it-solves">The problem it solves <a class="anchor" href="#the-problem-it-solves" aria-label="Link to this section">#</a></h2>
+<p>A pipeline that runs <code>kubectl apply</code> works on the first day. Over months, four problems appear.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>With <code>kubectl apply</code> in a pipeline</th>
+<th>What Argo CD does instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>It runs once. A change made by hand afterwards stays unnoticed</td>
+<td>It compares Git and the cluster all the time</td>
+</tr>
+<tr>
+<td>The pipeline holds powerful cluster credentials</td>
+<td>The credentials stay inside the cluster; the pipeline only writes to Git</td>
+</tr>
+<tr>
+<td>A file you delete from Git leaves its object running</td>
+<td>It knows which objects it created and can delete them (<strong>pruning</strong>)</td>
+</tr>
+<tr>
+<td>&quot;Did it work?&quot; means reading a job log</td>
+<td>Each application has a live <strong>sync status</strong> and <strong>health status</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The first model is called <strong>push</strong>: something outside sends changes in. Argo CD is <strong>pull</strong>: something inside reads Git and acts. You met the comparison in <a href="/kubernetes-bootcamp/gitops/">GitOps</a>. What matters now is the loop it runs, which is called <strong>reconciliation</strong>: read what is wanted, read what exists, compare, act if allowed, record the result.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  git[&quot;Git: desired state&quot;] --&gt;|&quot;1 render manifests&quot;| want[&quot;Wanted objects&quot;]
+  live[&quot;Cluster: live objects&quot;] --&gt;|&quot;2 watch&quot;| have[&quot;Existing objects&quot;]
+  want --&gt; cmp{&quot;3 equal?&quot;}
+  have --&gt; cmp
+  cmp --&gt;|&quot;yes&quot;| synced[&quot;Synced&quot;]
+  cmp --&gt;|&quot;no&quot;| out[&quot;OutOfSync&quot;]
+  out --&gt;|&quot;4 sync, if automated or asked&quot;| live</pre></figure>
+<p>The loop is started by three things. A <strong>timer</strong>: by default every 120 seconds plus up to 60 seconds of random delay, so that hundreds of applications do not ask Git at the same moment. A <strong>webhook</strong>: the Git server calls Argo CD on each push, so a change is seen at once. A <strong>cluster event</strong>: Argo CD watches the objects it manages, so a manual change is noticed within seconds, without waiting for the timer.</p>
+<p>Note what &quot;render manifests&quot; means. Git rarely holds final YAML. It holds a Helm chart, a Kustomize folder or plain files. Argo CD first turns that into plain objects, and only then compares.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 21" aria-labelledby="architecture">
+<h2 id="architecture">Architecture <a class="anchor" href="#architecture" aria-label="Link to this section">#</a></h2>
+<p>Argo CD is not one program. It is several, and knowing which does what is half of debugging it.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  you[&quot;UI, CLI, webhooks&quot;] --&gt; server[&quot;argocd-server&lt;br/&gt;API, UI, login, RBAC&quot;]
+  server --&gt; redis[(&quot;Redis&lt;br/&gt;cache&quot;)]
+  ctrl[&quot;application controller&lt;br/&gt;compare and sync&quot;] --&gt; repo[&quot;repo server&lt;br/&gt;clone and render&quot;]
+  appset[&quot;ApplicationSet controller&quot;] --&gt;|&quot;creates Applications&quot;| k8s[&quot;Kubernetes API&lt;br/&gt;Applications, Secrets&quot;]
+  ctrl --&gt; k8s
+  server --&gt; k8s
+  repo --&gt; git[&quot;Git and Helm registries&quot;]
+  ctrl --&gt; targets[&quot;Managed clusters&quot;]
+  notif[&quot;notifications controller&quot;] --&gt; k8s</pre></figure>
+<p>Look at where the arrows end. Argo CD keeps no database of its own. Applications, projects, repository credentials and cluster credentials are all Kubernetes objects (custom resources and Secrets) in its namespace. Redis holds only a cache that can be rebuilt.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Component</th>
+<th>Kind</th>
+<th>What it does</th>
+<th>If it is down</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>argocd-application-controller</code></td>
+<td>StatefulSet</td>
+<td>Watches clusters, compares, runs syncs and hooks, sets status</td>
+<td>Nothing syncs, statuses freeze. Running applications keep running</td>
+</tr>
+<tr>
+<td><code>argocd-repo-server</code></td>
+<td>Deployment</td>
+<td>Clones repositories and renders Helm, Kustomize, plugins</td>
+<td>Applications show a comparison error; no new syncs</td>
+</tr>
+<tr>
+<td><code>argocd-server</code></td>
+<td>Deployment</td>
+<td>API, web UI, CLI, login, RBAC, webhooks</td>
+<td>No UI or CLI. Automated syncs still happen</td>
+</tr>
+<tr>
+<td><code>argocd-applicationset-controller</code></td>
+<td>Deployment</td>
+<td>Turns ApplicationSets into Applications</td>
+<td>Existing Applications work; no new, changed or removed ones from templates</td>
+</tr>
+<tr>
+<td><code>argocd-redis</code></td>
+<td>Deployment (HA: several)</td>
+<td>Cache for rendered manifests and cluster state</td>
+<td>Slow and heavy on Git and the API while the cache refills; UI errors</td>
+</tr>
+<tr>
+<td><code>argocd-dex-server</code></td>
+<td>Deployment</td>
+<td>Optional bridge to login providers (SSO)</td>
+<td>SSO login fails. Local accounts still work</td>
+</tr>
+<tr>
+<td><code>argocd-notifications-controller</code></td>
+<td>Deployment</td>
+<td>Sends messages on state changes</td>
+<td>No messages. Syncing is unaffected</td>
+</tr>
+</tbody>
+</table></div>
+<p>The most important line of this table: <strong>Argo CD is not in the request path of your applications.</strong> If all of it is down, your pods keep serving. You only lose deployment and visibility.</p>
+<aside class="callout why" data-label="Why it is built this way">
+<p>The repo server is separate because rendering is the risky part. It runs tools on content from repositories, uses much memory for large charts, and can be scaled on its own.</p>
+</aside>
+</section>
+<section class="band" data-tone="a" data-n="3 / 21" aria-labelledby="install-on-your-own-machine">
+<h2 id="install-on-your-own-machine">Install on your own machine <a class="anchor" href="#install-on-your-own-machine" aria-label="Link to this section">#</a></h2>
+<p>The browser cluster cannot run Argo CD, so this section and the other <code>Your machine</code> blocks use kind on Docker Desktop. The same files are in the course repository under <code>lab/argocd/</code>.</p>
+<h3 id="which-installation">Which installation</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Variant</th>
+<th>What you get</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Non-HA (<code>install.yaml</code>, or the chart's defaults)</td>
+<td>one copy of each component, all features</td>
+<td>trying it, small internal use</td>
+</tr>
+<tr>
+<td>HA (<code>ha/install.yaml</code>, or the chart with <code>redis-ha</code>)</td>
+<td>several copies and a replicated Redis; needs <strong>at least three nodes</strong></td>
+<td>production</td>
+</tr>
+<tr>
+<td><code>namespace-install.yaml</code></td>
+<td>no cluster-wide rights in its own cluster</td>
+<td>an Argo CD that only deploys to other clusters</td>
+</tr>
+<tr>
+<td>Core (<code>core-install.yaml</code>)</td>
+<td>controller, repo server, ApplicationSet controller, Redis. No API server, no UI, no SSO</td>
+<td>platform admins who only use Git and Kubernetes RBAC</td>
+</tr>
+</tbody>
+</table></div>
+<p>With <strong>core</strong> there are no Argo CD users and no Argo CD RBAC: who may do what is decided by who may push to Git and by Kubernetes RBAC. The CLI works with <code>argocd login --core</code>, talking straight to the Kubernetes API.</p>
+<h3 id="with-the-helm-chart">With the Helm chart</h3>
+<p>The chart is maintained by the community in the <code>argo-helm</code> project. It is the common way in production because settings live in one values file that you can keep in Git.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/values.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># A small installation for a laptop. Not for production.</span>
+<span class="k">configs</span>:
+  <span class="k">cm</span>:
+   <span class="c"> # how often Git is checked when no webhook arrives</span>
+    <span class="k">timeout.reconciliation</span>: 60s
+  <span class="k">params</span>:
+   <span class="c"> # the server speaks plain HTTP; TLS is ended in front of it (or nowhere, on a laptop)</span>
+    <span class="k">server.insecure</span>: true
+<span class="k">dex</span>:
+  <span class="k">enabled</span>: false         <span class="c"> # no SSO in the lab</span>
+<span class="k">notifications</span>:
+  <span class="k">enabled</span>: true</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/values-ha.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># The chart's high-availability shape. Needs three or more nodes.</span>
+<span class="k">redis-ha</span>:
+  <span class="k">enabled</span>: true
+<span class="k">controller</span>:
+  <span class="k">replicas</span>: 1
+<span class="k">server</span>:
+  <span class="k">replicas</span>: 2
+<span class="k">repoServer</span>:
+  <span class="k">replicas</span>: 2
+<span class="k">applicationSet</span>:
+  <span class="k">replicas</span>: 2</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span> create cluster <span class="f">--name</span> gitops
+<span class="k">helm</span> repo add argo https://argoproj.github.io/argo-helm
+<span class="k">helm</span> repo update
+<span class="k">helm</span> install argocd argo/argo-cd <span class="f">--version</span> 10.20.14 \
+  <span class="f">--namespace</span> argocd <span class="f">--create-namespace</span> <span class="f">-f</span> argocd/values.yaml <span class="f">--wait</span>
+<span class="k">kubectl</span> <span class="f">-n</span> argocd get pods</code></pre></figure>
+<h3 id="with-plain-manifests">With plain manifests</h3>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace argocd
+<span class="k">kubectl</span> apply <span class="f">-n</span> argocd <span class="f">--server-side</span> <span class="f">--force-conflicts</span> \
+  <span class="f">-f</span> https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml</code></pre></figure>
+<p><code>--server-side</code> is required: one of the CustomResourceDefinitions is too large for the annotation that a normal <code>apply</code> writes. The manifests bind cluster rights to a ServiceAccount in a namespace called <code>argocd</code>, so another namespace needs that binding changed. Pin a version tag, as above, not the <code>stable</code> branch.</p>
+<h3 id="first-login-cli-and-ui">First login, CLI and UI</h3>
+<p>The first password of the user <code>admin</code> is generated and stored in a Secret. Get the <code>argocd</code> CLI from the <a href="https://github.com/argoproj/argo-cd/releases" rel="noopener">releases page</a> (or Homebrew), forward a port, and log in.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> argocd port-forward svc/argocd-server 8080:80
+<span class="c"># in a second terminal</span>
+<span class="k">argocd</span> admin initial-password <span class="f">-n</span> argocd
+<span class="k">argocd</span> login localhost:8080 <span class="f">--username</span> admin <span class="f">--plaintext</span>
+<span class="k">argocd</span> account update-password
+<span class="k">kubectl</span> <span class="f">-n</span> argocd delete secret argocd-initial-admin-secret</code></pre></figure>
+<p><code>--plaintext</code> matches <code>server.insecure: true</code> above. With the plain manifests the server uses its own certificate: forward <code>8080:443</code> and log in with <code>--insecure</code>. Open <code>http://localhost:8080</code> for the UI. The UI shows each application as a tree of objects with their status; the CLI shows the same in text.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>argocd app list</code></td>
+<td>all applications with sync and health</td>
+</tr>
+<tr>
+<td><code>argocd app get shop</code></td>
+<td>one application: resources, conditions, last operation</td>
+</tr>
+<tr>
+<td><code>argocd app diff shop</code></td>
+<td>what differs between Git and the cluster</td>
+</tr>
+<tr>
+<td><code>argocd app sync shop</code></td>
+<td>apply now</td>
+</tr>
+<tr>
+<td><code>argocd app history shop</code> / <code>argocd app rollback shop 3</code></td>
+<td>earlier syncs; go back to one</td>
+</tr>
+<tr>
+<td><code>argocd app manifests shop</code></td>
+<td>the objects Argo CD rendered</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="4 / 21" aria-labelledby="the-application-field-by-field">
+<h2 id="the-application-field-by-field">The Application, field by field <a class="anchor" href="#the-application-field-by-field" aria-label="Link to this section">#</a></h2>
+<p>An <strong>Application</strong> is a custom resource that says: take <em>this</em> from Git and keep <em>that</em> place equal to it. Here is one with the fields you will use.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/application.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: Application
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-staging
+  <span class="k">namespace</span>: argocd
+  <span class="k">finalizers</span>:
+    - resources-finalizer.argocd.argoproj.io
+<span class="k">spec</span>:
+  <span class="k">project</span>: shop
+  <span class="k">source</span>:
+    <span class="k">repoURL</span>: https://github.com/YOUR_USER/shop-config.git
+    <span class="k">targetRevision</span>: main
+    <span class="k">path</span>: apps/shop/overlays/staging
+  <span class="k">destination</span>:
+    <span class="k">server</span>: https://kubernetes.default.svc
+    <span class="k">namespace</span>: shop-staging
+  <span class="k">syncPolicy</span>:
+    <span class="k">automated</span>:
+      <span class="k">enabled</span>: true
+      <span class="k">prune</span>: true
+      <span class="k">selfHeal</span>: true
+      <span class="k">allowEmpty</span>: false
+    <span class="k">syncOptions</span>:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - PruneLast=true
+    <span class="k">retry</span>:
+      <span class="k">limit</span>: 5
+      <span class="k">backoff</span>:
+        <span class="k">duration</span>: 5s
+        <span class="k">factor</span>: 2
+        <span class="k">maxDuration</span>: 3m
+  <span class="k">revisionHistoryLimit</span>: 10</code></pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>metadata.finalizers</code></td>
+<td>with it, deleting the Application also deletes the objects it created (a <strong>cascade</strong>). Without it, they stay</td>
+</tr>
+<tr>
+<td><code>spec.project</code></td>
+<td>which AppProject limits this application (next sections)</td>
+</tr>
+<tr>
+<td><code>source.repoURL</code>, <code>targetRevision</code>, <code>path</code></td>
+<td>repository; branch, tag, commit or <code>HEAD</code>; folder inside it</td>
+</tr>
+<tr>
+<td><code>source.chart</code></td>
+<td>instead of <code>path</code>, when the source is a Helm chart repository; <code>targetRevision</code> is then the chart version</td>
+</tr>
+<tr>
+<td><code>destination.server</code> or <code>destination.name</code></td>
+<td>the target cluster, by API address or by registered name</td>
+</tr>
+<tr>
+<td><code>destination.namespace</code></td>
+<td>used for objects that do not name a namespace themselves</td>
+</tr>
+<tr>
+<td><code>syncPolicy.automated</code></td>
+<td>sync without a person pressing a button</td>
+</tr>
+<tr>
+<td><code>automated.prune</code></td>
+<td>also delete objects that disappeared from Git</td>
+</tr>
+<tr>
+<td><code>automated.selfHeal</code></td>
+<td>also sync when only the cluster changed</td>
+</tr>
+<tr>
+<td><code>automated.allowEmpty</code></td>
+<td>allow a sync that would delete <em>everything</em>. Keep it <code>false</code>: an empty folder is usually a mistake</td>
+</tr>
+<tr>
+<td><code>syncPolicy.retry</code></td>
+<td>how often and how patiently a failed sync is tried again</td>
+</tr>
+</tbody>
+</table></div>
+<p>A finalizer is a note on an object that stops it from being removed until a controller has done its clean-up.</p>
+<p>A common surprise: automated sync tries a given commit <strong>once</strong> (plus retries). If it fails for good, it is not tried again until Git changes, unless <code>selfHeal</code> is on. So &quot;I fixed the cluster problem and nothing happens&quot; often means: press sync, or push a commit.</p>
+<h3 id="multiple-sources">Multiple sources</h3>
+<p>Often a chart comes from one place and your values from another. Use <code>sources</code> (a list) instead of <code>source</code>. A source with <code>ref</code> provides files that other sources can point at with <code>$name</code>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/multi-source.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: Application
+<span class="k">metadata</span>:
+  <span class="k">name</span>: monitoring
+  <span class="k">namespace</span>: argocd
+<span class="k">spec</span>:
+  <span class="k">project</span>: platform
+  <span class="k">sources</span>:
+    - <span class="k">repoURL</span>: https://prometheus-community.github.io/helm-charts
+      <span class="k">chart</span>: prometheus
+      <span class="k">targetRevision</span>: 31.3.1
+      <span class="k">helm</span>:
+        <span class="k">valueFiles</span>:
+          - $values/platform/prometheus/values.yaml
+    - <span class="k">repoURL</span>: https://github.com/YOUR_USER/shop-config.git
+      <span class="k">targetRevision</span>: main
+      <span class="k">ref</span>: values
+  <span class="k">destination</span>:
+    <span class="k">server</span>: https://kubernetes.default.svc
+    <span class="k">namespace</span>: monitoring
+  <span class="k">syncPolicy</span>:
+    <span class="k">syncOptions</span>:
+      - CreateNamespace=true</code></pre></figure>
+<p>The second source has no <code>path</code>, so it contributes no objects, only the values file. Use this to join a chart and its values. Do not use it to bundle unrelated things into one application: for that there are ApplicationSets.</p>
+<h3 id="sync-options">Sync options</h3>
+<p>Options change how a sync applies objects. Most can be set for the whole application in <code>syncOptions</code>, or on one object with the annotation <code>argocd.argoproj.io/sync-options</code>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Option</th>
+<th>Effect</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CreateNamespace=true</code></td>
+<td>creates the destination namespace</td>
+<td>the namespace is not a manifest of its own</td>
+</tr>
+<tr>
+<td><code>ServerSideApply=true</code></td>
+<td>uses server-side apply, and takes over conflicting fields</td>
+<td>objects are too large for client-side apply, or you share objects with other controllers</td>
+</tr>
+<tr>
+<td><code>ApplyOutOfSyncOnly=true</code></td>
+<td>applies only objects that differ</td>
+<td>applications with hundreds of objects</td>
+</tr>
+<tr>
+<td><code>PruneLast=true</code></td>
+<td>deletes removed objects after the others are healthy</td>
+<td>you replace one object by another with a new name</td>
+</tr>
+<tr>
+<td><code>PrunePropagationPolicy=foreground</code></td>
+<td>how children are deleted</td>
+<td>you need the delete to finish first</td>
+</tr>
+<tr>
+<td><code>Prune=false</code> (per object)</td>
+<td>never delete this one automatically</td>
+<td>volumes, namespaces, anything holding data</td>
+</tr>
+<tr>
+<td><code>Prune=confirm</code>, <code>Delete=confirm</code> (per object)</td>
+<td>wait for a person to approve</td>
+<td>critical objects</td>
+</tr>
+<tr>
+<td><code>SkipDryRunOnMissingResource=true</code></td>
+<td>do not fail when the kind does not exist yet</td>
+<td>a CRD and its objects arrive in the same sync</td>
+</tr>
+<tr>
+<td><code>Replace=true</code></td>
+<td><code>kubectl replace</code> instead of apply</td>
+<td>rare. It can recreate objects and cause outages</td>
+</tr>
+<tr>
+<td><code>RespectIgnoreDifferences=true</code></td>
+<td>also leave ignored fields alone while syncing</td>
+<td>you use <code>ignoreDifferences</code></td>
+</tr>
+<tr>
+<td><code>FailOnSharedResource=true</code></td>
+<td>fail if another application already owns an object</td>
+<td>catch two apps fighting</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ApplyOutOfSyncOnly</code> differs from a <strong>selective sync</strong> (choosing resources by hand in the UI): with the option, hooks still run and the sync is recorded in history; a selective sync does neither.</p>
+<h3 id="sync-status-health-status-refresh-and-sync">Sync status, health status, refresh and sync</h3>
+<p>Two separate questions, two separate answers.</p>
+<ul>
+<li><strong>Sync status</strong>: does the cluster match Git? <code>Synced</code>, <code>OutOfSync</code> or <code>Unknown</code>.</li>
+<li><strong>Health status</strong>: do the objects work? Argo CD has a rule per kind. A Deployment is healthy when its new pods are available; a Job when it succeeded.</li>
+</ul>
+<figure class="diagram"><pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Missing: not created yet
+  Missing --&gt; Progressing: applied
+  Progressing --&gt; Healthy: ready
+  Progressing --&gt; Degraded: deadline passed
+  Healthy --&gt; Progressing: new version
+  Healthy --&gt; Degraded: pods fail
+  Progressing --&gt; Suspended: paused on purpose
+  Suspended --&gt; Progressing: resumed</pre></figure>
+<p><code>Synced</code> and <code>Degraded</code> together means: your change arrived, and it is broken. <code>OutOfSync</code> and <code>Healthy</code> means: it works, but it is not what Git says.</p>
+<p>Two buttons look alike and are not. <strong>Refresh</strong> reads Git again and compares; it changes nothing in the cluster. A <strong>hard refresh</strong> also throws away the cached rendered manifests. <strong>Sync</strong> applies the desired state to the cluster.</p>
+<p><code>argocd app diff</code> shows the difference before you sync. <strong>History</strong> lists past syncs with their commit. <strong>Rollback</strong> syncs an older commit from that list. It does not change Git, so Argo CD refuses it while automated sync is on. In a GitOps setup the normal way back is <code>git revert</code>; rollback is the emergency tool.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 21" aria-labelledby="be-the-controller-yourself">
+<h2 id="be-the-controller-yourself">Be the controller yourself <a class="anchor" href="#be-the-controller-yourself" aria-label="Link to this section">#</a></h2>
+<p>No controller acts on anything here. You will do its work by hand: store the desired state in files, compare, apply, detect drift, heal it and prune. After this, every button in Argo CD has a meaning.</p>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>The folder <code>config</code> plays the Git repository. It holds a Deployment, its Service and a ConfigMap. Every object carries the label <code>app.kubernetes.io/instance: shop</code>, so that you can later ask &quot;which objects belong to this application?&quot;.</p>
+<figure class="code file" data-file="config/web.yaml"><figcaption><span class="where"><span class="fname">config/web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+  <span class="k">labels</span>: {app.kubernetes.io/instance: shop}
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">readinessProbe</span>:
+          <span class="k">httpGet</span>: {path: /readyz, port: 8080}
+          <span class="k">periodSeconds</span>: 2
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+  <span class="k">labels</span>: {app.kubernetes.io/instance: shop}
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: web}
+  <span class="k">ports</span>: [{port: 80, targetPort: 8080}]</code></pre></figure>
+<figure class="code file" data-file="config/flags.yaml"><figcaption><span class="where"><span class="fname">config/flags.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: flags
+  <span class="k">labels</span>: {app.kubernetes.io/instance: shop}
+<span class="k">data</span>:
+  <span class="k">checkout</span>: &quot;classic&quot;</code></pre></figure>
+<h3 id="write-the-application-down">Write the Application down</h3>
+<p>To make the object real, you register a tiny stand-in for the <code>Application</code> kind. It has two extra columns, <code>SYNC</code> and <code>HEALTH</code>.</p>
+<aside class="callout lab" data-label="In the browser cluster">
+<p>This is <strong>not</strong> the real CustomResourceDefinition of Argo CD, and nothing acts on the object. You are the controller, and you will write its status yourself.</p>
+</aside>
+<figure class="code file" data-file="application-crd.yaml"><figcaption><span class="where"><span class="fname">application-crd.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apiextensions.k8s.io/v1
+<span class="k">kind</span>: CustomResourceDefinition
+<span class="k">metadata</span>:
+  <span class="k">name</span>: applications.argoproj.io
+<span class="k">spec</span>:
+  <span class="k">group</span>: argoproj.io
+  <span class="k">scope</span>: Namespaced
+  <span class="k">names</span>: {kind: Application, plural: applications, singular: application, shortNames: [app]}
+  <span class="k">versions</span>:
+  - <span class="k">name</span>: v1alpha1
+    <span class="k">served</span>: true
+    <span class="k">storage</span>: true
+    <span class="k">subresources</span>: {status: {}}
+    <span class="k">schema</span>:
+      <span class="k">openAPIV3Schema</span>: {type: object, x-kubernetes-preserve-unknown-fields: true}
+    <span class="k">additionalPrinterColumns</span>:
+    - {name: Sync, type: string, jsonPath: .status.sync.status}
+    - {name: Health, type: string, jsonPath: .status.health.status}</code></pre></figure>
+<figure class="code file" data-file="shop-app.yaml"><figcaption><span class="where"><span class="fname">shop-app.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: Application
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+  <span class="k">namespace</span>: argocd
+<span class="k">spec</span>:
+  <span class="k">project</span>: default
+  <span class="k">source</span>:
+    <span class="k">repoURL</span>: https://git.example.com/example-org/shop-config.git
+    <span class="k">targetRevision</span>: main
+    <span class="k">path</span>: config
+  <span class="k">destination</span>:
+    <span class="k">server</span>: https://kubernetes.default.svc
+    <span class="k">namespace</span>: default</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace argocd
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Established crd/applications.argoproj.io <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> apply <span class="f">-f</span> shop-app.yaml</code></pre></figure>
+<h3 id="compare-then-sync">Compare, then sync</h3>
+<p>A <strong>server-side dry run</strong> sends the files to the API server, which works out what would change and saves nothing. That is your &quot;compare&quot; step.</p>
+<details class="predict"><summary><span>Predict first</span> Nothing from <code>config</code> exists yet. What will a dry run say about each object, and what would Argo CD call this state?</summary><p>All three say <code>created (server dry run)</code>. The sync status is OutOfSync and the health is Missing.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> config/ <span class="f">--dry-run</span>=server
+<span class="k">kubectl</span> patch app shop <span class="f">-n</span> argocd <span class="f">--subresource</span>=status <span class="f">--type</span>=merge <span class="f">-p</span> '{&quot;status&quot;:{&quot;sync&quot;:{&quot;status&quot;:&quot;OutOfSync&quot;},&quot;health&quot;:{&quot;status&quot;:&quot;Missing&quot;}}}'
+<span class="k">kubectl</span> get app <span class="f">-n</span> argocd</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>configmap/flags created (server dry run)
+deployment.apps/web created (server dry run)
+service/web created (server dry run)
+application.argoproj.io/shop patched
+NAME   SYNC        HEALTH
+shop   OutOfSync   Missing</code></pre></figure>
+<p>Now sync, wait until the Deployment is healthy, and record it.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> config/
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> patch app shop <span class="f">-n</span> argocd <span class="f">--subresource</span>=status <span class="f">--type</span>=merge <span class="f">-p</span> '{&quot;status&quot;:{&quot;sync&quot;:{&quot;status&quot;:&quot;Synced&quot;},&quot;health&quot;:{&quot;status&quot;:&quot;Healthy&quot;}}}'
+<span class="k">kubectl</span> get app <span class="f">-n</span> argocd</code></pre></figure>
+<h3 id="drift-and-self-heal">Drift and self-heal</h3>
+<p><strong>Drift</strong> is a change in the cluster that is not in Git. Make two: scale the Deployment, and add a label.</p>
+<details class="predict"><summary><span>Predict first</span> You scale <code>web</code> to 4 and add the label <code>team=payments</code> by hand. Which of the two will the comparison report?</summary><p>Only the replica count. The file sets <code>replicas</code>, so a different value is drift. The file says nothing about a label <code>team</code>, so an extra label is not a difference. Argo CD compares the same way: what Git declares.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy web <span class="f">--replicas</span>=4
+<span class="k">kubectl</span> label deploy web team=payments
+<span class="k">kubectl</span> apply <span class="f">-f</span> config/ <span class="f">--dry-run</span>=server</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>configmap/flags unchanged (server dry run)
+deployment.apps/web configured (server dry run)
+service/web unchanged (server dry run)</code></pre></figure>
+<p><code>configured</code> means &quot;I would change this&quot;: that is <code>OutOfSync</code>. Without self-heal, Argo CD would stop here and show it. With <code>selfHeal: true</code> it applies Git again. A controller does that forever; you do it three times.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>for i in 1 2 3; do kubectl apply <span class="f">-f</span> config/; sleep 2; done
+<span class="k">kubectl</span> get deploy web <span class="f">--show-labels</span></code></pre></figure>
+<p>The replicas are back to 2 after the first round, the next rounds change nothing, and the label is still there. Applying again and again is safe because apply only moves the cluster <strong>towards</strong> the files. That property is called <strong>idempotence</strong>, and every reconciliation loop depends on it.</p>
+<h3 id="who-owns-a-field">Who owns a field</h3>
+<p>An autoscaler writes <code>replicas</code> all the time. If Git also sets it, the two fight: the autoscaler scales up, self-heal scales down. <strong>Server-side apply</strong> makes this visible. The API server records, for every field, which program (the <strong>field manager</strong>) last set it.</p>
+<figure class="code file" data-file="ssa/api.yaml"><figcaption><span class="where"><span class="fname">ssa/api.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<figure class="code file" data-file="ssa/api-no-replicas.yaml"><figcaption><span class="where"><span class="fname">ssa/api-no-replicas.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> ssa/api.yaml <span class="f">--server-side</span> <span class="f">--field-manager</span>=argocd
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> scale deploy api <span class="f">--replicas</span>=3</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> <code>argocd</code> applies the same file again. The file says 2, but someone else set 3 a moment ago. What does the API server do?</summary><p>It refuses with a conflict and names the field <code>.spec.replicas</code> and the other manager. It will not let one manager silently overwrite another.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> ssa/api.yaml <span class="f">--server-side</span> <span class="f">--field-manager</span>=argocd</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>error: Apply failed with 1 conflict: conflict with &quot;js&quot; with subresource &quot;scale&quot; using apps/v1: .spec.replicas</code></pre></figure>
+<p>In the browser cluster the other manager is shown as <code>js</code>; on your machine it is <code>kubectl</code> (or the autoscaler's controller). The clean answer is: <strong>do not put the field in Git if someone else owns it.</strong></p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> ssa/api-no-replicas.yaml <span class="f">--server-side</span> <span class="f">--field-manager</span>=argocd
+<span class="k">kubectl</span> get deploy api <span class="f">-o</span> jsonpath='{.spec.replicas}{&quot;\n&quot;}'</code></pre></figure>
+<p>It applies cleanly and the count stays 3.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>Argo CD's <code>ServerSideApply=true</code> runs with <code>--force-conflicts</code>: it takes the field instead of stopping at the conflict. So turning on server-side apply does <strong>not</strong> end the fight with an autoscaler. Remove <code>replicas</code> from the manifest, or tell Argo CD to ignore it.</p>
+</aside>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete deploy api</code></pre></figure>
+<h3 id="pruning">Pruning</h3>
+<p>Now remove the ConfigMap from the &quot;repository&quot;. Deleting a file does not delete the object.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>rm <span class="f">-rf</span> config/flags.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> config/
+<span class="k">kubectl</span> get configmap flags</code></pre></figure>
+<p><code>kubectl apply</code> can delete what disappeared, with <code>--prune</code>. It needs a label selector, so that it only looks at objects of this application, and it only removes objects that were created by <code>apply</code>.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> config/ <span class="f">--prune</span> <span class="f">-l</span> app.kubernetes.io/instance=shop <span class="f">--dry-run</span>=server</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>deployment.apps/web unchanged (server dry run)
+service/web unchanged (server dry run)
+configmap/flags pruned (server dry run)</code></pre></figure>
+<p>Look first, then do it.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> config/ <span class="f">--prune</span> <span class="f">-l</span> app.kubernetes.io/instance=shop
+<span class="k">kubectl</span> get configmap</code></pre></figure>
+<p>You may see a warning that <code>v1 Endpoints</code> is deprecated: <code>--prune</code> looks through many kinds, including old ones. <code>flags</code> is gone.</p>
+<p><code>--prune</code> is a weak tool: a wrong selector deletes the wrong things. Argo CD is stricter. It marks every object with an annotation that names the application, the kind, the namespace and the object, and prunes only objects that carry its own mark.</p>
+<section class="task" data-task="argocd-git-change" data-kind="normal" data-test="kubectl get deploy web -o jsonpath='{.metadata.annotations.kubectl\.kubernetes\.io/last-applied-configuration}' | grep -q '&quot;replicas&quot;:3' &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.status.readyReplicas}')&quot; = &quot;3&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-argocd-git-change">Change the desired state, not the cluster</h3>
+<p>The shop needs three copies of <code>web</code>. Do it the GitOps way: change the file <code>config/web.yaml</code>, apply the folder, and wait until three pods are ready. (<code>vi config/web.yaml</code> works; <code>kubectl scale</code> does not count.)</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The number you want is in <code>spec.replicas</code> of the Deployment in the file.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>cat config/web.yaml | tr 2 3 &gt; web.new
+cat web.new &gt; config/web.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> config/
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<p>Now someone applies an extra Service from a file that is not in the repository, but carries the application's label. A colleague also keeps a ConfigMap with notes.</p>
+<figure class="code file" data-file="legacy.yaml"><figcaption><span class="where"><span class="fname">legacy.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web-old
+  <span class="k">labels</span>: {app.kubernetes.io/instance: shop}
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: web}
+  <span class="k">ports</span>: [{port: 81, targetPort: 8080}]
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: team-notes
+<span class="k">data</span>:
+  <span class="k">note</span>: &quot;not part of the application&quot;</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> legacy.yaml</code></pre></figure>
+<section class="task" data-task="argocd-prune" data-kind="normal" data-test="[ -z &quot;$(kubectl get svc web-old -o name --ignore-not-found)&quot; ] &amp;&amp; kubectl get deploy web &gt;/dev/null &amp;&amp; kubectl get svc web &gt;/dev/null &amp;&amp; kubectl get configmap team-notes &gt;/dev/null">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-argocd-prune">Prune what is not in the repository</h3>
+<p>Remove every object that carries the application's label but is not in <code>config/</code>, without naming it in a delete command. <code>web</code>, its Service and <code>team-notes</code> must survive.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl apply</code> with <code>--prune</code> and a label selector. Try it with <code>--dry-run=server</code> first.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> config/ <span class="f">--prune</span> <span class="f">-l</span> app.kubernetes.io/instance=shop</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="6 / 21" aria-labelledby="order-phases-hooks-and-waves">
+<h2 id="order-phases-hooks-and-waves">Order: phases, hooks and waves <a class="anchor" href="#order-phases-hooks-and-waves" aria-label="Link to this section">#</a></h2>
+<p>By default Argo CD applies everything in one sync, in a sensible kind order (namespaces first, custom resources late). Some releases need more: migrate the database <strong>before</strong> the new code starts, test <strong>after</strong> it is up.</p>
+<p>A sync has <strong>phases</strong>. A <strong>hook</strong> is an object that runs in a chosen phase, marked with the annotation <code>argocd.argoproj.io/hook</code>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Phase</th>
+<th>When</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PreSync</code></td>
+<td>before anything else is applied</td>
+<td>database migration, backup</td>
+</tr>
+<tr>
+<td><code>Sync</code></td>
+<td>together with the normal manifests</td>
+<td>complex orchestration</td>
+</tr>
+<tr>
+<td><code>PostSync</code></td>
+<td>after everything is applied and healthy</td>
+<td>smoke test, announcement</td>
+</tr>
+<tr>
+<td><code>SyncFail</code></td>
+<td>when the sync failed</td>
+<td>clean up, alert</td>
+</tr>
+<tr>
+<td><code>PreDelete</code></td>
+<td>before the Application's objects are deleted</td>
+<td>drain, export</td>
+</tr>
+<tr>
+<td><code>PostDelete</code></td>
+<td>after they are all deleted</td>
+<td>remove outside resources</td>
+</tr>
+<tr>
+<td><code>Skip</code></td>
+<td>never applied</td>
+<td>switch off a hook from a chart</td>
+</tr>
+</tbody>
+</table></div>
+<p>Inside a phase, <strong>sync waves</strong> order objects. A wave is a whole number in the annotation <code>argocd.argoproj.io/sync-wave</code>; the default is 0 and negative numbers are allowed. Argo CD applies the lowest wave, waits until those objects are healthy (with a pause of 2 seconds between waves), then the next.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  pre[&quot;PreSync&lt;br/&gt;migration Job&quot;] --&gt;|&quot;succeeded&quot;| w1[&quot;Sync wave -1&lt;br/&gt;ConfigMap, Secret&quot;]
+  w1 --&gt;|&quot;healthy&quot;| w2[&quot;Sync wave 0&lt;br/&gt;Deployment, Service&quot;]
+  w2 --&gt;|&quot;healthy&quot;| w3[&quot;Sync wave 1&lt;br/&gt;edge&quot;]
+  w3 --&gt;|&quot;all healthy&quot;| post[&quot;PostSync&lt;br/&gt;smoke test Job&quot;]
+  pre --&gt;|&quot;failed&quot;| fail[&quot;SyncFail hook&lt;br/&gt;rest is not applied&quot;]</pre></figure>
+<p>The full order is: phase, then wave, then kind, then name. When pruning, waves run <strong>backwards</strong>, so that things are removed in the reverse order of creation.</p>
+<p>A migration hook looks like this.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/migrate-hook.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: migrate
+  <span class="k">annotations</span>:
+    <span class="k">argocd.argoproj.io/hook</span>: PreSync
+    <span class="k">argocd.argoproj.io/hook-delete-policy</span>: BeforeHookCreation
+    <span class="k">argocd.argoproj.io/sync-wave</span>: &quot;-1&quot;
+<span class="k">spec</span>:
+  <span class="k">backoffLimit</span>: 1
+  <span class="k">activeDeadlineSeconds</span>: 600
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: migrate
+          <span class="k">image</span>: registry.example.com/shop/api:1.4.2
+          <span class="k">args</span>: [&quot;migrate&quot;]
+          <span class="k">envFrom</span>:
+            - <span class="k">secretRef</span>: {name: api-database}</code></pre></figure>
+<p><code>hook-delete-policy</code> says when the old hook object is removed. <code>BeforeHookCreation</code> (the default) deletes the previous Job just before the new one, so you can still read its logs afterwards. <code>HookSucceeded</code> and <code>HookFailed</code> delete it right away. Do not set <code>ttlSecondsAfterFinished</code> on a hook Job: if Kubernetes removes it before Argo CD has read the result, the sync can wait for a Job that is gone.</p>
+<p>Four rules for migration hooks:</p>
+<ul>
+<li><strong>Safe to run twice.</strong> Hooks run on <em>every</em> sync, including self-heal and changes that have nothing to do with the database. Use a migration tool that records what it has done.</li>
+<li><strong>Its inputs must already exist.</strong> A PreSync hook runs before the Secret and ServiceAccount of the same application are applied. Keep the database Secret outside the application, or make it a hook in a lower wave.</li>
+<li><strong>Compatible with the running version.</strong> The old pods are still serving while it runs. Use expand, migrate, contract (<a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a>).</li>
+<li><strong>Short.</strong> The sync stays open while the hook runs, and stopping the sync does not undo what the hook started.</li>
+</ul>
+<h3 id="do-the-waves-by-hand">Do the waves by hand</h3>
+<p>Three files: the migration (PreSync), the new application (wave 0) and, as a failing example, a broken migration. The demo image's <code>job</code> mode works a few seconds and ends.</p>
+<figure class="code file" data-file="waves/migrate.yaml"><figcaption><span class="where"><span class="fname">waves/migrate.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: migrate
+  <span class="k">annotations</span>: {argocd.argoproj.io/hook: PreSync}
+<span class="k">spec</span>:
+  <span class="k">backoffLimit</span>: 0
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: migrate
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">args</span>: [&quot;job&quot;]
+        <span class="k">env</span>: [{name: SECONDS, value: &quot;3&quot;}]
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<figure class="code file" data-file="waves/api.yaml"><figcaption><span class="where"><span class="fname">waves/api.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+  <span class="k">annotations</span>: {argocd.argoproj.io/sync-wave: &quot;0&quot;}
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">readinessProbe</span>:
+          <span class="k">httpGet</span>: {path: /readyz, port: 8080}
+          <span class="k">periodSeconds</span>: 2
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<p>The annotations do nothing here. They are the written instruction that you follow: run the Job, wait for success, only then apply the Deployment.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> waves/migrate.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/migrate <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> logs job/migrate <span class="f">--tail</span>=1
+<span class="k">kubectl</span> apply <span class="f">-f</span> waves/api.yaml
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=90s</code></pre></figure>
+<p>Now a migration that fails.</p>
+<figure class="code file" data-file="waves/migrate-broken.yaml"><figcaption><span class="where"><span class="fname">waves/migrate-broken.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: migrate-broken
+<span class="k">spec</span>:
+  <span class="k">backoffLimit</span>: 0
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: migrate
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">args</span>: [&quot;job&quot;]
+        <span class="k">env</span>: [{name: SECONDS, value: &quot;2&quot;}, {name: FAIL, value: &quot;true&quot;}]
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The Job of this release fails. What should happen to the Deployment of the same release?</summary><p>Nothing. The sync stops at the failed phase, and the old version keeps running. That is the point of putting the migration before the code.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> waves/migrate-broken.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Failed job/migrate-broken <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> logs job/migrate-broken <span class="f">--tail</span>=2
+<span class="k">kubectl</span> get deploy api</code></pre></figure>
+<p>The next release is version 2. Its migration and Deployment are below.</p>
+<figure class="code file" data-file="waves/migrate-v2.yaml"><figcaption><span class="where"><span class="fname">waves/migrate-v2.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: migrate-v2
+  <span class="k">annotations</span>: {argocd.argoproj.io/hook: PreSync}
+<span class="k">spec</span>:
+  <span class="k">backoffLimit</span>: 0
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: migrate
+        <span class="k">image</span>: bootcamp/app:v2
+        <span class="k">args</span>: [&quot;job&quot;]
+        <span class="k">env</span>: [{name: SECONDS, value: &quot;3&quot;}]
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<figure class="code file" data-file="waves/api-v2.yaml"><figcaption><span class="where"><span class="fname">waves/api-v2.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v2
+        <span class="k">readinessProbe</span>:
+          <span class="k">httpGet</span>: {path: /readyz, port: 8080}
+          <span class="k">periodSeconds</span>: 2
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<section class="task" data-task="argocd-waves" data-kind="normal" data-test="done=$(kubectl get job migrate-v2 -o jsonpath='{.status.completionTime}') &amp;&amp; [ -n &quot;$done&quot; ] &amp;&amp; made=$(kubectl get rs -l app=api -o jsonpath='{range .items[*]}{.spec.template.spec.containers[0].image} {.metadata.creationTimestamp}{&quot;\n&quot;}{end}' | grep ':v2 ' | cut -d' ' -f2) &amp;&amp; [ -n &quot;$made&quot; ] &amp;&amp; [ &quot;$(printf '%s\n' &quot;$done&quot; &quot;$made&quot; | sort | head -n 1)&quot; = &quot;$done&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy api -o jsonpath='{.status.updatedReplicas}')&quot; = &quot;2&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-argocd-waves">Release version 2 in the right order</h3>
+<p>Release version 2 of <code>api</code> with <code>waves/migrate-v2.yaml</code> and <code>waves/api-v2.yaml</code>. The migration must have <strong>succeeded before</strong> the new Deployment version is applied. The checker compares the times.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Apply one file, wait for the condition, apply the other.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> waves/migrate-v2.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/migrate-v2 <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> apply <span class="f">-f</span> waves/api-v2.yaml
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="7 / 21" aria-labelledby="projects-rbac-and-multi-tenancy">
+<h2 id="projects-rbac-and-multi-tenancy">Projects, RBAC and multi-tenancy <a class="anchor" href="#projects-rbac-and-multi-tenancy" aria-label="Link to this section">#</a></h2>
+<p>An <strong>AppProject</strong> is a fence around a group of applications. It answers three questions: from which repositories, into which clusters and namespaces, and which kinds of object.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/project-shop.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: AppProject
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+  <span class="k">namespace</span>: argocd
+<span class="k">spec</span>:
+  <span class="k">description</span>: The shop team
+  <span class="k">sourceRepos</span>:
+    - https://github.com/YOUR_USER/shop-config.git
+  <span class="k">destinations</span>:
+    - <span class="k">server</span>: https://kubernetes.default.svc
+      <span class="k">namespace</span>: shop-*
+  <span class="k">clusterResourceWhitelist</span>:
+    - {group: &quot;&quot;, kind: Namespace}
+  <span class="k">namespaceResourceBlacklist</span>:
+    - {group: &quot;&quot;, kind: ResourceQuota}
+    - {group: &quot;&quot;, kind: LimitRange}
+  <span class="k">roles</span>:
+    - <span class="k">name</span>: developer
+      <span class="k">description</span>: see and sync the shop applications
+      <span class="k">policies</span>:
+        - p, proj:shop:developer, applications, get, shop/*, allow
+        - p, proj:shop:developer, applications, sync, shop/*, allow
+        - p, proj:shop:developer, logs, get, shop/*, allow
+      <span class="k">groups</span>:
+        - example-org:shop-developers
+  <span class="k">orphanedResources</span>:
+    <span class="k">warn</span>: true</code></pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sourceRepos</code></td>
+<td>allowed repositories; glob patterns, <code>!</code> to exclude</td>
+</tr>
+<tr>
+<td><code>destinations</code></td>
+<td>allowed cluster and namespace pairs</td>
+</tr>
+<tr>
+<td><code>clusterResourceWhitelist</code></td>
+<td>cluster-wide kinds that may be created. Empty means none</td>
+</tr>
+<tr>
+<td><code>namespaceResourceBlacklist</code> / <code>Whitelist</code></td>
+<td>namespaced kinds to forbid, or the only ones allowed</td>
+</tr>
+<tr>
+<td><code>roles</code></td>
+<td>permissions inside this project, given to login groups or to tokens</td>
+</tr>
+<tr>
+<td><code>orphanedResources</code></td>
+<td>warn about objects in the target namespaces that no application owns</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every application belongs to a project. The built-in project <code>default</code> allows <strong>everything</strong>. Empty it, so that an application without a real project can do nothing:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/project-default-locked.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: AppProject
+<span class="k">metadata</span>:
+  <span class="k">name</span>: default
+  <span class="k">namespace</span>: argocd
+<span class="k">spec</span>:
+  <span class="k">sourceRepos</span>: []
+  <span class="k">destinations</span>: []
+  <span class="k">namespaceResourceBlacklist</span>:
+    - {group: &quot;*&quot;, kind: &quot;*&quot;}</code></pre></figure>
+<h3 id="rbac-and-login">RBAC and login</h3>
+<p>Argo CD has its own permission system, separate from Kubernetes <a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>. Kubernetes RBAC limits what Argo CD itself can do in the cluster; Argo CD RBAC limits what <strong>people</strong> can ask Argo CD to do. It has two built-in roles, <code>role:readonly</code> and <code>role:admin</code>, and rules written as lines of a policy file:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/rbac-cm.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: argocd-rbac-cm
+  <span class="k">namespace</span>: argocd
+  <span class="k">labels</span>:
+    <span class="k">app.kubernetes.io/part-of</span>: argocd
+<span class="k">data</span>:
+  <span class="k">policy.default</span>: &quot;&quot;
+  <span class="k">policy.csv</span>: |
+    p, role:operator, applications, get, */*, allow
+    p, role:operator, applications, sync, */*, allow
+    p, role:operator, applications, action/*, */*, allow
+    p, role:operator, logs, get, */*, allow
+    g, example-org:platform, role:admin
+    g, example-org:oncall, role:operator
+  <span class="k">scopes</span>: '[groups]'</code></pre></figure>
+<p>A <code>p</code> line is <code>subject, resource, action, project/application, allow or deny</code>. A <code>g</code> line puts a person or a login group into a role. <code>scopes</code> says which claim of the login token carries the groups. Everything in <code>policy.default</code> is granted to every signed-in user and cannot be taken away by a <code>deny</code> rule, so keep it empty or minimal.</p>
+<p><strong>SSO</strong> (single sign-on) lets people log in with the company's account. Either configure <code>oidc.config</code> in <code>argocd-cm</code> to talk to a provider that speaks OpenID Connect, or <code>dex.config</code>, where the bundled Dex translates from LDAP, SAML, GitHub and others. Then disable the shared admin user (<code>admin.enabled: &quot;false&quot;</code>). For pipelines, create a local account with <code>apiKey</code> only, or a token for a project role.</p>
+<p>Test a rule before you rely on it:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">argocd</span> admin settings rbac can example-org:oncall sync applications 'shop/shop-prod' <span class="f">--namespace</span> argocd</code></pre></figure>
+<h3 id="multi-tenancy">Multi-tenancy</h3>
+<p>To let several teams share one Argo CD:</p>
+<ol>
+<li>One AppProject per team, each with its own repositories and namespaces.</li>
+<li>Kubernetes objects that limit a team (quotas, network policies, RBAC) come from the <strong>platform</strong> repository, and the team's project forbids those kinds.</li>
+<li>Only the platform team may create projects, and ApplicationSets.</li>
+<li><strong>Applications in any namespace</strong> lets a team keep its Application objects in its own namespace. The platform enables the namespaces (<code>application.namespaces</code> in <code>argocd-cmd-params-cm</code>), and each project lists the ones it accepts in <code>spec.sourceNamespaces</code>. Both must agree. Without the second check, a team could name a more powerful project.</li>
+<li><strong>Sync impersonation</strong> (beta since 3.5) makes a sync run as a chosen ServiceAccount of the destination (<code>destinationServiceAccounts</code> in the project), so Kubernetes RBAC limits each team too.</li>
+</ol>
+<aside class="callout warning" data-label="Warning">
+<p>Anyone who can create or edit an Application in the <code>argocd</code> namespace can use any project. Treat write access to that namespace as cluster administration.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="8 / 21" aria-labelledby="many-applications">
+<h2 id="many-applications">Many applications <a class="anchor" href="#many-applications" aria-label="Link to this section">#</a></h2>
+<h3 id="app-of-apps">App of apps</h3>
+<p>An Application can manage other Application objects, because they are ordinary Kubernetes objects. One <strong>root</strong> application points at a folder full of Application manifests. You apply the root once; from then on, adding an application is adding a file.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  root[&quot;root app&lt;br/&gt;folder apps-of-apps/&quot;] --&gt; a[&quot;Application ingress&quot;]
+  root --&gt; b[&quot;Application monitoring&quot;]
+  root --&gt; c[&quot;Application shop-staging&quot;]
+  a --&gt; ao[&quot;its objects&quot;]
+  b --&gt; bo[&quot;its objects&quot;]
+  c --&gt; co[&quot;its objects&quot;]</pre></figure>
+<p>It is the usual way to <strong>bootstrap</strong> a new cluster: ingress, certificates, monitoring, then the applications, in waves. One catch: Argo CD does not judge the health of an <code>Application</code> object by default, so waves between child applications do not wait. Add the health rule for <code>argoproj.io_Application</code> (shown under &quot;Custom health checks&quot;).</p>
+<h3 id="applicationset">ApplicationSet</h3>
+<p>An <strong>ApplicationSet</strong> is one template plus a <strong>generator</strong> that produces the parameter sets. The controller creates one Application per set, updates them, and removes them when the set disappears.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  gen[&quot;Generator&lt;br/&gt;list, cluster, git, pull request&quot;] --&gt; params[&quot;Parameter sets&quot;]
+  tpl[&quot;Template&quot;] --&gt; ctl[&quot;ApplicationSet controller&quot;]
+  params --&gt; ctl
+  ctl --&gt; apps[&quot;One Application per set&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Generator</th>
+<th>Produces one set per</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list</code></td>
+<td>entry you write</td>
+<td>a few fixed environments</td>
+</tr>
+<tr>
+<td><code>clusters</code></td>
+<td>cluster registered in Argo CD (filtered by labels)</td>
+<td>&quot;install this on every production cluster&quot;</td>
+</tr>
+<tr>
+<td><code>git</code> directories</td>
+<td>folder that matches a path</td>
+<td>&quot;every folder under <code>apps/</code> is a service&quot;</td>
+</tr>
+<tr>
+<td><code>git</code> files</td>
+<td>JSON or YAML file that matches</td>
+<td>teams describe their app in a small file</td>
+</tr>
+<tr>
+<td><code>matrix</code></td>
+<td>combination of two generators</td>
+<td>every service on every cluster</td>
+</tr>
+<tr>
+<td><code>merge</code></td>
+<td>base set, overridden by matching keys</td>
+<td>defaults with per-cluster exceptions</td>
+</tr>
+<tr>
+<td><code>pullRequest</code></td>
+<td>open pull request</td>
+<td>a preview environment per pull request</td>
+</tr>
+<tr>
+<td><code>scmProvider</code></td>
+<td>repository of an organisation</td>
+<td>every repository gets an app</td>
+</tr>
+</tbody>
+</table></div>
+<p>The templates use Go template syntax (the same family as Helm) when <code>goTemplate: true</code>. Add <code>goTemplateOptions: [&quot;missingkey=error&quot;]</code>, so that a misspelt name fails instead of becoming an empty string.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/appset-matrix.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: ApplicationSet
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+  <span class="k">namespace</span>: argocd
+<span class="k">spec</span>:
+  <span class="k">goTemplate</span>: true
+  <span class="k">goTemplateOptions</span>: [&quot;missingkey=error&quot;]
+  <span class="k">generators</span>:
+    - <span class="k">matrix</span>:
+        <span class="k">generators</span>:
+          - <span class="k">git</span>:
+              <span class="k">repoURL</span>: https://github.com/YOUR_USER/shop-config.git
+              <span class="k">revision</span>: main
+              <span class="k">directories</span>:
+                - <span class="k">path</span>: apps/*
+          - <span class="k">clusters</span>:
+              <span class="k">selector</span>:
+                <span class="k">matchLabels</span>: {tier: apps}
+  <span class="k">syncPolicy</span>:
+    <span class="k">preserveResourcesOnDeletion</span>: true
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">name</span>: '{{.path.basename}}-{{.name}}'
+      <span class="k">labels</span>:
+        <span class="k">env</span>: '{{.metadata.labels.env}}'
+    <span class="k">spec</span>:
+      <span class="k">project</span>: shop
+      <span class="k">source</span>:
+        <span class="k">repoURL</span>: https://github.com/YOUR_USER/shop-config.git
+        <span class="k">targetRevision</span>: main
+        <span class="k">path</span>: '{{.path.path}}/overlays/{{.metadata.labels.env}}'
+      <span class="k">destination</span>:
+        <span class="k">server</span>: '{{.server}}'
+        <span class="k">namespace</span>: 'shop-{{.path.basename}}'
+      <span class="k">syncPolicy</span>:
+        <span class="k">syncOptions</span>: [CreateNamespace=true]</code></pre></figure>
+<p>For every folder under <code>apps/</code> and every cluster labelled <code>tier: apps</code>, this creates one Application that picks the overlay named by the cluster's <code>env</code> label.</p>
+<p>A preview per pull request:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/appset-previews.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: ApplicationSet
+<span class="k">metadata</span>:
+  <span class="k">name</span>: previews
+  <span class="k">namespace</span>: argocd
+<span class="k">spec</span>:
+  <span class="k">goTemplate</span>: true
+  <span class="k">goTemplateOptions</span>: [&quot;missingkey=error&quot;]
+  <span class="k">generators</span>:
+    - <span class="k">pullRequest</span>:
+        <span class="k">requeueAfterSeconds</span>: 300
+        <span class="k">github</span>:
+          <span class="k">owner</span>: YOUR_USER
+          <span class="k">repo</span>: shop
+          <span class="k">labels</span>: [preview]
+          <span class="k">tokenRef</span>: {secretName: github-token, key: token}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">name</span>: 'preview-{{.number}}'
+    <span class="k">spec</span>:
+      <span class="k">project</span>: previews
+      <span class="k">source</span>:
+        <span class="k">repoURL</span>: https://github.com/YOUR_USER/shop.git
+        <span class="k">targetRevision</span>: '{{.head_sha}}'
+        <span class="k">path</span>: deploy/preview
+      <span class="k">destination</span>:
+        <span class="k">server</span>: https://kubernetes.default.svc
+        <span class="k">namespace</span>: 'preview-{{.number}}'
+      <span class="k">syncPolicy</span>:
+        <span class="k">automated</span>: {prune: true, selfHeal: true}
+        <span class="k">syncOptions</span>: [CreateNamespace=true]</code></pre></figure>
+<p>The <code>labels</code> filter matters: without it, <strong>anyone</strong> who opens a pull request gets their code run in your cluster.</p>
+<p><strong>Deletion is the sharp edge.</strong> By default, when a parameter set disappears (a folder is renamed, a cluster label is removed), the Application is deleted <strong>and so are its objects</strong>. <code>preserveResourcesOnDeletion: true</code> keeps the objects. While you learn, you can also set <code>syncPolicy.applicationsSync: create-update</code> so that the controller never deletes an Application; the controller must be started with policy override enabled for that field to count.</p>
+<h3 id="progressive-syncs">Progressive syncs</h3>
+<p>Changing a template updates all generated applications at once. <strong>Progressive syncs</strong> (beta) update them in groups and wait for each group to be healthy. It has to be switched on in the controller (<code>applicationsetcontroller.enable.progressive.syncs: &quot;true&quot;</code> in <code>argocd-cmd-params-cm</code>).</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/appset-rolling.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec: of the ApplicationSet</span>
+<span class="k">strategy</span>:
+  <span class="k">type</span>: RollingSync
+  <span class="k">rollingSync</span>:
+    <span class="k">steps</span>:
+      - <span class="k">matchExpressions</span>:
+          - {key: env, operator: In, values: [staging]}
+      - <span class="k">matchExpressions</span>:
+          - {key: env, operator: In, values: [prod]}
+        <span class="k">maxUpdate</span>: 25%</code></pre></figure>
+<p>It selects Applications by <strong>their labels</strong> (that is why the template above sets <code>env</code>). The controller does the syncing itself, so automated sync is switched off on these applications.</p>
+<h3 id="which-pattern">Which pattern</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Need</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a handful of hand-written, different applications, installed in order</td>
+<td>app of apps</td>
+</tr>
+<tr>
+<td>many applications of the same shape</td>
+<td>ApplicationSet</td>
+</tr>
+<tr>
+<td>the same thing on many clusters</td>
+<td>ApplicationSet with the cluster generator</td>
+</tr>
+<tr>
+<td>both</td>
+<td>an app of apps whose folder holds ApplicationSets</td>
+</tr>
+</tbody>
+</table></div>
+<p>A small generator by hand shows the idea. One manifest, two &quot;parameter sets&quot;:</p>
+<figure class="code file" data-file="gen/web.yaml"><figcaption><span class="where"><span class="fname">gen/web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>for env in dev qa; do kubectl create namespace shop-$env; <span class="k">kubectl</span> apply <span class="f">-n</span> shop-$env <span class="f">-f</span> gen/; done
+<span class="k">kubectl</span> get deploy <span class="f">-A</span> <span class="f">-l</span> '!app.kubernetes.io/instance'</code></pre></figure>
+<p>Removing <code>qa</code> from the list would mean deleting its namespace, and everything in it. That is exactly what the real controller does when a set disappears.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete namespace shop-dev shop-qa</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="9 / 21" aria-labelledby="many-clusters">
+<h2 id="many-clusters">Many clusters <a class="anchor" href="#many-clusters" aria-label="Link to this section">#</a></h2>
+<p>Two shapes exist, and many organisations mix them.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  subgraph hub[&quot;Hub and spoke&quot;]
+    a1[&quot;one Argo CD&quot;] --&gt; c1[&quot;cluster A&quot;]
+    a1 --&gt; c2[&quot;cluster B&quot;]
+  end
+  subgraph each[&quot;One per cluster&quot;]
+    g[&quot;Git&quot;] --&gt; d1[&quot;Argo CD in A&quot;]
+    g --&gt; d2[&quot;Argo CD in B&quot;]
+  end</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Hub and spoke</th>
+<th>One Argo CD per cluster</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One screen for everything</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>What the hub can do if attacked</td>
+<td>change <strong>every</strong> cluster</td>
+<td>only its own cluster</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>the hub must reach each API server</td>
+<td>each only needs Git</td>
+</tr>
+<tr>
+<td>Load</td>
+<td>grows with the fleet; needs sharding</td>
+<td>small everywhere</td>
+</tr>
+<tr>
+<td>Upkeep</td>
+<td>one to upgrade</td>
+<td>many to upgrade, ideally themselves through GitOps</td>
+</tr>
+</tbody>
+</table></div>
+<p>A common split: one Argo CD for non-production clusters and another for production, so that testing an upgrade or a mistake in one cannot reach the other.</p>
+<p>A registered cluster is just a Secret with a label. <code>argocd cluster add &lt;context&gt;</code> creates a ServiceAccount in the target cluster (by default with full rights) and stores its token in such a Secret. You can also write it declaratively, which fits GitOps better.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/cluster-eks.example.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Secret
+<span class="k">metadata</span>:
+  <span class="k">name</span>: prod-eu
+  <span class="k">namespace</span>: argocd
+  <span class="k">labels</span>:
+    <span class="k">argocd.argoproj.io/secret-type</span>: cluster
+    <span class="k">env</span>: prod
+    <span class="k">tier</span>: apps
+<span class="k">type</span>: Opaque
+<span class="k">stringData</span>:
+  <span class="k">name</span>: prod-eu
+  <span class="k">server</span>: https://ABCDEF1234567890.gr7.eu-west-1.eks.amazonaws.com
+  <span class="k">config</span>: |
+    {
+      &quot;awsAuthConfig&quot;: {
+        &quot;clusterName&quot;: &quot;prod-eu&quot;,
+        &quot;roleARN&quot;: &quot;arn:aws:iam::123456789012:role/argocd-deploy&quot;
+      },
+      &quot;tlsClientConfig&quot;: {&quot;insecure&quot;: false, &quot;caData&quot;: &quot;&lt;base64-certificate&gt;&quot;}
+    }</code></pre></figure>
+<p>The labels are what the cluster generator selects on. For EKS no long-lived token is stored:</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant C as Argo CD controller pod
+  participant IAM as AWS IAM
+  participant API as Target EKS API
+  C-&gt;&gt;IAM: my pod identity (IRSA or Pod Identity)
+  IAM--&gt;&gt;C: may assume the role argocd-deploy
+  C-&gt;&gt;IAM: assume role, ask for a cluster token
+  IAM--&gt;&gt;C: short-lived token
+  C-&gt;&gt;API: request with the token
+  API-&gt;&gt;API: access entry maps the role to Kubernetes RBAC</pre></figure>
+<p>The pods of the application controller, the ApplicationSet controller and the server get an AWS identity; that identity may assume one role per target cluster; an <strong>access entry</strong> in the target cluster gives the role its Kubernetes rights (<a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a>).</p>
+</section>
+<section class="band" data-tone="b" data-n="10 / 21" aria-labelledby="rendering-helm-kustomize-and-plugins">
+<h2 id="rendering-helm-kustomize-and-plugins">Rendering: Helm, Kustomize and plugins <a class="anchor" href="#rendering-helm-kustomize-and-plugins" aria-label="Link to this section">#</a></h2>
+<p>The repo server turns a source into objects. It recognises a <code>Chart.yaml</code> as Helm, a <code>kustomization.yaml</code> as Kustomize, and otherwise applies the plain files.</p>
+<p><strong>Helm.</strong> Argo CD runs <code>helm template</code> and applies the result. It does <strong>not</strong> run <code>helm install</code>, so <code>helm list</code> shows nothing and Argo CD keeps the history. Helm hooks are translated into Argo CD hooks. Values come from <code>valueFiles</code> (in the repository or another source), <code>valuesObject</code> (inline) and <code>parameters</code> (highest priority).</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/helm-source.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec: of an Application</span>
+<span class="k">source</span>:
+  <span class="k">repoURL</span>: https://github.com/YOUR_USER/shop-config.git
+  <span class="k">targetRevision</span>: main
+  <span class="k">path</span>: charts/shop-service
+  <span class="k">helm</span>:
+    <span class="k">releaseName</span>: api
+    <span class="k">valueFiles</span>:
+      - values.yaml
+      - values-prod.yaml
+    <span class="k">valuesObject</span>:
+      <span class="k">replicaCount</span>: 3</code></pre></figure>
+<p>Because rendering happens without a release, template functions such as <code>lookup</code> return nothing, and functions that generate random values produce a new result at every comparison: the application is <code>OutOfSync</code> for ever. Pass such values in from outside.</p>
+<p><strong>Kustomize.</strong> The <code>kustomize</code> block can set images, replicas, namespace and patches from the Application. Prefer to keep them in the repository, where review happens (<a href="/kubernetes-bootcamp/kustomize/">Kustomize</a>).</p>
+<p><strong>Plugins.</strong> A <em>config management plugin</em> is your own render command, running as a sidecar container of the repo server. It is powerful and it is code that runs on repository content: review it like code.</p>
+<h3 id="the-rendered-manifests-pattern">The rendered manifests pattern</h3>
+<p>With Helm or Kustomize in Git, a reviewer sees a change of a value, not the change of the objects. The <strong>rendered manifests pattern</strong> adds a step: render in CI and commit the plain YAML to a separate branch or folder that Argo CD syncs.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  dry[&quot;Source&lt;br/&gt;chart and values&quot;] --&gt;|&quot;render&quot;| wet[&quot;Branch env/prod&lt;br/&gt;plain YAML&quot;]
+  wet --&gt;|&quot;pull request shows&lt;br/&gt;the exact objects&quot;| review[&quot;review&quot;]
+  review --&gt; argo[&quot;Argo CD applies&quot;]</pre></figure>
+<p>It gives readable diffs, an exact record of what ran, and independence from a new chart or tool version. Argo CD has this built in as the <strong>source hydrator</strong> (beta since 3.5): an Application gets <code>sourceHydrator.drySource</code> (what to render) and <code>syncSource</code> (where to commit and sync from). It must be enabled and needs credentials that may write to the repository.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/hydrator.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec: of an Application, instead of source</span>
+<span class="k">sourceHydrator</span>:
+  <span class="k">drySource</span>:
+    <span class="k">repoURL</span>: https://github.com/YOUR_USER/shop-config.git
+    <span class="k">targetRevision</span>: main
+    <span class="k">path</span>: apps/shop/overlays/prod
+  <span class="k">syncSource</span>:
+    <span class="k">targetBranch</span>: env/prod
+    <span class="k">path</span>: shop</code></pre></figure>
+<p>With <code>hydrateTo.targetBranch</code>, it pushes to a staging branch instead, so that a person or pipeline merges the change before it is applied.</p>
+</section>
+<section class="band" data-tone="b" data-n="11 / 21" aria-labelledby="secrets">
+<h2 id="secrets">Secrets <a class="anchor" href="#secrets" aria-label="Link to this section">#</a></h2>
+<p>Argo CD applies whatever Git says, so plain Secrets must not be in Git. Put the secret <strong>into the cluster by a separate controller</strong>, and let Argo CD manage only a harmless description of it.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>What is in Git</th>
+<th>Where the value lives</th>
+<th>Rotation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>External Secrets Operator</td>
+<td><code>ExternalSecret</code>: names and keys</td>
+<td>a secret manager (AWS, Vault, ...)</td>
+<td>change it there; no commit</td>
+</tr>
+<tr>
+<td>Sealed Secrets</td>
+<td><code>SealedSecret</code>: encrypted for one cluster</td>
+<td>in Git, encrypted</td>
+<td>re-seal and commit</td>
+</tr>
+<tr>
+<td>SOPS with an operator or plugin</td>
+<td>encrypted files</td>
+<td>in Git, encrypted</td>
+<td>re-encrypt and commit</td>
+</tr>
+<tr>
+<td>Secrets Store CSI driver</td>
+<td>a <code>SecretProviderClass</code></td>
+<td>a secret manager, mounted as files</td>
+<td>change it there</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  git[&quot;Git&lt;br/&gt;ExternalSecret&quot;] --&gt; argo[&quot;Argo CD&quot;]
+  argo --&gt; es[&quot;ExternalSecret object&quot;]
+  eso[&quot;External Secrets Operator&quot;] --&gt; es
+  vault[(&quot;Secret manager&quot;)] --&gt; eso
+  eso --&gt; sec[&quot;Secret in the namespace&quot;]
+  sec --&gt; pod[&quot;Pod&quot;]</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/external-secret.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: external-secrets.io/v1
+<span class="k">kind</span>: ExternalSecret
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-database
+<span class="k">spec</span>:
+  <span class="k">refreshInterval</span>: 1h
+  <span class="k">secretStoreRef</span>: {kind: ClusterSecretStore, name: shop-secrets}
+  <span class="k">target</span>: {name: api-database}
+  <span class="k">data</span>:
+    - <span class="k">secretKey</span>: DATABASE_PASSWORD
+      <span class="k">remoteRef</span>: {key: shop/prod/database, property: password}</code></pre></figure>
+<p>The project's documentation <strong>strongly advises against</strong> plugins that fetch secrets while rendering. The repo server then needs access to every secret, the rendered manifests with the values are cached in Redis in plain text and returned by internal APIs, a secret changes only when something syncs, and the pattern cannot be combined with rendered manifests. Background: <a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a>.</p>
+<p>The <code>Secret</code> that the operator creates is not in Git. It carries no Argo CD mark, so it is neither compared nor pruned.</p>
+</section>
+<section class="band" data-tone="b" data-n="12 / 21" aria-labelledby="living-with-other-controllers">
+<h2 id="living-with-other-controllers">Living with other controllers <a class="anchor" href="#living-with-other-controllers" aria-label="Link to this section">#</a></h2>
+<p>Argo CD is rarely the only writer. The symptom of two writers is an application that is <code>OutOfSync</code> right after a sync, or syncs for ever.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Writer</th>
+<th>What it changes</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HorizontalPodAutoscaler, KEDA</td>
+<td><code>spec.replicas</code></td>
+<td>remove <code>replicas</code> from Git</td>
+</tr>
+<tr>
+<td>Argo Rollouts</td>
+<td>Service selectors, route weights</td>
+<td>ignore those fields</td>
+</tr>
+<tr>
+<td>cert-manager, webhooks</td>
+<td><code>caBundle</code>, injected sidecars</td>
+<td>ignore those fields</td>
+</tr>
+<tr>
+<td>an operator</td>
+<td>defaults written into custom resources</td>
+<td>write the defaults in Git, or ignore</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>ignoreDifferences</code></strong> removes fields from the comparison. By JSON pointer, by a <code>jq</code> expression, or by field manager:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/ignore.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec: of an Application</span>
+<span class="k">ignoreDifferences</span>:
+  - <span class="k">group</span>: apps
+    <span class="k">kind</span>: Deployment
+    <span class="k">jsonPointers</span>: [/spec/replicas]
+  - <span class="k">group</span>: admissionregistration.k8s.io
+    <span class="k">kind</span>: MutatingWebhookConfiguration
+    <span class="k">jqPathExpressions</span>: ['.webhooks[].clientConfig.caBundle']
+  - <span class="k">group</span>: &quot;*&quot;
+    <span class="k">kind</span>: &quot;*&quot;
+    <span class="k">managedFieldsManagers</span>: [kube-controller-manager]
+<span class="k">syncPolicy</span>:
+  <span class="k">syncOptions</span>:
+    - RespectIgnoreDifferences=true</code></pre></figure>
+<p>Without <code>RespectIgnoreDifferences=true</code>, ignored fields are not reported, but a sync for another reason still writes Git's value over them.</p>
+<p>Keep the list short: an ignored field is a place where drift goes unnoticed. <strong>Server-side diff</strong> (<code>argocd.argoproj.io/compare-options: ServerSideDiff=true</code>) removes many false differences at the source, because the API server itself, with its defaults and admission checks, predicts the result.</p>
+<h3 id="resource-tracking">Resource tracking</h3>
+<p>How does Argo CD know which objects belong to an application? Since version 3.0 by the annotation <code>argocd.argoproj.io/tracking-id</code>, whose value names the application, kind, namespace and name. The older <strong>label</strong> method used <code>app.kubernetes.io/instance</code>, which many Helm charts also set, so applications claimed each other's objects. <code>annotation+label</code> adds the label for other tools while tracking by annotation. If two Argo CD instances manage one cluster, give each an <code>installationID</code>.</p>
+<h3 id="orphaned-resources">Orphaned resources</h3>
+<p>An <strong>orphaned resource</strong> is an object in a project's namespace that no application owns: usually a leftover or a manual change. <code>orphanedResources: {warn: true}</code> in the project shows them. Enable it only for well-scoped namespaces: watching a busy shared namespace costs memory and CPU.</p>
+</section>
+<section class="band" data-tone="b" data-n="13 / 21" aria-labelledby="sync-windows-notifications-image-updates-health">
+<h2 id="sync-windows-notifications-image-updates-health">Sync windows, notifications, image updates, health <a class="anchor" href="#sync-windows-notifications-image-updates-health" aria-label="Link to this section">#</a></h2>
+<h3 id="sync-windows">Sync windows</h3>
+<p>A <strong>sync window</strong> in a project allows or forbids syncing at certain times. <code>deny</code> wins over <code>allow</code>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/sync-windows.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes under spec: of an AppProject</span>
+<span class="k">syncWindows</span>:
+  - <span class="k">kind</span>: deny
+    <span class="k">schedule</span>: &quot;0 18 * * 5&quot;      <span class="c"> # Friday 18:00 ...</span>
+    <span class="k">duration</span>: 62h               <span class="c"> # ... until Monday 08:00</span>
+    <span class="k">timeZone</span>: Europe/Berlin
+    <span class="k">applications</span>: [&quot;*-prod&quot;]
+    <span class="k">manualSync</span>: true            <span class="c"> # a person may still sync by hand</span></code></pre></figure>
+<p>With <code>manualSync: true</code>, people can still deploy an urgent fix during the freeze. Remember that windows also block <strong>self-heal</strong>, so drift stays during a freeze.</p>
+<h3 id="notifications">Notifications</h3>
+<p>The notifications controller watches Applications and sends messages. You define <strong>services</strong> (Slack, e-mail, webhook), <strong>templates</strong> (the message) and <strong>triggers</strong> (when), and applications or projects subscribe with an annotation. The project ships a catalogue of ready triggers such as <code>on-sync-failed</code> and <code>on-health-degraded</code>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/notifications-cm.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: argocd-notifications-cm
+  <span class="k">namespace</span>: argocd
+<span class="k">data</span>:
+  <span class="k">service.slack</span>: |
+    <span class="k">token</span>: $slack-token
+  <span class="k">template.app-broken</span>: |
+    <span class="k">message</span>: &quot;{{.app.metadata.name}} is {{.app.status.health.status}} at {{.app.status.sync.revision}}&quot;
+  <span class="k">trigger.on-health-degraded</span>: |
+    - <span class="k">when</span>: app.status.health.status == 'Degraded'
+      <span class="k">send</span>: [app-broken]
+  <span class="k">subscriptions</span>: |
+    - <span class="k">recipients</span>: [slack:shop-alerts]
+      <span class="k">triggers</span>: [on-health-degraded]</code></pre></figure>
+<p><code>$slack-token</code> refers to a key in the Secret <code>argocd-notifications-secret</code>. The single-application form is the annotation <code>notifications.argoproj.io/subscribe.on-health-degraded.slack: shop-alerts</code>.</p>
+<h3 id="image-updater">Image Updater</h3>
+<p><strong>Argo CD Image Updater</strong> is a separate project that watches a container registry and updates applications when a new tag appears. Version 1.x is configured with an <code>ImageUpdater</code> custom resource (older versions used annotations on the Application). It works with Helm, Kustomize and plugin sources, not plain YAML, and its own documentation advises care before using it for critical production.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/image-updater.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argocd-image-updater.argoproj.io/v1alpha1
+<span class="k">kind</span>: ImageUpdater
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-staging
+  <span class="k">namespace</span>: argocd
+<span class="k">spec</span>:
+  <span class="k">writeBackConfig</span>:
+    <span class="k">method</span>: git
+    <span class="k">gitConfig</span>:
+      <span class="k">writeBackTarget</span>: kustomization
+  <span class="k">applicationRefs</span>:
+    - <span class="k">namePattern</span>: shop-staging
+      <span class="k">images</span>:
+        - <span class="k">alias</span>: api
+          <span class="k">imageName</span>: registry.example.com/shop/api:1.x
+          <span class="k">commonUpdateSettings</span>:
+            <span class="k">updateStrategy</span>: semver</code></pre></figure>
+<p><code>semver</code> picks the highest version that fits <code>1.x</code>; <code>digest</code> follows a moving tag by its digest; <code>newest-build</code> takes the most recently built image. The <code>git</code> write-back commits the change, so Git stays true. The default <code>argocd</code> method changes the Application object only, and that change is lost if the Application is recreated from Git.</p>
+<h3 id="custom-health-checks">Custom health checks</h3>
+<p>Argo CD knows the built-in kinds and many popular custom resources. For your own, you write a short script in Lua that reads the object and returns a status. It goes into <code>argocd-cm</code>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/health.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: argocd-cm
+  <span class="k">namespace</span>: argocd
+  <span class="k">labels</span>:
+    <span class="k">app.kubernetes.io/part-of</span>: argocd
+<span class="k">data</span>:
+  <span class="k">resource.customizations.health.argoproj.io_Application</span>: |
+    hs = {}
+    hs.status = &quot;Progressing&quot;
+    hs.message = &quot;&quot;
+    if obj.status ~= nil and obj.status.health ~= nil then
+      hs.status = obj.status.health.status
+      hs.message = obj.status.health.message or &quot;&quot;
+    end
+    return hs</code></pre></figure>
+<p>The key is <code>resource.customizations.health.&lt;group&gt;_&lt;Kind&gt;</code>. With Helm, put such keys under <code>configs.cm</code> in the values file rather than editing the ConfigMap. Without a health check, a custom resource counts as healthy as soon as it exists, and waves do not wait for it.</p>
+</section>
+<section class="band" data-tone="b" data-n="14 / 21" aria-labelledby="operating-argo-cd">
+<h2 id="operating-argo-cd">Operating Argo CD <a class="anchor" href="#operating-argo-cd" aria-label="Link to this section">#</a></h2>
+<h3 id="size-and-sharding">Size and sharding</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Component</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>syncs queue up, statuses lag</td>
+<td>application controller</td>
+<td>more memory and CPU; raise <code>--status-processors</code> (default 20) and <code>--operation-processors</code> (10)</td>
+</tr>
+<tr>
+<td>one controller cannot hold all clusters in memory</td>
+<td>application controller</td>
+<td><strong>shard</strong>: more replicas and <code>ARGOCD_CONTROLLER_REPLICAS</code>; each replica takes some clusters</td>
+</tr>
+<tr>
+<td>rendering is slow, <code>context deadline exceeded</code></td>
+<td>repo server</td>
+<td>more replicas; <code>--parallelismlimit</code> if it runs out of memory</td>
+</tr>
+<tr>
+<td>repo server runs out of disk</td>
+<td>repo server</td>
+<td>a volume for its temporary directory</td>
+</tr>
+<tr>
+<td>heavy memory use from many kinds you do not manage</td>
+<td>controller</td>
+<td><code>resource.exclusions</code> in <code>argocd-cm</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Sharding divides <strong>clusters</strong>, not applications: with one cluster, a second replica does nothing.</p>
+<h3 id="repo-server-caching">Repo server caching</h3>
+<p>Rendering is expensive, so results are cached, keyed by repository revision and settings, for 24 hours by default. Git is checked often; rendering happens only when the revision changes. Two consequences:</p>
+<ul>
+<li>A remote Kustomize base or a Helm chart changed <strong>without a new version</strong> is not seen. Do a hard refresh, and pin versions.</li>
+<li>In a <strong>monorepo</strong> (one repository for everything) each commit changes the revision for every application. The annotation <code>argocd.argoproj.io/manifest-generate-paths</code> lists the folders an application depends on, so other commits do not re-render it.</li>
+</ul>
+<p>Configure a <strong>webhook</strong> from your Git server to <code>https://argocd.example.com/api/webhook</code>, with a shared secret stored in <code>argocd-secret</code> (for GitHub the key is <code>webhook.github.secret</code>).</p>
+<h3 id="upgrades">Upgrades</h3>
+<p>Read the upgrade notes for <strong>every</strong> minor version you cross, one at a time: defaults change (3.0 changed the tracking method and RBAC rules; 3.6.6 moved to Helm 4). Upgrade a non-production instance first. Keep the installation itself in Git, so that Argo CD upgrades Argo CD; do that with manual sync.</p>
+<h3 id="backup-and-restore">Backup and restore</h3>
+<p>Git holds your applications only if you wrote them as manifests. Repository and cluster credentials, and anything created in the UI, exist only in the cluster.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">argocd</span> admin export <span class="f">-n</span> argocd &gt; argocd-backup.yaml
+<span class="k">argocd</span> admin import <span class="f">-n</span> argocd - &lt; argocd-backup.yaml</code></pre></figure>
+<p>The file contains secrets in readable form: encrypt it. Test the restore on a kind cluster. Run the export with the same version as the server.</p>
+<h3 id="metrics-and-alerts">Metrics and alerts</h3>
+<p>Each component serves Prometheus metrics (<a href="/kubernetes-bootcamp/observability/">Observability</a>). These are worth alerting on:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Metric</th>
+<th>Alert when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>argocd_app_info{sync_status=&quot;OutOfSync&quot;}</code></td>
+<td>an application stays out of sync longer than a normal deploy</td>
+</tr>
+<tr>
+<td><code>argocd_app_info{health_status=&quot;Degraded&quot;}</code></td>
+<td>degraded for more than a few minutes</td>
+</tr>
+<tr>
+<td><code>argocd_app_sync_total{phase=~&quot;Error|Failed&quot;}</code></td>
+<td>syncs fail</td>
+</tr>
+<tr>
+<td><code>argocd_cluster_connection_status</code></td>
+<td>0: a cluster cannot be reached</td>
+</tr>
+<tr>
+<td><code>argocd_git_request_total</code></td>
+<td>errors or a sharp rise: rate limits at the Git server</td>
+</tr>
+<tr>
+<td><code>argocd_app_reconcile</code></td>
+<td>the histogram gets slow: the controller is overloaded</td>
+</tr>
+</tbody>
+</table></div>
+<p>Also alert from outside when the controller's metrics disappear. An Argo CD that is down raises no alarm about itself.</p>
+<h3 id="hardening">Hardening</h3>
+<ul>
+<li>Use SSO, then <strong>disable the admin user</strong>. Delete the initial password Secret.</li>
+<li>Keep <code>policy.default</code> empty; give the least that works. Lock the <code>default</code> project.</li>
+<li>Read-only repository credentials, one per repository or organisation. Writing is only for the hydrator and Image Updater.</li>
+<li>Do not expose the UI to the internet without need. Set a webhook secret.</li>
+<li>Leave the web terminal (<code>exec.enabled</code>) off.</li>
+<li>Keep network policies on the repo server and Redis: they hold rendered manifests.</li>
+<li>Limit what the controller may do in target clusters, and use <code>ServerSideApply</code> or impersonation deliberately.</li>
+<li>Patch promptly. Argo CD holds the keys to your clusters.</li>
+</ul>
+</section>
+<section class="band" data-tone="b" data-n="15 / 21" aria-labelledby="promotion-ci-and-rollouts">
+<h2 id="promotion-ci-and-rollouts">Promotion, CI and Rollouts <a class="anchor" href="#promotion-ci-and-rollouts" aria-label="Link to this section">#</a></h2>
+<p><strong>Folders, not branches</strong>, for environments (<a href="/kubernetes-bootcamp/gitops/">GitOps</a> explains why). The pipeline's part ends with a commit:</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant CI
+  participant R as Registry
+  participant G as Config repo
+  participant A as Argo CD
+  CI-&gt;&gt;R: push image, get digest
+  CI-&gt;&gt;G: commit digest to overlays/staging
+  A-&gt;&gt;G: pull, sync staging
+  CI-&gt;&gt;A: argocd app wait shop-staging --health
+  CI-&gt;&gt;G: pull request: same digest to overlays/prod
+  A-&gt;&gt;G: after merge, sync prod</pre></figure>
+<p>The CI job needs no cluster rights. For the wait step it needs a token of a project role with <code>get</code> only.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">argocd</span> app wait shop-staging <span class="f">--sync</span> <span class="f">--health</span> <span class="f">--timeout</span> 300</code></pre></figure>
+<p>Argo CD changes objects; it does not decide how traffic moves to a new version. A Deployment does a rolling update. For canary and blue-green with automatic checks, replace the Deployment with a Rollout: Argo CD applies it and shows it as <code>Suspended</code> while it waits at a pause, <code>Degraded</code> when it aborts. That is <a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a>.</p>
+<p>Tools that write promotions for you (for example Kargo, or your own pipeline) sit between CI and Argo CD. Whatever you choose, the change must arrive <strong>in Git</strong>.</p>
+</section>
+<section class="band" data-tone="a" data-n="16 / 21" aria-labelledby="a-full-lab-on-your-machine">
+<h2 id="a-full-lab-on-your-machine">A full lab on your machine <a class="anchor" href="#a-full-lab-on-your-machine" aria-label="Link to this section">#</a></h2>
+<p>The folder <code>lab/argocd/repo</code> in the course repository is a small configuration repository: a base and two overlays, a migration hook, a smoke test hook, a project and a root application. Copy it into a Git repository of your own, replace <code>YOUR_USER</code>, push, and then:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> repo/bootstrap/project.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> repo/bootstrap/root.yaml
+<span class="k">argocd</span> app list
+<span class="k">argocd</span> app get shop-staging
+<span class="k">kubectl</span> <span class="f">-n</span> shop-staging scale deploy api <span class="f">--replicas</span>=5     # watch self-heal undo it</code></pre></figure>
+</section>
+<section class="band" data-tone="r" data-n="17 / 21" aria-labelledby="what-goes-wrong">
+<h2 id="what-goes-wrong">What goes wrong <a class="anchor" href="#what-goes-wrong" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  start[&quot;Application is not right&quot;] --&gt; a{&quot;ComparisonError?&quot;}
+  a --&gt;|&quot;yes&quot;| r[&quot;repository access or&lt;br/&gt;rendering: repo server logs&quot;]
+  a --&gt;|&quot;no&quot;| b{&quot;OutOfSync after sync?&quot;}
+  b --&gt;|&quot;yes&quot;| w[&quot;another writer:&lt;br/&gt;argocd app diff&quot;]
+  b --&gt;|&quot;no&quot;| c{&quot;sync failed or stuck?&quot;}
+  c --&gt;|&quot;yes&quot;| h[&quot;read the operation message:&lt;br/&gt;hook, order, permission&quot;]
+  c --&gt;|&quot;no&quot;| d[&quot;healthy? kubectl describe&lt;br/&gt;the pods&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>How to confirm</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ComparisonError</code>, <code>Unknown</code></td>
+<td>bad credentials, wrong path or revision, template error</td>
+<td><code>argocd app get APP</code>; repo server logs</td>
+<td>fix access or the chart; hard refresh</td>
+</tr>
+<tr>
+<td><code>OutOfSync</code> for ever</td>
+<td>a controller or webhook changes a field; random values in a chart</td>
+<td><code>argocd app diff APP</code>; <code>kubectl get -o yaml --show-managed-fields</code></td>
+<td>remove the field from Git, ignore it, or use server-side diff</td>
+</tr>
+<tr>
+<td><code>permission denied ... not permitted in project</code></td>
+<td>the project does not allow that repo, namespace or kind</td>
+<td><code>argocd proj get NAME</code></td>
+<td>change the project on purpose</td>
+</tr>
+<tr>
+<td>sync stuck &quot;waiting for completion of hook&quot;</td>
+<td>hook Job cannot schedule, pull its image or finish; or it was removed by a TTL</td>
+<td><code>kubectl describe job</code>; events</td>
+<td>fix the Job, <code>argocd app terminate-op APP</code>, sync again</td>
+</tr>
+<tr>
+<td><code>no matches for kind</code></td>
+<td>custom object before its CRD</td>
+<td>the operation message</td>
+<td>CRD in an earlier wave, or <code>SkipDryRunOnMissingResource=true</code></td>
+</tr>
+<tr>
+<td><code>metadata.annotations: Too long</code></td>
+<td>a large object with client-side apply</td>
+<td>the sync error</td>
+<td><code>ServerSideApply=true</code></td>
+</tr>
+<tr>
+<td>pushed a fix, nothing happens</td>
+<td>polling delay, webhook missing, a sync window, or retries used up</td>
+<td>webhook delivery log; <code>argocd app get</code> shows windows and the last operation</td>
+<td>refresh, fix the webhook, sync by hand</td>
+</tr>
+<tr>
+<td>an application and its objects disappeared</td>
+<td>ApplicationSet set vanished, or cascade delete of a parent</td>
+<td>ApplicationSet controller logs and Git history</td>
+<td>restore in Git; set <code>preserveResourcesOnDeletion</code></td>
+</tr>
+<tr>
+<td>two applications flip an object back and forth</td>
+<td>both contain it</td>
+<td><code>SharedResourceWarning</code> condition</td>
+<td>one owner; <code>FailOnSharedResource=true</code></td>
+</tr>
+<tr>
+<td>hotfix by hand vanished</td>
+<td>self-heal</td>
+<td>history shows a new sync</td>
+<td>commit the fix; in an emergency disable automated sync first</td>
+</tr>
+<tr>
+<td>controller restarts, <code>OOMKilled</code></td>
+<td>too many objects cached</td>
+<td>pod status; memory graph</td>
+<td>more memory, exclusions, shards</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> argocd logs statefulset/argocd-application-controller <span class="f">--tail</span>=100
+<span class="k">kubectl</span> <span class="f">-n</span> argocd logs deploy/argocd-repo-server <span class="f">--tail</span>=100
+<span class="k">kubectl</span> <span class="f">-n</span> argocd get applications.argoproj.io shop-staging <span class="f">-o</span> jsonpath='{.status.conditions}{&quot;\n&quot;}{.status.operationState.message}{&quot;\n&quot;}'</code></pre></figure>
+</section>
+<section class="band" data-tone="g" data-n="18 / 21" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="argocd-local-lab" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-argocd-local-lab">Run the lab with the real Argo CD</h3>
+<p>On your machine: install Argo CD on kind with the chart, push <code>lab/argocd/repo</code> to your own repository, apply the project and the root application. Then (1) scale a Deployment by hand and watch self-heal, (2) delete a manifest in Git and watch it pruned, (3) make the migration hook fail and check that the Deployment did not change.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band" data-tone="g" data-n="19 / 21" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="mkdir -p /root/review-repo/staging /root/review-repo/prod
+for e in staging prod; do
+v=v1
+if [ &quot;$e&quot; = staging ]; then v=v2; fi
+cat &gt; /root/review-repo/$e/api.yaml &lt;&lt;EOF
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: catalog}
+  template:
+    metadata:
+      labels: {app: catalog}
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:$v
+        resources: {limits: {memory: 48Mi}}
+EOF
+kubectl create namespace review-$e
+kubectl apply -n review-$e -f /root/review-repo/$e/api.yaml
+done">
+<p><strong>A repository with two environments</strong><br>Adds the namespaces review-staging and review-prod and the folder review-repo to your home folder. Nothing is deleted.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="argocd-review-gitops" data-kind="review" data-test="[ &quot;$(kubectl get deploy catalog -n review-prod -o jsonpath='{.spec.template.spec.containers[0].image}')&quot; = &quot;bootcamp/app:v2&quot; ] &amp;&amp; kubectl get deploy catalog -n review-prod -o jsonpath='{.metadata.annotations.kubectl\.kubernetes\.io/last-applied-configuration}' | grep -q 'bootcamp/app:v2'">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-argocd-review-gitops">Promote staging to production</h3>
+<p>The folders <code>review-repo/staging</code> and <code>review-repo/prod</code> are the source of truth for the namespaces <code>review-staging</code> and <code>review-prod</code>. Staging has been tested. Promote its version to production the GitOps way: the repository must say it, and production must be updated from the repository.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Compare the two files, change the production one, then apply it to the production namespace.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>cat review-repo/staging/api.yaml &gt; review-repo/prod/api.yaml
+<span class="k">kubectl</span> apply <span class="f">-n</span> review-prod <span class="f">-f</span> review-repo/prod/api.yaml
+<span class="k">kubectl</span> rollout status deploy/catalog <span class="f">-n</span> review-prod <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="20 / 21" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Argo CD renders Git, compares with the cluster, and acts. Sync status says &quot;matches&quot;; health says &quot;works&quot;.</li>
+<li>The controller compares and applies, the repo server renders, the server serves people. Your apps do not depend on any of them to run.</li>
+<li>Automated sync, prune and self-heal are three separate switches. Deleting with a finalizer removes the objects too.</li>
+<li>Phases order hooks, waves order objects. Hooks run on every sync, so make them safe to repeat.</li>
+<li>A project limits repositories, destinations and kinds. Lock <code>default</code>, and treat the <code>argocd</code> namespace as administrator access.</li>
+<li>ApplicationSets generate applications; check what happens when a set disappears.</li>
+<li>A field has one owner. Leave autoscaled fields out of Git.</li>
+<li>Secrets come from a controller in the cluster, not from rendering. Back up what is not in Git.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="21 / 21" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/" rel="noopener">Argo CD documentation</a>: the official reference. Start with the user guide, then the operator manual.</li>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/" rel="noopener">Sync phases and waves</a>: the project's own page with the full ordering rules and hook behaviour.</li>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/" rel="noopener">ApplicationSet documentation</a>: every generator with examples, plus the security notes to read before using one.</li>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/" rel="noopener">High availability and scaling</a>: what to tune when it gets slow, component by component.</li>
+<li><a href="https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd" rel="noopener">argo-helm chart</a>: every value of the Helm chart, and the HA examples.</li>
+<li><a href="https://learning.codefresh.io/" rel="noopener">Codefresh GitOps certification</a>: a free course with hands-on labs about Argo CD; needs an account.</li>
+<li><a href="https://opengitops.dev/" rel="noopener">OpenGitOps</a>: the vendor-neutral principles behind GitOps, short and worth reading.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/platform-map/"><span>Previous</span>The modern toolbox: what to add, and when</a><a rel="next" href="/kubernetes-bootcamp/argo-rollouts/"><span>Next</span>Progressive delivery with Argo Rollouts</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

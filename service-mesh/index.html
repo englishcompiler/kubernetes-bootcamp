@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service mesh and eBPF networking · Kubernetes Bootcamp</title>
+<meta name="description" content="Explain what a service mesh adds, build its proxy by hand, choose between Istio, Linkerd, Cilium and no mesh, and debug the usual failures.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh" aria-current="page"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a><ol class="sub"><li><a href="#the-model-what-a-mesh-adds">The model: what a mesh adds</a></li><li><a href="#control-plane-and-data-plane">Control plane and data plane</a></li><li><a href="#build-a-mesh-proxy-by-hand">Build a mesh proxy by hand</a></li><li><a href="#the-calling-side-splits-timeouts-retries">The calling side: splits, timeouts, retries</a></li><li><a href="#reliability-features-and-how-they-hurt">Reliability features and how they hurt</a></li><li><a href="#identity-and-mutual-tls">Identity and mutual TLS</a></li><li><a href="#istio">Istio</a></li><li><a href="#linkerd">Linkerd</a></li><li><a href="#cilium">Cilium</a></li><li><a href="#the-gateway-api-inside-the-mesh">The Gateway API inside the mesh</a></li><li><a href="#canaries-with-argo-rollouts">Canaries with Argo Rollouts</a></li><li><a href="#what-you-can-see">What you can see</a></li><li><a href="#do-you-need-a-mesh">Do you need a mesh?</a></li><li><a href="#adopting-a-mesh">Adopting a mesh</a></li><li><a href="#what-goes-wrong">What goes wrong</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="service-mesh" data-lab="yes">
+<header class="title"><p class="crumb">Platform tools</p><h1>Service mesh and eBPF networking</h1><p class="lede">Explain what a service mesh adds, build its proxy by hand, choose between Istio, Linkerd, Cilium and no mesh, and debug the usual failures.</p><ul class="facts"><li><b>about 100 min</b></li><li><b>5</b> tasks</li><li><b>13</b> command blocks to run</li><li><b>11</b> diagrams</li><li><b>18</b> sections</li></ul></header>
+<div class="intro">
+<p>Your services call each other over the network. Who is calling? Is the connection encrypted? Should a failed call be tried again, and how often? Which route is slow? Plain Kubernetes answers none of these, so every team writes the same code again in every language. A <strong>service mesh</strong> moves that work out of the applications and into the platform.</p>
+<p>In this chapter you build the core of a mesh by hand in the browser, see how retries can take a system down, and learn how Istio, Linkerd and Cilium each do it on a real cluster. You also learn when not to use one.</p>
+<aside class="callout note" data-label="Note">
+<p>Checked in December 2026 against Istio 1.32, Linkerd edge-26.12.5 (the open-source build that follows Linkerd 2.20), Cilium 1.20 and Gateway API 1.6 and 1.7. Field names and defaults change between versions: compare with the documentation of yours.</p>
+</aside>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model-what-a-mesh-adds" data-tone="b">The model: what a mesh adds</a></li><li><a href="#control-plane-and-data-plane" data-tone="b">Control plane and data plane</a></li><li><a href="#build-a-mesh-proxy-by-hand" data-tone="b">Build a mesh proxy by hand</a></li><li><a href="#the-calling-side-splits-timeouts-retries" data-tone="b">The calling side: splits, timeouts, retries</a></li><li><a href="#reliability-features-and-how-they-hurt" data-tone="b">Reliability features and how they hurt</a></li><li><a href="#identity-and-mutual-tls" data-tone="b">Identity and mutual TLS</a></li><li><a href="#istio" data-tone="b">Istio</a></li><li><a href="#linkerd" data-tone="b">Linkerd</a></li><li><a href="#cilium" data-tone="b">Cilium</a></li><li><a href="#the-gateway-api-inside-the-mesh" data-tone="b">The Gateway API inside the mesh</a></li><li><a href="#canaries-with-argo-rollouts" data-tone="b">Canaries with Argo Rollouts</a></li><li><a href="#what-you-can-see" data-tone="b">What you can see</a></li><li><a href="#do-you-need-a-mesh" data-tone="b">Do you need a mesh?</a></li><li><a href="#adopting-a-mesh" data-tone="b">Adopting a mesh</a></li><li><a href="#what-goes-wrong" data-tone="r">What goes wrong</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 18" aria-labelledby="the-model-what-a-mesh-adds">
+<h2 id="the-model-what-a-mesh-adds">The model: what a mesh adds <a class="anchor" href="#the-model-what-a-mesh-adds" aria-label="Link to this section">#</a></h2>
+<p>A <a href="/kubernetes-bootcamp/services/">Service</a> gives pods one address and spreads connections over them. A <a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a> says which pods may connect to which. Both work on addresses and ports (layer 4). Neither encrypts anything, and neither sees requests.</p>
+<p>A mesh puts a <strong>proxy</strong> (a program that receives a connection and makes another one on your behalf) on the path of the traffic. Because both ends of a call pass through proxies, the platform can do four things without changing the application.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  a[&quot;App A&quot;] --&gt; pa[&quot;Proxy&quot;]
+  pa --&gt;|&quot;encrypted, both sides&lt;br/&gt;prove who they are&quot;| pb[&quot;Proxy&quot;]
+  pb --&gt; b[&quot;App B&quot;]
+  cp[&quot;Mesh control plane&quot;] -.-&gt;|&quot;certificates, routes,&lt;br/&gt;rules&quot;| pa
+  cp -.-&gt; pb</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you gain</th>
+<th>Plain Kubernetes</th>
+<th>With a mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Identity and encryption</strong></td>
+<td>Pods are IP addresses; traffic is plain text unless the app does TLS</td>
+<td>Every workload has a certificate; connections are encrypted and both ends are checked (<strong>mutual TLS</strong>, see <a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a>)</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>Allow by pod labels and ports</td>
+<td>Allow by identity, and also by HTTP method and path</td>
+</tr>
+<tr>
+<td><strong>Traffic control</strong></td>
+<td>Split by pod count</td>
+<td>Timeouts, retries, exact percentage splits, header-based routing, mirroring (sending a copy of requests to a second service)</td>
+</tr>
+<tr>
+<td><strong>Uniform numbers</strong></td>
+<td>Each app exports what it chose to</td>
+<td>The same request rate, errors and latency for every service, plus a service graph</td>
+</tr>
+</tbody>
+</table></div>
+<p>None of this is free.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What it costs</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Latency</strong></td>
+<td>Each call passes through one or two extra proxies. Usually small (around a millisecond or a few), but it adds up along a chain of calls and shows most in the slowest requests.</td>
+</tr>
+<tr>
+<td><strong>Memory and CPU</strong></td>
+<td>Proxies need resources. A proxy in every pod multiplies with your pod count.</td>
+</tr>
+<tr>
+<td><strong>Upgrades</strong></td>
+<td>A control plane, a data plane and new custom resources, with their own release calendar.</td>
+</tr>
+<tr>
+<td><strong>A new failure domain</strong></td>
+<td>If certificates expire or the proxy is misconfigured, healthy applications stop talking.</td>
+</tr>
+<tr>
+<td><strong>Knowledge</strong></td>
+<td>Someone must debug &quot;is it the app or the mesh?&quot; at night.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="2 / 18" aria-labelledby="control-plane-and-data-plane">
+<h2 id="control-plane-and-data-plane">Control plane and data plane <a class="anchor" href="#control-plane-and-data-plane" aria-label="Link to this section">#</a></h2>
+<p>Every mesh has two halves, like Kubernetes itself (<a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a>).</p>
+<ul>
+<li>The <strong>data plane</strong> is the set of proxies that carry your traffic.</li>
+<li>The <strong>control plane</strong> is the set of controllers that watch the API and tell the proxies what to do: which endpoints exist, which routes and rules apply, and which certificate they hold.</li>
+</ul>
+<p>Your requests never pass through the control plane. If it stops, proxies keep working with their last configuration. But new pods may not start or join, changes stop taking effect, and certificates eventually expire.</p>
+<p>The designs differ in <strong>where the proxy sits</strong>.</p>
+<h3 id="a-sidecar-proxy-in-every-pod">A sidecar proxy in every pod</h3>
+<p>A <strong>sidecar</strong> is a helper container in the same pod as your app (see <a href="/kubernetes-bootcamp/pods/">Pods</a>). Containers in a pod share one network, so the mesh can add rules inside the pod that push all incoming and outgoing traffic through the proxy. The app does not notice.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  subgraph podA[&quot;Pod of service A&quot;]
+    appA[&quot;app&quot;] &lt;--&gt; sA[&quot;sidecar proxy&quot;]
+  end
+  subgraph podB[&quot;Pod of service B&quot;]
+    sB[&quot;sidecar proxy&quot;] &lt;--&gt; appB[&quot;app&quot;]
+  end
+  sA &lt;--&gt;|&quot;mTLS&quot;| sB</pre></figure>
+<p>The mesh adds the sidecar with a <strong>mutating admission webhook</strong>: the API server asks the mesh to change each new pod before it is stored (<a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a>). Existing pods get a proxy only when they are restarted.</p>
+<p>The strength is isolation: one proxy per workload, with full layer 7 features. The price is one proxy per pod, and an upgrade of the proxy means restarting every pod.</p>
+<h3 id="without-sidecars-a-proxy-per-node-and-waypoints">Without sidecars: a proxy per node, and waypoints</h3>
+<p>Istio's <strong>ambient mode</strong> splits the work in two layers.</p>
+<ul>
+<li><strong>ztunnel</strong> is one small proxy on each node (a DaemonSet, <a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a>). It handles layer 4 only: mutual TLS, identity, connection-level rules and counters.</li>
+<li>A <strong>waypoint</strong> is an optional Envoy proxy, run as its own Deployment, for a namespace or a service that needs layer 7 features: HTTP routing, retries, request-level rules.</li>
+</ul>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  a[&quot;App A&lt;br/&gt;(no sidecar)&quot;] --&gt; z1[&quot;ztunnel&lt;br/&gt;on node 1&quot;]
+  z1 --&gt;|&quot;mTLS tunnel&quot;| w[&quot;waypoint&lt;br/&gt;(only if layer 7&lt;br/&gt;is needed)&quot;]
+  w --&gt;|&quot;mTLS tunnel&quot;| z2[&quot;ztunnel&lt;br/&gt;on node 2&quot;]
+  z2 --&gt; b[&quot;App B&lt;br/&gt;(no sidecar)&quot;]</pre></figure>
+<p>The tunnel is called <strong>HBONE</strong>: HTTP CONNECT over mutual TLS, on port 15008. Pods join the mesh without a restart. You pay for layer 7 only where you use it. The price: a node proxy is shared by all pods of its node, so a problem in it touches all of them.</p>
+<h3 id="in-the-kernel-ebpf">In the kernel: eBPF</h3>
+<p><strong>eBPF</strong> lets a program load small, verified pieces of code into the Linux kernel, where they run at network events. <strong>Cilium</strong> is a network plugin (CNI) built on it. It can forward, filter and count packets in the kernel without a proxy, and it can replace kube-proxy. Layer 7 work still needs a proxy: Cilium runs an Envoy proxy on each node and sends only the traffic that needs it through there.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  pkt[&quot;Packet from a pod&quot;] --&gt; ebpf[&quot;eBPF programs in the kernel:&lt;br/&gt;load balance, policy, counters&quot;]
+  ebpf --&gt;|&quot;layer 3 and 4:&lt;br/&gt;straight on&quot;| dst[&quot;Destination pod&quot;]
+  ebpf --&gt;|&quot;layer 7 rule&lt;br/&gt;applies&quot;| envoy[&quot;Envoy on this node&quot;]
+  envoy --&gt; dst</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Design</th>
+<th>Proxy lives</th>
+<th>Layer 7</th>
+<th>To upgrade the data plane</th>
+<th>Main trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sidecar</td>
+<td>in every pod</td>
+<td>always available</td>
+<td>restart every pod</td>
+<td>isolation against resource use</td>
+</tr>
+<tr>
+<td>Ambient</td>
+<td>per node, plus optional waypoints</td>
+<td>where you add a waypoint</td>
+<td>restart node proxies and waypoints</td>
+<td>cheaper, shared node proxy</td>
+</tr>
+<tr>
+<td>eBPF with node proxy</td>
+<td>in the kernel, plus one proxy per node</td>
+<td>through the node proxy</td>
+<td>restart the Cilium agents</td>
+<td>tied to one network plugin</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="3 / 18" aria-labelledby="build-a-mesh-proxy-by-hand">
+<h2 id="build-a-mesh-proxy-by-hand">Build a mesh proxy by hand <a class="anchor" href="#build-a-mesh-proxy-by-hand" aria-label="Link to this section">#</a></h2>
+<p>A sidecar is not magic. It is a proxy container in your pod. You will build one with nginx, so that later the real ones hold no mystery.</p>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>The proxy's configuration lives in a ConfigMap (<a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a>). It listens on port 9000, passes every request to the app at <code>127.0.0.1:8080</code>, adds a response header and writes one log line per request. The Service points at the <strong>proxy's</strong> port.</p>
+<figure class="code file" data-file="proxy.yaml"><figcaption><span class="where"><span class="fname">proxy.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>: {name: proxy}
+<span class="k">data</span>:
+  <span class="k">nginx.conf</span>: |
+    worker_processes 1;
+    events {}
+    http {
+      log_format mesh 'proxy: from=$remote_addr &quot;$request&quot; status=$status time=$request_time';
+      access_log /dev/stdout mesh;
+      server {
+        listen 9000;
+        location / {
+          proxy_pass http://127.0.0.1:8080;         <span class="c"> # the app, in the same pod</span>
+          proxy_read_timeout 10s;
+          add_header x-mesh-proxy sidecar always;   <span class="c"> # proof that we were on the path</span>
+        }
+      }
+    }
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>: {name: web}
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: web}
+  <span class="k">ports</span>:
+  - {port: 80, targetPort: 9000}                    <span class="c"> # the proxy, not the app</span></code></pre></figure>
+<p>First the classic form: two ordinary containers.</p>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>: {name: web}
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}
+      - <span class="k">name</span>: proxy
+        <span class="k">image</span>: nginx:1.31
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}
+        <span class="k">readinessProbe</span>: {tcpSocket: {port: 9000}, periodSeconds: 1}
+        <span class="k">volumeMounts</span>:
+        - {name: config, mountPath: /etc/nginx/nginx.conf, subPath: nginx.conf}
+      <span class="k">volumes</span>:
+      - <span class="k">name</span>: config
+        <span class="k">configMap</span>: {name: proxy}</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The pod has one app. What will <code>kubectl get pods</code> show in the READY column, and what does it mean?</summary><p><code>2/2</code>: two containers, both ready. A pod is only ready, and only receives Service traffic, when all of its containers are.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> run client <span class="f">--image</span>=busybox:1.37 -- sleep 36000
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/client <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> get pods
+<span class="k">kubectl</span> exec client -- wget <span class="f">-S</span> <span class="f">-qO-</span> http://web/
+<span class="k">kubectl</span> logs deploy/web <span class="f">-c</span> proxy | grep 'proxy:'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME                  READY   STATUS    RESTARTS   AGE
+client                1/1     Running   0          1s
+web-ccd8b7c6c-8jq2m   2/2     Running   0          3s
+  HTTP/1.1 200 OK
+  Server: nginx/1.31
+  x-mesh-proxy: sidecar
+Hello from web-ccd8b7c6c-8jq2m | version v1 | color blue
+proxy: from=10.244.0.2 &quot;GET / HTTP/1.1&quot; status=200 time=0.004</code></pre></figure>
+<p>Names, addresses and times will differ for you. You did not touch the app, yet every response now carries a header and every request is logged. Replace &quot;add a header&quot; with &quot;check a certificate, record a metric, retry on failure&quot; and you have a mesh proxy.</p>
+<h3 id="one-network-two-containers">One network, two containers</h3>
+<p>The containers of a pod share a network namespace: the same IP address, the same ports, the same <code>localhost</code>. Try it from both sides.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec deploy/web <span class="f">-c</span> proxy -- wget <span class="f">-qO-</span> http://127.0.0.1:8080/
+<span class="k">kubectl</span> exec deploy/web <span class="f">-c</span> app -- wget <span class="f">-qO-</span> http://127.0.0.1:9000/headers</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Hello from web-ccd8b7c6c-8jq2m | version v1 | color blue
+GET /headers from 127.0.0.1:34184
+Host: 127.0.0.1:8080
+User-Agent: Wget</code></pre></figure>
+<p>The app sees the request arrive from <code>127.0.0.1</code>: from its point of view, the caller is the proxy. Real meshes pass the original caller's identity in a header for this reason.</p>
+<h3 id="the-native-sidecar">The native sidecar</h3>
+<p>Two ordinary containers have a problem: no order. The app may start before the proxy and fail its first outgoing calls. At the end of a <a href="/kubernetes-bootcamp/jobs-daemonsets/">Job</a>, the proxy keeps running and the Job never completes.</p>
+<p>A <strong>native sidecar</strong> fixes both. It is an init container with <code>restartPolicy: Always</code>: it starts before the app containers, its <code>startupProbe</code> must pass before they start, it keeps running beside them, and it stops after them. Istio and Linkerd now inject their proxies this way.</p>
+<figure class="code file" data-file="web-native.yaml"><figcaption><span class="where"><span class="fname">web-native.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>: {name: web}
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">initContainers</span>:
+      - <span class="k">name</span>: proxy
+        <span class="k">image</span>: nginx:1.31
+        <span class="k">restartPolicy</span>: Always              <span class="c"> # this makes it a sidecar</span>
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}
+        <span class="k">startupProbe</span>: {tcpSocket: {port: 9000}, periodSeconds: 1, failureThreshold: 30}
+        <span class="k">volumeMounts</span>:
+        - {name: config, mountPath: /etc/nginx/nginx.conf, subPath: nginx.conf}
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}
+      <span class="k">volumes</span>:
+      - <span class="k">name</span>: config
+        <span class="k">configMap</span>: {name: proxy}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> web-native.yaml
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods <span class="f">-l</span> app=web
+<span class="k">kubectl</span> get deploy web <span class="f">-o</span> jsonpath='{.spec.template.spec.initContainers[0].name} {.spec.template.spec.initContainers[0].restartPolicy}'; echo
+<span class="k">kubectl</span> exec client -- wget <span class="f">-S</span> <span class="f">-qO-</span> http://web/</code></pre></figure>
+<p>The pod still shows <code>2/2</code>, and the header is still there.</p>
+<h3 id="break-it-traffic-that-goes-around-the-proxy">Break it: traffic that goes around the proxy</h3>
+<p>A proxy only helps if traffic goes through it. Here someone &quot;simplifies&quot; the Service to point straight at the app.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch svc web <span class="f">-p</span> '{&quot;spec&quot;:{&quot;ports&quot;:[{&quot;port&quot;:80,&quot;targetPort&quot;:8080}]}}'
+sleep 2
+<span class="k">kubectl</span> exec client -- wget <span class="f">-S</span> <span class="f">-qO-</span> http://web/</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The request succeeds. What is different, and would a health check notice?</summary><p>The <code>x-mesh-proxy</code> header is gone and the proxy logs nothing. Health checks stay green. With a real mesh, the same kind of mistake means unencrypted, unauthorized and unmeasured traffic that looks fine.</p>
+</details>
+<section class="task" data-task="mesh-route" data-kind="normal" data-test="kubectl exec client -- wget -S -qO- http://web/ 2&gt;&amp;1 | grep -qi 'x-mesh-proxy'">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-mesh-route">Put the proxy back on the path</h3>
+<p>Repair the Service <code>web</code> so that calls to it pass through the sidecar again. A response must carry the <code>x-mesh-proxy</code> header.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Compare the Service's <code>targetPort</code> with the port the proxy listens on. <code>kubectl get svc web -o yaml</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch svc web <span class="f">-p</span> '{&quot;spec&quot;:{&quot;ports&quot;:[{&quot;port&quot;:80,&quot;targetPort&quot;:9000}]}}'
+sleep 2</code></pre></figure>
+</details>
+</section>
+<h3 id="the-side-door">The side door</h3>
+<p>The Service is repaired, but anyone can still dial the pod's IP on the app's port.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>POD_IP=$(<span class="k">kubectl</span> get pod <span class="f">-l</span> app=web <span class="f">-o</span> jsonpath='{.items[0].status.podIP}')
+<span class="k">kubectl</span> exec client -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://$POD_IP:8080/</code></pre></figure>
+<p>That call skipped the proxy. Real meshes close this door with rules in the pod's network that redirect <strong>all</strong> incoming traffic to the proxy, whatever port it was sent to. Your hand-made proxy has no such rules, so close the door with a <a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a>.</p>
+<section class="task" data-task="mesh-door" data-kind="normal" data-test="IP=$(kubectl get pod -l app=web -o jsonpath='{.items[0].status.podIP}') &amp;&amp; kubectl exec client -- wget -T 3 -qO- http://web/ | grep -q Hello &amp;&amp; ! kubectl exec client -- wget -T 3 -qO- http://$IP:8080/">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-mesh-door">Close the side door</h3>
+<p>Make the proxy's port the only way into the <code>web</code> pods from other pods. Calls to the Service <code>web</code> must keep working; calls to the pod IP on port 8080 must fail.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>A policy that selects <code>app: web</code> and allows ingress on TCP port 9000 only. The proxy reaches the app over <code>localhost</code>, which policies do not filter.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: networking.k8s.io/v1' 'kind: NetworkPolicy' 'metadata: {name: only-proxy}' 'spec:' '  podSelector: {matchLabels: {app: web}}' '  ingress:' '  - ports: [{protocol: TCP, port: 9000}]' &gt; only-proxy.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> only-proxy.yaml
+sleep 3</code></pre></figure>
+</details>
+</section>
+<p>A mesh and NetworkPolicy are partners. The mesh decides by identity inside the proxy; the network plugin drops packets before any proxy sees them. Keep both.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 18" aria-labelledby="the-calling-side-splits-timeouts-retries">
+<h2 id="the-calling-side-splits-timeouts-retries">The calling side: splits, timeouts, retries <a class="anchor" href="#the-calling-side-splits-timeouts-retries" aria-label="Link to this section">#</a></h2>
+<p>A mesh proxy also handles <strong>outgoing</strong> calls. The app talks to what it believes is the service; the proxy chooses where the request really goes. Real meshes capture the traffic transparently. By hand, the app calls <code>127.0.0.1:15001</code>.</p>
+<p>First two versions to split between:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete deploy web
+<span class="k">kubectl</span> create deployment web-v1 <span class="f">--image</span>=bootcamp/app:v1
+<span class="k">kubectl</span> create deployment web-v2 <span class="f">--image</span>=bootcamp/app:v2
+<span class="k">kubectl</span> expose deployment web-v1 <span class="f">--port</span>=80 <span class="f">--target-port</span>=8080
+<span class="k">kubectl</span> expose deployment web-v2 <span class="f">--port</span>=80 <span class="f">--target-port</span>=8080
+<span class="k">kubectl</span> rollout status deploy/web-v1 <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> rollout status deploy/web-v2 <span class="f">--timeout</span>=60s</code></pre></figure>
+<figure class="code file" data-file="outbound.yaml"><figcaption><span class="where"><span class="fname">outbound.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>: {name: outbound}
+<span class="k">data</span>:
+  <span class="k">default.conf</span>: |
+    upstream web {
+      server web-v1:80 weight=3 max_fails=0;   <span class="c"> # three requests in four</span>
+      server web-v2:80 weight=1 max_fails=0;
+    }
+    server {
+      listen 127.0.0.1:15001;
+      location / {
+        proxy_pass http://web;
+        proxy_read_timeout 1s;                 <span class="c"> # the timeout</span>
+      }
+    }</code></pre></figure>
+<figure class="code file" data-file="shopper.yaml"><figcaption><span class="where"><span class="fname">shopper.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>: {name: shopper}
+<span class="k">spec</span>:
+  <span class="k">initContainers</span>:
+  - <span class="k">name</span>: proxy
+    <span class="k">image</span>: nginx:1.31
+    <span class="k">restartPolicy</span>: Always
+    <span class="k">resources</span>: {limits: {memory: 48Mi}}
+    <span class="k">startupProbe</span>: {exec: {command: [nc, -z, &quot;127.0.0.1&quot;, &quot;15001&quot;]}, periodSeconds: 1, failureThreshold: 30}
+    <span class="k">volumeMounts</span>: [{name: config, mountPath: /etc/nginx/conf.d}]
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: app
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [sleep, &quot;36000&quot;]
+    <span class="k">resources</span>: {limits: {memory: 48Mi}}
+  <span class="k">volumes</span>:
+  - <span class="k">name</span>: config
+    <span class="k">configMap</span>: {name: outbound}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> shopper.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/shopper <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> exec shopper <span class="f">-c</span> app -- sh <span class="f">-c</span> 'for i in 1 2 3 4 5 6 7 8; do wget <span class="f">-qO-</span> http://127.0.0.1:15001/; done'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Hello from web-v1-f4c99f8c9-65ntt | version v1 | color blue
+Hello from web-v1-f4c99f8c9-65ntt | version v1 | color blue
+Hello from web-v2-69bc4cf4c-j8lkc | version v2 | color green
+...</code></pre></figure>
+<p>Exactly two of the eight answers come from version 2, with <strong>one pod for each version</strong>. A plain Service could only give a 3 to 1 split with four pods (<a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a>). The proxy splits <strong>requests</strong>, not pods.</p>
+<p>Now a slow request. The app can wait three seconds; the proxy allows one.</p>
+<details class="predict"><summary><span>Predict first</span> The timeout is 1 second. How long does the caller wait before the error arrives?</summary><p>About 2 seconds. nginx by default tries the next upstream after a timeout, so there were two attempts of 1 second each. A timeout is per attempt, and retries multiply it.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec shopper <span class="f">-c</span> app -- wget <span class="f">-T</span> 10 <span class="f">-qO-</span> 'http://127.0.0.1:15001/slow?ms=3000'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>wget: server returned error: HTTP/1.1 504 Gateway Time-out</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 1
+<span class="k">kubectl</span> logs shopper <span class="f">-c</span> proxy | grep <span class="f">-c</span> 'upstream timed out'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>2</code></pre></figure>
+<section class="task" data-task="mesh-split" data-kind="normal" data-test="[ &quot;$(kubectl exec shopper -c app -- sh -c 'for i in 1 2 3 4 5 6 7 8; do wget -qO- http://127.0.0.1:15001/; done' | grep -c 'version v2')&quot; = &quot;4&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-mesh-split">Widen the canary to half</h3>
+<p>Change the outgoing proxy of <code>shopper</code> so that four of eight requests reach version 2.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The weights are in the ConfigMap <code>outbound</code>. nginx does not read a changed file by itself: delete the pod and apply <code>shopper.yaml</code> again.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'upstream web {' '  server web-v1:80 weight=1 max_fails=0;' '  server web-v2:80 weight=1 max_fails=0;' '}' 'server {' '  listen 127.0.0.1:15001;' '  location / { proxy_pass http://web; proxy_read_timeout 1s; }' '}' &gt; default.conf
+<span class="k">kubectl</span> create configmap outbound <span class="f">--from-file</span>=default.conf <span class="f">--dry-run</span>=client <span class="f">-o</span> yaml | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+<span class="k">kubectl</span> delete pod shopper
+<span class="k">kubectl</span> apply <span class="f">-f</span> shopper.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/shopper <span class="f">--timeout</span>=60s</code></pre></figure>
+</details>
+</section>
+<p>A real mesh does not need the restart: the control plane pushes the new weights to running proxies.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 18" aria-labelledby="reliability-features-and-how-they-hurt">
+<h2 id="reliability-features-and-how-they-hurt">Reliability features and how they hurt <a class="anchor" href="#reliability-features-and-how-they-hurt" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Feature</th>
+<th>What it does</th>
+<th>The danger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>Gives up on a request after a limit</td>
+<td>Too short: fails work that would have succeeded. Too long: callers pile up, waiting.</td>
+</tr>
+<tr>
+<td><strong>Retry</strong></td>
+<td>Sends a failed request again</td>
+<td>Adds load exactly when a service is struggling. Repeats writes that are not safe to repeat.</td>
+</tr>
+<tr>
+<td><strong>Circuit breaker</strong></td>
+<td>Limits connections or pending requests to a service; extra ones fail at once</td>
+<td>Limits set too low reject normal peaks.</td>
+</tr>
+<tr>
+<td><strong>Outlier detection</strong></td>
+<td>Stops sending to a pod that keeps returning errors</td>
+<td>If all pods fail for a shared reason, ejecting them makes it worse. Cap the share that may be ejected.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A request is <strong>idempotent</strong> if doing it twice has the same effect as doing it once. Reading a product is idempotent. &quot;Charge the card&quot; is not. Retry only idempotent requests.</p>
+<h3 id="the-retry-storm">The retry storm</h3>
+<p>Retries multiply down a chain. You will measure it. <code>flaky</code> always answers 503. <code>middle</code> calls it and tries up to three times. <code>front</code> calls <code>middle</code> and also tries three times.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  c[&quot;1 request&quot;] --&gt; f[&quot;front&lt;br/&gt;3 attempts&quot;]
+  f --&gt;|&quot;3 requests&quot;| m[&quot;middle&lt;br/&gt;3 attempts each&quot;]
+  m --&gt;|&quot;9 requests&quot;| x[&quot;flaky&lt;br/&gt;always 503&quot;]</pre></figure>
+<figure class="code file" data-file="flaky.yaml"><figcaption><span class="where"><span class="fname">flaky.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>: {name: flaky}
+<span class="k">data</span>:
+  <span class="k">default.conf</span>: |
+    server { listen 80; location / { return 503 &quot;busy\n&quot;; } }
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>: {name: flaky, labels: {app: flaky}}
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: nginx
+    <span class="k">image</span>: nginx:1.31
+    <span class="k">resources</span>: {limits: {memory: 48Mi}}
+    <span class="k">readinessProbe</span>: {tcpSocket: {port: 80}, periodSeconds: 1}
+    <span class="k">volumeMounts</span>: [{name: config, mountPath: /etc/nginx/conf.d}]
+  <span class="k">volumes</span>: [{name: config, configMap: {name: flaky}}]
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>: {name: flaky}
+<span class="k">spec</span>: {selector: {app: flaky}, ports: [{port: 80}]}</code></pre></figure>
+<figure class="code file" data-file="middle-config.yaml"><figcaption><span class="where"><span class="fname">middle-config.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>: {name: middle}
+<span class="k">data</span>:
+  <span class="k">default.conf</span>: |
+    upstream next {                     <span class="c"> # the same target three times = three attempts</span>
+      server flaky:80 max_fails=0;
+      server flaky:80 max_fails=0;
+      server flaky:80 max_fails=0;
+    }
+    server { listen 80; location / {
+      proxy_pass http://next;
+      proxy_next_upstream error timeout http_503;
+      proxy_next_upstream_tries 3; } }</code></pre></figure>
+<figure class="code file" data-file="middle.yaml"><figcaption><span class="where"><span class="fname">middle.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>: {name: middle, labels: {app: middle}}
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: nginx
+    <span class="k">image</span>: nginx:1.31
+    <span class="k">resources</span>: {limits: {memory: 48Mi}}
+    <span class="k">readinessProbe</span>: {tcpSocket: {port: 80}, periodSeconds: 1}
+    <span class="k">volumeMounts</span>: [{name: config, mountPath: /etc/nginx/conf.d}]
+  <span class="k">volumes</span>: [{name: config, configMap: {name: middle}}]
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>: {name: middle}
+<span class="k">spec</span>: {selector: {app: middle}, ports: [{port: 80}]}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/flaky pod/middle <span class="f">--timeout</span>=60s</code></pre></figure>
+<figure class="code file" data-file="front.yaml"><figcaption><span class="where"><span class="fname">front.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>: {name: front}
+<span class="k">data</span>:
+  <span class="k">default.conf</span>: |
+    upstream next {
+      server middle:80 max_fails=0;
+      server middle:80 max_fails=0;
+      server middle:80 max_fails=0;
+    }
+    server { listen 80; location / {
+      proxy_pass http://next;
+      proxy_next_upstream error timeout http_503;
+      proxy_next_upstream_tries 3; } }
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>: {name: front, labels: {app: front}}
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: nginx
+    <span class="k">image</span>: nginx:1.31
+    <span class="k">resources</span>: {limits: {memory: 48Mi}}
+    <span class="k">readinessProbe</span>: {tcpSocket: {port: 80}, periodSeconds: 1}
+    <span class="k">volumeMounts</span>: [{name: config, mountPath: /etc/nginx/conf.d}]
+  <span class="k">volumes</span>: [{name: config, configMap: {name: front}}]
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>: {name: front}
+<span class="k">spec</span>: {selector: {app: front}, ports: [{port: 80}]}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> front.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/front <span class="f">--timeout</span>=60s</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> You send one request to <code>front</code>. How many requests reach <code>flaky</code>?</summary><p>Nine: three attempts by <code>front</code>, and <code>middle</code> makes three attempts for each of them. A third layer would make it 27.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- wget <span class="f">-T</span> 10 <span class="f">-qO-</span> http://front/</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 2
+<span class="k">kubectl</span> logs flaky | grep <span class="f">-c</span> 'GET /'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>9</code></pre></figure>
+<p>One user action, nine requests to a service that is already failing. This is a <strong>retry storm</strong>: the retries keep the broken service busy, so it cannot recover, so more requests fail and are retried.</p>
+<section class="task" data-task="mesh-storm" data-kind="normal" data-test="before=$(kubectl logs flaky | grep -c 'GET /'); kubectl exec client -- wget -T 10 -qO- http://front/; sleep 3; after=$(kubectl logs flaky | grep -c 'GET /'); [ &quot;$((after - before))&quot; = &quot;3&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-mesh-storm">Calm the storm</h3>
+<p>Change <code>middle</code> so that it does not retry, while <code>front</code> keeps its three attempts. One request to <code>front</code> must then reach <code>flaky</code> exactly three times.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>proxy_next_upstream off;</code> turns retries off. Update the ConfigMap <code>middle</code>, then delete the pod and apply <code>middle.yaml</code> again.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'upstream next { server flaky:80 max_fails=0; }' 'server { listen 80; location / { proxy_pass http://next; proxy_next_upstream off; } }' &gt; default.conf
+<span class="k">kubectl</span> create configmap middle <span class="f">--from-file</span>=default.conf <span class="f">--dry-run</span>=client <span class="f">-o</span> yaml | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+<span class="k">kubectl</span> delete pod middle
+<span class="k">kubectl</span> apply <span class="f">-f</span> middle.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/middle <span class="f">--timeout</span>=60s</code></pre></figure>
+</details>
+</section>
+<p>Rules that keep retries safe:</p>
+<ol>
+<li>Retry at <strong>one</strong> layer of a chain, usually the closest to the failure or the outermost, not both.</li>
+<li>Retry only idempotent requests and only errors that can pass (connection refused, 503), not 400 or 500 from a bug.</li>
+<li>Limit attempts, and give the whole request a <strong>total deadline</strong> that includes all attempts.</li>
+<li>Use a <strong>retry budget</strong> where the mesh offers one: retries may add only a set share (say 20%) on top of normal traffic.</li>
+<li>Watch the retry rate as a metric. A rising rate is an early warning.</li>
+</ol>
+</section>
+<section class="band" data-tone="b" data-n="6 / 18" aria-labelledby="identity-and-mutual-tls">
+<h2 id="identity-and-mutual-tls">Identity and mutual TLS <a class="anchor" href="#identity-and-mutual-tls" aria-label="Link to this section">#</a></h2>
+<p>An IP address is a poor identity: pods get new ones all the time. A mesh gives each workload a <strong>cryptographic identity</strong>, derived from its ServiceAccount (<a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>).</p>
+<p><strong>SPIFFE</strong> (Secure Production Identity Framework For Everyone) is the standard for such names. A SPIFFE ID is a URI. Istio's looks like this:</p>
+<figure class="code plain"><figcaption><span class="where">Text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>spiffe://cluster.local/ns/shop/sa/client
+         └ trust domain  └ namespace  └ service account</code></pre></figure>
+<p>A <strong>trust domain</strong> is everything that trusts the same root certificate. Linkerd writes the same idea as <code>client.shop.serviceaccount.identity.linkerd.cluster.local</code>.</p>
+<p>Two consequences follow. Workloads that share a ServiceAccount are <strong>the same identity</strong>, so give each workload its own. And whoever may create pods in a namespace can run one with any of its ServiceAccounts, so identity rules are only as strong as your RBAC.</p>
+<h3 id="issue-and-rotation">Issue and rotation</h3>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant P as Proxy of the pod
+  participant CA as Mesh certificate authority
+  participant K as API server
+  P-&gt;&gt;P: make a private key (never leaves the proxy)
+  P-&gt;&gt;CA: signing request + ServiceAccount token
+  CA-&gt;&gt;K: is this token valid, and whose is it?
+  K--&gt;&gt;CA: ServiceAccount shop/client
+  CA--&gt;&gt;P: certificate for that identity, short lived
+  Note over P,CA: repeated automatically before it expires</pre></figure>
+<p>(In ambient mode, ztunnel does this on behalf of the pods on its node.) Workload certificates live about a day and are renewed by themselves. The certificates <strong>above</strong> them do not all renew themselves:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Certificate</th>
+<th>Lifetime in a default install</th>
+<th>Who renews it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Workload certificate (Istio, Linkerd)</td>
+<td>24 hours</td>
+<td>the mesh</td>
+</tr>
+<tr>
+<td>Istio's self-signed root</td>
+<td>10 years</td>
+<td>you, if you ever need to</td>
+</tr>
+<tr>
+<td>Linkerd's trust anchor and issuer, when made by the CLI</td>
+<td>1 year</td>
+<td><strong>you</strong></td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout warning" data-label="Warning">
+<p>A Linkerd installation that uses the CLI's generated certificates stops working about a year later unless you rotate them. For anything that matters, create your own trust anchor, automate the issuer with <a href="https://cert-manager.io/" rel="noopener">cert-manager</a> (<a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a>), and alert on expiry dates.</p>
+</aside>
+<h3 id="the-handshake">The handshake</h3>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant A as Proxy of client
+  participant B as Proxy of api
+  A-&gt;&gt;B: hello, list of ciphers
+  B--&gt;&gt;A: my certificate (I am sa/api), show me yours
+  A-&gt;&gt;A: signed by our root? is it the identity I expect?
+  A--&gt;&gt;B: my certificate (I am sa/client)
+  B-&gt;&gt;B: signed by our root? do the rules allow sa/client?
+  A-&gt;&gt;B: request, encrypted
+  B--&gt;&gt;A: response, encrypted</pre></figure>
+<p>Ordinary TLS checks only the server. <strong>Mutual</strong> TLS checks both, which is what lets the server's proxy apply rules such as &quot;only <code>client</code> may call me&quot;.</p>
+<h3 id="permissive-and-strict">Permissive and strict</h3>
+<p>You cannot add every workload at the same moment. So meshes start <strong>permissive</strong>: a proxy accepts mutual TLS from meshed callers and plain text from everyone else. <strong>Strict</strong> mode refuses plain text.</p>
+<p>Permissive is for migration. While it lasts, encryption is not guaranteed and identity rules can be bypassed by not being in the mesh. Plan the date you switch to strict.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 18" aria-labelledby="istio">
+<h2 id="istio">Istio <a class="anchor" href="#istio" aria-label="Link to this section">#</a></h2>
+<p>Istio is the largest of the three. It uses <strong>Envoy</strong> as its proxy (or ztunnel for layer 4 in ambient mode) and one control plane program, <strong>istiod</strong>, which configures the proxies and signs their certificates. It runs in <strong>ambient</strong> or <strong>sidecar</strong> mode. Both are fully supported, and a mesh can mix them.</p>
+<h3 id="install-on-kind">Install on kind</h3>
+<p>You need Docker Desktop with about 4 CPUs and 8 GB of memory, <code>kind</code>, <code>kubectl</code> and <code>istioctl</code>. The files are in the <code>lab/mesh</code> folder of the course repository. Run the commands from that folder; <code>./up.sh istio</code> does all of the install steps below.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">curl</span> <span class="f">-L</span> https://istio.io/downloadIstio | ISTIO_VERSION=1.32.2 sh -
+export PATH=&quot;$PWD/istio-1.32.2/bin:$PATH&quot;
+<span class="k">kind</span> create cluster <span class="f">--name</span> mesh-istio <span class="f">--config</span> kind-mesh.yaml
+<span class="k">kubectl</span> apply <span class="f">--server-side</span> <span class="f">-f</span> https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/experimental-install.yaml
+istioctl install <span class="f">--set</span> profile=ambient <span class="f">--skip-confirmation</span>
+<span class="k">kubectl</span> apply <span class="f">-f</span> demo.yaml
+<span class="k">kubectl</span> label namespace shop istio.io/dataplane-mode=ambient</code></pre></figure>
+<p><code>demo.yaml</code> creates a namespace <code>shop</code> with two versions of an API (<code>api-v1</code>, <code>api-v2</code>, both behind the Service <code>api</code>) and two callers, <code>client</code> and <code>intruder</code>, each with its own ServiceAccount. The <code>label</code> line is all it takes to join ambient mode: no pod restarts.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>istioctl ztunnel-config workloads          # PROTOCOL shows HBONE for meshed pods
+<span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/client -- curl <span class="f">-s</span> http://api:9898/
+<span class="k">kubectl</span> <span class="f">-n</span> istio-system logs ds/ztunnel | grep client    # source and destination identities</code></pre></figure>
+<p>For sidecar mode, install with <code>istioctl install --set profile=minimal</code>, label the namespace <code>istio-injection=enabled</code>, and restart the workloads (<code>kubectl -n shop rollout restart deploy</code>). Pods then show one more container.</p>
+<h3 id="a-worked-example-strict-then-authorize">A worked example: strict, then authorize</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">istio/peer-strict.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: security.istio.io/v1
+<span class="k">kind</span>: PeerAuthentication
+<span class="k">metadata</span>:
+  <span class="k">name</span>: default         <span class="c"> # a policy without selector covers the namespace</span>
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">mtls</span>:
+    <span class="k">mode</span>: STRICT        <span class="c"> # no more plain text to workloads here</span></code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">istio/authz-l4.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: security.istio.io/v1
+<span class="k">kind</span>: AuthorizationPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-callers
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api}    <span class="c"> # enforced by ztunnel: layer 4</span>
+  <span class="k">action</span>: ALLOW
+  <span class="k">rules</span>:
+  - <span class="k">from</span>:
+    - <span class="k">source</span>:
+        <span class="k">principals</span>:            <span class="c"> # identities, written without spiffe://</span>
+        - cluster.local/ns/shop/sa/client
+        - cluster.local/ns/shop/sa/waypoint</code></pre></figure>
+<p>Apply both with <code>kubectl apply -f istio/peer-strict.yaml -f istio/authz-l4.yaml</code>. Once an <code>ALLOW</code> policy selects a workload, everything it does not list is refused. Now <code>client</code> gets an answer and <code>intruder</code> gets a closed connection.</p>
+<p>To decide on HTTP methods you need layer 7, so add a waypoint, then a policy attached to the Service with <code>targetRefs</code>:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>istioctl waypoint apply <span class="f">-n</span> shop <span class="f">--enroll-namespace</span> <span class="f">--wait</span>
+<span class="k">kubectl</span> apply <span class="f">-f</span> istio/authz-l7.yaml
+<span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/client -- curl <span class="f">-s</span> <span class="f">-X</span> DELETE http://api:9898/     # RBAC: access denied</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">istio/authz-l7.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: security.istio.io/v1
+<span class="k">kind</span>: AuthorizationPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-read-only
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">targetRefs</span>:                  <span class="c"> # enforced by the waypoint: layer 7</span>
+  - {group: &quot;&quot;, kind: Service, name: api}
+  <span class="k">action</span>: ALLOW
+  <span class="k">rules</span>:
+  - <span class="k">from</span>:
+    - <span class="k">source</span>:
+        <span class="k">principals</span>: [cluster.local/ns/shop/sa/client]
+    <span class="k">to</span>:
+    - <span class="k">operation</span>:
+        <span class="k">methods</span>: [&quot;GET&quot;]</code></pre></figure>
+<p><code>istioctl waypoint apply</code> creates an ordinary Gateway API <code>Gateway</code> with <code>gatewayClassName: istio-waypoint</code>, and istiod deploys the proxy for it. <code>--enroll-namespace</code> adds the label <code>istio.io/use-waypoint: waypoint</code>.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>In ambient mode, a layer 7 rule needs a waypoint that the traffic actually passes. If the waypoint is missing, or does not handle that kind of destination (by default it handles traffic to Services, not to pod IPs), ztunnel sends the request directly and the layer 7 rule is never applied. Keep a layer 4 policy that only allows the waypoint's identity where the rule is a security boundary.</p>
+</aside>
+<h3 id="routing">Routing</h3>
+<p>Istio accepts the standard Gateway API <code>HTTPRoute</code> (recommended, and the only fully supported choice for waypoints) and its own older pair:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Object</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VirtualService</code></td>
+<td>Rules for requests to a host: matches, weights, timeouts, retries, mirroring, fault injection</td>
+</tr>
+<tr>
+<td><code>DestinationRule</code></td>
+<td>What happens after routing: named <strong>subsets</strong> of pods, load balancing, connection limits, outlier detection</td>
+</tr>
+</tbody>
+</table></div>
+<p>Using <code>VirtualService</code> in ambient mode is still marked alpha, and mixing it with <code>HTTPRoute</code> for the same Service gives undefined results. In sidecar mode both are common, and most existing clusters use them:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">istio/sidecar-resilience.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: networking.istio.io/v1
+<span class="k">kind</span>: VirtualService
+<span class="k">metadata</span>: {name: api, namespace: shop}
+<span class="k">spec</span>:
+  <span class="k">hosts</span>: [api]
+  <span class="k">http</span>:
+  - <span class="k">timeout</span>: 3s                      <span class="c"> # total, including retries</span>
+    <span class="k">retries</span>:
+      <span class="k">attempts</span>: 2                    <span class="c"> # retries after the first try</span>
+      <span class="k">perTryTimeout</span>: 1s
+      <span class="k">retryOn</span>: connect-failure,refused-stream,unavailable,503
+    <span class="k">route</span>:
+    - <span class="k">destination</span>: {host: api, subset: v1}
+      <span class="k">weight</span>: 90
+    - <span class="k">destination</span>: {host: api, subset: v2}
+      <span class="k">weight</span>: 10
+---
+<span class="k">apiVersion</span>: networking.istio.io/v1
+<span class="k">kind</span>: DestinationRule
+<span class="k">metadata</span>: {name: api, namespace: shop}
+<span class="k">spec</span>:
+  <span class="k">host</span>: api
+  <span class="k">subsets</span>:
+  - {name: v1, labels: {version: v1}}
+  - {name: v2, labels: {version: v2}}
+  <span class="k">trafficPolicy</span>:
+    <span class="k">connectionPool</span>:                  <span class="c"> # circuit breaker: hard limits</span>
+      <span class="k">tcp</span>: {maxConnections: 100}
+      <span class="k">http</span>: {http1MaxPendingRequests: 50, http2MaxRequests: 200}
+    <span class="k">outlierDetection</span>:                <span class="c"> # eject a failing pod for a while</span>
+      <span class="k">consecutive5xxErrors</span>: 5
+      <span class="k">interval</span>: 10s
+      <span class="k">baseEjectionTime</span>: 30s
+      <span class="k">maxEjectionPercent</span>: 50</code></pre></figure>
+<aside class="callout note" data-label="Note">
+<p>Istio retries failed HTTP requests <strong>twice by default</strong>, before you configure anything, and sets no request timeout by default. Check both against the retry rules above. Lua scripts, WebAssembly and <code>EnvoyFilter</code> let you change the proxy further; treat them as last resorts that upgrades may break.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="8 / 18" aria-labelledby="linkerd">
+<h2 id="linkerd">Linkerd <a class="anchor" href="#linkerd" aria-label="Link to this section">#</a></h2>
+<p>Linkerd aims to be the small, simple mesh. It uses its own proxy, <strong>linkerd2-proxy</strong>, written in Rust and built only for this job, always as a sidecar. The control plane has a few parts: <strong>destination</strong> (tells proxies where to send and which rules apply), <strong>identity</strong> (signs certificates) and <strong>proxy injector</strong> (the webhook). Meshed traffic is encrypted with mutual TLS as soon as you mesh it; there is nothing to switch on.</p>
+<aside class="callout warning" data-label="Warning">
+<p><strong>Releases and licence.</strong> Since February 2024 the open-source project publishes only <strong>edge releases</strong> (weekly or so, named <code>edge-year.month.number</code>). Version numbers such as Linkerd 2.20 (June 2026) mark a point in the code (edge-26.6.3 for 2.20). <strong>Stable</strong> builds come from vendors. Buoyant's distribution is free in production for companies with fewer than 50 employees; larger ones pay. The code stays Apache 2.0. Read the <a href="https://linkerd.io/releases/" rel="noopener">current terms</a> and decide before you adopt it: running edge releases in production means reading the release notes of each one.</p>
+</aside>
+<h3 id="install-on-kind-2">Install on kind</h3>
+<p>Linkerd needs the Gateway API CRDs first. Linkerd 2.20 lists Kubernetes up to 1.35, so the node image is pinned (<code>./up.sh linkerd</code> does all this).</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">curl</span> <span class="f">--proto</span> '=https' <span class="f">--tlsv1</span>.2 <span class="f">-sSfL</span> https://run.linkerd.io/install-edge | LINKERD2_VERSION=edge-26.12.5 sh
+export PATH=&quot;$HOME/.linkerd2/bin:$PATH&quot;
+<span class="k">kind</span> create cluster <span class="f">--name</span> mesh-linkerd <span class="f">--config</span> kind-mesh.yaml <span class="f">--image</span> kindest/node:v1.35.8
+<span class="k">kubectl</span> apply <span class="f">--server-side</span> <span class="f">-f</span> https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.1/standard-install.yaml
+linkerd check <span class="f">--pre</span>
+linkerd install <span class="f">--crds</span> | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+linkerd install | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+linkerd check
+<span class="k">kubectl</span> create namespace shop
+<span class="k">kubectl</span> annotate namespace shop linkerd.io/inject=enabled
+<span class="k">kubectl</span> apply <span class="f">-f</span> demo.yaml
+linkerd check <span class="f">--proxy</span> <span class="f">-n</span> shop
+linkerd viz install | <span class="k">kubectl</span> apply <span class="f">-f</span> -        # metrics and dashboard
+linkerd viz edges deploy <span class="f">-n</span> shop                # who talks to whom, and is it secured</code></pre></figure>
+<p>For production use <code>linkerd install --ha</code> (several replicas with safer defaults) and your own certificates.</p>
+<h3 id="retries-timeouts-and-splits">Retries, timeouts and splits</h3>
+<p>Routing uses Gateway API types with the Service as parent. Retries and timeouts are <strong>annotations</strong> on the route or on the Service, and nothing is retried unless you ask.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">linkerd/route.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: gateway.networking.k8s.io/v1
+<span class="k">kind</span>: HTTPRoute
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+  <span class="k">namespace</span>: shop
+  <span class="k">annotations</span>:
+    <span class="k">retry.linkerd.io/http</span>: 5xx          <span class="c"> # which status codes to retry</span>
+    <span class="k">retry.linkerd.io/limit</span>: &quot;2&quot;         <span class="c"> # default is 1</span>
+    <span class="k">timeout.linkerd.io/request</span>: 2s      <span class="c"> # whole request</span>
+<span class="k">spec</span>:
+  <span class="k">parentRefs</span>:
+  - {group: core, kind: Service, name: api, port: 9898}
+  <span class="k">rules</span>:
+  - <span class="k">backendRefs</span>:
+    - {name: api-v1, port: 9898, weight: 90}
+    - {name: api-v2, port: 9898, weight: 10}</code></pre></figure>
+<p>Retries happen at the <strong>caller's</strong> proxy, so the caller must be meshed. Requests with a body over 64 KiB are not retried. <strong>Circuit breaking</strong> is set on the Service with <code>balancer.linkerd.io/failure-accrual: consecutive</code>, which takes a pod out after a run of failures.</p>
+<h3 id="authorization">Authorization</h3>
+<p>By default every connection is allowed (<code>all-unauthenticated</code>). You can change that for a cluster, namespace or pod with <code>config.linkerd.io/default-inbound-policy</code> (for example <code>cluster-authenticated</code>, or <code>deny</code>). For per-port rules you describe the server, then who may call it:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">linkerd/policy.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: policy.linkerd.io/v1beta3
+<span class="k">kind</span>: Server                         <span class="c"> # &quot;port 9898 of the api pods&quot;</span>
+<span class="k">metadata</span>: {name: api-http, namespace: shop}
+<span class="k">spec</span>:
+  <span class="k">podSelector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">port</span>: 9898
+  <span class="k">proxyProtocol</span>: HTTP/1
+---
+<span class="k">apiVersion</span>: policy.linkerd.io/v1alpha1
+<span class="k">kind</span>: MeshTLSAuthentication          <span class="c"> # &quot;a caller with this identity&quot;</span>
+<span class="k">metadata</span>: {name: client-only, namespace: shop}
+<span class="k">spec</span>:
+  <span class="k">identities</span>: [&quot;client.shop.serviceaccount.identity.linkerd.cluster.local&quot;]
+---
+<span class="k">apiVersion</span>: policy.linkerd.io/v1alpha1
+<span class="k">kind</span>: AuthorizationPolicy            <span class="c"> # &quot;that caller may use that server&quot;</span>
+<span class="k">metadata</span>: {name: api-callers, namespace: shop}
+<span class="k">spec</span>:
+  <span class="k">targetRef</span>: {group: policy.linkerd.io, kind: Server, name: api-http}
+  <span class="k">requiredAuthenticationRefs</span>:
+  - {group: policy.linkerd.io, kind: MeshTLSAuthentication, name: client-only}</code></pre></figure>
+<p>As soon as a <code>Server</code> exists for a port, callers that no policy lists are refused.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 18" aria-labelledby="cilium">
+<h2 id="cilium">Cilium <a class="anchor" href="#cilium" aria-label="Link to this section">#</a></h2>
+<p>Cilium is first your <strong>network plugin</strong>: it gives pods their addresses and enforces NetworkPolicy, using eBPF instead of long lists of iptables rules. Mesh features are added on top: layer 7 policy and routing through a per-node Envoy, <strong>Hubble</strong> for seeing flows, transparent encryption, a Gateway API implementation, and <strong>Cluster Mesh</strong> to join clusters.</p>
+<p>With <code>kubeProxyReplacement=true</code> Cilium also does the Service load balancing that kube-proxy does (<a href="/kubernetes-bootcamp/services/">Services and DNS</a>).</p>
+<h3 id="install-on-kind-2-2">Install on kind</h3>
+<p>A cluster for Cilium starts without a network plugin and without kube-proxy, so the nodes stay <code>NotReady</code> until Cilium runs (<code>./up.sh cilium</code>).</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">kind-cilium.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span>: Cluster
+<span class="k">apiVersion</span>: kind.x-k8s.io/v1alpha4
+<span class="k">nodes</span>:
+- <span class="k">role</span>: control-plane
+- <span class="k">role</span>: worker
+- <span class="k">role</span>: worker
+<span class="k">networking</span>:
+  <span class="k">disableDefaultCNI</span>: true
+  <span class="k">kubeProxyMode</span>: none</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>brew install cilium-cli hubble
+<span class="k">kind</span> create cluster <span class="f">--name</span> mesh-cilium <span class="f">--config</span> kind-cilium.yaml <span class="f">--image</span> kindest/node:v1.36.4
+<span class="k">kubectl</span> apply <span class="f">--server-side</span> <span class="f">-f</span> https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.1/standard-install.yaml
+cilium install <span class="f">--version</span> 1.20.6 \
+  <span class="f">--set</span> ipam.mode=kubernetes \
+  <span class="f">--set</span> kubeProxyReplacement=true \
+  <span class="f">--set</span> k8sServiceHost=mesh-cilium-control-plane \
+  <span class="f">--set</span> k8sServicePort=6443 \
+  <span class="f">--set</span> gatewayAPI.enabled=true
+cilium status <span class="f">--wait</span>
+cilium hubble enable
+<span class="k">kubectl</span> apply <span class="f">-f</span> demo.yaml</code></pre></figure>
+<p>Without kube-proxy, Cilium cannot find the API server through its Service address, which is why you give it the control plane's host and port.</p>
+<h3 id="layer-3-to-7-policy-and-watching-it">Layer 3 to 7 policy, and watching it</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">cilium/l7-policy.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: cilium.io/v2
+<span class="k">kind</span>: CiliumNetworkPolicy
+<span class="k">metadata</span>: {name: api-read-only, namespace: shop}
+<span class="k">spec</span>:
+  <span class="k">endpointSelector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">ingress</span>:
+  - <span class="k">fromEndpoints</span>:
+    - <span class="k">matchLabels</span>: {app: client}      <span class="c"> # identity comes from pod labels</span>
+    <span class="k">toPorts</span>:
+    - <span class="k">ports</span>:
+      - {port: &quot;9898&quot;, protocol: TCP}
+      <span class="k">rules</span>:
+        <span class="k">http</span>:
+        - <span class="k">method</span>: GET                 <span class="c"> # this part needs the proxy</span></code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> cilium/l7-policy.yaml
+<span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/client -- curl <span class="f">-s</span> http://api:9898/              # answers
+<span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/client -- curl <span class="f">-s</span> <span class="f">-X</span> DELETE http://api:9898/    # Access denied
+<span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/intruder -- curl <span class="f">-s</span> <span class="f">-m</span> 3 http://api:9898/       # times out
+hubble observe <span class="f">-P</span> <span class="f">-n</span> shop <span class="f">--verdict</span> DROPPED</code></pre></figure>
+<p>Note the two different failures: a layer 7 refusal is an HTTP 403 from the proxy, a layer 4 refusal is a dropped packet and a timeout. Cilium's identity comes from <strong>pod labels</strong>, not ServiceAccounts, so anyone who can set labels can take an identity.</p>
+<h3 id="encryption-and-mutual-authentication">Encryption and mutual authentication</h3>
+<p>Cilium can encrypt all pod traffic between nodes with <strong>WireGuard</strong>, a small VPN protocol in the kernel (or with IPsec):</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>cilium upgrade <span class="f">--version</span> 1.20.6 <span class="f">--reuse-values</span> <span class="f">--set</span> encryption.enabled=true <span class="f">--set</span> encryption.type=wireguard
+cilium encryption status</code></pre></figure>
+<p>This encrypts <strong>between nodes</strong>, using one key per node. It hides traffic from the network, but it does not prove to the receiver which workload is calling.</p>
+<p>For that, two options exist and both deserve care:</p>
+<ul>
+<li>The older <strong>Mutual Authentication</strong> feature (a handshake separate from the data, using SPIRE, the reference implementation of SPIFFE) is beta, <strong>deprecated, and due to be removed in Cilium 1.21</strong>. Do not start with it.</li>
+<li><strong>ztunnel encryption</strong> (beta in 1.20) enrols namespaces and gives per-pod mutual TLS with the same ztunnel that Istio ambient uses. Its built-in certificate authority is meant for testing, and it does not work together with Cluster Mesh yet.</li>
+</ul>
+<p>If per-workload mutual TLS is the requirement today, Istio or Linkerd are the mature choices.</p>
+</section>
+<section class="band" data-tone="b" data-n="10 / 18" aria-labelledby="the-gateway-api-inside-the-mesh">
+<h2 id="the-gateway-api-inside-the-mesh">The Gateway API inside the mesh <a class="anchor" href="#the-gateway-api-inside-the-mesh" aria-label="Link to this section">#</a></h2>
+<p>In <a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a> an <code>HTTPRoute</code> attaches to a <code>Gateway</code> and steers traffic coming <strong>into</strong> the cluster. The <strong>GAMMA</strong> initiative (Gateway API for Mesh Management and Administration) reuses the same object for traffic <strong>inside</strong> the cluster: the route's parent is a <strong>Service</strong>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  r[&quot;HTTPRoute&lt;br/&gt;parent: Service api&quot;] -.-&gt;|&quot;read by&lt;br/&gt;the mesh&quot;| px[&quot;Proxy that handles&lt;br/&gt;calls to api&quot;]
+  caller[&quot;client pod&quot;] --&gt;|&quot;http://api&quot;| px
+  px --&gt;|&quot;90%&quot;| v1[&quot;Service api-v1&quot;]
+  px --&gt;|&quot;10%&quot;| v2[&quot;Service api-v2&quot;]</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">route.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: gateway.networking.k8s.io/v1
+<span class="k">kind</span>: HTTPRoute
+<span class="k">metadata</span>: {name: api, namespace: shop}
+<span class="k">spec</span>:
+  <span class="k">parentRefs</span>:
+  - {group: &quot;&quot;, kind: Service, name: api, port: 9898}  <span class="c"> # not a Gateway</span>
+  <span class="k">rules</span>:
+  - <span class="k">timeouts</span>:
+      <span class="k">request</span>: 2s
+    <span class="k">backendRefs</span>:
+    - {name: api-v1, port: 9898, weight: 90}
+    - {name: api-v2, port: 9898, weight: 10}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> route.yaml
+./traffic.sh kind-mesh-cilium 200          # about 180 v1 and 20 v2
+<span class="k">kubectl</span> <span class="f">-n</span> shop get httproute api <span class="f">-o</span> jsonpath='{.status.parents[*].conditions}'</code></pre></figure>
+<p>The same file works in all three meshes (in Istio ambient, once the namespace has a waypoint). A route in the same namespace as the Service, written by its owner, is a <strong>producer</strong> route and affects all callers. A route in the caller's namespace (a <strong>consumer</strong> route) affects only that caller; support differs, and Cilium supports producer routes only. Always read <code>status.parents</code>: a route that no mesh accepted is silently ignored.</p>
+<p>Retry fields in <code>HTTPRoute</code> are still in the experimental channel of the Gateway API, which is why each mesh also has its own way to set them.</p>
+</section>
+<section class="band" data-tone="b" data-n="11 / 18" aria-labelledby="canaries-with-argo-rollouts">
+<h2 id="canaries-with-argo-rollouts">Canaries with Argo Rollouts <a class="anchor" href="#canaries-with-argo-rollouts" aria-label="Link to this section">#</a></h2>
+<p>Changing weights by hand is how you learn it. In production, a controller does it: <a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a> creates the new version, edits the weights in the <code>HTTPRoute</code> (through its Gateway API plugin) or the <code>VirtualService</code>, checks metrics from the mesh, and moves forward or back.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  ro[&quot;Argo Rollouts&quot;] --&gt;|&quot;sets weights&quot;| route[&quot;HTTPRoute&quot;]
+  route --&gt; mesh[&quot;Mesh proxies&quot;]
+  mesh --&gt;|&quot;success rate&lt;br/&gt;per version&quot;| prom[&quot;Prometheus&quot;]
+  prom --&gt;|&quot;analysis&quot;| ro</pre></figure>
+<p>The mesh gives two things that pod counts cannot: any percentage you like, and error numbers for the new version without changing the app. Let only one owner write the weights; if Git also sets them, the GitOps controller and Rollouts will fight (<a href="/kubernetes-bootcamp/gitops/">GitOps</a>).</p>
+</section>
+<section class="band" data-tone="b" data-n="12 / 18" aria-labelledby="what-you-can-see">
+<h2 id="what-you-can-see">What you can see <a class="anchor" href="#what-you-can-see" aria-label="Link to this section">#</a></h2>
+<p>Because every request passes a proxy, the mesh can report the <strong>golden signals</strong> (traffic, errors, latency, and saturation from the proxy's resources, see <a href="/kubernetes-bootcamp/observability/">Observability</a>) for every service in the same form, and draw the graph of who calls whom.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Mesh</th>
+<th>Live view</th>
+<th>Metrics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Istio</td>
+<td><code>istioctl dashboard kiali</code> (with the Kiali and Prometheus add-ons)</td>
+<td><code>istio_requests_total</code>, <code>istio_tcp_sent_bytes_total</code>; HTTP metrics need a sidecar or waypoint</td>
+</tr>
+<tr>
+<td>Linkerd</td>
+<td><code>linkerd viz dashboard</code>, <code>linkerd viz stat deploy -n shop</code>, <code>linkerd viz tap</code></td>
+<td>per-route request, latency and success metrics</td>
+</tr>
+<tr>
+<td>Cilium</td>
+<td><code>hubble observe</code>, Hubble UI</td>
+<td>flow and HTTP metrics exported to Prometheus</td>
+</tr>
+</tbody>
+</table></div>
+<p>A query for the share of failed requests per service in Istio:</p>
+<figure class="code plain"><figcaption><span class="where">Text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sum by (destination_service) (rate(istio_requests_total{response_code=~&quot;5..&quot;}[5m]))
+  / sum by (destination_service) (rate(istio_requests_total[5m]))</code></pre></figure>
+<p>For <strong>traces</strong> the proxies can report spans, but your application must still copy the trace headers from the incoming request to its outgoing ones. Without that, each hop appears as a separate trace. Also mind <strong>cardinality</strong>: per-route, per-pod labels multiply the number of time series.</p>
+</section>
+<section class="band" data-tone="b" data-n="13 / 18" aria-labelledby="do-you-need-a-mesh">
+<h2 id="do-you-need-a-mesh">Do you need a mesh? <a class="anchor" href="#do-you-need-a-mesh" aria-label="Link to this section">#</a></h2>
+<p>Start from the requirement, not the product.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  q1{&quot;Need only to limit&lt;br/&gt;who connects?&quot;} --&gt;|yes| np[&quot;NetworkPolicy&quot;]
+  q1 --&gt;|no| q2{&quot;Need only encryption&lt;br/&gt;in transit?&quot;}
+  q2 --&gt;|yes| enc[&quot;CNI encryption, or TLS&lt;br/&gt;in the app with cert-manager&quot;]
+  q2 --&gt;|no| q3{&quot;Need identity rules, per-route&lt;br/&gt;numbers or traffic control&lt;br/&gt;across many services?&quot;}
+  q3 --&gt;|no| none[&quot;No mesh&quot;]
+  q3 --&gt;|yes| q4{&quot;Want a small feature set&lt;br/&gt;and little to configure?&quot;}
+  q4 --&gt;|yes| lk[&quot;Linkerd&quot;]
+  q4 --&gt;|no| is[&quot;Istio (or Cilium, if it&lt;br/&gt;is already your CNI)&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>No mesh</th>
+<th>Linkerd</th>
+<th>Istio sidecar</th>
+<th>Istio ambient</th>
+<th>Cilium</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Per-workload mTLS</td>
+<td>app code</td>
+<td>automatic</td>
+<td>yes</td>
+<td>yes</td>
+<td>beta options only</td>
+</tr>
+<tr>
+<td>Layer 7 rules and routing</td>
+<td>app or gateway</td>
+<td>good, smaller set</td>
+<td>widest</td>
+<td>with waypoints</td>
+<td>through node Envoy</td>
+</tr>
+<tr>
+<td>Extra proxies</td>
+<td>none</td>
+<td>one per pod</td>
+<td>one per pod</td>
+<td>one per node, plus waypoints</td>
+<td>one per node</td>
+</tr>
+<tr>
+<td>Resource use</td>
+<td>none</td>
+<td>low per proxy</td>
+<td>highest</td>
+<td>low, grows with waypoints</td>
+<td>low</td>
+</tr>
+<tr>
+<td>Pods restart to join</td>
+<td>no</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Configuration surface</td>
+<td>none</td>
+<td>small</td>
+<td>large</td>
+<td>large</td>
+<td>medium, plus networking</td>
+</tr>
+<tr>
+<td>Watch out for</td>
+<td>repeated code</td>
+<td>edge-only open-source releases</td>
+<td>upgrades restart pods</td>
+<td>layer 7 needs a waypoint in the path</td>
+<td>replaces your network layer</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lighter alternatives are often enough:</p>
+<ul>
+<li><a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a> to say who may connect.</li>
+<li>TLS inside the application, with certificates from cert-manager (<a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a>).</li>
+<li>Timeouts and retries in a shared client library, when you have one or two languages.</li>
+<li>A gateway for north-south routing and canaries (<a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a>).</li>
+</ul>
+<p>A mesh pays off when you have many services in several languages, a requirement for identity and encryption you must prove, or releases that need request-level traffic control.</p>
+</section>
+<section class="band" data-tone="b" data-n="14 / 18" aria-labelledby="adopting-a-mesh">
+<h2 id="adopting-a-mesh">Adopting a mesh <a class="anchor" href="#adopting-a-mesh" aria-label="Link to this section">#</a></h2>
+<p>Do not turn it on everywhere on one day.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;1 Define the goal and&lt;br/&gt;measure latency and memory today&quot;] --&gt; b[&quot;2 Install in a test cluster,&lt;br/&gt;rehearse an upgrade and removal&quot;]
+  b --&gt; c[&quot;3 Mesh one low-risk namespace,&lt;br/&gt;permissive mTLS&quot;]
+  c --&gt; d[&quot;4 Watch: errors, latency,&lt;br/&gt;who still sends plain text&quot;]
+  d --&gt; e[&quot;5 More namespaces&quot;]
+  e --&gt; f[&quot;6 Switch to strict,&lt;br/&gt;namespace by namespace&quot;]
+  f --&gt; g[&quot;7 Add authorization,&lt;br/&gt;first in audit or dry run&quot;]</pre></figure>
+<p>Keep a way back: removing the namespace label (and restarting pods for sidecars) takes a workload out again. Decide who upgrades the mesh, and how often, before step 3.</p>
+<h3 id="more-than-one-cluster">More than one cluster</h3>
+<p>Meshes can connect clusters so that a service in one calls a service in another with the same identity checks. All need a <strong>shared root of trust</strong>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Mesh</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Istio</td>
+<td>One or several control planes, with clusters on one flat network or joined through east-west gateways. Ambient multi-network multicluster is beta, with listed limitations.</td>
+</tr>
+<tr>
+<td>Linkerd</td>
+<td>A multicluster extension that <strong>mirrors</strong> chosen Services into the other cluster, through a gateway or directly pod to pod on a flat network; federated Services combine endpoints.</td>
+</tr>
+<tr>
+<td>Cilium</td>
+<td>Cluster Mesh: clusters need unique names and IDs and non-overlapping pod address ranges; Services marked global are balanced across clusters.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Multi-cluster multiplies the failure cases. Use it for a clear need such as failover between regions, and test the failover.</p>
+</section>
+<section class="band" data-tone="r" data-n="15 / 18" aria-labelledby="what-goes-wrong">
+<h2 id="what-goes-wrong">What goes wrong <a class="anchor" href="#what-goes-wrong" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>How to confirm</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Job stays <code>1/2</code> and never completes</td>
+<td>A classic sidecar keeps running</td>
+<td><code>kubectl get pod</code>: proxy still <code>Running</code></td>
+<td>Use native sidecars (default in current Istio and Linkerd) or a sidecar-less mode; check that nothing disabled them</td>
+</tr>
+<tr>
+<td>App fails its first calls at start, then works</td>
+<td>App started before the proxy was ready</td>
+<td>logs show connection errors in the first seconds</td>
+<td>Native sidecar with a startup probe</td>
+</tr>
+<tr>
+<td>Calls fail right after switching to strict</td>
+<td>A caller outside the mesh (a scraper, another namespace, a load balancer)</td>
+<td>proxy or ztunnel logs show a plain-text source</td>
+<td>Mesh the caller, or make a narrow exception for that port</td>
+</tr>
+<tr>
+<td>Health probes fail after meshing</td>
+<td>A rule refuses the kubelet, or a probe is not rewritten</td>
+<td><code>kubectl describe pod</code> events</td>
+<td>Allow probes; Istio and Linkerd handle common HTTP probes themselves</td>
+</tr>
+<tr>
+<td>Meshed traffic times out, unmeshed works</td>
+<td>A NetworkPolicy blocks the mesh port</td>
+<td>policy allows only the app port</td>
+<td>With ambient, also allow TCP 15008</td>
+</tr>
+<tr>
+<td>First connection takes 10 seconds, or a database misbehaves</td>
+<td><strong>Protocol detection</strong>: the server speaks first, so the proxy waits to guess</td>
+<td>Linkerd logs <code>protocol detection timed out</code></td>
+<td>Mark the port opaque (<code>config.linkerd.io/opaque-ports</code>); in Istio name the Service port's protocol (<code>appProtocol: tcp</code>)</td>
+</tr>
+<tr>
+<td>HTTP rules are ignored</td>
+<td>The proxy treats the port as plain TCP, or no waypoint is on the path, or the route was not accepted</td>
+<td>route <code>status</code>, <code>appProtocol</code>, waypoint labels</td>
+<td>Declare the protocol; add the waypoint; fix the parent reference</td>
+</tr>
+<tr>
+<td>503s during releases</td>
+<td>Proxy and app stop at different times, or stale endpoints</td>
+<td>proxy logs at the time of the rollout</td>
+<td>Drain delay in the app (<a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a>), safe retries</td>
+</tr>
+<tr>
+<td>New pods are not injected</td>
+<td>Namespace not labelled, pod predates the label, or webhook down</td>
+<td>container count; webhook configuration</td>
+<td>Label, restart, repair the control plane</td>
+</tr>
+<tr>
+<td>Everything fails at once on one day</td>
+<td>Root or issuer certificate expired</td>
+<td>check expiry dates</td>
+<td>Rotate; automate and alert</td>
+</tr>
+<tr>
+<td>Trouble after a mesh upgrade</td>
+<td>Old proxies and a new control plane too far apart, or CRD changes</td>
+<td>version commands below</td>
+<td>Follow the upgrade guide; one minor version at a time; canary the control plane</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="debugging-commands">Debugging commands</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Question</th>
+<th>Istio</th>
+<th>Linkerd</th>
+<th>Cilium</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is the installation healthy?</td>
+<td><code>istioctl analyze -A</code>, <code>istioctl version</code></td>
+<td><code>linkerd check</code></td>
+<td><code>cilium status</code>, <code>cilium connectivity test</code></td>
+</tr>
+<tr>
+<td>Are proxies in step with the control plane?</td>
+<td><code>istioctl proxy-status</code></td>
+<td><code>linkerd check --proxy</code></td>
+<td><code>cilium status</code></td>
+</tr>
+<tr>
+<td>What does this proxy think?</td>
+<td><code>istioctl proxy-config routes POD</code>, <code>istioctl ztunnel-config workloads</code></td>
+<td><code>linkerd diagnostics proxy-metrics po/POD</code>, <code>linkerd diagnostics policy</code></td>
+<td><code>cilium-dbg endpoint list</code> inside the agent pod</td>
+</tr>
+<tr>
+<td>What is on the wire?</td>
+<td>ztunnel and proxy logs</td>
+<td><code>linkerd viz tap deploy/api -n shop</code></td>
+<td><code>hubble observe</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A method that works everywhere: first call the service <strong>without</strong> the mesh (from a test pod in an unmeshed namespace, or pod to pod) to separate the app from the mesh. Then check that both ends are meshed, then identity and policy, then routing. See <a href="/kubernetes-bootcamp/troubleshooting/">Troubleshooting method</a>.</p>
+</section>
+<section class="band" data-tone="g" data-n="16 / 18" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="kubectl create deployment ledger --image=bootcamp/app:v1
+kubectl expose deployment ledger --port=80 --target-port=8080
+kubectl run teller --image=busybox:1.37 --labels=role=teller -- sleep 36000
+kubectl run visitor --image=busybox:1.37 --labels=role=visitor -- sleep 36000
+kubectl rollout status deploy/ledger --timeout=90s
+kubectl wait --for=condition=Ready pod/teller pod/visitor --timeout=60s" data-reset>
+<p><strong>A fresh system for the last task</strong><br>This deletes everything in the browser cluster and creates a ledger service and two callers.</p>
+<p class="acts"><button type="button" data-act="setup">Set it up</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="mesh-review-netpol" data-kind="review" data-test="kubectl exec teller -- wget -T 3 -qO- http://ledger | grep -q Hello &amp;&amp; ! kubectl exec visitor -- wget -T 3 -qO- http://ledger">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-mesh-review-netpol">Only the teller</h3>
+<p>In <code>default</code>, make sure that of all pods only those labelled <code>role=teller</code> can open connections to the <code>ledger</code> pods, which listen on port 8080.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>One ingress policy that selects the pods of the Deployment by their label <code>app: ledger</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: networking.k8s.io/v1' 'kind: NetworkPolicy' 'metadata: {name: ledger-callers}' 'spec:' '  podSelector: {matchLabels: {app: ledger}}' '  ingress:' '  - from:' '    - podSelector: {matchLabels: {role: teller}}' '    ports: [{protocol: TCP, port: 8080}]' &gt; ledger-callers.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> ledger-callers.yaml
+sleep 3</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="17 / 18" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A mesh is proxies on the path of your traffic plus a control plane that configures them.</li>
+<li>It gives identity, mutual TLS, request-level rules, traffic control and uniform numbers, and it costs latency, resources, upgrades and a new way to fail.</li>
+<li>Sidecar: a proxy per pod. Ambient: a node proxy, with waypoints for layer 7. Cilium: eBPF in the kernel with a node proxy.</li>
+<li>Retries multiply down a chain. Retry idempotent requests, at one layer, with a limit and a total deadline.</li>
+<li>Start permissive, move to strict, and watch certificate expiry.</li>
+<li>A rule only applies to traffic that passes the proxy which enforces it. Test that the forbidden call really fails.</li>
+<li>Choose from the requirement. NetworkPolicy and TLS are often enough.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="18 / 18" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://istio.io/latest/docs/ambient/getting-started/" rel="noopener">Istio ambient mode: getting started</a>: the project's walkthrough from install to waypoints, with a sample application.</li>
+<li><a href="https://linkerd.io/2-edge/overview/" rel="noopener">Linkerd documentation: overview</a>: a short, clear account of what the mesh does and how it is built.</li>
+<li><a href="https://docs.cilium.io/en/stable/network/servicemesh/" rel="noopener">Cilium: service mesh</a>: the reference for Gateway API, layer 7 and mesh features in Cilium.</li>
+<li><a href="https://gateway-api.sigs.k8s.io/docs/mesh/" rel="noopener">Gateway API for service mesh</a>: how routes attach to Services, from the API's own project.</li>
+<li><a href="https://sre.google/sre-book/addressing-cascading-failures/" rel="noopener">Google SRE book: Addressing cascading failures</a>: the best explanation of retry storms, budgets and deadlines, free to read.</li>
+<li><a href="https://spiffe.io/docs/latest/spiffe-about/overview/" rel="noopener">SPIFFE overview</a>: the identity standard behind mesh certificates.</li>
+<li><a href="https://training.linuxfoundation.org/training/introduction-to-service-mesh-with-linkerd-lfs143/" rel="noopener">Introduction to Service Mesh with Linkerd (LFS143)</a>: a free Linux Foundation course that needs an account; hands-on.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/platform-addons/"><span>Previous</span>The add-ons every cluster needs</a><a rel="next" href="/kubernetes-bootcamp/observability/"><span>Next</span>Observability</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

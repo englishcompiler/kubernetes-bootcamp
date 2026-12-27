@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux: processes, signals, files and ports · Kubernetes Bootcamp</title>
+<meta name="description" content="Read a process's ID, user, signals, exit code and listening address, and use them to explain why a container stopped or cannot be reached.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes" aria-current="page"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a><ol class="sub"><li><a href="#a-process">A process</a></li><li><a href="#pid-1-is-special">PID 1 is special</a></li><li><a href="#signals">Signals</a></li><li><a href="#exit-codes">Exit codes</a></li><li><a href="#see-it-in-pods">See it in pods</a></li><li><a href="#users-and-permissions">Users and permissions</a></li><li><a href="#environment-variables-and-standard-output">Environment variables and standard output</a></li><li><a href="#reading-exit-codes-from-pods">Reading exit codes from pods</a></li><li><a href="#signals-and-pid-1">Signals and PID 1</a></li><li><a href="#ports-and-sockets">Ports and sockets</a></li><li><a href="#putting-it-together">Putting it together</a></li><li><a href="#in-a-real-cluster">In a real cluster</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="linux-processes" data-lab="yes">
+<header class="title"><p class="crumb">Foundations</p><h1>Linux: processes, signals, files and ports</h1><p class="lede">Read a process's ID, user, signals, exit code and listening address, and use them to explain why a container stopped or cannot be reached.</p><ul class="facts"><li><b>about 45 min</b></li><li><b>3</b> tasks</li><li><b>15</b> command blocks to run</li><li><b>4</b> diagrams</li><li><b>15</b> sections</li></ul></header>
+<div class="intro">
+<p>A container is a Linux process. When a pod restarts, refuses connections or cannot write a file, Kubernetes is only reporting what Linux did. This chapter gives you the parts of Linux that explain those reports.</p>
+<p>You will look inside running pods and read the evidence yourself.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#a-process" data-tone="b">A process</a></li><li><a href="#pid-1-is-special" data-tone="b">PID 1 is special</a></li><li><a href="#signals" data-tone="b">Signals</a></li><li><a href="#exit-codes" data-tone="b">Exit codes</a></li><li><a href="#see-it-in-pods" data-tone="b">See it in pods</a></li><li><a href="#users-and-permissions" data-tone="b">Users and permissions</a></li><li><a href="#environment-variables-and-standard-output" data-tone="b">Environment variables and standard output</a></li><li><a href="#reading-exit-codes-from-pods" data-tone="b">Reading exit codes from pods</a></li><li><a href="#signals-and-pid-1" data-tone="b">Signals and PID 1</a></li><li><a href="#ports-and-sockets" data-tone="b">Ports and sockets</a></li><li><a href="#putting-it-together" data-tone="b">Putting it together</a></li><li><a href="#in-a-real-cluster" data-tone="a">In a real cluster</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 15" aria-labelledby="a-process">
+<h2 id="a-process">A process <a class="anchor" href="#a-process" aria-label="Link to this section">#</a></h2>
+<p>A <strong>program</strong> is a file on disk. A <strong>process</strong> is one running copy of it: the code in memory, plus some facts the kernel keeps about it. The <strong>kernel</strong> is the core of the operating system; it starts processes and decides what they may do.</p>
+<p>Every process has:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Fact</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PID</strong></td>
+<td>its process ID, a number</td>
+</tr>
+<tr>
+<td><strong>PPID</strong></td>
+<td>the PID of the process that started it, its <strong>parent</strong></td>
+</tr>
+<tr>
+<td><strong>user and group</strong></td>
+<td>numbers that decide what it may open and change</td>
+</tr>
+<tr>
+<td><strong>environment</strong></td>
+<td>a list of <code>NAME=value</code> settings it got at start</td>
+</tr>
+<tr>
+<td><strong>open files</strong></td>
+<td>including three standard ones: input, output and errors</td>
+</tr>
+<tr>
+<td><strong>exit status</strong></td>
+<td>a number it leaves behind when it ends</td>
+</tr>
+</tbody>
+</table></div>
+<p>A new process is always started by another one. That gives a family tree, which starts at one process with PID 1.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  one[&quot;PID 1: the first process&quot;] --&gt; a[&quot;PID 7: shell&quot;]
+  one --&gt; b[&quot;PID 12: worker&quot;]
+  a --&gt; c[&quot;PID 20: ps&quot;]</pre></figure>
+<p>When a process ends, the kernel keeps its exit status until the parent reads it. A finished process whose status nobody has read is called a <strong>zombie</strong>. It uses no memory or CPU, only an entry in the process table. If a parent dies first, its children are handed to PID 1, which must read their statuses too.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 15" aria-labelledby="pid-1-is-special">
+<h2 id="pid-1-is-special">PID 1 is special <a class="anchor" href="#pid-1-is-special" aria-label="Link to this section">#</a></h2>
+<p>PID 1 is the first process of a system. In a container, PID 1 is usually your program, because the container starts it directly. It has two extra duties and one odd protection:</p>
+<ol>
+<li>It should collect finished children, or zombies pile up.</li>
+<li>When it ends, the whole container ends. Every other process in it is killed.</li>
+<li>The kernel does not apply the <strong>default</strong> action of a signal to it. A signal that PID 1 has not asked to handle is simply ignored.</li>
+</ol>
+<p>The third point surprises people, and you will see it happen.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 15" aria-labelledby="signals">
+<h2 id="signals">Signals <a class="anchor" href="#signals" aria-label="Link to this section">#</a></h2>
+<p>A <strong>signal</strong> is a small message the kernel delivers to a process. It carries no data, only a number. These are the ones you meet:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Signal</th>
+<th>Number</th>
+<th>Sent by</th>
+<th>Meaning</th>
+<th>Can the program catch it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SIGHUP</code></td>
+<td>1</td>
+<td>a closed terminal</td>
+<td>many servers treat it as &quot;read your configuration again&quot;</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>SIGINT</code></td>
+<td>2</td>
+<td>Ctrl-C</td>
+<td>&quot;stop what you are doing&quot;</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>SIGKILL</code></td>
+<td>9</td>
+<td><code>kill -9</code>, the kernel, Kubernetes</td>
+<td>&quot;end now&quot;. No cleanup</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td><code>SIGSEGV</code></td>
+<td>11</td>
+<td>the kernel</td>
+<td>the program used memory it may not</td>
+<td>yes, but rarely useful</td>
+</tr>
+<tr>
+<td><code>SIGTERM</code></td>
+<td>15</td>
+<td><code>kill</code>, Kubernetes</td>
+<td>&quot;please finish and exit&quot;</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>A program can <strong>handle</strong> a signal (run its own code), <strong>ignore</strong> it, or leave the default action, which for most of these is to die. <code>SIGKILL</code> can be neither handled nor ignored.</p>
+<p>This is how a polite stop works: send <code>SIGTERM</code>, wait, and send <code>SIGKILL</code> if the program is still there. Kubernetes does exactly that when it stops a container.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant k as Kubernetes
+  participant p as Your program (PID 1)
+  k-&gt;&gt;p: SIGTERM (please finish)
+  p-&gt;&gt;p: finish open requests, close files
+  alt exits in time
+    p--&gt;&gt;k: exit 0
+  else still running after the grace period (30 s by default)
+    k-&gt;&gt;p: SIGKILL
+    p--&gt;&gt;k: exit 137
+  end</pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="4 / 15" aria-labelledby="exit-codes">
+<h2 id="exit-codes">Exit codes <a class="anchor" href="#exit-codes" aria-label="Link to this section">#</a></h2>
+<p>When a process ends it leaves an <strong>exit code</strong> from 0 to 255. Zero means success. Anything else means something went wrong, and the number gives a first clue.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>First thought</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>finished successfully</td>
+<td>for a server: why did it think it was done?</td>
+</tr>
+<tr>
+<td>1</td>
+<td>general failure</td>
+<td>read the last log line</td>
+</tr>
+<tr>
+<td>2</td>
+<td>often wrong usage, such as a bad option</td>
+<td>read the logs</td>
+</tr>
+<tr>
+<td>126</td>
+<td>found, but could not be executed</td>
+<td>a file without permission to run</td>
+</tr>
+<tr>
+<td>127</td>
+<td>command not found</td>
+<td>a typo, or the image does not contain it</td>
+</tr>
+<tr>
+<td>128 + n</td>
+<td>ended by signal number n</td>
+<td>find the signal</td>
+</tr>
+<tr>
+<td>137</td>
+<td>128 + 9: <code>SIGKILL</code></td>
+<td>out of memory, or it did not stop in time</td>
+</tr>
+<tr>
+<td>143</td>
+<td>128 + 15: <code>SIGTERM</code></td>
+<td>it was asked to stop and did not handle the signal</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rule &quot;128 + n&quot; comes from the shell and from container runtimes: they turn &quot;killed by signal 9&quot; into the number 137.</p>
+<details class="predict"><summary><span>Predict first</span> A shell script runs <code>exit 3</code>. Separately, another script's child is killed with <code>kill -9</code>. What exit codes do you expect?</summary><p>3 and 137. The first is whatever the program chose. The second is 128 plus the signal number 9.</p>
+</details>
+</section>
+<section class="band" data-tone="b" data-n="5 / 15" aria-labelledby="see-it-in-pods">
+<h2 id="see-it-in-pods">See it in pods <a class="anchor" href="#see-it-in-pods" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>Start two pods. <code>client</code> is a small set of Linux tools that sleeps for an hour, so you have somewhere to type commands. <code>web</code> is the course's demo web application.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run client <span class="f">--image</span>=busybox:1.37 -- sleep 3600
+<span class="k">kubectl</span> run web <span class="f">--image</span>=bootcamp/app:v1
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/client pod/web <span class="f">--timeout</span>=60s</code></pre></figure>
+<p><code>kubectl exec</code> runs a command inside a running container. What comes after <code>--</code> is that command.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- ps
+<span class="k">kubectl</span> exec web -- ps</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>PID   USER     TIME  COMMAND
+    1 root      0:00 sleep 3600
+    2 root      0:00 ps
+PID   USER     TIME  COMMAND
+    1 nobody    0:00 /app
+    7 nobody    0:00 ps</code></pre></figure>
+<p>In each container your program is PID 1, and it sees only its own processes. <code>ps</code> is itself a process, so it lists itself. The users differ: <code>client</code> runs as <code>root</code>, <code>web</code> as <code>nobody</code>.</p>
+<h3 id="parent-and-child">Parent and child</h3>
+<p>Start a background child inside <code>client</code> and ask for the parent of each process.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- sh <span class="f">-c</span> 'sleep 100 &amp; sleep 1; ps <span class="f">-o</span> pid,ppid,user,comm'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>PID   PPID  USER     COMMAND
+    1     0 root     sleep
+    4     0 root     ps
+    5     4 root     sleep</code></pre></figure>
+<p><code>&amp;</code> starts a command in the background. PID 5 is the background <code>sleep</code>; its parent is PID 4. PID 4 was started by <code>exec</code>, from outside the container, so inside it has no visible parent (PPID 0).</p>
+<h3 id="what-the-kernel-knows-proc">What the kernel knows: <code>/proc</code></h3>
+<p><code>/proc</code> is not a real folder on disk. The kernel creates its files on demand to show you its own records. Each process has a folder named after its PID.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec web -- grep <span class="f">-E</span> &quot;Name|State|Uid|Gid|Threads|SigCgt&quot; /proc/1/status
+<span class="k">kubectl</span> exec web -- cat /proc/1/cmdline</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Name:	app
+State:	S (sleeping)
+Uid:	65534	65534	65534	65534
+Gid:	65534	65534	65534	65534
+Threads:	6
+SigCgt:	fffffffd7fc1feff</code></pre></figure>
+<p><code>State: S</code> means it is waiting for something, such as a request. <code>Uid</code> 65534 is the user <code>nobody</code>. <code>SigCgt</code> is a long number whose bits say which signals the process catches. You do not need to decode it; it only matters that the kernel keeps this list. The second command shows the exact command line.</p>
+</section>
+<section class="band" data-tone="b" data-n="6 / 15" aria-labelledby="users-and-permissions">
+<h2 id="users-and-permissions">Users and permissions <a class="anchor" href="#users-and-permissions" aria-label="Link to this section">#</a></h2>
+<p>Linux does not care about user names. It checks numbers. User 0 is <strong>root</strong>, and it may do nearly anything. Every other user is restricted by file permissions.</p>
+<p>A file has an owner, a group and three sets of permissions: read (<code>r</code>), write (<code>w</code>) and execute (<code>x</code>), for the owner, the group and everyone else.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- id
+<span class="k">kubectl</span> exec web -- id
+<span class="k">kubectl</span> exec web -- ls <span class="f">-l</span> /app</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>uid=0(root) gid=0(root)
+uid=65534(nobody) gid=65534(nobody)
+-rwxr-xr-x    1 root     root       6029436 Jan  1  1970 /app</code></pre></figure>
+<p>The program file <code>/app</code> belongs to root. Others may read and run it (<code>r-x</code>) but not change it. So the running application, which is <code>nobody</code>, cannot modify its own program.</p>
+<details class="predict"><summary><span>Predict first</span> The application runs as user 65534. Can it create a new file in the top folder <code>/</code>?</summary><p>No. The folder <code>/</code> belongs to root and others have no write permission on it. The kernel answers &quot;Permission denied&quot;.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec web -- sh <span class="f">-c</span> 'echo x &gt; /file'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>sh: can't create /file: Permission denied
+command terminated with exit code 1</code></pre></figure>
+<aside class="callout why" data-label="Why it is built this way">
+<p>Running as non-root limits the damage if an attacker takes over your program: they get an unprivileged user, not the administrator of the container. <a href="/kubernetes-bootcamp/pod-security/">Pod security</a> makes Kubernetes enforce it.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="7 / 15" aria-labelledby="environment-variables-and-standard-output">
+<h2 id="environment-variables-and-standard-output">Environment variables and standard output <a class="anchor" href="#environment-variables-and-standard-output" aria-label="Link to this section">#</a></h2>
+<p>An <strong>environment variable</strong> is a <code>NAME=value</code> pair that a process receives when it starts. It is the usual way to configure a container. A change made later does not reach a running process, because it already has its own copy. Set it on a pod with <code>--env</code>:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run printer <span class="f">--image</span>=busybox:1.37 <span class="f">--restart</span>=Never <span class="f">--env</span>=GREETING=hello -- sh <span class="f">-c</span> 'env; echo to-stdout; echo to-stderr &gt;&amp;2'
+<span class="k">kubectl</span> wait <span class="f">--for</span>=jsonpath='{.status.phase}'=Succeeded pod/printer <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> logs printer</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>HOSTNAME=printer
+HOME=/root
+GREETING=hello
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+...
+to-stdout
+to-stderr</code></pre></figure>
+<p>Every process has three standard streams:</p>
+<ul>
+<li><strong>standard input</strong> (number 0),</li>
+<li><strong>standard output</strong>, or <strong>stdout</strong> (number 1),</li>
+<li><strong>standard error</strong>, or <strong>stderr</strong> (number 2), meant for problems.</li>
+</ul>
+<p><code>&gt;&amp;2</code> sends output to stderr. <code>kubectl logs</code> shows both. This is why applications in containers should <strong>write logs to stdout and stderr, not to a file</strong>. The container runtime collects the two streams for you, and they survive as long as the pod does. A log file inside the container is invisible to <code>kubectl logs</code> and vanishes with the container.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 15" aria-labelledby="reading-exit-codes-from-pods">
+<h2 id="reading-exit-codes-from-pods">Reading exit codes from pods <a class="anchor" href="#reading-exit-codes-from-pods" aria-label="Link to this section">#</a></h2>
+<p>Now make five programs end in five ways. <code>--restart=Never</code> tells Kubernetes not to start them again.</p>
+<details class="predict"><summary><span>Predict first</span> Which of these gets 0, which 3, which 126, which 127, and which 143? <code>true</code>, <code>exit 3</code>, running a file that is not executable, running a command that does not exist, and a child killed with SIGTERM.</summary><p><code>true</code> gives 0, <code>exit 3</code> gives 3, the non-executable file gives 126, the missing command gives 127, and the killed child gives 143 (128 + 15).</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run ok <span class="f">--image</span>=busybox:1.37 <span class="f">--restart</span>=Never -- true
+<span class="k">kubectl</span> run three <span class="f">--image</span>=busybox:1.37 <span class="f">--restart</span>=Never -- sh <span class="f">-c</span> 'exit 3'
+<span class="k">kubectl</span> run noexec <span class="f">--image</span>=busybox:1.37 <span class="f">--restart</span>=Never -- sh <span class="f">-c</span> 'touch /tmp/f; /tmp/f'
+<span class="k">kubectl</span> run missing <span class="f">--image</span>=busybox:1.37 <span class="f">--restart</span>=Never -- sh <span class="f">-c</span> 'nosuchcommand'
+<span class="k">kubectl</span> run stopped <span class="f">--image</span>=busybox:1.37 <span class="f">--restart</span>=Never -- sh <span class="f">-c</span> 'sleep 30 &amp; kill <span class="f">-TERM</span> $!; wait $!'</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 10
+<span class="k">kubectl</span> get pods
+<span class="k">kubectl</span> get pods <span class="f">-o</span> 'custom-columns=NAME:.metadata.name,EXIT:.status.containerStatuses[0].state.terminated.exitCode'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME      EXIT
+client    &lt;none&gt;
+missing   127
+noexec    126
+ok        0
+stopped   143
+three     3
+web       &lt;none&gt;</code></pre></figure>
+<p>A pod whose program ended with 0 shows <code>Completed</code>; any other code shows <code>Error</code>. Running pods have no exit code yet. The same number appears in <code>kubectl describe pod</code> under <code>State</code> and <code>Last State</code>.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> logs missing
+<span class="k">kubectl</span> logs noexec
+<span class="k">kubectl</span> describe pod three | grep <span class="f">-E</span> &quot;State:|Reason:|Exit Code:&quot;</code></pre></figure>
+<p>The logs give the shell's own message (<code>not found</code>, <code>Permission denied</code>). The exit code tells you what kind of failure; the log tells you which one.</p>
+<aside class="callout note" data-label="Note">
+<p>If the program cannot be started at all, for example <code>kubectl run x --image=busybox:1.37 -- nosuchcommand</code> with no shell in between, there is no process, so no real exit code. Kubernetes shows the reason <code>StartError</code> with a message that names the missing file.</p>
+</aside>
+<aside class="callout trap" data-label="Common mistake">
+<p>In the <code>command</code> and <code>args</code> of a pod, <code>$$</code> means a literal <code>$</code>, and <code>$(NAME)</code> is replaced by an environment variable. A shell script that uses <code>$$</code> for &quot;my own PID&quot; will not get what you expect.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="9 / 15" aria-labelledby="signals-and-pid-1">
+<h2 id="signals-and-pid-1">Signals and PID 1 <a class="anchor" href="#signals-and-pid-1" aria-label="Link to this section">#</a></h2>
+<p>Send <code>SIGTERM</code> (the default of <code>kill</code>) to PID 1 of each pod. First <code>client</code>, whose PID 1 is <code>sleep</code>.</p>
+<details class="predict"><summary><span>Predict first</span> <code>sleep</code> has no code for handling SIGTERM, and it is PID 1. What happens?</summary><p>Nothing. The kernel does not apply default actions to PID 1, so an unhandled signal is dropped. Even <code>kill -9</code> sent from inside the same container is ignored. Only the runtime, which is outside, can end it.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- sh <span class="f">-c</span> 'kill 1; kill -9 1'
+sleep 3
+<span class="k">kubectl</span> get pod client</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME     READY   STATUS    RESTARTS   AGE
+client   1/1     Running   0          40s</code></pre></figure>
+<p>Still running, zero restarts. Now <code>web</code>, a program that <strong>does</strong> handle SIGTERM. The command ends while the container is going away, so it may report an error; the <code>||</code> part prints a note instead.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec web -- sh <span class="f">-c</span> 'kill 1' || echo &quot;the exec ended together with the container&quot;
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/web <span class="f">--timeout</span>=60s
+sleep 5
+<span class="k">kubectl</span> get pod web
+<span class="k">kubectl</span> logs web</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME   READY   STATUS    RESTARTS      AGE
+web    1/1     Running   1 (11s ago)   60s
+starting app v1 (blue) on web, pid 1, uid 65534
+listening on :8080</code></pre></figure>
+<p>The program caught the signal and exited with 0. Kubernetes saw the container end and started a new one, because a pod's default <strong>restart policy</strong> is <code>Always</code>. The <code>RESTARTS</code> column counts it. The pod keeps its name and IP; only the container is new. Watch this in <strong>Visualize</strong>: the pod's status changes and the kubelet (the agent on the node) starts the container again.</p>
+<p>The logs you just read are the <strong>new</strong> container's. The old container's last words are one command away on a real cluster:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> logs web <span class="f">--previous</span>
+<span class="k">kubectl</span> describe pod web</code></pre></figure>
+<p><code>--previous</code> does not work in the browser cluster. <code>describe</code> shows <code>Last State</code> with the exit code in both places.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>If your program is started through a shell script (<code>sh start.sh</code>), the shell is PID 1 and it does not forward signals to your program. Kubernetes then waits the whole grace period and kills everything with exit code 137. Start the program with <code>exec</code> at the end of the script, so that it replaces the shell and becomes PID 1.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="10 / 15" aria-labelledby="ports-and-sockets">
+<h2 id="ports-and-sockets">Ports and sockets <a class="anchor" href="#ports-and-sockets" aria-label="Link to this section">#</a></h2>
+<p>To accept connections, a program creates a <strong>socket</strong> (an endpoint for network traffic) and tells the kernel to <strong>listen</strong> on an address and a <strong>port</strong>. A port is a number from 1 to 65535 that separates services on the same machine.</p>
+<p>The address matters. A program may listen on:</p>
+<ul>
+<li><strong><code>127.0.0.1</code></strong> (also called <code>localhost</code> or loopback): only programs in the same network space can connect.</li>
+<li><strong><code>0.0.0.0</code></strong>: every address of the machine, so others can connect.</li>
+</ul>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  other[&quot;Another pod&quot;] --&gt;|&quot;pod IP, port 8082&quot;| open[&quot;listens on 0.0.0.0:8082&quot;]
+  other -.-&gt;|&quot;pod IP, port 8081: refused&quot;| local[&quot;listens on 127.0.0.1:8081&quot;]
+  same[&quot;Process in the same pod&quot;] --&gt; local</pre></figure>
+<p>The <code>client</code> image has a tiny web server, <code>httpd</code>. Start two: one on each kind of address.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- sh <span class="f">-c</span> 'mkdir <span class="f">-p</span> /tmp/w; echo hello &gt; /tmp/w/index.html; httpd <span class="f">-p</span> 127.0.0.1:8081 <span class="f">-h</span> /tmp/w; httpd <span class="f">-p</span> 0.0.0.0:8082 <span class="f">-h</span> /tmp/w; netstat <span class="f">-tln</span>'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Proto Recv-Q Send-Q Local Address           Foreign Address         State
+tcp        0      0 127.0.0.1:8081          0.0.0.0:*               LISTEN
+tcp        0      0 0.0.0.0:8082            0.0.0.0:*               LISTEN</code></pre></figure>
+<p><code>netstat -tln</code> lists listening TCP sockets. You may also see one extra port that belongs to the browser cluster itself. Now connect from the <code>web</code> pod, using the IP address of <code>client</code>.</p>
+<details class="predict"><summary><span>Predict first</span> From the other pod, which of the two ports answers?</summary><p>Only 8082. Port 8081 is bound to 127.0.0.1, which is only reachable from inside <code>client</code>'s own network. The connection is refused.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>IP=$(<span class="k">kubectl</span> get pod client <span class="f">-o</span> jsonpath='{.status.podIP}')
+<span class="k">kubectl</span> exec web -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://$IP:8082/</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec web -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://$IP:8081/</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>hello
+wget: can't connect to remote host (10.244.1.2): Connection refused
+command terminated with exit code 1</code></pre></figure>
+<p>This is one of the most common reasons for &quot;it works inside the container but not from outside&quot;: the application listens on <code>127.0.0.1</code>. The fix is to make it listen on <code>0.0.0.0</code>.</p>
+</section>
+<section class="band" data-tone="b" data-n="11 / 15" aria-labelledby="putting-it-together">
+<h2 id="putting-it-together">Putting it together <a class="anchor" href="#putting-it-together" aria-label="Link to this section">#</a></h2>
+<p>When a pod misbehaves, read the evidence in this order:</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  start[&quot;Pod is not working&quot;] --&gt; state{&quot;Is the process running?&quot;}
+  state --&gt;|&quot;no&quot;| code[&quot;Read the exit code and the logs&quot;]
+  state --&gt;|&quot;yes, but unreachable&quot;| listen[&quot;Which address and port does it listen on?&quot;]
+  code --&gt; high{&quot;137 or 143?&quot;}
+  high --&gt;|&quot;yes&quot;| sig[&quot;A signal: memory limit or a stop request&quot;]
+  high --&gt;|&quot;no&quot;| app[&quot;The program chose to fail: read its message&quot;]</pre></figure>
+</section>
+<section class="band" data-tone="a" data-n="12 / 15" aria-labelledby="in-a-real-cluster">
+<h2 id="in-a-real-cluster">In a real cluster <a class="anchor" href="#in-a-real-cluster" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><code>kubectl describe pod</code> shows <code>OOMKilled</code> as the reason when the memory limit killed a container. The browser cluster shows <code>Error</code> with exit code 137 instead (see <a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>).</li>
+<li>The grace period between SIGTERM and SIGKILL is 30 seconds by default. The browser cluster removes a deleted pod at once, so you cannot watch it here. <a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a> covers shutdown in full.</li>
+<li>On a Linux server you use the same tools outside containers: <code>ps aux</code>, <code>ss -tlnp</code> (the modern replacement for <code>netstat</code>), <code>kill</code>, and <code>journalctl</code> for a service's logs.</li>
+</ul>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">docker</span> run <span class="f">-d</span> <span class="f">--name</span> box busybox sleep 3600
+<span class="k">docker</span> exec box ps
+<span class="k">docker</span> stop box
+<span class="k">docker</span> inspect box <span class="f">--format</span> '{{.State.ExitCode}}'
+<span class="k">docker</span> rm box</code></pre></figure>
+<p><code>docker stop</code> waits ten seconds and then kills. <code>sleep</code> as PID 1 ignores SIGTERM, so you should see 137.</p>
+</section>
+<section class="band" data-tone="g" data-n="13 / 15" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="linux-exit-seven" data-kind="normal" data-test="[ &quot;$(kubectl get pod quitter -o jsonpath='{.status.containerStatuses[0].state.terminated.exitCode}')&quot; = &quot;7&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-linux-exit-seven">Make a pod that ends with exit code 7</h3>
+<p>Create a pod named <code>quitter</code> from <code>busybox:1.37</code>, never restarted, whose program ends with exit code 7.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl run</code> with <code>--restart=Never</code>, and <code>sh -c</code> to choose the exit code.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run quitter <span class="f">--image</span>=busybox:1.37 <span class="f">--restart</span>=Never -- sh <span class="f">-c</span> 'exit 7'</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="linux-restart" data-kind="normal" data-test="[ &quot;$(kubectl get pod victim -o jsonpath='{.status.containerStatuses[0].restartCount}')&quot; -ge 1 ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-linux-restart">Restart a container from inside</h3>
+<p>Create a pod named <code>victim</code> from <code>bootcamp/app:v1</code>. Then, without deleting the pod, make its container restart at least once.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The application handles SIGTERM and exits. Send it from inside the pod to PID 1.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run victim <span class="f">--image</span>=bootcamp/app:v1
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/victim <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> exec victim -- sh <span class="f">-c</span> 'kill 1' || echo &quot;container ended&quot;</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="linux-listen" data-kind="normal" data-test="IP=$(kubectl get pod server -o jsonpath='{.status.podIP}'); wget -qO- http://$IP:8081/ | grep -q ready">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-linux-listen">Serve a page that other pods can reach</h3>
+<p>Create a pod named <code>server</code> from <code>busybox:1.37</code> that answers HTTP on port 8081 with a page containing the word <code>ready</code>. It must be reachable through the pod's IP address.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Write a file named <code>index.html</code> and run <code>httpd -f</code> (in the foreground, so the container stays alive). Which address must it listen on?</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run server <span class="f">--image</span>=busybox:1.37 -- sh <span class="f">-c</span> 'echo ready &gt; /tmp/index.html; exec httpd <span class="f">-f</span> <span class="f">-p</span> 0.0.0.0:8081 <span class="f">-h</span> /tmp'
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/server <span class="f">--timeout</span>=60s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="14 / 15" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A container runs your program as PID 1; when PID 1 ends, the container ends.</li>
+<li>SIGTERM asks, SIGKILL forces. PID 1 ignores signals it does not handle.</li>
+<li>Exit code 0 is success; 126 cannot run; 127 not found; 137 is SIGKILL; 143 is SIGTERM.</li>
+<li>Users are numbers. Run applications as a non-root user.</li>
+<li>Log to stdout and stderr. Configuration often arrives in environment variables, read at start.</li>
+<li>Listening on <code>127.0.0.1</code> is private to the pod; <code>0.0.0.0</code> accepts others.</li>
+<li><code>/proc</code> and <code>ps</code> show what is really there.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="15 / 15" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man7/signal.7.html" rel="noopener">signal(7)</a>: the Linux manual page on signals. Look up each signal's number and default action, and which two cannot be caught or ignored.</li>
+<li><a href="https://man7.org/linux/man-pages/man5/proc.5.html" rel="noopener">proc(5)</a>: the manual page for <code>/proc</code>, where the facts you read in this chapter come from. Use it as a lookup, not to read through.</li>
+<li><a href="https://man7.org/linux/man-pages/man7/credentials.7.html" rel="noopener">credentials(7)</a>: the manual page that defines process IDs, parent IDs, user IDs and group IDs, and how a child inherits them.</li>
+<li><a href="https://linuxcommand.org/tlcl.php" rel="noopener">The Linux Command Line</a>: a book by William Shotts, free to download as a PDF. Read the parts on permissions, processes and the environment if the shell still feels new.</li>
+<li><a href="https://petermalmgren.com/signal-handling-docker/" rel="noopener">PID 1 Signal Handling in Docker</a>: an article by Peter Malmgren that shows why a program as PID 1 can ignore SIGTERM, and fixes it with <code>exec</code>, dumb-init and tini.</li>
+<li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/" rel="noopener">Operating Systems: Three Easy Pieces</a>: a free university textbook by Remzi and Andrea Arpaci-Dusseau. The first chapters on virtualization explain what a process is from the kernel's side.</li>
+<li><a href="https://killercoda.com/linux" rel="noopener">Killercoda: Linux scenarios</a>: free exercises on a real Linux machine in the browser (sign-in needed), written by community authors.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/why-kubernetes/"><span>Previous</span>The problem Kubernetes solves</a><a rel="next" href="/kubernetes-bootcamp/containers/"><span>Next</span>Containers and images</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

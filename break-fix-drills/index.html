@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break-fix drills · Kubernetes Bootcamp</title>
+<meta name="description" content="Repair twelve broken systems, one fault each, using evidence from the cluster.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills" aria-current="page"><span class="n">54</span><span class="t">Break-fix drills</span></a><ol class="sub"><li><a href="#how-to-work-a-drill">How to work a drill</a></li><li><a href="#drill-1-the-web-page-is-down">Drill 1: The web page is down</a></li><li><a href="#drill-2-everything-runs-nothing-answers">Drill 2: Everything runs, nothing answers</a></li><li><a href="#drill-3-the-release-that-never-arrives">Drill 3: The release that never arrives</a></li><li><a href="#drill-4-the-api-pods-never-start">Drill 4: The API pods never start</a></li><li><a href="#drill-5-the-report-kills-the-server">Drill 5: The report kills the server</a></li><li><a href="#drill-6-the-new-cache-stays-pending">Drill 6: The new cache stays Pending</a></li><li><a href="#drill-7-the-nightly-export-failed">Drill 7: The nightly export failed</a></li><li><a href="#drill-8-no-pod-gets-a-node">Drill 8: No pod gets a node</a></li><li><a href="#drill-9-connection-refused">Drill 9: Connection refused</a></li><li><a href="#drill-10-broken-after-the-security-change">Drill 10: Broken after the security change</a></li><li><a href="#drill-11-403-forbidden">Drill 11: 403 Forbidden</a></li><li><a href="#drill-12-deployed-but-no-pods">Drill 12: Deployed, but no pods</a></li><li><a href="#after-the-twelve">After the twelve</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="break-fix-drills" data-lab="yes">
+<header class="title"><p class="crumb">Projects</p><h1>Break-fix drills</h1><p class="lede">Repair twelve broken systems, one fault each, using evidence from the cluster.</p><ul class="facts"><li><b>about 2 h</b></li><li><b>12</b> tasks</li><li><b>2</b> diagrams</li><li><b>16</b> sections</li></ul></header>
+<div class="intro">
+<p>Reading about faults is not the same as finding one. In this chapter the cluster is broken for you, twelve times, and you only get what a user would tell you. You work from the symptom to the cause with the tools of the earlier chapters.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#how-to-work-a-drill" data-tone="g">How to work a drill</a></li><li><a href="#drill-1-the-web-page-is-down" data-tone="g">Drill 1: The web page is down</a></li><li><a href="#drill-2-everything-runs-nothing-answers" data-tone="g">Drill 2: Everything runs, nothing answers</a></li><li><a href="#drill-3-the-release-that-never-arrives" data-tone="g">Drill 3: The release that never arrives</a></li><li><a href="#drill-4-the-api-pods-never-start" data-tone="g">Drill 4: The API pods never start</a></li><li><a href="#drill-5-the-report-kills-the-server" data-tone="g">Drill 5: The report kills the server</a></li><li><a href="#drill-6-the-new-cache-stays-pending" data-tone="g">Drill 6: The new cache stays Pending</a></li><li><a href="#drill-7-the-nightly-export-failed" data-tone="g">Drill 7: The nightly export failed</a></li><li><a href="#drill-8-no-pod-gets-a-node" data-tone="g">Drill 8: No pod gets a node</a></li><li><a href="#drill-9-connection-refused" data-tone="g">Drill 9: Connection refused</a></li><li><a href="#drill-10-broken-after-the-security-change" data-tone="g">Drill 10: Broken after the security change</a></li><li><a href="#drill-11-403-forbidden" data-tone="g">Drill 11: 403 Forbidden</a></li><li><a href="#drill-12-deployed-but-no-pods" data-tone="g">Drill 12: Deployed, but no pods</a></li><li><a href="#after-the-twelve" data-tone="b">After the twelve</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="g" data-n="1 / 16" aria-labelledby="how-to-work-a-drill">
+<h2 id="how-to-work-a-drill">How to work a drill <a class="anchor" href="#how-to-work-a-drill" aria-label="Link to this section">#</a></h2>
+<p>Press <strong>Break it</strong>. The cluster is wiped, a small system is built, and one fault is put into it. Then work in this order (the full method is in <a href="/kubernetes-bootcamp/troubleshooting/">Troubleshooting method</a>):</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  s[&quot;1. Reproduce the symptom&quot;] --&gt; g[&quot;2. get: which object is not as it should be?&quot;]
+  g --&gt; d[&quot;3. describe and events: what was tried, and why did it fail?&quot;]
+  d --&gt; l[&quot;4. logs: what does the program say?&quot;]
+  l --&gt; c[&quot;5. Say the cause in one sentence&quot;]
+  c --&gt; f[&quot;6. Change one thing&quot;]
+  f --&gt; v[&quot;7. Prove the symptom is gone&quot;]</pre></figure>
+<p>The one rule: <strong>read before you change</strong>. A change made on a guess destroys evidence, and may add a second fault. If you cannot say what is wrong, you are not ready to fix it.</p>
+<p>Which command shows the cause depends on how far the pod got. Look at the diagram before each drill until you no longer need it.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  q{&quot;Is there a pod?&quot;} --&gt;|no| rs[&quot;events of the ReplicaSet or Job&quot;]
+  q --&gt;|&quot;yes, Pending&quot;| sch[&quot;pod events: scheduler, volumes&quot;]
+  q --&gt;|&quot;yes, not starting&quot;| kub[&quot;pod events: image, config&quot;]
+  q --&gt;|&quot;yes, restarting&quot;| log[&quot;exit code and logs&quot;]
+  q --&gt;|&quot;yes, but no answer&quot;| net[&quot;probes, endpoints, policies&quot;]</pre></figure>
+<figure class="code plain"><figcaption><span class="where">sh</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pods,deploy,svc,pvc,job
+<span class="k">kubectl</span> describe pod &lt;name&gt;
+<span class="k">kubectl</span> get events <span class="f">--sort-by</span>=.lastTimestamp
+<span class="k">kubectl</span> logs &lt;name&gt;</code></pre></figure>
+<p>The <strong>Visualize</strong> tab in the lab panel is made for this. It shows each object's state, which pods are behind each Service, and, when a Service has none, the reason. Use it to find where to look, then confirm with a command.</p>
+<p>Each drill has one hint with three lines: where to look, what to compare, and the cause. Read one line, then try again. Give yourself about eight minutes per drill. A drill that needed the third line is worth repeating in a few days. Some drills take half a minute after <strong>Break it</strong> before the symptom shows.</p>
+</section>
+<section class="band" data-tone="g" data-n="2 / 16" aria-labelledby="drill-1-the-web-page-is-down">
+<h2 id="drill-1-the-web-page-is-down">Drill 1: The web page is down <a class="anchor" href="#drill-1-the-web-page-is-down" aria-label="Link to this section">#</a></h2>
+<p>A colleague writes: &quot;I started the <code>web</code> pod to serve our status page. It never comes up. It shows as running for a split second, then it is gone again, over and over. Other pods can call it at <code>http://web</code> when it works.&quot;</p>
+<section class="setup" data-nodes="2" data-run="kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  containers:
+  - name: app
+    image: bootcamp/app:v1
+    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;exce /app&quot;]
+    resources:
+      limits:
+        memory: 48Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+  - port: 80
+    targetPort: 8080
+EOF
+kubectl run client --image=busybox:1.37 -- sleep 3600
+kubectl wait --for=condition=Ready pod/client --timeout=90s" data-reset>
+<p><strong>Drill 1: The web page is down</strong><br>This wipes the cluster, builds the system and breaks it.</p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="drill-pods" data-kind="drill" data-test="kubectl exec client -- wget -qO- -T 3 http://web | grep -q &quot;Hello from web | version v1&quot; &amp;&amp; [ &quot;$(kubectl get pod web -o jsonpath='{.status.containerStatuses[0].ready}')&quot; = &quot;true&quot; ]">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-drill-pods">Make the pod <code>web</code> run and answer</h3>
+<p>The pod must be called <code>web</code>, run the image <code>bootcamp/app:v1</code>, and answer the pod <code>client</code> at <code>http://web</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><ol>
+<li>Where to look: the container's last state and its logs.</li>
+<li>What to compare: the exit code with the meaning of that code, and the command in the pod with the program in the image (<code>/app</code>).</li>
+<li>The cause: the command has a typo, so the shell finds no such program and exits with code 127. A pod's command cannot be changed: replace the pod.</li>
+</ol>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod web
+<span class="k">kubectl</span> run web <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--labels</span>=app=web
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> Done, or stuck? Open the diagnosis path. First say which command showed you the cause.</summary><p><code>kubectl get pod web</code> shows <code>CrashLoopBackOff</code>. <code>kubectl describe pod web</code> shows <code>Exit Code: 127</code>, and <code>kubectl logs web</code> shows <code>sh: exce: not found</code>. Exit code 127 means &quot;command not found&quot;: the container started, but the thing it was told to run does not exist. 126 would mean found but not allowed to run. Most fields of a running pod are fixed, so you delete it and create a correct one. A Deployment does that for you, which is why real services are not bare pods.</p>
+</details>
+</section>
+<section class="band" data-tone="g" data-n="3 / 16" aria-labelledby="drill-2-everything-runs-nothing-answers">
+<h2 id="drill-2-everything-runs-nothing-answers">Drill 2: Everything runs, nothing answers <a class="anchor" href="#drill-2-everything-runs-nothing-answers" aria-label="Link to this section">#</a></h2>
+<p>The on-call person reports: &quot;<code>web</code> has two pods and both say Running, with no restarts. But every caller of <code>http://web</code> gets an error. Nothing in the application log looks wrong.&quot;</p>
+<section class="setup" data-nodes="2" data-run="kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v1
+        resources:
+          limits:
+            memory: 48Mi
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8081
+          periodSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+  - port: 80
+    targetPort: 8080
+EOF
+kubectl run client --image=busybox:1.37 -- sleep 3600
+kubectl wait --for=condition=Ready pod/client --timeout=90s" data-reset>
+<p><strong>Drill 2: Everything runs, nothing answers</strong><br>This wipes the cluster, builds the system and breaks it.</p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="drill-health" data-kind="drill" data-test="[ &quot;$(kubectl get deploy web -o jsonpath='{.status.readyReplicas}/{.status.updatedReplicas}')&quot; = &quot;2/2&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.spec.template.spec.containers[0].readinessProbe.httpGet.path}:{.spec.template.spec.containers[0].readinessProbe.httpGet.port}')&quot; = &quot;/readyz:8080&quot; ] &amp;&amp; kubectl exec client -- wget -qO- -T 3 http://web | grep -q &quot;Hello from web-&quot;">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-drill-health">Make both pods of <code>web</code> ready, with the probe still in place</h3>
+<p><code>http://web</code> must answer the pod <code>client</code>. Keep a readiness probe on the Deployment: removing it hides the fault and removes the protection.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><ol>
+<li>Where to look: the READY column, then the events of one pod.</li>
+<li>What to compare: the port the probe asks, and the port the program listens on (its log says it).</li>
+<li>The cause: the readiness probe asks port 8081. The app listens on 8080, so no pod is ever ready and the Service has no endpoints.</li>
+</ol>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch deploy web <span class="f">--type</span>=json <span class="f">-p</span> '[{&quot;op&quot;:&quot;replace&quot;,&quot;path&quot;:&quot;/spec/template/spec/containers/0/readinessProbe/httpGet/port&quot;,&quot;value&quot;:8080}]'
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> Done, or stuck? Open the diagnosis path. First say which command showed you the cause.</summary><p><code>Running</code> only means the process exists. <code>READY 0/1</code> is the clue. <code>kubectl describe pod</code> shows <code>Readiness probe failed: ... connection refused</code>, and <code>kubectl get endpointslices -l kubernetes.io/service-name=web</code> shows that no address is ready. The pod log says <code>listening on :8080</code>. A failing readiness probe never restarts a pod, so there are no restarts to notice. A failing liveness probe would restart it.</p>
+</details>
+</section>
+<section class="band" data-tone="g" data-n="4 / 16" aria-labelledby="drill-3-the-release-that-never-arrives">
+<h2 id="drill-3-the-release-that-never-arrives">Drill 3: The release that never arrives <a class="anchor" href="#drill-3-the-release-that-never-arrives" aria-label="Link to this section">#</a></h2>
+<p>The team says: &quot;We released version v2 of <code>web</code> a while ago. The command succeeded. Users still see version v1, and our pipeline is still waiting.&quot;</p>
+<section class="setup" data-nodes="2" data-run="kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v1
+        resources:
+          limits:
+            memory: 48Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+  - port: 80
+    targetPort: 8080
+EOF
+kubectl rollout status deploy/web --timeout=90s
+kubectl run client --image=busybox:1.37 -- sleep 3600
+kubectl wait --for=condition=Ready pod/client --timeout=90s
+kubectl set image deploy/web app=bootcamp/app:v9
+kubectl annotate deploy web kubernetes.io/change-cause=&quot;release v2&quot; --overwrite" data-reset>
+<p><strong>Drill 3: The release that never arrives</strong><br>This wipes the cluster, builds the system and breaks it.</p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="drill-deployments" data-kind="drill" data-test="[ &quot;$(kubectl get deploy web -o jsonpath='{.spec.template.spec.containers[0].image}/{.status.updatedReplicas}/{.status.readyReplicas}/{.status.replicas}')&quot; = &quot;bootcamp/app:v2/3/3/3&quot; ] &amp;&amp; kubectl exec client -- wget -qO- -T 3 http://web | grep -q &quot;version v2&quot;">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-drill-deployments">Get version v2 running on all three pods</h3>
+<p>The team wants <code>bootcamp/app:v2</code> on all three replicas of <code>web</code>, and no leftover pods from a failed attempt.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><ol>
+<li>Where to look: the pods of <code>web</code>, and the one that is not like the others.</li>
+<li>What to compare: the image in the Deployment with the version the team meant.</li>
+<li>The cause: the image tag is <code>v9</code>, which does not exist. The new pod cannot pull it, so the rollout stops while the old pods keep serving.</li>
+</ol>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> set image deploy/web app=bootcamp/app:v2
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> Done, or stuck? Open the diagnosis path. First say which command showed you the cause.</summary><p><code>kubectl rollout status deploy/web</code> hangs, and <code>kubectl get pods</code> shows one new pod in <code>ErrImagePull</code> or <code>ImagePullBackOff</code> next to old pods that are fine. <code>kubectl describe pod</code> names the image that could not be pulled. &quot;The command succeeded&quot; only meant that the API server stored the new spec. It says nothing about the result. A rollback (<code>kubectl rollout undo</code>) would make the service consistent again, but it would not deliver v2.</p>
+</details>
+</section>
+<section class="band" data-tone="g" data-n="5 / 16" aria-labelledby="drill-4-the-api-pods-never-start">
+<h2 id="drill-4-the-api-pods-never-start">Drill 4: The API pods never start <a class="anchor" href="#drill-4-the-api-pods-never-start" aria-label="Link to this section">#</a></h2>
+<p>A developer reports: &quot;We added password protection to the cache today. Since then the <code>api</code> pods never start. They are not crashing: the program does not even run.&quot;</p>
+<section class="setup" data-nodes="2" data-run="kubectl create secret generic cache-auth --from-literal=redis-password=drill-only-password
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cache
+spec:
+  selector:
+    matchLabels:
+      app: cache
+  template:
+    metadata:
+      labels:
+        app: cache
+    spec:
+      containers:
+      - name: valkey
+        image: valkey/valkey:9
+        args: [&quot;valkey-server&quot;, &quot;--requirepass&quot;, &quot;drill-only-password&quot;]
+        resources:
+          limits:
+            memory: 96Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cache
+spec:
+  selector:
+    app: cache
+  ports:
+  - port: 6379
+    targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v1
+        resources:
+          limits:
+            memory: 48Mi
+        env:
+        - name: REDIS_ADDR
+          value: cache:6379
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: cache-auth
+              key: password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app: api
+  ports:
+  - port: 80
+    targetPort: 8080
+EOF
+kubectl rollout status deploy/cache --timeout=120s
+kubectl run client --image=busybox:1.37 -- sleep 3600
+kubectl wait --for=condition=Ready pod/client --timeout=90s" data-reset>
+<p><strong>Drill 4: The API pods never start</strong><br>This wipes the cluster, builds the system and breaks it.</p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="drill-config" data-kind="drill" data-test="[ &quot;$(kubectl get deploy api -o jsonpath='{.status.readyReplicas}/{.status.updatedReplicas}')&quot; = &quot;2/2&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy api -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name==&quot;REDIS_PASSWORD&quot;)].valueFrom.secretKeyRef.name}')&quot; = &quot;cache-auth&quot; ] &amp;&amp; kubectl exec client -- wget -qO- -T 5 http://api/visits | grep -q &quot;visit number&quot;">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-drill-config">Make the API start and count visits</h3>
+<p>Both <code>api</code> pods must be ready and <code>http://api/visits</code> must count, from the pod <code>client</code>. The password must still come from the Secret <code>cache-auth</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><ol>
+<li>Where to look: the pod's status column, then its events.</li>
+<li>What to compare: the key the Deployment asks for, and the keys the Secret really has.</li>
+<li>The cause: the Deployment asks for the key <code>password</code>, but the Secret holds the key <code>redis-password</code>.</li>
+</ol>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch secret cache-auth <span class="f">-p</span> '{&quot;stringData&quot;:{&quot;password&quot;:&quot;drill-only-password&quot;}}'
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=120s</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> Done, or stuck? Open the diagnosis path. First say which command showed you the cause.</summary><p>The status is <code>CreateContainerConfigError</code>: the kubelet could not assemble the container's settings, so there are no logs to read. <code>kubectl describe pod</code> says <code>couldn't find key password in Secret default/cache-auth</code>. <code>kubectl describe secret cache-auth</code> lists the key names without printing the values. You can fix either side. Adding the key to the Secret needs no new pods, because the kubelet keeps retrying.</p>
+</details>
+</section>
+<section class="band" data-tone="g" data-n="6 / 16" aria-labelledby="drill-5-the-report-kills-the-server">
+<h2 id="drill-5-the-report-kills-the-server">Drill 5: The report kills the server <a class="anchor" href="#drill-5-the-report-kills-the-server" aria-label="Link to this section">#</a></h2>
+<p>An analyst complains: &quot;Every time I run the monthly report, the connection drops, and <code>web</code> restarts. The report is one request from the <code>client</code> pod: <code>wget -qO- 'http://web/admin/hog?mb=150'</code>. The app really does need that much memory for it.&quot;</p>
+<section class="setup" data-nodes="2" data-run="kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v1
+        resources:
+          limits:
+            memory: 32Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+  - port: 80
+    targetPort: 8080
+EOF
+kubectl rollout status deploy/web --timeout=90s
+kubectl run client --image=busybox:1.37 -- sleep 3600
+kubectl wait --for=condition=Ready pod/client --timeout=90s
+kubectl exec client -- wget -qO- -T 20 'http://web/admin/hog?mb=150' || true" data-reset>
+<p><strong>Drill 5: The report kills the server</strong><br>This wipes the cluster, builds the system and breaks it.</p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="drill-resources" data-kind="drill" data-test="kubectl logs deploy/web | grep -q &quot;holding 150 MiB now&quot; &amp;&amp; [ -n &quot;$(kubectl get deploy web -o jsonpath='{.spec.template.spec.containers[0].resources.limits.memory}')&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.status.readyReplicas}/{.status.updatedReplicas}/{.status.replicas}')&quot; = &quot;1/1/1&quot; ]">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-drill-resources">Make the report succeed</h3>
+<p>Change <code>web</code> so that the report runs to the end, then run it once. The pod must still have a memory limit.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><ol>
+<li>Where to look: the last state of the container after a restart.</li>
+<li>What to compare: what the report needs with what the container is allowed.</li>
+<li>The cause: the memory limit is 32Mi and the report holds 150 MiB. The kernel kills the container (exit code 137).</li>
+</ol>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> set resources deploy web <span class="f">--limits</span>=memory=256Mi
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> <span class="f">-T</span> 20 'http://web/admin/hog?mb=150'</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> Done, or stuck? Open the diagnosis path. First say which command showed you the cause.</summary><p><code>kubectl get pods</code> shows restarts. <code>kubectl describe pod</code> shows <code>Last State: Terminated</code> with <code>Exit Code: 137</code>: 128 + 9, so the process was killed with SIGKILL. A real cluster also writes the reason <code>OOMKilled</code>; the browser cluster writes <code>Error</code>. <code>kubectl logs</code> shows only the freshly started container, with no error: a killed program cannot write a last line. Raise the limit when the need is real, as here. If memory grows without end, the program has a leak, and a bigger limit only delays the crash.</p>
+</details>
+</section>
+<section class="band" data-tone="g" data-n="7 / 16" aria-labelledby="drill-6-the-new-cache-stays-pending">
+<h2 id="drill-6-the-new-cache-stays-pending">Drill 6: The new cache stays Pending <a class="anchor" href="#drill-6-the-new-cache-stays-pending" aria-label="Link to this section">#</a></h2>
+<p>A teammate says: &quot;I deployed a <code>cache</code> with a disk, so it keeps its data. The pod has been Pending since I created it. The cluster has free capacity.&quot;</p>
+<section class="setup" data-nodes="2" data-run="kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cache-data
+spec:
+  storageClassName: fast-ssd
+  accessModes: [&quot;ReadWriteOnce&quot;]
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cache
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cache
+  template:
+    metadata:
+      labels:
+        app: cache
+    spec:
+      containers:
+      - name: valkey
+        image: valkey/valkey:9
+        args: [&quot;valkey-server&quot;, &quot;--appendonly&quot;, &quot;yes&quot;]
+        resources:
+          limits:
+            memory: 96Mi
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: cache-data
+EOF" data-reset>
+<p><strong>Drill 6: The new cache stays Pending</strong><br>This wipes the cluster, builds the system and breaks it.</p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="drill-storage" data-kind="drill" data-test="[ &quot;$(kubectl get pvc cache-data -o jsonpath='{.status.phase}')&quot; = &quot;Bound&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy cache -o jsonpath='{.spec.template.spec.volumes[0].persistentVolumeClaim.claimName}')&quot; = &quot;cache-data&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy cache -o jsonpath='{.status.readyReplicas}')&quot; = &quot;1&quot; ] &amp;&amp; kubectl exec deploy/cache -- valkey-cli ping | grep -q PONG">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-drill-storage">Get the cache running on a real volume</h3>
+<p>The Deployment <code>cache</code> must be ready and still use a claim called <code>cache-data</code> that is <code>Bound</code>. Replacing the volume with an <code>emptyDir</code> does not count: its data would be lost with the pod.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><ol>
+<li>Where to look: the claim, not only the pod.</li>
+<li>What to compare: the StorageClass the claim asks for, and the ones the cluster has (<code>kubectl get storageclass</code>).</li>
+<li>The cause: the claim asks for <code>fast-ssd</code>, which does not exist. A claim's class cannot be edited: delete the claim and create it again.</li>
+</ol>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy cache <span class="f">--replicas</span>=0
+<span class="k">kubectl</span> delete pvc cache-data
+printf 'apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata: {name: cache-data}\nspec:\n  accessModes: [ReadWriteOnce]\n  resources: {requests: {storage: 100Mi}}\n' | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+<span class="k">kubectl</span> scale deploy cache <span class="f">--replicas</span>=1
+<span class="k">kubectl</span> rollout status deploy/cache <span class="f">--timeout</span>=120s</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> Done, or stuck? Open the diagnosis path. First say which command showed you the cause.</summary><p>The pod event says only that a claim is unbound. Follow it: <code>kubectl describe pvc cache-data</code> says <code>storageclass.storage.k8s.io &quot;fast-ssd&quot; not found</code>. A claim without <code>storageClassName</code> gets the default class. Scale the Deployment to 0 before you delete the claim: a claim that a pod uses is not removed until the pod is gone. On a real system, check first that the claim holds no data you need.</p>
+</details>
+</section>
+<section class="band" data-tone="g" data-n="8 / 16" aria-labelledby="drill-7-the-nightly-export-failed">
+<h2 id="drill-7-the-nightly-export-failed">Drill 7: The nightly export failed <a class="anchor" href="#drill-7-the-nightly-export-failed" aria-label="Link to this section">#</a></h2>
+<p>Monitoring reports: &quot;The Job <code>export</code>, which saves the request counter of <code>web</code>, has failed. <code>web</code> itself works.&quot;</p>
+<section class="setup" data-nodes="2" data-run="kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v1
+        resources:
+          limits:
+            memory: 48Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+  - port: 80
+    targetPort: 8080
+EOF
+kubectl rollout status deploy/web --timeout=90s
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: export
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: export
+        image: busybox:1.37
+        command: [&quot;sh&quot;, &quot;-c&quot;, &quot;wget -qO- -T 3 http://web/metric | grep app_requests_total&quot;]
+        resources:
+          limits:
+            memory: 48Mi
+EOF" data-reset>
+<p><strong>Drill 7: The nightly export failed</strong><br>This wipes the cluster, builds the system and breaks it.</p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="drill-batch" data-kind="drill" data-test="[ &quot;$(kubectl get job export -o jsonpath='{.status.succeeded}')&quot; = &quot;1&quot; ] &amp;&amp; kubectl logs job/export | grep -q app_requests_total">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-drill-batch">Run the export successfully</h3>
+<p>A Job called <code>export</code> must complete, and its log must contain the line <code>app_requests_total</code> from <code>web</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><ol>
+<li>Where to look: the logs of the failed pods.</li>
+<li>What to compare: the address the Job calls with the paths the app serves (see <a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a> for Jobs; the app serves <code>/metrics</code>).</li>
+<li>The cause: the Job asks for <code>/metric</code>, gets 404, fails, and after its retries the Job gives up. Delete it and create it again with the right path.</li>
+</ol>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete job export
+<span class="k">kubectl</span> create job export <span class="f">--image</span>=busybox:1.37 -- sh <span class="f">-c</span> 'wget <span class="f">-qO-</span> <span class="f">-T</span> 3 http://web/metrics | grep app_requests_total'
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/export <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> Done, or stuck? Open the diagnosis path. First say which command showed you the cause.</summary><p><code>kubectl describe job export</code> ends with <code>BackoffLimitExceeded</code>: the Job used up its retries. That is the result, not the cause. <code>kubectl logs job/export</code> shows <code>404 Not Found</code>. A Job's pod template cannot be changed, so you replace the Job. With a CronJob you would correct the CronJob and then create a Job from it to test.</p>
+</details>
+</section>
+<section class="band" data-tone="g" data-n="9 / 16" aria-labelledby="drill-8-no-pod-gets-a-node">
+<h2 id="drill-8-no-pod-gets-a-node">Drill 8: No pod gets a node <a class="anchor" href="#drill-8-no-pod-gets-a-node" aria-label="Link to this section">#</a></h2>
+<p>After moving a manifest from an old cluster, someone reports: &quot;Both <code>web</code> pods stay Pending forever. The nodes look healthy and almost empty.&quot;</p>
+<section class="setup" data-nodes="2" data-run="kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      containers:
+      - name: app
+        image: bootcamp/app:v1
+        resources:
+          limits:
+            memory: 48Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+  - port: 80
+    targetPort: 8080
+EOF
+kubectl run client --image=busybox:1.37 -- sleep 3600
+kubectl wait --for=condition=Ready pod/client --timeout=90s" data-reset>
+<p><strong>Drill 8: No pod gets a node</strong><br>This wipes the cluster, builds the system and breaks it.</p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="drill-scheduling" data-kind="drill" data-test="[ &quot;$(kubectl get deploy web -o jsonpath='{.status.readyReplicas}/{.status.updatedReplicas}')&quot; = &quot;2/2&quot; ] &amp;&amp; kubectl exec client -- wget -qO- -T 3 http://web | grep -q &quot;Hello from web-&quot;">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-drill-scheduling">Get both pods of <code>web</code> running</h3>
+<p>Two ready replicas, answering the pod <code>client</code> at <code>http://web</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><ol>
+<li>Where to look: the events of a Pending pod. The scheduler says why.</li>
+<li>What to compare: what the pod demands of a node with the labels the nodes have (<code>kubectl get nodes --show-labels</code>).</li>
+<li>The cause: the pod has <code>nodeSelector: kubernetes.io/arch: amd64</code>, and these nodes are <code>arm64</code>.</li>
+</ol>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch deploy web <span class="f">--type</span>=json <span class="f">-p</span> '[{&quot;op&quot;:&quot;remove&quot;,&quot;path&quot;:&quot;/spec/template/spec/nodeSelector&quot;}]'
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> Done, or stuck? Open the diagnosis path. First say which command showed you the cause.</summary><p><code>Pending</code> means no node was chosen, so there is nothing to see in logs. <code>kubectl describe pod</code> shows <code>FailedScheduling: 0/2 nodes are available: 2 node(s) didn't match Pod's node affinity/selector</code>. Each reason in that message counts nodes. On a real mixed cluster the better fix may be to keep the selector and publish an image built for both processor types (<a href="/kubernetes-bootcamp/containers/">Containers and images</a>).</p>
+</details>
+</section>
+<section class="band" data-tone="g" data-n="10 / 16" aria-labelledby="drill-9-connection-refused">
+<h2 id="drill-9-connection-refused">Drill 9: Connection refused <a class="anchor" href="#drill-9-connection-refused" aria-label="Link to this section">#</a></h2>
+<p>A caller reports: &quot;<code>http://web</code> answers <code>connection refused</code> at once. The <code>web</code> pods are Running and ready.&quot;</p>
+<section class="setup" data-nodes="2" data-run="kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v1
+        resources:
+          limits:
+            memory: 48Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+  - port: 80
+    targetPort: 80
+EOF
+kubectl rollout status deploy/web --timeout=90s
+kubectl run client --image=busybox:1.37 -- sleep 3600
+kubectl wait --for=condition=Ready pod/client --timeout=90s" data-reset>
+<p><strong>Drill 9: Connection refused</strong><br>This wipes the cluster, builds the system and breaks it.</p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="drill-services" data-kind="drill" data-test="kubectl exec client -- wget -qO- -T 3 http://web | grep -q &quot;Hello from web-&quot; &amp;&amp; [ &quot;$(kubectl get svc web -o jsonpath='{.spec.ports[0].port}')&quot; = &quot;80&quot; ]">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-drill-services">Make <code>http://web</code> answer on port 80</h3>
+<p>The pod <code>client</code> must get an answer from <code>http://web</code>, on the usual port 80 of the Service.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><ol>
+<li>Where to look: the EndpointSlice of the Service: which addresses, and which port?</li>
+<li>What to compare: the Service's <code>targetPort</code> with the port the program listens on.</li>
+<li>The cause: <code>targetPort</code> is 80, but the app listens on 8080.</li>
+</ol>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch svc web <span class="f">--type</span>=json <span class="f">-p</span> '[{&quot;op&quot;:&quot;replace&quot;,&quot;path&quot;:&quot;/spec/ports/0/targetPort&quot;,&quot;value&quot;:8080}]'</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> Done, or stuck? Open the diagnosis path. First say which command showed you the cause.</summary><p><code>kubectl get endpointslices -l kubernetes.io/service-name=web</code> shows two addresses, so the selector works. Its port column says 80. The pod log says <code>listening on :8080</code>. &quot;Refused&quot; means the packet reached a machine where nothing listens on that port. A timeout would instead point at something dropping packets, such as a NetworkPolicy.</p>
+</details>
+</section>
+<section class="band" data-tone="g" data-n="11 / 16" aria-labelledby="drill-10-broken-after-the-security-change">
+<h2 id="drill-10-broken-after-the-security-change">Drill 10: Broken after the security change <a class="anchor" href="#drill-10-broken-after-the-security-change" aria-label="Link to this section">#</a></h2>
+<p>The report reads: &quot;Since the network was locked down, the <code>client</code> pod cannot reach <code>http://web</code>. It worked before. The security team says they allowed everything it needs.&quot;</p>
+<section class="setup" data-nodes="2" data-run="kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v1
+        resources:
+          limits:
+            memory: 48Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+  - port: 80
+    targetPort: 8080
+EOF
+kubectl rollout status deploy/web --timeout=90s
+kubectl run client --labels=app=client --image=busybox:1.37 -- sleep 3600
+kubectl wait --for=condition=Ready pod/client --timeout=90s
+kubectl run stranger --image=busybox:1.37 -- sleep 3600
+kubectl wait --for=condition=Ready pod/stranger --timeout=90s
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+spec:
+  podSelector: {}
+  policyTypes: [&quot;Ingress&quot;, &quot;Egress&quot;]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+spec:
+  podSelector: {}
+  policyTypes: [&quot;Egress&quot;]
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: coredns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: client-to-web
+spec:
+  podSelector:
+    matchLabels:
+      app: client
+  policyTypes: [&quot;Egress&quot;]
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: web
+    ports:
+    - port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-from-client
+spec:
+  podSelector:
+    matchLabels:
+      app: web
+  policyTypes: [&quot;Ingress&quot;]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: client
+    ports:
+    - port: 8080
+EOF" data-reset>
+<p><strong>Drill 10: Broken after the security change</strong><br>This wipes the cluster, builds the system and breaks it.</p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="drill-netpol" data-kind="drill" data-test="kubectl exec client -- wget -qO- -T 3 http://web | grep -q &quot;Hello from web-&quot; &amp;&amp; [ &quot;$(kubectl get netpol default-deny -o jsonpath='{.spec.podSelector}{.spec.policyTypes}')&quot; = '{}[&quot;Ingress&quot;,&quot;Egress&quot;]' ] &amp;&amp; ! kubectl exec stranger -- wget -qO- -T 3 http://web">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-drill-netpol">Let the client reach <code>web</code> again, and keep the network closed</h3>
+<p><code>client</code> must reach <code>http://web</code> by name. Keep the policy <code>default-deny</code>. The pod <code>stranger</code> must still be unable to reach <code>web</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><ol>
+<li>Where to look: the exact error. Does the name resolve? Try <code>nslookup web</code> in the client pod.</li>
+<li>What to compare: the labels each policy selects with the labels that exist, including in <code>kube-system</code>.</li>
+<li>The cause: the DNS rule allows pods labelled <code>k8s-app: coredns</code>. The DNS pods are labelled <code>k8s-app: kube-dns</code>.</li>
+</ol>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch netpol allow-dns <span class="f">--type</span>=json <span class="f">-p</span> '[{&quot;op&quot;:&quot;replace&quot;,&quot;path&quot;:&quot;/spec/egress/0/to/0/podSelector/matchLabels/k8s-app&quot;,&quot;value&quot;:&quot;kube-dns&quot;}]'</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> Done, or stuck? Open the diagnosis path. First say which command showed you the cause.</summary><p>The error is <code>bad address</code>: the client never got as far as connecting. <code>kubectl exec client -- nslookup web.default.svc.cluster.local</code> times out, so DNS is blocked. <code>kubectl get pods -n kube-system --show-labels</code> shows <code>k8s-app=kube-dns</code>. A policy with a wrong label raises no error: it allows traffic to pods that do not exist. To tell the two cases apart, call the Service's IP: if the IP works and the name does not, the problem is DNS.</p>
+</details>
+</section>
+<section class="band" data-tone="g" data-n="12 / 16" aria-labelledby="drill-11-403-forbidden">
+<h2 id="drill-11-403-forbidden">Drill 11: 403 Forbidden <a class="anchor" href="#drill-11-403-forbidden" aria-label="Link to this section">#</a></h2>
+<p>The owner of <code>inventory</code>, a program that lists the pods of its namespace every few seconds, says: &quot;It runs, but each round it prints <code>inventory: FAILED</code>.&quot;</p>
+<section class="setup" data-nodes="2" data-run="kubectl create serviceaccount inventory
+kubectl create role inventory --verb=get,watch --resource=pods
+kubectl create rolebinding inventory --role=inventory --serviceaccount=default:inventory
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+spec:
+  selector:
+    matchLabels:
+      app: inventory
+  template:
+    metadata:
+      labels:
+        app: inventory
+    spec:
+      serviceAccountName: inventory
+      containers:
+      - name: inventory
+        image: alpine:3.25
+        command: [&quot;sh&quot;, &quot;-c&quot;]
+        args:
+        - |
+          URL=https://kubernetes.default.svc/api/v1/namespaces/default/pods
+          while true; do
+            TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+            if wget -q -O /tmp/pods --no-check-certificate --header &quot;Authorization: Bearer $TOKEN&quot; $URL; then
+              echo &quot;inventory: OK&quot;
+            else
+              echo &quot;inventory: FAILED&quot;
+            fi
+            sleep 5
+          done
+        resources:
+          limits:
+            memory: 48Mi
+EOF" data-reset>
+<p><strong>Drill 11: 403 Forbidden</strong><br>This wipes the cluster, builds the system and breaks it.</p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="drill-rbac" data-kind="drill" data-test="kubectl get pods --as=system:serviceaccount:default:inventory &amp;&amp; ! kubectl get secrets --as=system:serviceaccount:default:inventory &amp;&amp; [ &quot;$(kubectl get deploy inventory -o jsonpath='{.spec.template.spec.serviceAccountName}')&quot; = &quot;inventory&quot; ] &amp;&amp; kubectl logs deploy/inventory --tail=1 | grep -q &quot;inventory: OK&quot;">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-drill-rbac">Give <code>inventory</code> the permission it needs, and no more</h3>
+<p>The log must show <code>inventory: OK</code>. The program still runs as the ServiceAccount <code>inventory</code>, and that account must not be able to read Secrets.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><ol>
+<li>Where to look: the lines before <code>FAILED</code> in the log. Then repeat the action yourself with <code>--as=system:serviceaccount:default:inventory</code>.</li>
+<li>What to compare: the verb in the error message with the verbs in the Role (<code>kubectl describe role inventory</code>).</li>
+<li>The cause: the Role grants <code>get</code> and <code>watch</code>, but listing all pods is the verb <code>list</code>.</li>
+</ol>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch role inventory <span class="f">--type</span>=json <span class="f">-p</span> '[{&quot;op&quot;:&quot;add&quot;,&quot;path&quot;:&quot;/rules/0/verbs/-&quot;,&quot;value&quot;:&quot;list&quot;}]'</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> Done, or stuck? Open the diagnosis path. First say which command showed you the cause.</summary><p>The log shows <code>403 Forbidden</code>: the API server knows who is calling and refuses. (401 would mean it does not know.) <code>kubectl get pods --as=system:serviceaccount:default:inventory</code> prints the full sentence: cannot <strong>list</strong> resource <strong>pods</strong> in API group &quot;&quot; in the namespace &quot;default&quot;. That sentence names the verb, the resource, the group and the namespace you need. <code>kubectl auth can-i --list --as=...</code> shows what the account has now. Binding <code>cluster-admin</code> would also silence the error, and would give a stolen token the whole cluster.</p>
+</details>
+</section>
+<section class="band" data-tone="g" data-n="13 / 16" aria-labelledby="drill-12-deployed-but-no-pods">
+<h2 id="drill-12-deployed-but-no-pods">Drill 12: Deployed, but no pods <a class="anchor" href="#drill-12-deployed-but-no-pods" aria-label="Link to this section">#</a></h2>
+<p>A team reports: &quot;We deployed <code>web</code> into the new <code>payments</code> namespace. The Deployment exists and shows 0 of 2. There are no pods at all, not even failing ones.&quot;</p>
+<section class="setup" data-nodes="2" data-run="kubectl create namespace payments
+kubectl label namespace payments pod-security.kubernetes.io/enforce=restricted
+kubectl run client --image=busybox:1.37 -- sleep 3600
+kubectl wait --for=condition=Ready pod/client --timeout=90s
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: payments
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v1
+        resources:
+          limits:
+            memory: 48Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: payments
+spec:
+  selector:
+    app: web
+  ports:
+  - port: 80
+    targetPort: 8080
+EOF" data-reset>
+<p><strong>Drill 12: Deployed, but no pods</strong><br>This wipes the cluster, builds the system and breaks it.</p>
+<p class="acts"><button type="button" data-act="setup">Break it</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="drill-podsec" data-kind="drill" data-test="[ &quot;$(kubectl get ns payments -o jsonpath='{.metadata.labels.pod-security\.kubernetes\.io/enforce}')&quot; = &quot;restricted&quot; ] &amp;&amp; [ &quot;$(kubectl -n payments get deploy web -o jsonpath='{.status.readyReplicas}/{.status.updatedReplicas}')&quot; = &quot;2/2&quot; ] &amp;&amp; kubectl exec client -- wget -qO- -T 3 http://web.payments | grep -q &quot;Hello from web-&quot;">
+<p class="task-kind"><span>Drill</span> checked against your cluster</p>
+<h3 id="task-drill-podsec">Run <code>web</code> in <code>payments</code> without weakening the namespace</h3>
+<p>Two ready pods that answer at <code>http://web.payments</code> from the pod <code>client</code>. The namespace keeps enforcing the <code>restricted</code> level.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><ol>
+<li>Where to look: there is no pod to describe, so look one level up: the ReplicaSet, or <code>kubectl -n payments get events</code>.</li>
+<li>What to compare: the list of settings in the refusal with the <code>securityContext</code> of the Deployment.</li>
+<li>The cause: the namespace enforces <code>restricted</code>, and the pod template sets none of the four settings it requires.</li>
+</ol>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> payments patch deploy web <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;spec&quot;:{&quot;securityContext&quot;:{&quot;runAsNonRoot&quot;:true,&quot;seccompProfile&quot;:{&quot;type&quot;:&quot;RuntimeDefault&quot;}},&quot;containers&quot;:[{&quot;name&quot;:&quot;app&quot;,&quot;securityContext&quot;:{&quot;allowPrivilegeEscalation&quot;:false,&quot;capabilities&quot;:{&quot;drop&quot;:[&quot;ALL&quot;]}}}]}}}}'
+<span class="k">kubectl</span> <span class="f">-n</span> payments rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<details class="predict"><summary><span>Predict first</span> Done, or stuck? Open the diagnosis path. First say which command showed you the cause.</summary><p>The Deployment made a ReplicaSet, and the ReplicaSet tried to create pods, and the API server refused each one. So the evidence is on the ReplicaSet: <code>kubectl -n payments describe rs</code> shows <code>FailedCreate ... violates PodSecurity &quot;restricted:latest&quot;</code> and lists what to set: <code>allowPrivilegeEscalation=false</code>, drop <code>ALL</code> capabilities, <code>runAsNonRoot=true</code> and a <code>seccompProfile</code>. The same place shows exceeded quotas. Removing the namespace label would also start the pods, and would remove the protection for everything in it.</p>
+</details>
+</section>
+<section class="band" data-tone="b" data-n="14 / 16" aria-labelledby="after-the-twelve">
+<h2 id="after-the-twelve">After the twelve <a class="anchor" href="#after-the-twelve" aria-label="Link to this section">#</a></h2>
+<p>Write one line for each drill: symptom, the command that showed the cause, the cause. That list is your own failure catalogue. Compare it with the <a href="/kubernetes-bootcamp/failure-catalogue/">Failure catalogue</a>.</p>
+<p>Redo a drill that needed a hint after a few days, without looking at your line. When all twelve go quickly, take the <a href="/kubernetes-bootcamp/capstone/">final assessment</a>, where several faults are present at once.</p>
+</section>
+<section class="band remember" data-tone="k" data-n="15 / 16" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Start from the symptom and reproduce it before you touch anything.</li>
+<li>Where the evidence is depends on how far the pod got: no pod, Pending, not starting, restarting, or running but unreachable.</li>
+<li><code>describe</code> and events say what the cluster tried. Logs say what the program did.</li>
+<li>&quot;Refused&quot; means nothing listens there. A timeout means something drops the traffic. 403 means identified and not allowed.</li>
+<li>Fix the cause, not the check: do not remove a probe, a limit, a policy or a security level to make an error go away.</li>
+<li>After the fix, prove the original symptom is gone.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="16 / 16" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/" rel="noopener">Debug pods</a>: the Kubernetes documentation. What to check for a pod that is pending, waiting or crashing.</li>
+<li><a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/" rel="noopener">Debug Services</a>: the Kubernetes documentation. A step-by-step path from DNS to endpoints for a Service that does not answer.</li>
+<li><a href="https://learnkube.com/troubleshooting-deployments" rel="noopener">A visual guide on troubleshooting Kubernetes deployments</a>: a LearnKube flowchart from pod to Service to Ingress. Good to keep open during a drill.</li>
+<li><a href="https://k8s.af/" rel="noopener">Kubernetes failure stories</a>: a public list of real incident reports and talks. Read one and name the drill it resembles.</li>
+<li><a href="https://killercoda.com/killer-shell-cks" rel="noopener">Killer Shell CKS scenarios</a>: security tasks on real clusters in the browser; needs an account.</li>
+<li><a href="https://sadservers.com/" rel="noopener">SadServers</a>: broken Linux and DevOps servers to repair, for the skills below Kubernetes. Some are free, others paid.</li>
+<li><a href="https://labs.iximiuz.com/challenges" rel="noopener">iximiuz Labs challenges</a>: hands-on problems with automated checks, filtered by Kubernetes, networking or containers; needs an account.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/project-shop/"><span>Previous</span>Project: build a system from nothing</a><a rel="next" href="/kubernetes-bootcamp/platform-drills/"><span>Next</span>Platform drills: be the controller</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command cheatsheet · Kubernetes Bootcamp</title>
+<meta name="description" content="Find the command for a job, and know whether you can try it in the browser cluster.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands" aria-current="page"><span class="n">57</span><span class="t">Command cheatsheet</span></a><ol class="sub"><li><a href="#look-around">Look around</a></li><li><a href="#create-and-change">Create and change</a></li><li><a href="#debug-a-pod">Debug a pod</a></li><li><a href="#rollouts-and-scaling">Rollouts and scaling</a></li><li><a href="#configuration">Configuration</a></li><li><a href="#networking">Networking</a></li><li><a href="#storage">Storage</a></li><li><a href="#scheduling-and-nodes">Scheduling and nodes</a></li><li><a href="#access-control">Access control</a></li><li><a href="#output-jsonpath-and-custom-columns">Output: jsonpath and custom columns</a></li><li><a href="#namespaces-and-contexts">Namespaces and contexts</a></li><li><a href="#helm">Helm</a></li><li><a href="#kustomize">Kustomize</a></li><li><a href="#docker">Docker</a></li><li><a href="#kind">kind</a></li><li><a href="#aws-and-eksctl">AWS and eksctl</a></li><li><a href="#habits-that-save-you">Habits that save you</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="commands" data-lab="yes">
+<header class="title"><p class="crumb">Reference</p><h1>Command cheatsheet</h1><p class="lede">Find the command for a job, and know whether you can try it in the browser cluster.</p><ul class="facts"><li><b>about 20 min</b></li><li><b>1</b> command block to run</li><li><b>18</b> sections</li></ul></header>
+<div class="intro">
+<p>This page is for looking things up. Each row says what you want, the command, and whether it works in this site's browser cluster (column <strong>Browser</strong>). Words in capitals, such as <code>POD</code> or <code>NODE</code>, are placeholders: put your own name there. The alias <code>k</code> for <code>kubectl</code> works too.</p>
+<p>A few commands that only read, to try now:</p>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster. Skip it if you want to keep your objects, because the commands below only read.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> config current-context
+<span class="k">kubectl</span> get nodes <span class="f">-o</span> wide
+<span class="k">kubectl</span> get namespaces
+<span class="k">kubectl</span> get pods <span class="f">-A</span>
+<span class="k">kubectl</span> api-resources | head <span class="f">-n</span> 15
+<span class="k">kubectl</span> explain pod.spec.containers.resources</code></pre></figure>
+<p>Rows marked <strong>no</strong> need a real cluster, your own machine, or a tool the browser terminal does not have.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#look-around" data-tone="b">Look around</a></li><li><a href="#create-and-change" data-tone="b">Create and change</a></li><li><a href="#debug-a-pod" data-tone="b">Debug a pod</a></li><li><a href="#rollouts-and-scaling" data-tone="b">Rollouts and scaling</a></li><li><a href="#configuration" data-tone="b">Configuration</a></li><li><a href="#networking" data-tone="b">Networking</a></li><li><a href="#storage" data-tone="b">Storage</a></li><li><a href="#scheduling-and-nodes" data-tone="b">Scheduling and nodes</a></li><li><a href="#access-control" data-tone="b">Access control</a></li><li><a href="#output-jsonpath-and-custom-columns" data-tone="b">Output: jsonpath and custom columns</a></li><li><a href="#namespaces-and-contexts" data-tone="b">Namespaces and contexts</a></li><li><a href="#helm" data-tone="b">Helm</a></li><li><a href="#kustomize" data-tone="b">Kustomize</a></li><li><a href="#docker" data-tone="b">Docker</a></li><li><a href="#kind" data-tone="b">kind</a></li><li><a href="#aws-and-eksctl" data-tone="b">AWS and eksctl</a></li><li><a href="#habits-that-save-you" data-tone="b">Habits that save you</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 18" aria-labelledby="look-around">
+<h2 id="look-around">Look around <a class="anchor" href="#look-around" aria-label="Link to this section">#</a></h2>
+<p>Read first, change later.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>See the nodes</td>
+<td><code>kubectl get nodes -o wide</code></td>
+<td>Addresses, versions, container runtime.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>See pods here</td>
+<td><code>kubectl get pods -o wide</code></td>
+<td><code>-o wide</code> adds IP and node.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>See pods everywhere</td>
+<td><code>kubectl get pods -A</code></td>
+<td><code>-A</code> means all namespaces.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>See the usual objects at once</td>
+<td><code>kubectl get all</code></td>
+<td>Not really all: no ConfigMaps, Secrets or Ingresses.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>See several kinds</td>
+<td><code>kubectl get deploy,svc,cm,secret</code></td>
+<td>Comma-separated kinds.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Filter by label</td>
+<td><code>kubectl get pods -l app=web</code></td>
+<td>Also <code>-l 'app in (web,api)'</code>.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Show labels</td>
+<td><code>kubectl get pods --show-labels</code></td>
+<td>Selectors match these.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Filter by field</td>
+<td><code>kubectl get pods --field-selector=status.phase=Running</code></td>
+<td>Filtered by the API server.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Full details and events</td>
+<td><code>kubectl describe pod POD</code></td>
+<td>Read the Events at the bottom.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>The object as YAML</td>
+<td><code>kubectl get deploy web -o yaml</code></td>
+<td>Look at <code>status.conditions</code>.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Recent events</td>
+<td><code>kubectl get events --sort-by=.lastTimestamp</code></td>
+<td>Events are kept for about an hour.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Only warnings</td>
+<td><code>kubectl get events -A --field-selector=type=Warning</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Events of one object</td>
+<td><code>kubectl events --for=deployment/web</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Which kinds exist</td>
+<td><code>kubectl api-resources</code></td>
+<td>Short names and whether namespaced.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Which API versions exist</td>
+<td><code>kubectl api-versions</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Learn a field</td>
+<td><code>kubectl explain deployment.spec.strategy</code></td>
+<td>The reference, offline.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>All fields below a path</td>
+<td><code>kubectl explain pod.spec --recursive</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Client and server versions</td>
+<td><code>kubectl version</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Where the API server is</td>
+<td><code>kubectl cluster-info</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Is the API server healthy</td>
+<td><code>kubectl get --raw '/readyz?verbose'</code></td>
+<td>One line per check.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Watch changes live</td>
+<td><code>kubectl get pods -w</code></td>
+<td>Stop with Ctrl-C.</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="2 / 18" aria-labelledby="create-and-change">
+<h2 id="create-and-change">Create and change <a class="anchor" href="#create-and-change" aria-label="Link to this section">#</a></h2>
+<p>Prefer files in Git for anything you keep. Imperative commands are for learning and emergencies.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create a Deployment</td>
+<td><code>kubectl create deployment web --image=nginx:1.30 --replicas=2</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Run one pod</td>
+<td><code>kubectl run client --image=busybox:1.37 -- sleep 3600</code></td>
+<td>A handy client for tests.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Write YAML without creating</td>
+<td><code>kubectl create deployment web3 --image=nginx:1.30 --dry-run=client -o yaml</code></td>
+<td>The fastest way to start a file.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Check a file on the server, change nothing</td>
+<td><code>kubectl apply -f web.yaml --dry-run=server</code></td>
+<td>Runs validation and admission.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Create or update from a file</td>
+<td><code>kubectl apply -f web.yaml</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Apply a whole folder</td>
+<td><code>kubectl apply -f k8s/</code></td>
+<td>Add <code>-R</code> for sub-folders.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>See what apply would change</td>
+<td><code>kubectl diff -f web.yaml</code></td>
+<td>Real clusters only.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Change a few fields</td>
+<td><code>kubectl patch deploy web -p '{&quot;spec&quot;:{&quot;replicas&quot;:2}}'</code></td>
+<td>The next <code>apply</code> of your file may undo it.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Edit the live object</td>
+<td><code>kubectl edit deploy web</code></td>
+<td>Opens vi: <code>:wq</code> saves, <code>:q!</code> leaves.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Add or change a label</td>
+<td><code>kubectl label pod POD tier=front --overwrite</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Remove a label</td>
+<td><code>kubectl label pod POD tier-</code></td>
+<td>A trailing minus removes.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Add an annotation</td>
+<td><code>kubectl annotate deploy web owner=team-shop --overwrite</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Replace the object entirely</td>
+<td><code>kubectl replace --force -f web.yaml</code></td>
+<td>Deletes and creates: downtime.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Delete what a file describes</td>
+<td><code>kubectl delete -f web.yaml</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Delete by name</td>
+<td><code>kubectl delete pod POD</code></td>
+<td>A Deployment's pod comes back.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Delete by label</td>
+<td><code>kubectl delete pods -l app=old</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Force-delete a stuck pod</td>
+<td><code>kubectl delete pod POD --grace-period=0 --force</code></td>
+<td>Last resort: the process may still run on a lost node.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Wait for a condition</td>
+<td><code>kubectl wait --for=condition=Ready pod/POD --timeout=60s</code></td>
+<td>Better than sleeping.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Wait for a deletion</td>
+<td><code>kubectl wait --for=delete pod/POD --timeout=60s</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="3 / 18" aria-labelledby="debug-a-pod">
+<h2 id="debug-a-pod">Debug a pod <a class="anchor" href="#debug-a-pod" aria-label="Link to this section">#</a></h2>
+<p>The order that usually works: <code>get</code>, <code>describe</code>, events, <code>logs</code>, <code>exec</code>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logs</td>
+<td><code>kubectl logs POD</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Last lines only</td>
+<td><code>kubectl logs POD --tail=50</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Recent logs</td>
+<td><code>kubectl logs deploy/web --since=10m</code></td>
+<td>Picks one pod of the Deployment.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Follow logs</td>
+<td><code>kubectl logs -f deploy/web</code></td>
+<td>Stop with Ctrl-C.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Logs of all matching pods</td>
+<td><code>kubectl logs -l app=web --prefix</code></td>
+<td><code>--prefix</code> shows which pod.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Logs of one container</td>
+<td><code>kubectl logs POD -c CONTAINER</code></td>
+<td>Needed with sidecars and init containers.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Logs of the crashed run</td>
+<td><code>kubectl logs POD --previous</code></td>
+<td>The most useful flag for crash loops.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Run a command inside</td>
+<td><code>kubectl exec POD -- env</code></td>
+<td>The image must contain the command.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Open a shell</td>
+<td><code>kubectl exec -it POD -- sh</code></td>
+<td>Leave with <code>exit</code>.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Attach a debug container</td>
+<td><code>kubectl debug -it POD --image=busybox:1.37 --target=web</code></td>
+<td>For images with no shell.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Debug a node</td>
+<td><code>kubectl debug node/NODE -it --image=busybox:1.37</code></td>
+<td>Needs rights to create such pods.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Copy a file out</td>
+<td><code>kubectl cp POD:/tmp/x ./x</code></td>
+<td>The image needs <code>tar</code>.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Reach a pod from your machine</td>
+<td><code>kubectl port-forward deploy/web 8080:80 &amp;</code></td>
+<td>Stop with <code>kill %1</code>.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>A throwaway client</td>
+<td><code>kubectl run tmp --rm -it --image=busybox:1.37 -- sh</code></td>
+<td>Removed when you <code>exit</code>.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Why did it stop</td>
+<td><code>kubectl get pod POD -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'</code></td>
+<td>Also read <code>exitCode</code>.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Restart counts</td>
+<td><code>kubectl get pods --sort-by=.status.containerStatuses[0].restartCount</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>CPU and memory now</td>
+<td><code>kubectl top pod --containers</code></td>
+<td>Needs metrics-server.</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="4 / 18" aria-labelledby="rollouts-and-scaling">
+<h2 id="rollouts-and-scaling">Rollouts and scaling <a class="anchor" href="#rollouts-and-scaling" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Watch a rollout</td>
+<td><code>kubectl rollout status deploy/web</code></td>
+<td>Exit code tells a script if it worked.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Change the image</td>
+<td><code>kubectl set image deploy/web nginx=nginx:1.31</code></td>
+<td>The left side is the container name.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Set a variable</td>
+<td><code>kubectl set env deploy/web LOG_LEVEL=debug</code></td>
+<td>Starts a rollout.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Set requests and limits</td>
+<td><code>kubectl set resources deploy/web --requests=cpu=50m,memory=32Mi --limits=memory=64Mi</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>History</td>
+<td><code>kubectl rollout history deploy/web</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>One revision</td>
+<td><code>kubectl rollout history deploy/web --revision=2</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Roll back</td>
+<td><code>kubectl rollout undo deploy/web</code></td>
+<td>To the previous revision.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Roll back to a revision</td>
+<td><code>kubectl rollout undo deploy/web --to-revision=2</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Restart all pods</td>
+<td><code>kubectl rollout restart deploy/web</code></td>
+<td>Rolling: no downtime if set up well.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Pause, change, resume</td>
+<td><code>kubectl rollout pause deploy/web</code></td>
+<td>Then <code>kubectl rollout resume deploy/web</code>.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Resume a paused rollout</td>
+<td><code>kubectl rollout resume deploy/web</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Scale</td>
+<td><code>kubectl scale deploy web --replicas=3</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Autoscale</td>
+<td><code>kubectl autoscale deploy web --min=2 --max=6 --cpu=70%</code></td>
+<td>The object is created here but does not scale: no metrics.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>See autoscalers</td>
+<td><code>kubectl get hpa</code></td>
+<td><code>&lt;unknown&gt;</code> means no metrics or no requests.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Run a CronJob now</td>
+<td><code>kubectl create job manual-1 --from=cronjob/tick</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Pause a CronJob</td>
+<td><code>kubectl patch cronjob tick -p '{&quot;spec&quot;:{&quot;suspend&quot;:true}}'</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="5 / 18" aria-labelledby="configuration">
+<h2 id="configuration">Configuration <a class="anchor" href="#configuration" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ConfigMap from values</td>
+<td><code>kubectl create configmap app --from-literal=LOG_LEVEL=info</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>ConfigMap from a file</td>
+<td><code>kubectl create configmap files --from-file=web.yaml</code></td>
+<td>The key is the file name.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>ConfigMap from an env file</td>
+<td><code>kubectl create configmap fromenv --from-env-file=app.env</code></td>
+<td>One <code>KEY=value</code> per line.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Secret from values</td>
+<td><code>kubectl create secret generic db --from-literal=PASSWORD=change-me</code></td>
+<td>It will be in your shell history.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>TLS Secret</td>
+<td><code>kubectl create secret tls web-tls --cert=tls.crt --key=tls.key</code></td>
+<td>Needs certificate files.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Registry login Secret</td>
+<td><code>kubectl create secret docker-registry regcred --docker-server=registry.example.com --docker-username=ci --docker-password=change-me</code></td>
+<td>Referenced by <code>imagePullSecrets</code>.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Read one Secret value</td>
+<td><code>kubectl get secret db -o jsonpath='{.data.PASSWORD}' | base64 -d</code></td>
+<td>base64 is encoding, not encryption.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Read a ConfigMap</td>
+<td><code>kubectl get configmap app -o yaml</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Update a ConfigMap from a file</td>
+<td><code>kubectl create configmap files --from-file=web.yaml --dry-run=client -o yaml | kubectl apply -f -</code></td>
+<td>Create or replace in one line.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Make pods re-read config</td>
+<td><code>kubectl rollout restart deploy/web</code></td>
+<td>Environment variables are read only at start.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>What a pod really sees</td>
+<td><code>kubectl exec POD -- env</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="6 / 18" aria-labelledby="networking">
+<h2 id="networking">Networking <a class="anchor" href="#networking" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expose a Deployment</td>
+<td><code>kubectl expose deploy web --port=80 --target-port=80</code></td>
+<td>Makes a ClusterIP Service.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>NodePort Service</td>
+<td><code>kubectl expose deploy web --type=NodePort --name=web-np --port=80</code></td>
+<td>The browser cluster creates it but opens no node port.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>List Services</td>
+<td><code>kubectl get svc -o wide</code></td>
+<td>The selector is in the last column.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Who is behind a Service</td>
+<td><code>kubectl get endpointslices -l kubernetes.io/service-name=web</code></td>
+<td>Empty means: selector or readiness.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Resolve a name from a pod</td>
+<td><code>kubectl exec client -- nslookup web</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Call a Service from a pod</td>
+<td><code>kubectl exec client -- wget -qO- -T 3 http://web</code></td>
+<td>A timeout often means NetworkPolicy.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Test a TCP port</td>
+<td><code>kubectl exec client -- nc -z -w 3 web 80</code></td>
+<td>Exit code 0 means open.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Call a Service from your terminal</td>
+<td><code>kubectl port-forward svc/web 8081:80 &amp;</code></td>
+<td>Then <code>wget -qO- localhost:8081</code>.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Pod addresses</td>
+<td><code>kubectl get pods -o wide</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Ingresses</td>
+<td><code>kubectl get ingress -A</code></td>
+<td>They need a controller to do anything.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Create an Ingress</td>
+<td><code>kubectl create ingress web --rule='shop.example.com/*=web:80'</code></td>
+<td>Created here, but nothing serves it.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Gateways and routes</td>
+<td><code>kubectl get gateway,httproute -A</code></td>
+<td>Needs the Gateway API definitions installed.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>NetworkPolicies</td>
+<td><code>kubectl get networkpolicy -A</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Explain a policy</td>
+<td><code>kubectl describe networkpolicy NAME</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="7 / 18" aria-labelledby="storage">
+<h2 id="storage">Storage <a class="anchor" href="#storage" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claims</td>
+<td><code>kubectl get pvc</code></td>
+<td><code>Pending</code> may only mean: no pod uses it yet.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Volumes</td>
+<td><code>kubectl get pv</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Storage classes</td>
+<td><code>kubectl get storageclass</code></td>
+<td>Read the binding mode and reclaim policy.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Why is a claim pending</td>
+<td><code>kubectl describe pvc NAME</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>StatefulSets</td>
+<td><code>kubectl get statefulset</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Grow a volume</td>
+<td><code>kubectl patch pvc NAME -p '{&quot;spec&quot;:{&quot;resources&quot;:{&quot;requests&quot;:{&quot;storage&quot;:&quot;2Gi&quot;}}}}'</code></td>
+<td>Only if the class allows expansion. Never shrinks.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Keep a disk when the claim goes</td>
+<td><code>kubectl patch pv NAME -p '{&quot;spec&quot;:{&quot;persistentVolumeReclaimPolicy&quot;:&quot;Retain&quot;}}'</code></td>
+<td>Do this before risky work.</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="8 / 18" aria-labelledby="scheduling-and-nodes">
+<h2 id="scheduling-and-nodes">Scheduling and nodes <a class="anchor" href="#scheduling-and-nodes" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node details and usage by requests</td>
+<td><code>kubectl describe node NODE</code></td>
+<td>See <code>Allocated resources</code>.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Node labels</td>
+<td><code>kubectl get nodes --show-labels</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Label a node</td>
+<td><code>kubectl label node NODE disk=ssd</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Taint a node</td>
+<td><code>kubectl taint nodes NODE team=db:NoSchedule</code></td>
+<td>Only pods that tolerate it land there.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Remove a taint</td>
+<td><code>kubectl taint nodes NODE team=db:NoSchedule-</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Stop new pods on a node</td>
+<td><code>kubectl cordon NODE</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Empty a node</td>
+<td><code>kubectl drain NODE --ignore-daemonsets --delete-emptydir-data --force</code></td>
+<td>Respects PodDisruptionBudgets. <code>--force</code> also removes pods with no owner.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Allow scheduling again</td>
+<td><code>kubectl uncordon NODE</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Pods on one node</td>
+<td><code>kubectl get pods -A --field-selector=spec.nodeName=NODE</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Disruption budgets</td>
+<td><code>kubectl get pdb -A</code></td>
+<td><code>ALLOWED DISRUPTIONS 0</code> will block a drain.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Create a budget</td>
+<td><code>kubectl create pdb web --selector=app=web --min-available=1</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Priority classes</td>
+<td><code>kubectl get priorityclass</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Quotas and limits</td>
+<td><code>kubectl describe quota,limitrange</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Create a quota</td>
+<td><code>kubectl create quota small --hard=pods=10</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="9 / 18" aria-labelledby="access-control">
+<h2 id="access-control">Access control <a class="anchor" href="#access-control" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who am I</td>
+<td><code>kubectl auth whoami</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Everything I may do here</td>
+<td><code>kubectl auth can-i --list</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>May I do one thing</td>
+<td><code>kubectl auth can-i create deployments</code></td>
+<td>In the browser cluster it never returns when the answer is no.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>What may a ServiceAccount do</td>
+<td><code>kubectl auth can-i --list --as=system:serviceaccount:default:ci</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Try an action as someone else</td>
+<td><code>kubectl get pods --as=system:serviceaccount:default:ci</code></td>
+<td><code>Forbidden</code> proves the limit.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Create a ServiceAccount</td>
+<td><code>kubectl create serviceaccount ci</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Create a Role</td>
+<td><code>kubectl create role reader --verb=get,list,watch --resource=pods</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Bind it</td>
+<td><code>kubectl create rolebinding reader --role=reader --serviceaccount=default:ci</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Cluster-wide role</td>
+<td><code>kubectl create clusterrole node-reader --verb=get,list --resource=nodes</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Bind cluster-wide</td>
+<td><code>kubectl create clusterrolebinding node-reader --clusterrole=node-reader --serviceaccount=default:ci</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Short-lived token</td>
+<td><code>kubectl create token ci --duration=10m</code></td>
+<td>Treat it like a password.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>List bindings</td>
+<td><code>kubectl get rolebindings,clusterrolebindings -A -o wide</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Enforce pod security on a namespace</td>
+<td><code>kubectl label ns NS pod-security.kubernetes.io/enforce=restricted</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="10 / 18" aria-labelledby="output-jsonpath-and-custom-columns">
+<h2 id="output-jsonpath-and-custom-columns">Output: jsonpath and custom columns <a class="anchor" href="#output-jsonpath-and-custom-columns" aria-label="Link to this section">#</a></h2>
+<p>For scripts, ask for exactly the field you need.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Names only</td>
+<td><code>kubectl get pods -o name</code></td>
+<td>Gives <code>pod/NAME</code> lines.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>JSON</td>
+<td><code>kubectl get pod POD -o json</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>One field</td>
+<td><code>kubectl get deploy web -o jsonpath='{.status.readyReplicas}'</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>One line per pod</td>
+<td><code>kubectl get pods -o jsonpath='{range .items[*]}{.metadata.name}{&quot;\n&quot;}{end}'</code></td>
+<td><code>range</code> loops over a list.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Name and image</td>
+<td><code>kubectl get pods -o jsonpath='{range .items[*]}{.metadata.name}{&quot;\t&quot;}{.spec.containers[*].image}{&quot;\n&quot;}{end}'</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>All images in use</td>
+<td><code>kubectl get pods -A -o jsonpath='{range .items[*]}{.spec.containers[*].image}{&quot;\n&quot;}{end}' | sort | uniq -c</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Ready condition</td>
+<td><code>kubectl get pod POD -o jsonpath='{.status.conditions[?(@.type==&quot;Ready&quot;)].status}'</code></td>
+<td>A filter inside a list.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>A key that contains dots</td>
+<td><code>kubectl get node NODE -o jsonpath='{.metadata.labels.kubernetes\.io/arch}'</code></td>
+<td>Escape the dot with a backslash.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Your own table</td>
+<td><code>kubectl get pods -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName,IP:.status.podIP</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Quality-of-service class</td>
+<td><code>kubectl get pods -o custom-columns=NAME:.metadata.name,QOS:.status.qosClass</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Requests per pod</td>
+<td><code>kubectl get pods -o custom-columns='NAME:.metadata.name,CPU:.spec.containers[*].resources.requests.cpu,MEM:.spec.containers[*].resources.requests.memory'</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Oldest first</td>
+<td><code>kubectl get pods --sort-by=.metadata.creationTimestamp</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>No header line</td>
+<td><code>kubectl get pods --no-headers</code></td>
+<td>Easy to count with <code>wc -l</code>.</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="11 / 18" aria-labelledby="namespaces-and-contexts">
+<h2 id="namespaces-and-contexts">Namespaces and contexts <a class="anchor" href="#namespaces-and-contexts" aria-label="Link to this section">#</a></h2>
+<p>A context is a cluster, a user and a default namespace. Check it before you change anything.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Current context</td>
+<td><code>kubectl config current-context</code></td>
+<td>Make this a habit.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>All contexts</td>
+<td><code>kubectl config get-contexts</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Switch context</td>
+<td><code>kubectl config use-context NAME</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Set the default namespace</td>
+<td><code>kubectl config set-context --current --namespace=staging</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>The kubeconfig without secrets</td>
+<td><code>kubectl config view --minify</code></td>
+<td>Secrets are redacted.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>List namespaces</td>
+<td><code>kubectl get ns</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Create a namespace</td>
+<td><code>kubectl create namespace staging</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>One command in a namespace</td>
+<td><code>kubectl get pods -n kube-system</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Delete a namespace</td>
+<td><code>kubectl delete ns NAME</code></td>
+<td>Deletes everything inside it.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Use another kubeconfig file</td>
+<td><code>export KUBECONFIG=$HOME/.kube/shop.conf</code></td>
+<td>Keeps one terminal on one cluster.</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="12 / 18" aria-labelledby="helm">
+<h2 id="helm">Helm <a class="anchor" href="#helm" aria-label="Link to this section">#</a></h2>
+<p><a href="/kubernetes-bootcamp/helm/">Helm</a>. None of these run in the browser cluster.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add a chart repository</td>
+<td><code>helm repo add NAME URL</code></td>
+<td>Then <code>helm repo update</code>.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>See a chart's settings</td>
+<td><code>helm show values REPO/CHART</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Check a chart</td>
+<td><code>helm lint ./chart</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Render without installing</td>
+<td><code>helm template shop ./chart -f values.yaml</code></td>
+<td>Always look before you apply.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Install or upgrade</td>
+<td><code>helm upgrade --install shop ./chart -n shop --create-namespace</code></td>
+<td>One command for both.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Install safely</td>
+<td><code>helm upgrade --install shop ./chart --wait --timeout 5m --rollback-on-failure</code></td>
+<td>Helm 3 calls the last flag <code>--atomic</code>.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>List releases</td>
+<td><code>helm list -A</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>State and history</td>
+<td><code>helm status shop &amp;&amp; helm history shop</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>What you passed</td>
+<td><code>helm get values shop</code></td>
+<td><code>-a</code> includes defaults.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>What should be in the cluster</td>
+<td><code>helm get manifest shop</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Roll back</td>
+<td><code>helm rollback shop 3</code></td>
+<td>3 is a revision from <code>history</code>.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Remove</td>
+<td><code>helm uninstall shop</code></td>
+<td>Some objects, such as claims, may stay.</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="13 / 18" aria-labelledby="kustomize">
+<h2 id="kustomize">Kustomize <a class="anchor" href="#kustomize" aria-label="Link to this section">#</a></h2>
+<p><a href="/kubernetes-bootcamp/kustomize/">Kustomize</a>. Built into kubectl.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Render a folder</td>
+<td><code>kubectl kustomize overlay/</code></td>
+<td>Shows the result, changes nothing.</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Apply a folder</td>
+<td><code>kubectl apply -k overlay/</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Diff an overlay</td>
+<td><code>kubectl diff -k overlay/</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Delete what an overlay made</td>
+<td><code>kubectl delete -k overlay/</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>The standalone tool</td>
+<td><code>kustomize build overlay/</code></td>
+<td>Newer than the built-in one.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Set an image in the file</td>
+<td><code>kustomize edit set image shop/api=shop/api:1.4.0</code></td>
+<td>Common in pipelines.</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="14 / 18" aria-labelledby="docker">
+<h2 id="docker">Docker <a class="anchor" href="#docker" aria-label="Link to this section">#</a></h2>
+<p>On your machine. See <a href="/kubernetes-bootcamp/containers/">Containers and images</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build an image</td>
+<td><code>docker build -t shop/api:1.0 .</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Build for two processor types</td>
+<td><code>docker buildx build --platform linux/amd64,linux/arm64 -t REG/shop/api:1.0 --push .</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Run a container</td>
+<td><code>docker run --rm -p 8080:8080 shop/api:1.0</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>List containers</td>
+<td><code>docker ps -a</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Logs</td>
+<td><code>docker logs -f NAME</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Shell in a running container</td>
+<td><code>docker exec -it NAME sh</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Image settings</td>
+<td><code>docker image inspect shop/api:1.0</code></td>
+<td>User, entrypoint, command.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Layer sizes</td>
+<td><code>docker history shop/api:1.0</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Push</td>
+<td><code>docker push REG/shop/api:1.0</code></td>
+<td>Log in to the registry first.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Disk used</td>
+<td><code>docker system df</code></td>
+<td><code>docker system prune</code> frees it.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Several containers together</td>
+<td><code>docker compose up -d</code></td>
+<td><code>docker compose down</code> removes them.</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="15 / 18" aria-labelledby="kind">
+<h2 id="kind">kind <a class="anchor" href="#kind" aria-label="Link to this section">#</a></h2>
+<p>Local clusters in Docker, on your machine.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create a cluster</td>
+<td><code>kind create cluster --name shop</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Create with a config</td>
+<td><code>kind create cluster --name shop --config kind.yaml</code></td>
+<td>For several nodes.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>List clusters</td>
+<td><code>kind get clusters</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Load a local image</td>
+<td><code>kind load docker-image shop/api:1.0 --name shop</code></td>
+<td>No registry needed.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Get the kubeconfig</td>
+<td><code>kind export kubeconfig --name shop</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Collect logs</td>
+<td><code>kind export logs ./logs --name shop</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td><code>kind delete cluster --name shop</code></td>
+<td>All data in it is gone.</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="16 / 18" aria-labelledby="aws-and-eksctl">
+<h2 id="aws-and-eksctl">AWS and eksctl <a class="anchor" href="#aws-and-eksctl" aria-label="Link to this section">#</a></h2>
+<p>On your machine, against an AWS account. Some create billable resources. See <a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a>, <a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a> and <a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you want</th>
+<th>Command</th>
+<th>Note</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who am I in AWS</td>
+<td><code>aws sts get-caller-identity</code></td>
+<td>Run first, every session.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Sign in with single sign-on</td>
+<td><code>aws sso login --profile sandbox</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Write a kubeconfig for EKS</td>
+<td><code>aws eks update-kubeconfig --name shop --region eu-west-1</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Cluster settings</td>
+<td><code>aws eks describe-cluster --name shop</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Who may enter</td>
+<td><code>aws eks list-access-entries --cluster-name shop</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Pod roles</td>
+<td><code>aws eks list-pod-identity-associations --cluster-name shop</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Upgrade warnings</td>
+<td><code>aws eks list-insights --cluster-name shop</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Node group health</td>
+<td><code>aws eks describe-nodegroup --cluster-name shop --nodegroup-name system</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Free addresses per subnet</td>
+<td><code>aws ec2 describe-subnets --query 'Subnets[].[SubnetId,CidrBlock,AvailableIpAddressCount]' --output table</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Rules of a security group</td>
+<td><code>aws ec2 describe-security-group-rules --filters Name=group-id,Values=SG_ID</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Why targets are unhealthy</td>
+<td><code>aws elbv2 describe-target-health --target-group-arn TG_ARN</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Log in to the registry</td>
+<td><code>aws ecr get-login-password | docker login --username AWS --password-stdin ACCOUNT.dkr.ecr.REGION.amazonaws.com</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Who changed something</td>
+<td><code>aws cloudtrail lookup-events --max-results 20</code></td>
+<td></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Create a cluster</td>
+<td><code>eksctl create cluster -f cluster.yaml</code></td>
+<td>Billed by the hour.</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Delete a cluster</td>
+<td><code>eksctl delete cluster -f cluster.yaml</code></td>
+<td>Delete load balancers and claims first.</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="17 / 18" aria-labelledby="habits-that-save-you">
+<h2 id="habits-that-save-you">Habits that save you <a class="anchor" href="#habits-that-save-you" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Check the context and the namespace before any command that changes or deletes.</li>
+<li>Use <code>--dry-run=server</code> before applying a file you did not write.</li>
+<li>Keep what you want to keep in files, and apply the files. A <code>patch</code> or <code>edit</code> is lost at the next apply.</li>
+<li>When something fails, read <code>describe</code> and the events before you change anything.</li>
+</ul>
+<p>See <a href="/kubernetes-bootcamp/troubleshooting/">Troubleshooting method</a> for the order of work and <a href="/kubernetes-bootcamp/failure-catalogue/">Failure catalogue</a> for symptoms.</p>
+</section>
+<section class="band deeper" data-tone="a" data-n="18 / 18" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/reference/kubectl/quick-reference/" rel="noopener">kubectl quick reference</a>: the official cheat sheet, including shell completion.</li>
+<li><a href="https://kubernetes.io/docs/reference/kubectl/generated/" rel="noopener">kubectl reference</a>: every command and flag, generated from the program itself.</li>
+<li><a href="https://kubernetes.io/docs/reference/kubectl/jsonpath/" rel="noopener">JSONPath support</a>: the official rules and examples for picking fields out of an answer.</li>
+<li><a href="https://kind.sigs.k8s.io/docs/user/quick-start/" rel="noopener">kind quick start</a>: the project's guide to every way of creating and configuring a local cluster.</li>
+<li><a href="https://k9scli.io/" rel="noopener">K9s</a> and <a href="https://github.com/stern/stern" rel="noopener">stern</a>: two open-source tools, a full-screen view of a cluster and a log tail across many pods.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/capstone/"><span>Previous</span>Final assessment</a><a rel="next" href="/kubernetes-bootcamp/yaml-reference/"><span>Next</span>YAML from memory</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

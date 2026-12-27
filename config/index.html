@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConfigMaps and Secrets · Kubernetes Bootcamp</title>
+<meta name="description" content="Give an app its settings and passwords without rebuilding the image, and know what happens when they change.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config" aria-current="page"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a><ol class="sub"><li><a href="#why-keep-settings-outside-the-image">Why keep settings outside the image</a></li><li><a href="#make-a-configmap-and-a-secret">Make a ConfigMap and a Secret</a></li><li><a href="#give-them-to-a-pod">Give them to a pod</a></li><li><a href="#changing-configuration">Changing configuration</a></li><li><a href="#immutable-configmaps-and-secrets">Immutable ConfigMaps and Secrets</a></li><li><a href="#break-it-a-missing-key-or-object">Break it: a missing key or object</a></li><li><a href="#in-production">In production</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="config" data-lab="yes">
+<header class="title"><p class="crumb">Core objects</p><h1>ConfigMaps and Secrets</h1><p class="lede">Give an app its settings and passwords without rebuilding the image, and know what happens when they change.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>3</b> tasks</li><li><b>9</b> command blocks to run</li><li><b>4</b> diagrams</li><li><b>10</b> sections</li></ul></header>
+<div class="intro">
+<p>The same image should run on your laptop, in testing and in production. What differs is the settings: addresses, feature switches, log levels, passwords. Kubernetes keeps those outside the image in two objects, <strong>ConfigMaps</strong> and <strong>Secrets</strong>, and hands them to pods.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#why-keep-settings-outside-the-image" data-tone="b">Why keep settings outside the image</a></li><li><a href="#make-a-configmap-and-a-secret" data-tone="b">Make a ConfigMap and a Secret</a></li><li><a href="#give-them-to-a-pod" data-tone="b">Give them to a pod</a></li><li><a href="#changing-configuration" data-tone="b">Changing configuration</a></li><li><a href="#immutable-configmaps-and-secrets" data-tone="b">Immutable ConfigMaps and Secrets</a></li><li><a href="#break-it-a-missing-key-or-object" data-tone="b">Break it: a missing key or object</a></li><li><a href="#in-production" data-tone="b">In production</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 10" aria-labelledby="why-keep-settings-outside-the-image">
+<h2 id="why-keep-settings-outside-the-image">Why keep settings outside the image <a class="anchor" href="#why-keep-settings-outside-the-image" aria-label="Link to this section">#</a></h2>
+<p>A widely used set of rules for web services, the <a href="https://12factor.net/config" rel="noopener">twelve-factor app</a>, puts it this way: store configuration in the environment, not in the code. The reasons are practical:</p>
+<ul>
+<li><strong>One image, many places.</strong> You test exactly the bytes you release. Only the settings differ.</li>
+<li><strong>Change without a build.</strong> Changing a log level should not need a new image.</li>
+<li><strong>Secrets stay out of the image.</strong> Anyone who can download an image can read everything in it.</li>
+</ul>
+<p>Follow how one image becomes two running setups.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  img[&quot;Image bootcamp/app:v1&lt;br/&gt;the same everywhere&quot;] --&gt; t[&quot;Pod in testing&quot;]
+  img --&gt; p[&quot;Pod in production&quot;]
+  ct[&quot;ConfigMap + Secret&lt;br/&gt;(testing)&quot;] --&gt; t
+  cp[&quot;ConfigMap + Secret&lt;br/&gt;(production)&quot;] --&gt; p</pre></figure>
+<p>A <strong>ConfigMap</strong> holds ordinary settings. A <strong>Secret</strong> holds sensitive ones. Both are lists of key and value pairs stored in the cluster, per namespace. A pod can receive them in two ways: as <strong>environment variables</strong> or as <strong>files</strong>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  cm[&quot;ConfigMap&quot;] --&gt;|&quot;env / envFrom&quot;| env[&quot;Environment variables&quot;]
+  cm --&gt;|&quot;volume&quot;| files[&quot;Files in a folder&quot;]
+  sec[&quot;Secret&quot;] --&gt; env
+  sec --&gt; files
+  env --&gt; app[&quot;Your program&quot;]
+  files --&gt; app</pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="2 / 10" aria-labelledby="make-a-configmap-and-a-secret">
+<h2 id="make-a-configmap-and-a-secret">Make a ConfigMap and a Secret <a class="anchor" href="#make-a-configmap-and-a-secret" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create configmap app-config <span class="f">--from-literal</span>=MESSAGE=&quot;hello from a ConfigMap&quot; <span class="f">--from-literal</span>=COLOR=purple
+<span class="k">kubectl</span> create secret generic app-secret <span class="f">--from-literal</span>=API_TOKEN=s3cr3t-example-value <span class="f">--from-literal</span>=DB_PASSWORD=not-a-real-password
+<span class="k">kubectl</span> get configmap app-config <span class="f">-o</span> yaml</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>apiVersion: v1
+data:
+  COLOR: purple
+  MESSAGE: hello from a ConfigMap
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: default</code></pre></figure>
+<p>The same thing as a file, which is what you keep in your repository:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: app-config
+<span class="k">data</span>:
+  <span class="k">COLOR</span>: purple
+  <span class="k">MESSAGE</span>: hello from a ConfigMap
+  <span class="k">app.properties</span>: |      <span class="c"> # a whole file can be one value</span>
+    retries=3
+    timeout=5s</code></pre></figure>
+<p>Values are always strings. <code>binaryData</code> holds bytes that are not text. One ConfigMap or Secret can be at most about 1 MiB: it is for settings, not for data.</p>
+<h3 id="secrets">Secrets</h3>
+<details class="predict"><summary><span>Predict first</span> You ask for the Secret as YAML. Can you read the password?</summary><p>Almost. The values are shown in base64, which is a way to write bytes as letters and digits. Anyone can turn it back. It is not encryption.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get secret app-secret <span class="f">-o</span> yaml
+<span class="k">kubectl</span> describe secret app-secret
+<span class="k">kubectl</span> get secret app-secret <span class="f">-o</span> jsonpath='{.data.API_TOKEN}' | base64 <span class="f">-d</span>; echo</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>data:
+  API_TOKEN: czNjcjN0LWV4YW1wbGUtdmFsdWU=
+  DB_PASSWORD: bm90LWEtcmVhbC1wYXNzd29yZA==
+type: Opaque
+...
+API_TOKEN:    20 bytes
+DB_PASSWORD:  19 bytes
+s3cr3t-example-value</code></pre></figure>
+<p><code>describe</code> hides the values, <code>get -o yaml</code> does not. When you write a Secret in YAML you may use <code>stringData:</code> with plain text and let the API server encode it.</p>
+<p>The <code>type</code> tells Kubernetes and tools what the Secret holds:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Type</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Opaque</code></td>
+<td>anything (the default)</td>
+</tr>
+<tr>
+<td><code>kubernetes.io/tls</code></td>
+<td>a certificate and key, see <a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a></td>
+</tr>
+<tr>
+<td><code>kubernetes.io/dockerconfigjson</code></td>
+<td>login for a private image registry</td>
+</tr>
+<tr>
+<td><code>kubernetes.io/basic-auth</code>, <code>ssh-auth</code></td>
+<td>a user name and password, or an SSH key</td>
+</tr>
+<tr>
+<td><code>kubernetes.io/service-account-token</code></td>
+<td>a token for a ServiceAccount</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="who-can-read-a-secret">Who can read a Secret</h3>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  s[(&quot;Secret, stored in etcd&quot;)]
+  s --- a[&quot;Anyone with RBAC 'get' or 'list'&lt;br/&gt;on secrets in the namespace&quot;]
+  s --- b[&quot;Anyone who can create a pod&lt;br/&gt;in the namespace (they can mount it)&quot;]
+  s --- c[&quot;Anyone with access to etcd&lt;br/&gt;or its backups, if not encrypted&quot;]
+  s --- d[&quot;Root on a node that runs a pod using it&quot;]</pre></figure>
+<p><strong>etcd</strong> is the database where the cluster stores all its objects. By default Secrets are stored there without real encryption; a production cluster turns on <strong>encryption at rest</strong>. Access is controlled with <a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>. Never commit a Secret file to a repository: how teams manage real secrets is in <a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a>.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 10" aria-labelledby="give-them-to-a-pod">
+<h2 id="give-them-to-a-pod">Give them to a pod <a class="anchor" href="#give-them-to-a-pod" aria-label="Link to this section">#</a></h2>
+<p>This Deployment uses every method at once. Read the comments.</p>
+<figure class="code file" data-file="files.yaml"><figcaption><span class="where"><span class="fname">files.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: app-files
+<span class="k">data</span>:
+  <span class="k">greeting.txt</span>: greeting read from a file
+  <span class="k">extra.txt</span>: second file</code></pre></figure>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">envFrom</span>:                     <span class="c"> # every key becomes a variable</span>
+        - <span class="k">configMapRef</span>: {name: app-config}
+        - <span class="k">secretRef</span>: {name: app-secret}
+        <span class="k">env</span>:                         <span class="c"> # one variable at a time</span>
+        - {name: COLOR, value: orange}
+        - {name: MESSAGE_FILE, value: /etc/app/greeting.txt}
+        - <span class="k">name</span>: POD_NAME             <span class="c"> # the downward API</span>
+          <span class="k">valueFrom</span>: {fieldRef: {fieldPath: metadata.name}}
+        - <span class="k">name</span>: NODE_NAME
+          <span class="k">valueFrom</span>: {fieldRef: {fieldPath: spec.nodeName}}
+        - <span class="k">name</span>: MEMORY_LIMIT
+          <span class="k">valueFrom</span>: {resourceFieldRef: {resource: limits.memory, divisor: 1Mi}}
+        <span class="k">resources</span>: {limits: {memory: 64Mi}}
+        <span class="k">volumeMounts</span>:
+        - {name: files, mountPath: /etc/app}
+        - {name: files, mountPath: /etc/single/greeting.txt, subPath: greeting.txt}
+        - {name: podinfo, mountPath: /etc/podinfo}
+      <span class="k">volumes</span>:
+      - <span class="k">name</span>: files
+        <span class="k">configMap</span>: {name: app-files}
+      - <span class="k">name</span>: podinfo
+        <span class="k">downwardAPI</span>:
+          <span class="k">items</span>:
+          - <span class="k">path</span>: labels
+            <span class="k">fieldRef</span>: {fieldPath: metadata.labels}</code></pre></figure>
+<p>The course app shows <code>MESSAGE</code>, <code>COLOR</code> and the file named by <code>MESSAGE_FILE</code> on its front page.</p>
+<details class="predict"><summary><span>Predict first</span> <code>COLOR</code> is <code>purple</code> in the ConfigMap, but <code>env</code> sets it to <code>orange</code>. Which one does the app get?</summary><p><code>orange</code>. A value in <code>env</code> beats the same name from <code>envFrom</code>.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> web.yaml
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> exec deploy/web -- wget <span class="f">-qO-</span> http://localhost:8080/
+<span class="k">kubectl</span> exec deploy/web -- wget <span class="f">-qO-</span> http://localhost:8080/env</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Hello from web-659cfc77df-7h7s8 | version v1 | color orange
+message: hello from a ConfigMap
+file /etc/app/greeting.txt: greeting read from a file
+API_TOKEN=(hidden, 20 characters)
+COLOR=orange
+DB_PASSWORD=(hidden, 19 characters)
+MEMORY_LIMIT=64
+MESSAGE=hello from a ConfigMap
+NODE_NAME=tab-1
+POD_NAME=web-659cfc77df-7h7s8
+...</code></pre></figure>
+<p>The app hides values whose names look secret. Your own programs should never print them either.</p>
+<p><strong>Order of precedence</strong>, strongest first:</p>
+<ol>
+<li><code>env</code> entries in the pod.</li>
+<li><code>envFrom</code> sources; if two define the same key, the <strong>later</strong> one in the list wins.</li>
+<li>Variables built into the image.</li>
+</ol>
+<h3 id="the-downward-api">The downward API</h3>
+<p>The <strong>downward API</strong> lets a pod learn facts about itself without talking to the API server: its name, namespace, IP, node, labels and resource limits. Fields come as variables (<code>fieldRef</code>, <code>resourceFieldRef</code>) or as files. It is useful for log lines, metrics labels and for programs that size their memory use from the limit.</p>
+<h3 id="files-and-the-subpath-trap">Files, and the subPath trap</h3>
+<p>Look at the mounted files.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec deploy/web -- ls <span class="f">-l</span> /etc/app /etc/single
+<span class="k">kubectl</span> exec deploy/web -- cat /etc/podinfo/labels</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>/etc/app:
+lrwxrwxrwx  extra.txt -&gt; ..data/extra.txt
+lrwxrwxrwx  greeting.txt -&gt; ..data/greeting.txt
+
+/etc/single:
+-rw-r--r--  greeting.txt
+app=&quot;web&quot;
+pod-template-hash=&quot;659cfc77df&quot;</code></pre></figure>
+<p>Mounting a whole volume puts one file per key in the folder, and <strong>hides</strong> whatever the image had there. The files are links into a hidden folder. On a real cluster the kubelet swaps that folder when the ConfigMap changes, so the files update.</p>
+<p><code>subPath</code> mounts one file into an existing folder without hiding the rest. The price: it is a plain copy made at start, and <strong>it never updates</strong>.</p>
+<h3 id="variables-or-files">Variables or files?</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Environment variables</th>
+<th>Mounted files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Good for</td>
+<td>a few short values: addresses, switches, limits</td>
+<td>whole config files, certificates, long text</td>
+</tr>
+<tr>
+<td>Change</td>
+<td>needs a new pod</td>
+<td>updates in place (not with <code>subPath</code>)</td>
+</tr>
+<tr>
+<td>Visible to</td>
+<td>every child process, debug pages, crash reports</td>
+<td>only code that opens the file</td>
+</tr>
+<tr>
+<td>Needs from the program</td>
+<td>nothing</td>
+<td>reading the file, and rereading it to pick up changes</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can also mount only some keys and choose their file names and permissions. This shows the fields; it is not one of the files you apply:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">volumes</span>:
+- <span class="k">name</span>: tls
+  <span class="k">secret</span>:
+    <span class="k">secretName</span>: web-tls
+    <span class="k">defaultMode</span>: 0400       <span class="c"> # read-only for the owner</span>
+    <span class="k">items</span>:
+    - <span class="k">key</span>: tls.crt
+      <span class="k">path</span>: server.crt      <span class="c"> # the file name inside the mount folder</span></code></pre></figure>
+<p>A key that you do not list in <code>items</code> is not mounted. A listed key that does not exist makes the pod fail to start, the same way a missing ConfigMap does.</p>
+<p>Secret volumes are held in the node's memory and not written to its disk. That is one more reason to prefer files for sensitive values.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 10" aria-labelledby="changing-configuration">
+<h2 id="changing-configuration">Changing configuration <a class="anchor" href="#changing-configuration" aria-label="Link to this section">#</a></h2>
+<details class="predict"><summary><span>Predict first</span> You change <code>MESSAGE</code> in the ConfigMap. The pod is running. What will the app say in a minute?</summary><p>The old message. A program's environment is fixed when it starts. Kubernetes does not restart pods because a ConfigMap changed.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch configmap app-config <span class="f">-p</span> '{&quot;data&quot;:{&quot;MESSAGE&quot;:&quot;changed message&quot;}}'
+<span class="k">kubectl</span> patch configmap app-files <span class="f">-p</span> '{&quot;data&quot;:{&quot;greeting.txt&quot;:&quot;changed file&quot;}}'
+sleep 30
+<span class="k">kubectl</span> exec deploy/web -- wget <span class="f">-qO-</span> http://localhost:8080/</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Hello from web-659cfc77df-7h7s8 | version v1 | color orange
+message: hello from a ConfigMap
+file /etc/app/greeting.txt: greeting read from a file</code></pre></figure>
+<p>What updates, and when:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>How the pod got the value</th>
+<th>After you change the ConfigMap or Secret</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>environment variable</td>
+<td>never. Restart the pod</td>
+</tr>
+<tr>
+<td>volume</td>
+<td>the file changes after up to about a minute. The program must reread it</td>
+</tr>
+<tr>
+<td>volume with <code>subPath</code></td>
+<td>never. Restart the pod</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout lab" data-label="In the browser cluster">
+<p>In the browser cluster mounted files are read once, when the pod starts. So the file did not change either. On a real cluster it would have, after a short delay.</p>
+</aside>
+<p>To pick up new values, replace the pods:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout restart deploy/web
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> exec deploy/web -- wget <span class="f">-qO-</span> http://localhost:8080/</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>message: changed message
+file /etc/app/greeting.txt: changed file</code></pre></figure>
+<p>Open <strong>Visualize</strong> and see the new ReplicaSet replace the pod.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  edit[&quot;Edit ConfigMap&quot;] --&gt; nothing[&quot;Running pods&lt;br/&gt;unchanged&quot;]
+  edit --&gt; how{&quot;Make it take effect&quot;}
+  how --&gt; restart[&quot;rollout restart&quot;]
+  how --&gt; sum[&quot;checksum annotation&lt;br/&gt;in the pod template&quot;]
+  how --&gt; name[&quot;new ConfigMap name&lt;br/&gt;in the template&quot;]
+  restart --&gt; roll[&quot;New pods&quot;]
+  sum --&gt; roll
+  name --&gt; roll</pre></figure>
+<p>Release tools automate the last two. A <strong>checksum annotation</strong> is a fingerprint of the config put into the pod template: when the config changes, the fingerprint changes, and a change to the template starts a rollout (see <a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a>). <a href="/kubernetes-bootcamp/helm/">Helm</a> and <a href="/kubernetes-bootcamp/kustomize/">Kustomize</a> do this for you.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># the checksum trick, by hand: put a fingerprint of the config into the template</span>
+<span class="k">kubectl</span> patch deploy web <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;metadata&quot;:{&quot;annotations&quot;:{&quot;config-version&quot;:&quot;2&quot;}}}}}'</code></pre></figure>
+<p>A tool computes that value from the config content, so you never have to remember it. By hand, any new value works.</p>
+<section class="task" data-task="config-fresh" data-kind="normal" data-test="kubectl exec deploy/web -- wget -qO- http://localhost:8080/ | grep -q 'message: fresh settings'">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-config-fresh">Publish a new message</h3>
+<p>Make the running <code>web</code> app answer with the message <code>fresh settings</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Change the ConfigMap, then replace the pods.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch configmap app-config <span class="f">-p</span> '{&quot;data&quot;:{&quot;MESSAGE&quot;:&quot;fresh settings&quot;}}'
+sleep 2
+<span class="k">kubectl</span> rollout restart deploy/web
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="5 / 10" aria-labelledby="immutable-configmaps-and-secrets">
+<h2 id="immutable-configmaps-and-secrets">Immutable ConfigMaps and Secrets <a class="anchor" href="#immutable-configmaps-and-secrets" aria-label="Link to this section">#</a></h2>
+<p>Set <code>immutable: true</code> and the data can never change. This protects against an accidental edit that breaks every pod at its next restart, and it lets the cluster stop watching the object. To change the settings you create a new object with a new name, such as <code>app-config-v2</code>, and point the pod at it.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create configmap fixed <span class="f">--from-literal</span>=a=1
+<span class="k">kubectl</span> patch configmap fixed <span class="f">-p</span> '{&quot;immutable&quot;:true}'</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch configmap fixed <span class="f">-p</span> '{&quot;data&quot;:{&quot;a&quot;:&quot;2&quot;}}'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>The ConfigMap &quot;fixed&quot; is invalid: data: Forbidden: field is immutable when `immutable` is set</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="6 / 10" aria-labelledby="break-it-a-missing-key-or-object">
+<h2 id="break-it-a-missing-key-or-object">Break it: a missing key or object <a class="anchor" href="#break-it-a-missing-key-or-object" aria-label="Link to this section">#</a></h2>
+<p>These two pods ask for things that do not exist: one for a key, one for a whole ConfigMap.</p>
+<figure class="code file" data-file="broken.yaml"><figcaption><span class="where"><span class="fname">broken.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: nokey
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: c
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [&quot;sleep&quot;, &quot;3600&quot;]
+    <span class="k">env</span>:
+    - <span class="k">name</span>: REGION
+      <span class="k">valueFrom</span>:
+        <span class="k">configMapKeyRef</span>: {name: app-config, key: REGION}
+    <span class="k">resources</span>: {limits: {memory: 48Mi}}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: nomap
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: c
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [&quot;sleep&quot;, &quot;3600&quot;]
+    <span class="k">envFrom</span>:
+    - <span class="k">configMapRef</span>: {name: nothing-here}
+    <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 15
+<span class="k">kubectl</span> get pods nokey nomap
+<span class="k">kubectl</span> describe pod nokey
+<span class="k">kubectl</span> describe pod nomap</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME    READY   STATUS                       RESTARTS   AGE
+nokey   0/1     CreateContainerConfigError   0          20s
+nomap   0/1     CreateContainerConfigError   0          20s
+...
+  Warning  Failed  Error: couldn't find key REGION in ConfigMap default/app-config
+  Warning  Failed  Error: configmap &quot;nothing-here&quot; not found</code></pre></figure>
+<p><code>CreateContainerConfigError</code> means the pod was placed, but the container could not be built because of its configuration. The event names the exact key or object. There are no logs, because nothing ran. The kubelet keeps trying, so once you create what is missing, the pod starts on its own.</p>
+<p>A missing ConfigMap used as a <strong>volume</strong> looks different: the pod stays in <code>ContainerCreating</code> with a <code>FailedMount</code> event.</p>
+<p>If a setting is truly optional, say so with <code>optional: true</code> in the reference. Then the pod starts without it.</p>
+<section class="task" data-task="config-repair" data-kind="normal" data-test="[ &quot;$(kubectl get pod nokey -o jsonpath='{.status.containerStatuses[0].ready}')&quot; = &quot;true&quot; ] &amp;&amp; [ &quot;$(kubectl get pod nomap -o jsonpath='{.status.containerStatuses[0].ready}')&quot; = &quot;true&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-config-repair">Fix both broken pods</h3>
+<p>Get <code>nokey</code> and <code>nomap</code> running without deleting or editing the pods.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Give the cluster what each event says is missing.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch configmap app-config <span class="f">-p</span> '{&quot;data&quot;:{&quot;REGION&quot;:&quot;north&quot;}}'
+<span class="k">kubectl</span> create configmap nothing-here <span class="f">--from-literal</span>=HELLO=world
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/nokey pod/nomap <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="7 / 10" aria-labelledby="in-production">
+<h2 id="in-production">In production <a class="anchor" href="#in-production" aria-label="Link to this section">#</a></h2>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># create or update a ConfigMap from a file, safely repeatable</span>
+<span class="k">kubectl</span> create configmap app-config <span class="f">--from-file</span>=app.properties <span class="f">--dry-run</span>=client <span class="f">-o</span> yaml | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+
+<span class="c"># who may read secrets in a namespace</span>
+<span class="k">kubectl</span> auth can-i get secrets <span class="f">-n</span> shop <span class="f">--as</span>=system:serviceaccount:shop:api</code></pre></figure>
+<ul>
+<li>Keep ConfigMaps in version control next to the Deployment. Do not edit them by hand in a running cluster.</li>
+<li>Keep Secret <strong>values</strong> out of version control. Use an external secret store or encrypted files (<a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a>).</li>
+<li>Prefer mounted files for secrets. Environment variables are easy to leak through error reports and debug pages.</li>
+<li>Let the program check its settings at start and exit with a clear message. A loud failure in a rollout is better than a quiet wrong value.</li>
+<li>Name things by what they are for, such as <code>api-config</code> and <code>api-secrets</code>, one set per app. A shared ConfigMap that ten apps read is hard to change safely, because you cannot tell who depends on which key.</li>
+<li>Watch out for the copy that drifts: if someone edits a ConfigMap in the cluster and the next release applies the file from the repository, the edit disappears.</li>
+</ul>
+</section>
+<section class="band" data-tone="g" data-n="8 / 10" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="config-review-deployments" data-kind="review" data-test="[ &quot;$(kubectl get deploy edge -o jsonpath='{.spec.template.spec.containers[0].image}')&quot; = &quot;bootcamp/app:v1&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy edge -o jsonpath='{.status.readyReplicas}')&quot; = &quot;2&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy edge -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')&quot; -ge 3 ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-config-review-deployments">Release and roll back</h3>
+<p>Create a Deployment <code>edge</code> with two replicas of <code>bootcamp/app:v1</code>. Release <code>bootcamp/app:v2</code>, then roll back to the first version. All pods must be ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>set image</code>, <code>rollout status</code>, <code>rollout undo</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment edge <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=2
+<span class="k">kubectl</span> rollout status deploy/edge <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> set image deploy/edge app=bootcamp/app:v2
+<span class="k">kubectl</span> rollout status deploy/edge <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> rollout undo deploy/edge
+<span class="k">kubectl</span> rollout status deploy/edge <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="9 / 10" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>ConfigMaps hold settings, Secrets hold sensitive values. Both arrive as environment variables or files.</li>
+<li>Base64 is not encryption. Whoever can read the Secret, or create pods beside it, can read the value.</li>
+<li><code>env</code> beats <code>envFrom</code>; among <code>envFrom</code> sources the later one wins.</li>
+<li>Environment variables never update. Files update after a delay, except with <code>subPath</code>.</li>
+<li>To apply a change, roll the pods: restart, checksum annotation or a new name.</li>
+<li><code>CreateContainerConfigError</code> names the missing key or object in its events.</li>
+<li>The downward API gives a pod facts about itself.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="10 / 10" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/configuration/configmap/" rel="noopener">ConfigMaps</a>: the official page on every way to use a ConfigMap and on immutable ones.</li>
+<li><a href="https://kubernetes.io/docs/tutorials/configuration/updating-configuration-via-a-configmap/" rel="noopener">Updating Configuration via a ConfigMap</a>: an official tutorial that shows what changes and what does not, for files, variables and sidecars.</li>
+<li><a href="https://kubernetes.io/docs/concepts/security/secrets-good-practices/" rel="noopener">Good practices for Kubernetes Secrets</a>: the Kubernetes project's advice for cluster administrators and developers: least privilege, encryption and external stores.</li>
+<li><a href="https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/" rel="noopener">Encrypting Confidential Data at Rest</a>: how to have the API server encrypt Secrets before they reach etcd, and how to verify it. Managed clusters do this in their own way.</li>
+<li><a href="https://12factor.net/config" rel="noopener">The Twelve-Factor App: Config</a>: the short argument for keeping settings outside the build.</li>
+<li><a href="https://external-secrets.io/latest/introduction/overview/" rel="noopener">External Secrets Operator: Overview</a>: the project's own account of copying values from a cloud secret manager or vault into Kubernetes Secrets.</li>
+<li><a href="https://github.com/bitnami/sealed-secrets" rel="noopener">Sealed Secrets</a>: a controller and command line tool that encrypt a Secret so the encrypted form can be kept in Git.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/deployments/"><span>Previous</span>Deployments, rollouts and rollbacks</a><a rel="next" href="/kubernetes-bootcamp/resources/"><span>Next</span>Requests, limits and quotas</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

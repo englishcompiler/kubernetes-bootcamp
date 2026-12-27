@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project: build a system from nothing · Kubernetes Bootcamp</title>
+<meta name="description" content="Build the whole shop system in an empty cluster, step by step, and explain every design choice you make.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop" aria-current="page"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a><ol class="sub"><li><a href="#what-you-are-building">What you are building</a></li><li><a href="#the-fence-namespace-quota-and-defaults">The fence: namespace, quota and defaults</a></li><li><a href="#settings-and-the-password">Settings and the password</a></li><li><a href="#the-cache">The cache</a></li><li><a href="#the-api">The API</a></li><li><a href="#the-edge-and-the-worker">The edge and the worker</a></li><li><a href="#prove-the-path">Prove the path</a></li><li><a href="#close-the-network">Close the network</a></li><li><a href="#survive-a-node-and-get-an-identity">Survive a node, and get an identity</a></li><li><a href="#one-base-two-environments">One base, two environments</a></li><li><a href="#release-roll-back-and-a-bad-release">Release, roll back, and a bad release</a></li><li><a href="#what-production-adds">What production adds</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="project-shop" data-lab="yes">
+<header class="title"><p class="crumb">Projects</p><h1>Project: build a system from nothing</h1><p class="lede">Build the whole shop system in an empty cluster, step by step, and explain every design choice you make.</p><ul class="facts"><li><b>about 90 min</b></li><li><b>10</b> tasks</li><li><b>16</b> command blocks to run</li><li><b>4</b> diagrams</li><li><b>15</b> sections</li></ul></header>
+<div class="intro">
+<p>Each chapter so far taught one part of Kubernetes. Real work is putting the parts together, in the right order, with a reason for each choice. In this project you start with an empty cluster and end with <code>shop</code> running: a public entry point, an API, a background job, a cache that keeps its data, a closed network and a way to release new versions safely.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#what-you-are-building" data-tone="b">What you are building</a></li><li><a href="#the-fence-namespace-quota-and-defaults" data-tone="b">The fence: namespace, quota and defaults</a></li><li><a href="#settings-and-the-password" data-tone="b">Settings and the password</a></li><li><a href="#the-cache" data-tone="b">The cache</a></li><li><a href="#the-api" data-tone="b">The API</a></li><li><a href="#the-edge-and-the-worker" data-tone="b">The edge and the worker</a></li><li><a href="#prove-the-path" data-tone="b">Prove the path</a></li><li><a href="#close-the-network" data-tone="b">Close the network</a></li><li><a href="#survive-a-node-and-get-an-identity" data-tone="b">Survive a node, and get an identity</a></li><li><a href="#one-base-two-environments" data-tone="b">One base, two environments</a></li><li><a href="#release-roll-back-and-a-bad-release" data-tone="b">Release, roll back, and a bad release</a></li><li><a href="#what-production-adds" data-tone="b">What production adds</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 15" aria-labelledby="what-you-are-building">
+<h2 id="what-you-are-building">What you are building <a class="anchor" href="#what-you-are-building" aria-label="Link to this section">#</a></h2>
+<p>Four parts make up <code>shop</code>. <code>edge</code> is the entry point that the outside world calls. <code>api</code> does the work and counts visits. <code>cache</code> is Valkey, an open store that speaks the Redis protocol. <code>worker</code> runs a short task on a schedule. Look at which arrows exist: everything that has no arrow must be impossible by the end.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  client[client pod] --&gt;|&quot;port 80&quot;| edge[&quot;edge: 2 pods&quot;]
+  edge --&gt;|&quot;port 80&quot;| api[&quot;api: 2 pods&quot;]
+  api --&gt;|&quot;port 6379&quot;| cache[(&quot;cache-0 + volume&quot;)]
+  cron[CronJob worker] --&gt;|starts| job[job pod]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Part</th>
+<th>Object</th>
+<th>Image</th>
+<th>Why that object</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>edge</td>
+<td>Deployment + Service</td>
+<td><code>bootcamp/app:v1</code></td>
+<td>Keeps no data, so any copy is as good as another</td>
+</tr>
+<tr>
+<td>api</td>
+<td>Deployment + Service</td>
+<td><code>bootcamp/app:v1</code></td>
+<td>Also keeps no data: the state lives in the cache</td>
+</tr>
+<tr>
+<td>cache</td>
+<td>StatefulSet + headless Service</td>
+<td><code>valkey/valkey:9</code></td>
+<td>Has data, so it needs a stable name and its own volume</td>
+</tr>
+<tr>
+<td>worker</td>
+<td>CronJob</td>
+<td><code>bootcamp/app:v1</code></td>
+<td>Work that starts, finishes and ends</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-decisions-before-any-yaml">The decisions, before any YAML</h3>
+<p>Write down what you decide and what you turned down. When something breaks a year later, the reason matters more than the YAML.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Decision</th>
+<th>Why</th>
+<th>Alternative, and when to pick it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One namespace, <code>shop</code>, with a quota</td>
+<td>One team owns it, and a mistake cannot eat the whole cluster</td>
+<td>A namespace per part, when different teams own the parts</td>
+</tr>
+<tr>
+<td>Settings in a ConfigMap, the password in a Secret</td>
+<td>Change settings without a new image; limit who reads the password</td>
+<td>An external secret store (<a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a>)</td>
+</tr>
+<tr>
+<td><code>edge</code> in front of <code>api</code></td>
+<td>Only one thing is exposed, and the API can change behind it</td>
+<td>Expose the API directly through <a href="/kubernetes-bootcamp/ingress-gateway/">an Ingress</a></td>
+</tr>
+<tr>
+<td>Cache with a volume and a password</td>
+<td>A restart must not reset the counter; a network mistake must not expose the data</td>
+<td>A managed cache outside the cluster, which is often the better choice</td>
+</tr>
+<tr>
+<td>Default deny network</td>
+<td>A stolen pod can reach only what that part needs</td>
+<td>No policies: simpler, and everything can reach everything</td>
+</tr>
+<tr>
+<td>Two copies of <code>edge</code> and <code>api</code>, spread over nodes</td>
+<td>One node can go away</td>
+<td>One copy, for a tool nobody misses</td>
+</tr>
+</tbody>
+</table></div>
+<p>The order of building matters too. Each step needs only what is above it, so you can test each one before going on.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;1. namespace, quota, defaults&quot;] --&gt; b[&quot;2. ConfigMap and Secret&quot;]
+  b --&gt; c[&quot;3. cache with its volume&quot;]
+  c --&gt; d[&quot;4. api&quot;]
+  d --&gt; e[&quot;5. edge and the worker&quot;]
+  e --&gt; f[&quot;6. close the network&quot;]
+  f --&gt; g[&quot;7. availability, identity, releases&quot;]</pre></figure>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with an empty cluster</strong><br>This deletes everything in the browser cluster.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>Open the <strong>Visualize</strong> tab in the lab panel as you go. It shows what each command created and which component did it. When something does not work, look there first.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 15" aria-labelledby="the-fence-namespace-quota-and-defaults">
+<h2 id="the-fence-namespace-quota-and-defaults">The fence: namespace, quota and defaults <a class="anchor" href="#the-fence-namespace-quota-and-defaults" aria-label="Link to this section">#</a></h2>
+<p>A <strong>namespace</strong> is a named section of the cluster. A <strong>ResourceQuota</strong> caps what the whole namespace may use. A <strong>LimitRange</strong> fills in requests and limits for any container that forgot them (see <a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>). You need both together: once a quota limits memory, a pod without memory settings is rejected.</p>
+<figure class="code file" data-file="fence.yaml"><figcaption><span class="where"><span class="fname">fence.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Namespace
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ResourceQuota
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">hard</span>:
+    <span class="k">pods</span>: &quot;12&quot;
+    <span class="k">requests.cpu</span>: &quot;2&quot;
+    <span class="k">requests.memory</span>: 1Gi
+    <span class="k">limits.memory</span>: 1536Mi
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: LimitRange
+<span class="k">metadata</span>:
+  <span class="k">name</span>: defaults
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">limits</span>:
+  - <span class="k">type</span>: Container
+    <span class="k">defaultRequest</span>:
+      <span class="k">cpu</span>: 50m
+      <span class="k">memory</span>: 32Mi
+    <span class="k">default</span>:
+      <span class="k">memory</span>: 64Mi</code></pre></figure>
+<p>Make <code>shop</code> the namespace of your terminal, so that you do not have to type <code>-n shop</code> each time.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> config set-context <span class="f">--current</span> <span class="f">--namespace</span>=shop
+<span class="k">kubectl</span> describe quota shop</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="3 / 15" aria-labelledby="settings-and-the-password">
+<h2 id="settings-and-the-password">Settings and the password <a class="anchor" href="#settings-and-the-password" aria-label="Link to this section">#</a></h2>
+<p>A <strong>ConfigMap</strong> holds plain settings. A <strong>Secret</strong> holds sensitive values. A Secret is only base64-encoded, not encrypted by itself, so who may read it is what protects it (<a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a>).</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create configmap shop-config <span class="f">--from-literal</span>=REDIS_ADDR=cache:6379 <span class="f">--from-literal</span>=MESSAGE=&quot;welcome to shop&quot;
+<span class="k">kubectl</span> create secret generic cache-auth <span class="f">--from-literal</span>=password=practice-only-password</code></pre></figure>
+<aside class="callout warning" data-label="Warning">
+<p>A password typed on a command line stays in your shell history. That is acceptable for a practice value and never for a real one.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="4 / 15" aria-labelledby="the-cache">
+<h2 id="the-cache">The cache <a class="anchor" href="#the-cache" aria-label="Link to this section">#</a></h2>
+<p>The cache has data, so it gets a <strong>StatefulSet</strong>: pods with fixed names (<code>cache-0</code>) and one PersistentVolumeClaim each, which follows the pod when it is replaced (<a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a>). Its Service is <strong>headless</strong> (<code>clusterIP: None</code>): DNS answers with the pod's own address instead of a single virtual one.</p>
+<p>Three lines in this file carry the design. <code>--requirepass</code> makes the server refuse anyone without the password. <code>--appendonly yes</code> writes every change to a file, so a restart loses nothing. The volume mounted at <code>/data</code> is where that file lives.</p>
+<figure class="code file" data-file="cache.yaml"><figcaption><span class="where"><span class="fname">cache.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: cache
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">clusterIP</span>: None
+  <span class="k">selector</span>:
+    <span class="k">app</span>: cache
+  <span class="k">ports</span>:
+  - <span class="k">port</span>: 6379
+---
+<span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: StatefulSet
+<span class="k">metadata</span>:
+  <span class="k">name</span>: cache
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">serviceName</span>: cache
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: cache
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        <span class="k">app</span>: cache
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: valkey
+        <span class="k">image</span>: valkey/valkey:9
+        <span class="k">args</span>: [&quot;valkey-server&quot;, &quot;--requirepass&quot;, &quot;$(REDIS_PASSWORD)&quot;, &quot;--appendonly&quot;, &quot;yes&quot;]
+        <span class="k">env</span>:
+        - <span class="k">name</span>: REDIS_PASSWORD
+          <span class="k">valueFrom</span>:
+            <span class="k">secretKeyRef</span>:
+              <span class="k">name</span>: cache-auth
+              <span class="k">key</span>: password
+        <span class="k">ports</span>:
+        - <span class="k">containerPort</span>: 6379
+        <span class="k">readinessProbe</span>:
+          <span class="k">exec</span>:
+            <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;, &quot;valkey-cli -a \&quot;$REDIS_PASSWORD\&quot; --no-auth-warning ping | grep -q PONG&quot;]
+          <span class="k">periodSeconds</span>: 3
+        <span class="k">resources</span>:
+          <span class="k">requests</span>:
+            <span class="k">cpu</span>: 50m
+            <span class="k">memory</span>: 64Mi
+          <span class="k">limits</span>:
+            <span class="k">memory</span>: 96Mi
+        <span class="k">volumeMounts</span>:
+        - <span class="k">name</span>: data
+          <span class="k">mountPath</span>: /data
+  <span class="k">volumeClaimTemplates</span>:
+  - <span class="k">metadata</span>:
+      <span class="k">name</span>: data
+    <span class="k">spec</span>:
+      <span class="k">accessModes</span>: [&quot;ReadWriteOnce&quot;]
+      <span class="k">resources</span>:
+        <span class="k">requests</span>:
+          <span class="k">storage</span>: 100Mi</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status sts/cache <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> get pods,pvc</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> You run <code>valkey-cli ping</code> inside <code>cache-0</code> without giving a password. What does the server answer?</summary><p><code>NOAUTH Authentication required.</code> The server is running and reachable, and it refuses to do anything until you prove you know the password.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec cache-0 -- valkey-cli ping</code></pre></figure>
+<section class="task" data-task="shop-cache-data" data-kind="normal" data-test="[ &quot;$(kubectl -n shop exec cache-0 -- valkey-cli -a practice-only-password --no-auth-warning get owner)&quot; = &quot;shop-team&quot; ] &amp;&amp; [ &quot;$(kubectl -n shop get pvc data-cache-0 -o jsonpath='{.status.phase}')&quot; = &quot;Bound&quot; ] &amp;&amp; kubectl -n shop exec cache-0 -- valkey-cli ping | grep -q NOAUTH">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-shop-cache-data">Prove that the cache keeps its data</h3>
+<p>In the cache, set the key <code>owner</code> to the value <code>shop-team</code>. Then delete the pod <code>cache-0</code>, wait for the new one, and read the key again. You need the password for both commands: <code>valkey-cli -a &lt;password&gt; ...</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl exec cache-0 -- valkey-cli -a practice-only-password set owner shop-team</code></p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop exec cache-0 -- valkey-cli <span class="f">-a</span> practice-only-password <span class="f">--no-auth-warning</span> set owner shop-team
+<span class="k">kubectl</span> <span class="f">-n</span> shop delete pod cache-0
+<span class="k">kubectl</span> <span class="f">-n</span> shop rollout status sts/cache <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> <span class="f">-n</span> shop wait <span class="f">--for</span>=condition=Ready pod/cache-0 <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> <span class="f">-n</span> shop exec cache-0 -- valkey-cli <span class="f">-a</span> practice-only-password <span class="f">--no-auth-warning</span> get owner</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="5 / 15" aria-labelledby="the-api">
+<h2 id="the-api">The API <a class="anchor" href="#the-api" aria-label="Link to this section">#</a></h2>
+<p>The API is a <strong>Deployment</strong>, which keeps a number of identical pods running and replaces them in a controlled way when you change them (<a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a>). Read the parts of this file that are decisions:</p>
+<ul>
+<li><strong>Readiness</strong> (<code>/readyz</code>) says &quot;send me traffic&quot;. <strong>Liveness</strong> (<code>/healthz</code>) says &quot;restart me if this fails&quot; (<a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a>). Neither checks the cache. If readiness did, one cache problem would remove every API pod at once, and a liveness check would restart them all for a fault they cannot fix.</li>
+<li><strong>Requests</strong> are what the scheduler reserves. The <strong>memory limit</strong> is where the container is killed. There is no CPU limit, because it would slow the app even when the node is idle.</li>
+<li>The settings arrive as environment variables from the ConfigMap and the Secret.</li>
+</ul>
+<figure class="code file" data-file="api.yaml"><figcaption><span class="where"><span class="fname">api.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: api
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        <span class="k">app</span>: api
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: api
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">ports</span>:
+        - <span class="k">containerPort</span>: 8080
+        <span class="k">env</span>:
+        - <span class="k">name</span>: REDIS_ADDR
+          <span class="k">valueFrom</span>:
+            <span class="k">configMapKeyRef</span>:
+              <span class="k">name</span>: shop-config
+              <span class="k">key</span>: REDIS_ADDR
+        - <span class="k">name</span>: MESSAGE
+          <span class="k">valueFrom</span>:
+            <span class="k">configMapKeyRef</span>:
+              <span class="k">name</span>: shop-config
+              <span class="k">key</span>: MESSAGE
+        - <span class="k">name</span>: REDIS_PASSWORD
+          <span class="k">valueFrom</span>:
+            <span class="k">secretKeyRef</span>:
+              <span class="k">name</span>: cache-auth
+              <span class="k">key</span>: password
+        <span class="k">readinessProbe</span>:
+          <span class="k">httpGet</span>:
+            <span class="k">path</span>: /readyz
+            <span class="k">port</span>: 8080
+          <span class="k">periodSeconds</span>: 3
+        <span class="k">livenessProbe</span>:
+          <span class="k">httpGet</span>:
+            <span class="k">path</span>: /healthz
+            <span class="k">port</span>: 8080
+          <span class="k">periodSeconds</span>: 10
+        <span class="k">resources</span>:
+          <span class="k">requests</span>:
+            <span class="k">cpu</span>: 50m
+            <span class="k">memory</span>: 32Mi
+          <span class="k">limits</span>:
+            <span class="k">memory</span>: 48Mi
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">app</span>: api
+  <span class="k">ports</span>:
+  - <span class="k">port</span>: 80
+    <span class="k">targetPort</span>: 8080</code></pre></figure>
+<p>The <strong>Service</strong> gives the API one stable name, <code>api</code>, and one address, however often its pods are replaced (<a href="/kubernetes-bootcamp/services/">Services and DNS</a>). Port 80 is what callers use; <code>targetPort</code> 8080 is where the program listens.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get endpointslices <span class="f">-l</span> kubernetes.io/service-name=api</code></pre></figure>
+<p>The EndpointSlice lists the addresses of the pods behind the Service. Two addresses means two ready pods. An empty list means the selector matches nothing or no pod is ready.</p>
+</section>
+<section class="band" data-tone="b" data-n="6 / 15" aria-labelledby="the-edge-and-the-worker">
+<h2 id="the-edge-and-the-worker">The edge and the worker <a class="anchor" href="#the-edge-and-the-worker" aria-label="Link to this section">#</a></h2>
+<p><code>edge</code> is the same program with a different job: it has <code>BACKEND_URL=http://api/</code>, and its path <code>/call</code> fetches that URL and shows the answer. It lives in a folder called <code>base</code>, because later you will make two variants of it from these files.</p>
+<figure class="code file" data-file="base/edge.yaml"><figcaption><span class="where"><span class="fname">base/edge.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: edge
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: edge
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        <span class="k">app</span>: edge
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: edge
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">ports</span>:
+        - <span class="k">containerPort</span>: 8080
+        <span class="k">env</span>:
+        - <span class="k">name</span>: BACKEND_URL
+          <span class="k">value</span>: http://api/
+        <span class="k">readinessProbe</span>:
+          <span class="k">httpGet</span>:
+            <span class="k">path</span>: /readyz
+            <span class="k">port</span>: 8080
+          <span class="k">periodSeconds</span>: 3
+        <span class="k">livenessProbe</span>:
+          <span class="k">httpGet</span>:
+            <span class="k">path</span>: /healthz
+            <span class="k">port</span>: 8080
+          <span class="k">periodSeconds</span>: 10
+        <span class="k">resources</span>:
+          <span class="k">requests</span>:
+            <span class="k">cpu</span>: 50m
+            <span class="k">memory</span>: 32Mi
+          <span class="k">limits</span>:
+            <span class="k">memory</span>: 48Mi
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: edge
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">app</span>: edge
+  <span class="k">ports</span>:
+  - <span class="k">port</span>: 80
+    <span class="k">targetPort</span>: 8080</code></pre></figure>
+<p>The worker is a <strong>CronJob</strong>: an object that creates a Job on a schedule, and the Job runs a pod until it succeeds (<a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a>). The settings <code>concurrencyPolicy: Forbid</code> and the history limits stop slow or old runs from piling up against your quota.</p>
+<figure class="code file" data-file="worker.yaml"><figcaption><span class="where"><span class="fname">worker.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: CronJob
+<span class="k">metadata</span>:
+  <span class="k">name</span>: worker
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">schedule</span>: &quot;*/10 * * * *&quot;
+  <span class="k">concurrencyPolicy</span>: Forbid
+  <span class="k">successfulJobsHistoryLimit</span>: 1
+  <span class="k">failedJobsHistoryLimit</span>: 1
+  <span class="k">jobTemplate</span>:
+    <span class="k">spec</span>:
+      <span class="k">backoffLimit</span>: 2
+      <span class="k">template</span>:
+        <span class="k">spec</span>:
+          <span class="k">restartPolicy</span>: Never
+          <span class="k">containers</span>:
+          - <span class="k">name</span>: worker
+            <span class="k">image</span>: bootcamp/app:v1
+            <span class="k">args</span>: [&quot;job&quot;]
+            <span class="k">env</span>:
+            - <span class="k">name</span>: SECONDS
+              <span class="k">value</span>: &quot;3&quot;</code></pre></figure>
+<p>The worker file sets no resources on purpose: the LimitRange fills them in. Apply the edge, and run the worker once now instead of waiting for the schedule.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> base/edge.yaml
+<span class="k">kubectl</span> rollout status deploy/edge <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> create job <span class="f">--from</span>=cronjob/worker worker-now
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/worker-now <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> logs job/worker-now</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="7 / 15" aria-labelledby="prove-the-path">
+<h2 id="prove-the-path">Prove the path <a class="anchor" href="#prove-the-path" aria-label="Link to this section">#</a></h2>
+<p>Test from where a caller would be: a pod. The terminal is not a pod, and it cannot resolve cluster names. Create a long-running client with the label <code>app=client</code>, which the network rules will use later.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run client <span class="f">--image</span>=busybox:1.37 <span class="f">--labels</span>=app=client -- sleep 3600
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/client <span class="f">--timeout</span>=90s</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The client asks <code>edge</code> for <code>/call</code>. Which parts of the system does that request cross, and which names must DNS resolve?</summary><p>client, then <code>edge</code>, then <code>api</code>. The client resolves <code>edge</code>, and the edge resolves <code>api</code>. The cache is not involved until you ask for <code>/visits</code>.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> http://edge/call
+<span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> &quot;http://edge/call?url=http://api/visits&quot;
+<span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> &quot;http://edge/call?url=http://api/visits&quot;</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>edge-7d9c8b7f6-x2k4p called http://api/ and got 200 OK:
+Hello from api-5f7d994f5f-w22rl | version v1 | color blue
+message: welcome to shop</code></pre></figure>
+<p>The names end in random characters, so yours differ. The second and third command show a visit number that goes up, whichever API pod answers. That is the point of keeping state in the cache: the API pods share it.</p>
+<section class="task" data-task="shop-path" data-kind="normal" data-test="n=$(kubectl -n shop exec cache-0 -- valkey-cli -a practice-only-password --no-auth-warning get visits) &amp;&amp; [ &quot;$n&quot; -ge 3 ] &amp;&amp; [ &quot;$(kubectl -n shop get deploy api -o jsonpath='{.status.readyReplicas}')&quot; = &quot;2&quot; ] &amp;&amp; [ &quot;$(kubectl -n shop get deploy edge -o jsonpath='{.status.readyReplicas}')&quot; = &quot;2&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-shop-path">Count at least three visits through the whole path</h3>
+<p>Send requests from the <code>client</code> pod to <code>edge</code>, and through it to the API's <code>/visits</code>, until the counter in the cache is at least 3. Both Deployments must have two ready pods.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The address is <code>http://edge/call?url=http://api/visits</code>. Put it in quotes.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop exec client -- sh <span class="f">-c</span> 'for i in 1 2 3; do wget <span class="f">-qO-</span> &quot;http://edge/call?url=http://api/visits&quot;; done'</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="8 / 15" aria-labelledby="close-the-network">
+<h2 id="close-the-network">Close the network <a class="anchor" href="#close-the-network" aria-label="Link to this section">#</a></h2>
+<p>Right now every pod can reach every pod, including the cache. A <strong>NetworkPolicy</strong> is a rule about which pods may talk to which (<a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a>). Three facts drive the design:</p>
+<ul>
+<li>A pod that no policy selects accepts and sends everything.</li>
+<li>Once a policy selects a pod for a direction, only what some policy allows gets through. Policies add up; none of them denies.</li>
+<li>A connection needs both sides: the sender's <strong>egress</strong> (outgoing) rule and the receiver's <strong>ingress</strong> (incoming) rule.</li>
+</ul>
+<p>So you start with a rule that selects every pod and allows nothing, then add the paths back one at a time. The first path to add is DNS, or no name resolves.</p>
+<figure class="code file" data-file="deny.yaml"><figcaption><span class="where"><span class="fname">deny.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: networking.k8s.io/v1
+<span class="k">kind</span>: NetworkPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: default-deny
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">podSelector</span>: {}
+  <span class="k">policyTypes</span>: [&quot;Ingress&quot;, &quot;Egress&quot;]
+---
+<span class="k">apiVersion</span>: networking.k8s.io/v1
+<span class="k">kind</span>: NetworkPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: allow-dns
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">podSelector</span>: {}
+  <span class="k">policyTypes</span>: [&quot;Egress&quot;]
+  <span class="k">egress</span>:
+  - <span class="k">to</span>:
+    - <span class="k">namespaceSelector</span>:
+        <span class="k">matchLabels</span>:
+          <span class="k">kubernetes.io/metadata.name</span>: kube-system
+      <span class="k">podSelector</span>:
+        <span class="k">matchLabels</span>:
+          <span class="k">k8s-app</span>: kube-dns
+    <span class="k">ports</span>:
+    - <span class="k">protocol</span>: UDP
+      <span class="k">port</span>: 53
+    - <span class="k">protocol</span>: TCP
+      <span class="k">port</span>: 53</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> <span class="f">-T</span> 3 http://edge/call</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>wget: download timed out</code></pre></figure>
+<p>The name resolved, then the connection was silently dropped. A timeout is the usual sign of a policy. Now open the first hop, from the client to the edge. Note the port: policies see the <strong>pod's</strong> port, 8080, not the Service's port 80.</p>
+<figure class="code file" data-file="allow-edge.yaml"><figcaption><span class="where"><span class="fname">allow-edge.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: networking.k8s.io/v1
+<span class="k">kind</span>: NetworkPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: client
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">podSelector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: client
+  <span class="k">policyTypes</span>: [&quot;Egress&quot;]
+  <span class="k">egress</span>:
+  - <span class="k">to</span>:
+    - <span class="k">podSelector</span>:
+        <span class="k">matchLabels</span>:
+          <span class="k">app</span>: edge
+    <span class="k">ports</span>:
+    - <span class="k">port</span>: 8080
+---
+<span class="k">apiVersion</span>: networking.k8s.io/v1
+<span class="k">kind</span>: NetworkPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: edge
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">podSelector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: edge
+  <span class="k">policyTypes</span>: [&quot;Ingress&quot;, &quot;Egress&quot;]
+  <span class="k">ingress</span>:
+  - <span class="k">from</span>:
+    - <span class="k">podSelector</span>:
+        <span class="k">matchLabels</span>:
+          <span class="k">app</span>: client
+    <span class="k">ports</span>:
+    - <span class="k">port</span>: 8080
+  <span class="k">egress</span>:
+  - <span class="k">to</span>:
+    - <span class="k">podSelector</span>:
+        <span class="k">matchLabels</span>:
+          <span class="k">app</span>: api
+    <span class="k">ports</span>:
+    - <span class="k">port</span>: 8080</code></pre></figure>
+<p>The edge called the API a moment ago and may still hold that connection open. A policy is checked when a connection is made, so restart the edge to make it start fresh, then try again.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout restart deploy/edge
+<span class="k">kubectl</span> rollout status deploy/edge <span class="f">--timeout</span>=90s</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> <span class="f">-T</span> 5 http://edge/call</code></pre></figure>
+<p>The edge now answers, with an error: it cannot reach the API. That is progress. The failure moved one hop to the right, which is how you work through any closed network.</p>
+<section class="task" data-task="shop-netpol" data-kind="normal" data-test="kubectl -n shop exec client -- wget -qO- -T 5 &quot;http://edge/call?url=http://api/visits&quot; | grep -q &quot;visit number&quot; &amp;&amp; ! kubectl -n shop exec client -- wget -qO- -T 3 http://api/ &amp;&amp; kubectl -n shop get netpol -o jsonpath='{range .items[*]}{.spec.podSelector}{&quot; &quot;}{.spec.policyTypes}{&quot;\n&quot;}{end}' | grep '^{} ' | grep Ingress | grep -q Egress">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-shop-netpol">Open the rest of the path, and nothing else</h3>
+<p>Write the policies for the other two parts: <code>api</code> accepts from <code>edge</code> on 8080 and may call <code>cache</code> on 6379; <code>cache</code> accepts from <code>api</code> on 6379. When you are done, the client can count a visit through the edge, and cannot call the API or the cache directly.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Copy the shape of the <code>edge</code> policy. <code>api</code> needs both <code>ingress</code> and <code>egress</code>. <code>cache</code> needs only <code>ingress</code>. DNS is already allowed for every pod.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf 'apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: {name: api, namespace: shop}\nspec:\n  podSelector: {matchLabels: {app: api}}\n  policyTypes: [Ingress, Egress]\n  ingress:\n  - from: [{podSelector: {matchLabels: {app: edge}}}]\n    ports: [{port: 8080}]\n  egress:\n  - to: [{podSelector: {matchLabels: {app: cache}}}]\n    ports: [{port: 6379}]\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: {name: cache, namespace: shop}\nspec:\n  podSelector: {matchLabels: {app: cache}}\n  policyTypes: [Ingress]\n  ingress:\n  - from: [{podSelector: {matchLabels: {app: api}}}]\n    ports: [{port: 6379}]\n' &gt; allow-rest.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> allow-rest.yaml</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="9 / 15" aria-labelledby="survive-a-node-and-get-an-identity">
+<h2 id="survive-a-node-and-get-an-identity">Survive a node, and get an identity <a class="anchor" href="#survive-a-node-and-get-an-identity" aria-label="Link to this section">#</a></h2>
+<p>Two copies help only if they are on different nodes. A <strong>topology spread constraint</strong> tells the scheduler to keep the numbers per node even. A <strong>PodDisruptionBudget</strong> (PDB) limits how many pods a planned action, such as draining a node for an upgrade, may remove at once (<a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a>). It does not protect against a crash.</p>
+<figure class="code file" data-file="spread-api.yaml"><figcaption><span class="where"><span class="fname">spread-api.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">spec</span>:
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">topologySpreadConstraints</span>:
+      - <span class="k">maxSkew</span>: 1
+        <span class="k">topologyKey</span>: kubernetes.io/hostname
+        <span class="k">whenUnsatisfiable</span>: DoNotSchedule
+        <span class="k">labelSelector</span>:
+          <span class="k">matchLabels</span>:
+            <span class="k">app</span>: api
+        <span class="k">matchLabelKeys</span>: [&quot;pod-template-hash&quot;]</code></pre></figure>
+<figure class="code file" data-file="spread-edge.yaml"><figcaption><span class="where"><span class="fname">spread-edge.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">spec</span>:
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">topologySpreadConstraints</span>:
+      - <span class="k">maxSkew</span>: 1
+        <span class="k">topologyKey</span>: kubernetes.io/hostname
+        <span class="k">whenUnsatisfiable</span>: DoNotSchedule
+        <span class="k">labelSelector</span>:
+          <span class="k">matchLabels</span>:
+            <span class="k">app</span>: edge
+        <span class="k">matchLabelKeys</span>: [&quot;pod-template-hash&quot;]</code></pre></figure>
+<p><code>maxSkew: 1</code> means one node may hold at most one pod more than the other. <code>pod-template-hash</code> is a label that differs for each version of a Deployment, so the rule counts the new version on its own during a rollout.</p>
+<section class="task" data-task="shop-availability" data-kind="normal" data-test="for d in api edge; do [ &quot;$(kubectl -n shop get pdb $d -o jsonpath='{.spec.minAvailable}')&quot; = &quot;1&quot; ] &amp;&amp; [ &quot;$(kubectl -n shop get deploy $d -o jsonpath='{.spec.template.spec.topologySpreadConstraints[0].topologyKey}')&quot; = &quot;kubernetes.io/hostname&quot; ] &amp;&amp; [ &quot;$(kubectl -n shop get deploy $d -o jsonpath='{.status.updatedReplicas}')&quot; = &quot;2&quot; ] &amp;&amp; [ &quot;$(kubectl -n shop get deploy $d -o jsonpath='{.status.readyReplicas}')&quot; = &quot;2&quot; ] &amp;&amp; [ &quot;$(kubectl -n shop get pods -l app=$d -o jsonpath='{range .items[*]}{.spec.nodeName}{&quot;\n&quot;}{end}' | sort -u | wc -l)&quot; -eq 2 ] || exit 1; done">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-shop-availability">Spread the pods and protect them from a drain</h3>
+<p>Add the two spread constraints to the Deployments <code>api</code> and <code>edge</code> with <code>kubectl patch ... --patch-file</code>. Then create a PodDisruptionBudget for each, named <code>api</code> and <code>edge</code>, that keeps at least one pod available.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl patch deploy api --patch-file spread-api.yaml</code>, and <code>kubectl create pdb --help</code> shows <code>--selector</code> and <code>--min-available</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop patch deploy api <span class="f">--patch-file</span> spread-api.yaml
+<span class="k">kubectl</span> <span class="f">-n</span> shop patch deploy edge <span class="f">--patch-file</span> spread-edge.yaml
+<span class="k">kubectl</span> <span class="f">-n</span> shop create pdb api <span class="f">--selector</span>=app=api <span class="f">--min-available</span>=1
+<span class="k">kubectl</span> <span class="f">-n</span> shop create pdb edge <span class="f">--selector</span>=app=edge <span class="f">--min-available</span>=1
+<span class="k">kubectl</span> <span class="f">-n</span> shop rollout status deploy/api <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> <span class="f">-n</span> shop rollout status deploy/edge <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<p>A <strong>ServiceAccount</strong> is the identity of a pod. By default every pod runs as <code>default</code> and gets a token for the API server. Give each part its own identity, so that permissions can differ and logs name the right caller (<a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>).</p>
+<p>Our demo API never calls Kubernetes. In that case the best choice is no permission at all, with <code>automountServiceAccountToken: false</code> so that no token is even mounted. To practise the other case, suppose the API will read its settings from the ConfigMap <code>shop-config</code> while running. Then it needs <code>get</code> on that one object: not on all ConfigMaps, and not on Secrets.</p>
+<section class="task" data-task="shop-rbac" data-kind="normal" data-test="[ &quot;$(kubectl -n shop get deploy api -o jsonpath='{.spec.template.spec.serviceAccountName}')&quot; = &quot;api&quot; ] &amp;&amp; kubectl -n shop get configmap shop-config --as=system:serviceaccount:shop:api &amp;&amp; ! kubectl -n shop get secret cache-auth --as=system:serviceaccount:shop:api &amp;&amp; ! kubectl -n shop get configmap kube-root-ca.crt --as=system:serviceaccount:shop:api &amp;&amp; [ &quot;$(kubectl -n shop get deploy api -o jsonpath='{.status.updatedReplicas}')&quot; = &quot;2&quot; ] &amp;&amp; [ &quot;$(kubectl -n shop get deploy api -o jsonpath='{.status.readyReplicas}')&quot; = &quot;2&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-shop-rbac">Give the API its own identity with one permission</h3>
+<p>Create the ServiceAccount <code>api</code>, and a Role and RoleBinding (both named <code>api-config</code>) that allow <code>get</code> on the ConfigMap <code>shop-config</code> only. Make the Deployment <code>api</code> use the ServiceAccount. Then check with <code>--as=system:serviceaccount:shop:api</code> that it can read the ConfigMap and cannot read the Secret.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create role</code> has <code>--resource-name</code>. <code>kubectl set serviceaccount deploy/api api</code> changes the Deployment.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop create serviceaccount api
+<span class="k">kubectl</span> <span class="f">-n</span> shop create role api-config <span class="f">--verb</span>=get <span class="f">--resource</span>=configmaps <span class="f">--resource-name</span>=shop-config
+<span class="k">kubectl</span> <span class="f">-n</span> shop create rolebinding api-config <span class="f">--role</span>=api-config <span class="f">--serviceaccount</span>=shop:api
+<span class="k">kubectl</span> <span class="f">-n</span> shop set serviceaccount deploy/api api
+<span class="k">kubectl</span> <span class="f">-n</span> shop rollout status deploy/api <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="10 / 15" aria-labelledby="one-base-two-environments">
+<h2 id="one-base-two-environments">One base, two environments <a class="anchor" href="#one-base-two-environments" aria-label="Link to this section">#</a></h2>
+<p><strong>Kustomize</strong> builds variants of the same YAML without templates (<a href="/kubernetes-bootcamp/kustomize/">Kustomize</a>). The <code>base</code> folder holds what is common. An <strong>overlay</strong> folder states only what differs.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  base[&quot;base: edge Deployment and Service&quot;] --&gt; dev[&quot;overlays/dev: 1 copy, image v2, namespace shop-dev&quot;]
+  base --&gt; prod[&quot;overlays/prod: 2 copies, namespace shop&quot;]</pre></figure>
+<figure class="code file" data-file="base/kustomization.yaml"><figcaption><span class="where"><span class="fname">base/kustomization.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">resources</span>:
+- edge.yaml</code></pre></figure>
+<figure class="code file" data-file="overlays/dev/kustomization.yaml"><figcaption><span class="where"><span class="fname">overlays/dev/kustomization.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">resources</span>:
+- ../../base
+<span class="k">namespace</span>: shop-dev
+<span class="k">replicas</span>:
+- <span class="k">name</span>: edge
+  <span class="k">count</span>: 1
+<span class="k">images</span>:
+- <span class="k">name</span>: bootcamp/app
+  <span class="k">newTag</span>: v2
+<span class="k">patches</span>:
+- <span class="k">target</span>:
+    <span class="k">kind</span>: Deployment
+    <span class="k">name</span>: edge
+  <span class="k">patch</span>: |-
+    - <span class="k">op</span>: add
+      <span class="k">path</span>: /spec/template/spec/containers/0/env/-
+      <span class="k">value</span>: {name: MESSAGE, value: dev}</code></pre></figure>
+<p>Render before you apply. <code>kubectl kustomize</code> prints the final YAML and changes nothing.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> kustomize overlays/dev</code></pre></figure>
+<section class="task" data-task="shop-overlays" data-kind="normal" data-test="[ &quot;$(kubectl -n shop-dev get deploy edge -o jsonpath='{.status.readyReplicas}/{.spec.replicas}/{.spec.template.spec.containers[0].image}')&quot; = &quot;1/1/bootcamp/app:v2&quot; ] &amp;&amp; [ &quot;$(kubectl -n shop get deploy edge -o jsonpath='{.status.readyReplicas}/{.status.updatedReplicas}/{.spec.template.spec.containers[0].image}')&quot; = &quot;2/2/bootcamp/app:v1&quot; ] &amp;&amp; kubectl -n shop exec client -- wget -qO- -T 3 http://edge/ | grep -q &quot;message: prod&quot;">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-shop-overlays">Deploy dev, then write the prod overlay</h3>
+<p>Create the namespace <code>shop-dev</code> and apply the dev overlay to it. Then write <code>overlays/prod/kustomization.yaml</code>: namespace <code>shop</code>, two copies of <code>edge</code>, image tag <code>v1</code>, and <code>MESSAGE</code> set to <code>prod</code>. Apply it with <code>kubectl apply -k overlays/prod</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Start from a copy of the dev file. <code>vi overlays/prod/kustomization.yaml</code> opens an editor; make the folder first with <code>mkdir -p overlays/prod</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace shop-dev
+<span class="k">kubectl</span> apply <span class="f">-k</span> overlays/dev
+mkdir <span class="f">-p</span> overlays/prod
+printf 'resources:\n- ../../base\nnamespace: shop\nreplicas:\n- name: edge\n  count: 2\nimages:\n- name: bootcamp/app\n  newTag: v1\npatches:\n- target:\n    kind: Deployment\n    name: edge\n  patch: |-\n    - op: add\n      path: /spec/template/spec/containers/0/env/-\n      value: {name: MESSAGE, value: prod}\n' &gt; overlays/prod/kustomization.yaml
+<span class="k">kubectl</span> apply <span class="f">-k</span> overlays/prod
+<span class="k">kubectl</span> <span class="f">-n</span> shop-dev rollout status deploy/edge <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> <span class="f">-n</span> shop rollout status deploy/edge <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<p>The spread constraint you patched into <code>shop</code>'s edge stays, because <code>apply</code> only manages the fields that your files mention. That also means your files no longer tell the whole truth. In a real project you would move the constraint into the base.</p>
+</section>
+<section class="band" data-tone="b" data-n="11 / 15" aria-labelledby="release-roll-back-and-a-bad-release">
+<h2 id="release-roll-back-and-a-bad-release">Release, roll back, and a bad release <a class="anchor" href="#release-roll-back-and-a-bad-release" aria-label="Link to this section">#</a></h2>
+<p>A change to the pod template starts a <strong>rolling update</strong>: the Deployment creates a new ReplicaSet and moves pods to it a few at a time. The old ReplicaSet is kept at zero pods, so that you can return to it.</p>
+<p>Release version v2 of the API, and record why.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> set image deploy/api api=bootcamp/app:v2
+<span class="k">kubectl</span> annotate deploy api kubernetes.io/change-cause=&quot;release v2&quot; <span class="f">--overwrite</span>
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> http://edge/call</code></pre></figure>
+<p>The answer now says <code>version v2</code>. Suppose v2 has a problem. Return to the previous version.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout undo deploy/api
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> rollout history deploy/api
+<span class="k">kubectl</span> get rs <span class="f">-l</span> app=api</code></pre></figure>
+<p><code>kubectl</code> warns that you manage this Deployment with <code>apply</code>. A rollback changes the cluster and not your files, so correct the files too, or the next <code>apply</code> brings the bad version back.</p>
+<p>Look at the last command: one ReplicaSet has the pods, the others are at 0. In the <strong>Visualize</strong> tab you can follow Deployment to ReplicaSet to pods.</p>
+<h3 id="break-it-a-version-that-cannot-start">Break it: a version that cannot start</h3>
+<details class="predict"><summary><span>Predict first</span> The image <code>bootcamp/app:v3</code> crashes as soon as it starts. You release it. What do callers see?</summary><p>Nothing changes for them. The new pod never becomes ready, so the Deployment does not remove the old pods. The rollout stops half-way and waits.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> set image deploy/api api=bootcamp/app:v3
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=25s</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pods <span class="f">-l</span> app=api
+<span class="k">kubectl</span> logs <span class="f">-l</span> app=api <span class="f">--tail</span>=3
+<span class="k">kubectl</span> exec client -- wget <span class="f">-qO-</span> http://edge/call</code></pre></figure>
+<p>You should see old pods <code>Running</code> and at least one new pod in <code>Error</code> or <code>CrashLoopBackOff</code>, while the call still succeeds. Three things made this safe: a readiness probe, a rolling update that waits for readiness, and an old ReplicaSet that was still there.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  dep[Deployment api] --&gt; old[&quot;ReplicaSet v1: 2 ready pods&quot;]
+  dep --&gt; new[&quot;ReplicaSet v3: pods crash&quot;]
+  svc[Service api] --&gt;|&quot;ready pods only&quot;| old</pre></figure>
+<section class="task" data-task="shop-release" data-kind="normal" data-test="[ &quot;$(kubectl -n shop get deploy api -o jsonpath='{.spec.template.spec.containers[0].image}/{.status.updatedReplicas}/{.status.readyReplicas}/{.status.replicas}')&quot; = &quot;bootcamp/app:v1/2/2/2&quot; ] &amp;&amp; kubectl -n shop get rs -l app=api -o jsonpath='{range .items[*]}{.spec.replicas} {.spec.template.spec.containers[0].image}{&quot;\n&quot;}{end}' | grep -q '^0 bootcamp/app:v2' &amp;&amp; kubectl -n shop get rs -l app=api -o jsonpath='{range .items[*]}{.spec.replicas} {.spec.template.spec.containers[0].image}{&quot;\n&quot;}{end}' | grep -q '^0 bootcamp/app:v3'">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-shop-release">Leave the API healthy after the bad release</h3>
+<p>Put the API back on version v1 with two ready pods. The history must show that you tried both v2 and v3.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The same command that took you from v2 back to v1 works here.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop rollout undo deploy/api
+<span class="k">kubectl</span> <span class="f">-n</span> shop rollout status deploy/api <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="12 / 15" aria-labelledby="what-production-adds">
+<h2 id="what-production-adds">What production adds <a class="anchor" href="#what-production-adds" aria-label="Link to this section">#</a></h2>
+<p>Your <code>shop</code> has the structure of a real system. A production version adds what a browser cannot give you.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Missing piece</th>
+<th>What it does</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ingress or Gateway</td>
+<td>One public address with host and path rules, in front of <code>edge</code></td>
+<td><a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a></td>
+</tr>
+<tr>
+<td>TLS certificates</td>
+<td>Encrypts traffic, renewed automatically</td>
+<td><a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a></td>
+</tr>
+<tr>
+<td>Autoscaling</td>
+<td>Adds <code>api</code> pods under load, and nodes when pods do not fit</td>
+<td><a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a></td>
+</tr>
+<tr>
+<td>Metrics, logs, traces and alerts</td>
+<td>Tells you something is wrong before a user does</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>GitOps</td>
+<td>The cluster follows a Git repository, so every change is reviewed and recorded</td>
+<td><a href="/kubernetes-bootcamp/gitops/">GitOps</a></td>
+</tr>
+<tr>
+<td>Secret management</td>
+<td>Passwords come from a secret store, not from a command line</td>
+<td><a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a></td>
+</tr>
+<tr>
+<td>Backups with a tested restore</td>
+<td>A volume is not a backup: a deleted key or a lost disk is gone</td>
+<td><a href="/kubernetes-bootcamp/data-services/">Databases and caches</a></td>
+</tr>
+<tr>
+<td>Pod security settings</td>
+<td>No root, no extra privileges</td>
+<td><a href="/kubernetes-bootcamp/pod-security/">Pod security</a></td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout local" data-label="On your machine">
+<p>To build this on your own computer, create a cluster with <code>kind create cluster --name shop</code> (Docker Desktop must be running). The same files work there. Node ports, metrics and an Ingress controller then become real things to add.</p>
+</aside>
+</section>
+<section class="band" data-tone="g" data-n="13 / 15" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<p>These tasks use earlier chapters. There are no instructions on purpose: recall the commands yourself. You record your answers as annotations (notes stored on an object) on the namespace <code>shop</code>.</p>
+<section class="task" data-task="shop-review-linux" data-kind="review" data-test="[ &quot;$(kubectl get ns shop -o jsonpath='{.metadata.annotations.shop/api-pid1}')&quot; = &quot;/app&quot; ] &amp;&amp; [ &quot;$(kubectl get ns shop -o jsonpath='{.metadata.annotations.shop/api-uid}')&quot; = &quot;65534&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-shop-review-linux">Which process is PID 1 in the API, and as whom?</h3>
+<p>Look inside a running <code>api</code> pod. Record the program path of process 1 as the annotation <code>shop/api-pid1</code>, and the numeric user id it runs as as <code>shop/api-uid</code>, both on the namespace <code>shop</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Inside the pod, <code>ps</code> lists processes, and <code>id</code> shows the user.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/api -- ps
+<span class="k">kubectl</span> <span class="f">-n</span> shop exec deploy/api -- id
+<span class="k">kubectl</span> annotate ns shop shop/api-pid1=/app shop/api-uid=65534</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="shop-review-containers" data-kind="review" data-test="a=$(kubectl get ns shop -o jsonpath='{.metadata.annotations.shop/api-digest}') &amp;&amp; [ -n &quot;$a&quot; ] &amp;&amp; [ &quot;$a&quot; = &quot;$(kubectl -n shop get pods -l app=api -o jsonpath='{.items[0].status.containerStatuses[0].imageID}' | cut -d@ -f2)&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-shop-review-containers">Which exact image is the API running?</h3>
+<p>A tag such as <code>v1</code> can be moved to point at another image. The digest cannot. Find the digest of the image that the <code>api</code> containers run, and record it (starting with <code>sha256:</code>) as the annotation <code>shop/api-digest</code> on the namespace <code>shop</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>A pod's status has a field for the image that was really pulled.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>d=$(<span class="k">kubectl</span> <span class="f">-n</span> shop get pods <span class="f">-l</span> app=api <span class="f">-o</span> jsonpath='{.items[0].status.containerStatuses[0].imageID}' | cut <span class="f">-d</span>@ <span class="f">-f2</span>)
+<span class="k">kubectl</span> annotate ns shop shop/api-digest=$d</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="shop-review-architecture" data-kind="review" data-test="[ &quot;$(kubectl get ns shop -o jsonpath='{.metadata.annotations.shop/cache-owner}')&quot; = &quot;StatefulSet/cache&quot; ] &amp;&amp; [ &quot;$(kubectl get ns shop -o jsonpath='{.metadata.annotations.shop/api-owner}')&quot; = &quot;$(kubectl -n shop get pods -l app=api -o jsonpath='{.items[0].metadata.ownerReferences[0].kind}/{.items[0].metadata.ownerReferences[0].name}')&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-shop-review-architecture">Who owns these pods?</h3>
+<p>Find the object that directly owns an <code>api</code> pod, and the one that directly owns <code>cache-0</code>. Record them as <code>Kind/name</code> in the annotations <code>shop/api-owner</code> and <code>shop/cache-owner</code> on the namespace <code>shop</code>. Then prove it: delete one <code>api</code> pod and watch which object creates the replacement.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Every pod that a controller made has <code>metadata.ownerReferences</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>o=$(<span class="k">kubectl</span> <span class="f">-n</span> shop get pods <span class="f">-l</span> app=api <span class="f">-o</span> jsonpath='{.items[0].metadata.ownerReferences[0].kind}/{.items[0].metadata.ownerReferences[0].name}')
+<span class="k">kubectl</span> annotate ns shop shop/api-owner=$o shop/cache-owner=StatefulSet/cache
+<span class="k">kubectl</span> <span class="f">-n</span> shop delete pod $(<span class="k">kubectl</span> <span class="f">-n</span> shop get pods <span class="f">-l</span> app=api <span class="f">-o</span> jsonpath='{.items[0].metadata.name}')
+<span class="k">kubectl</span> <span class="f">-n</span> shop get events <span class="f">--sort-by</span>=.lastTimestamp | tail <span class="f">-n</span> 5</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="14 / 15" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Decide first and write the reason: the object, the alternative, and when you would choose it.</li>
+<li>Build in dependency order and test each step from a pod before adding the next.</li>
+<li>State lives in one place with a volume. Everything else must be safe to delete.</li>
+<li>Close the network with a default deny, then open DNS and each hop on both sides.</li>
+<li>Two replicas are only useful when they are spread and protected.</li>
+<li>A readiness probe plus a rolling update turns a broken release into a stalled one.</li>
+<li>A variant of the system should be a short overlay, never a copy.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="15 / 15" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/blog/2025/11/25/configuration-good-practices/" rel="noopener">Kubernetes configuration good practices</a>: the Kubernetes blog. Compare its advice on labels, workloads and Services with your manifests.</li>
+<li><a href="https://12factor.net/" rel="noopener">The Twelve-Factor App</a>: a short classic on how to write applications that are easy to configure, scale and replace. It explains why <code>shop</code> is shaped this way.</li>
+<li><a href="https://github.com/k8spatterns/examples" rel="noopener">Kubernetes Patterns: examples</a>: runnable examples from the book by Bilgin Ibryam and Roland Huss. The repository is free; the book is paid.</li>
+<li><a href="https://kubernetes.io/docs/tutorials/" rel="noopener">Kubernetes tutorials</a>: the Kubernetes documentation. Further builds, including stateful applications with replicas.</li>
+<li><a href="https://killercoda.com/playgrounds/scenario/kubernetes" rel="noopener">Kubernetes playground</a>: a Killercoda cluster in the browser, set up with kubeadm, to build <code>shop</code> again on a second kind of cluster; needs an account.</li>
+<li><a href="https://labs.iximiuz.com/challenges" rel="noopener">iximiuz Labs challenges</a>: practical Linux, container and Kubernetes tasks with automated checks; needs an account.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/eks-production/"><span>Previous</span>A production release on EKS</a><a rel="next" href="/kubernetes-bootcamp/break-fix-drills/"><span>Next</span>Break-fix drills</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

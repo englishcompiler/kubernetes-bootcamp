@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where to go deeper: guides, courses and practice · Kubernetes Bootcamp</title>
+<meta name="description" content="Pick your next goal and find the documentation, courses, labs, books, certifications and projects that take you there.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning" aria-current="page"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a><ol class="sub"><li><a href="#how-to-use-this-page">How to use this page</a></li><li><a href="#what-next-by-goal">What next, by goal</a></li><li><a href="#official-documentation-to-bookmark">Official documentation to bookmark</a></li><li><a href="#free-courses-and-labs">Free courses and labs</a></li><li><a href="#paid-courses">Paid courses</a></li><li><a href="#certifications">Certifications</a></li><li><a href="#books">Books</a></li><li><a href="#best-practice-guides">Best-practice guides</a></li><li><a href="#the-platform-tools-one-by-one">The platform tools, one by one</a></li><li><a href="#staying-current">Staying current</a></li><li><a href="#after-each-part-of-this-course">After each part of this course</a></li><li><a href="#practice-projects-easiest-first">Practice projects, easiest first</a></li><li><a href="#what-to-remember">What to remember</a></li></ol></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="further-learning" data-lab="no">
+<header class="title"><p class="crumb">Reference</p><h1>Where to go deeper: guides, courses and practice</h1><p class="lede">Pick your next goal and find the documentation, courses, labs, books, certifications and projects that take you there.</p><ul class="facts"><li><b>about 25 min</b></li><li><b>3</b> diagrams</li><li><b>13</b> sections</li></ul></header>
+<div class="intro">
+<p>You finished the course, or you want a second explanation of one part of it. There is far more Kubernetes material than anyone can read. This page is a short map of the good places, so that you spend your time learning instead of searching.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#how-to-use-this-page" data-tone="b">How to use this page</a></li><li><a href="#what-next-by-goal" data-tone="b">What next, by goal</a></li><li><a href="#official-documentation-to-bookmark" data-tone="b">Official documentation to bookmark</a></li><li><a href="#free-courses-and-labs" data-tone="b">Free courses and labs</a></li><li><a href="#paid-courses" data-tone="b">Paid courses</a></li><li><a href="#certifications" data-tone="b">Certifications</a></li><li><a href="#books" data-tone="b">Books</a></li><li><a href="#best-practice-guides" data-tone="b">Best-practice guides</a></li><li><a href="#the-platform-tools-one-by-one" data-tone="b">The platform tools, one by one</a></li><li><a href="#staying-current" data-tone="b">Staying current</a></li><li><a href="#after-each-part-of-this-course" data-tone="b">After each part of this course</a></li><li><a href="#practice-projects-easiest-first" data-tone="g">Practice projects, easiest first</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 13" aria-labelledby="how-to-use-this-page">
+<h2 id="how-to-use-this-page">How to use this page <a class="anchor" href="#how-to-use-this-page" aria-label="Link to this section">#</a></h2>
+<p>Do not read every link. Pick <strong>one goal</strong>, choose <strong>one main resource</strong> for it, and practise on a cluster while you go. Come back when you finish.</p>
+<p>The loop below is the same whatever the goal. Look at the arrow that goes back: building something shows you what to read next.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  goal[&quot;1 Pick one goal&quot;] --&gt; main[&quot;2 Choose one course or book&quot;]
+  main --&gt; practise[&quot;3 Practise on a cluster&quot;]
+  practise --&gt; build[&quot;4 Build a project of your own&quot;]
+  build --&gt; gap[&quot;5 Note what you did not understand&quot;]
+  gap --&gt; docs[&quot;6 Read the official page for it&quot;]
+  docs --&gt; practise</pre></figure>
+<p>How to read the tables:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Column</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cost</td>
+<td><strong>Free</strong>: nothing to pay. <strong>Online</strong>: a book you can read free in the browser. <strong>Part</strong>: some free, some paid. <strong>Paid</strong>: you pay.</td>
+</tr>
+<tr>
+<td>Level</td>
+<td><strong>B</strong> beginner (you can start now), <strong>I</strong> intermediate (after this course), <strong>A</strong> advanced (after some real work)</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout note" data-label="Note">
+<p>Checked in December 2026. Prices, course contents and web addresses change: look at the page before you pay.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="2 / 13" aria-labelledby="what-next-by-goal">
+<h2 id="what-next-by-goal">What next, by goal <a class="anchor" href="#what-next-by-goal" aria-label="Link to this section">#</a></h2>
+<p>Start in the row that matches what you want.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Your goal</th>
+<th>Start here</th>
+<th>Then</th>
+<th>Practise in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Get certified</td>
+<td><a href="https://github.com/cncf/curriculum" rel="noopener">CNCF exam curricula</a> (free, B)</td>
+<td><a href="#certifications">Certifications</a> below</td>
+<td><a href="https://killercoda.com/kubernetes" rel="noopener">Killercoda</a> (part, B)</td>
+</tr>
+<tr>
+<td>Run production clusters</td>
+<td><a href="https://kubernetes.io/docs/setup/production-environment/" rel="noopener">Production environment</a> (free, I)</td>
+<td><a href="https://sre.google/workbook/table-of-contents/" rel="noopener">Site Reliability Workbook</a> (online, I)</td>
+<td><a href="/kubernetes-bootcamp/project-shop/">Project: build a system from nothing</a>, then <a href="/kubernetes-bootcamp/break-fix-drills/">Break-fix drills</a></td>
+</tr>
+<tr>
+<td>Become a platform engineer</td>
+<td><a href="https://tag-app-delivery.cncf.io/whitepapers/platforms/" rel="noopener">CNCF Platforms white paper</a> (free, I)</td>
+<td><a href="https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/" rel="noopener">Maturity model</a> (free, I)</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a>, <a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Go deep on networking</td>
+<td><a href="https://kubernetes.io/docs/concepts/services-networking/" rel="noopener">The Kubernetes network model</a> (free, I)</td>
+<td><a href="https://www.tkng.io/" rel="noopener">The Kubernetes Networking Guide</a> (free, A)</td>
+<td><a href="https://github.com/ahmetb/kubernetes-network-policy-recipes" rel="noopener">Network policy recipes</a> (free, I)</td>
+</tr>
+<tr>
+<td>Go deep on security</td>
+<td><a href="https://kubernetes.io/docs/concepts/security/security-checklist/" rel="noopener">Security checklist</a> (free, I)</td>
+<td><a href="https://kubernetes-top10.owasp.org/" rel="noopener">OWASP Kubernetes Top Ten</a> (free, I)</td>
+<td><a href="https://madhuakula.com/kubernetes-goat/" rel="noopener">Kubernetes Goat</a> (free, I)</td>
+</tr>
+<tr>
+<td>Go deep on AWS</td>
+<td><a href="https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html" rel="noopener">What is Amazon EKS</a> (free, B)</td>
+<td><a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html" rel="noopener">EKS best practices</a> (free, I)</td>
+<td><a href="https://www.eksworkshop.com/" rel="noopener">EKS Workshop</a> (free text, the AWS resources cost money, I)</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="3 / 13" aria-labelledby="official-documentation-to-bookmark">
+<h2 id="official-documentation-to-bookmark">Official documentation to bookmark <a class="anchor" href="#official-documentation-to-bookmark" aria-label="Link to this section">#</a></h2>
+<p>The Kubernetes documentation has three kinds of page. Knowing which one you need saves time: <strong>concepts</strong> explain, <strong>tasks</strong> show how, <strong>reference</strong> lists every field.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Topic</th>
+<th>Page</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How-to</td>
+<td><a href="https://kubernetes.io/docs/tasks/" rel="noopener">Tasks</a></td>
+<td>Kubernetes project</td>
+<td>one job, step by step</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td>Lookup</td>
+<td><a href="https://kubernetes.io/docs/reference/" rel="noopener">Reference</a></td>
+<td>Kubernetes project</td>
+<td>API, commands, flags</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td>Fields</td>
+<td><a href="https://kubernetes.io/docs/reference/kubernetes-api/" rel="noopener">Kubernetes API</a></td>
+<td>Kubernetes project</td>
+<td>every field of every kind</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td>Commands</td>
+<td><a href="https://kubernetes.io/docs/reference/kubectl/quick-reference/" rel="noopener">kubectl quick reference</a></td>
+<td>Kubernetes project</td>
+<td>the everyday commands</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td>Networking</td>
+<td><a href="https://kubernetes.io/docs/concepts/services-networking/" rel="noopener">Services and networking</a></td>
+<td>Kubernetes project</td>
+<td>Services, DNS, Ingress, policies</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td>Gateway</td>
+<td><a href="https://gateway-api.sigs.k8s.io/docs/" rel="noopener">Gateway API</a></td>
+<td>Kubernetes SIG Network</td>
+<td>the newer way to take traffic in</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td>Security</td>
+<td><a href="https://kubernetes.io/docs/concepts/security/" rel="noopener">Security</a></td>
+<td>Kubernetes project</td>
+<td>identity, pod security, secrets</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td>Operations</td>
+<td><a href="https://kubernetes.io/docs/concepts/cluster-administration/" rel="noopener">Cluster administration</a></td>
+<td>Kubernetes project</td>
+<td>planning and running a cluster</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td>Faults</td>
+<td><a href="https://kubernetes.io/docs/tasks/debug/" rel="noopener">Monitoring, logging and debugging</a></td>
+<td>Kubernetes project</td>
+<td>finding what is wrong</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="4 / 13" aria-labelledby="free-courses-and-labs">
+<h2 id="free-courses-and-labs">Free courses and labs <a class="anchor" href="#free-courses-and-labs" aria-label="Link to this section">#</a></h2>
+<p>Reading is not enough. Each of these puts your hands on something.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Resource</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://kubernetes.io/docs/tutorials/kubernetes-basics/" rel="noopener">Kubernetes basics</a></td>
+<td>Kubernetes project</td>
+<td>a second, short tour of the basics</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/docs/tutorials/" rel="noopener">Kubernetes tutorials</a></td>
+<td>Kubernetes project</td>
+<td>longer guided exercises</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://training.linuxfoundation.org/training/introduction-to-kubernetes/" rel="noopener">Introduction to Kubernetes (LFS158)</a></td>
+<td>Linux Foundation</td>
+<td>a self-paced course from the start; needs an account</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://killercoda.com/kubernetes" rel="noopener">Killercoda scenarios</a></td>
+<td>Killercoda</td>
+<td>short guided tasks in the browser</td>
+<td>Part</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://killercoda.com/playgrounds/scenario/kubernetes" rel="noopener">Killercoda playground</a></td>
+<td>Killercoda</td>
+<td>a throwaway <code>kubeadm</code> cluster; the free account asks once for a card to verify you</td>
+<td>Part</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://labs.iximiuz.com/playgrounds" rel="noopener">iximiuz Labs playgrounds</a></td>
+<td>iximiuz Labs</td>
+<td>real virtual machines for Linux, containers and clusters; free daily time is limited</td>
+<td>Part</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://labs.iximiuz.com/challenges" rel="noopener">iximiuz Labs challenges</a></td>
+<td>Ivan Velichko and other authors</td>
+<td>problems that are checked for you</td>
+<td>Part</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://www.eksworkshop.com/" rel="noopener">EKS Workshop</a></td>
+<td>Amazon Web Services</td>
+<td>guided labs on a real EKS cluster; AWS bills you for it</td>
+<td>Part</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kelseyhightower/kubernetes-the-hard-way" rel="noopener">Kubernetes The Hard Way</a></td>
+<td>Kelsey Hightower</td>
+<td>building a cluster by hand to understand every part</td>
+<td>Free</td>
+<td>A</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout note" data-label="Note">
+<p>Older guides send you to &quot;Play with Kubernetes&quot;. It was retired in March 2026. Use Killercoda, iximiuz Labs, or <code>kind</code> on your own machine (<a href="/kubernetes-bootcamp/lab-tour/#your-own-machine">how to set it up</a>).</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="5 / 13" aria-labelledby="paid-courses">
+<h2 id="paid-courses">Paid courses <a class="anchor" href="#paid-courses" aria-label="Link to this section">#</a></h2>
+<p>These are widely used. They differ in style, so try a free sample before you pay. The order here means nothing.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Resource</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://kodekloud.com/courses/cka-certification-course-certified-kubernetes-administrator/" rel="noopener">CKA course</a></td>
+<td>KodeKloud</td>
+<td>video lessons with labs in the browser, aimed at the exam (<a href="https://kodekloud.com/pricing" rel="noopener">plans</a>)</td>
+<td>Paid</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://training.linuxfoundation.org/training/kubernetes-fundamentals/" rel="noopener">Kubernetes Fundamentals (LFS258)</a></td>
+<td>Linux Foundation</td>
+<td>the administrator track; USD 299 for the course alone</td>
+<td>Paid</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://training.linuxfoundation.org/training/kubernetes-for-developers/" rel="noopener">Kubernetes for Developers (LFD259)</a></td>
+<td>Linux Foundation</td>
+<td>building and running applications; USD 299</td>
+<td>Paid</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://training.linuxfoundation.org/training/kubernetes-security-essentials-lfs260/" rel="noopener">Security Essentials (LFS260)</a></td>
+<td>Linux Foundation</td>
+<td>the security track; USD 299</td>
+<td>Paid</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://www.pluralsight.com/cloud-guru" rel="noopener">A Cloud Guru</a></td>
+<td>Pluralsight</td>
+<td>cloud and Kubernetes courses with sandboxes, by subscription</td>
+<td>Paid</td>
+<td>B</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="6 / 13" aria-labelledby="certifications">
+<h2 id="certifications">Certifications <a class="anchor" href="#certifications" aria-label="Link to this section">#</a></h2>
+<p>A certificate shows an employer that you passed a standard test. It does not replace experience. The CNCF (Cloud Native Computing Foundation, the home of Kubernetes) and the Linux Foundation run five Kubernetes exams.</p>
+<p>The arrows show a sensible order. Only one of them is a rule: you must pass CKA before you may take CKS.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  kcna[&quot;KCNA&lt;br/&gt;foundations&quot;] --&gt; cka[&quot;CKA&lt;br/&gt;administrator&quot;]
+  kcna --&gt; ckad[&quot;CKAD&lt;br/&gt;developer&quot;]
+  kcna --&gt; kcsa[&quot;KCSA&lt;br/&gt;security foundations&quot;]
+  cka --&gt;|&quot;required&quot;| cks[&quot;CKS&lt;br/&gt;security specialist&quot;]
+  kcsa --&gt; cks</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Exam</th>
+<th>What it tests</th>
+<th>Form</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.cncf.io/training/certification/kcna/" rel="noopener">KCNA</a> by CNCF</td>
+<td>Kubernetes and cloud native ideas</td>
+<td>multiple choice</td>
+<td>Paid, USD 250</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://www.cncf.io/training/certification/kcsa/" rel="noopener">KCSA</a> by CNCF</td>
+<td>cloud and cluster security ideas</td>
+<td>multiple choice</td>
+<td>Paid, USD 250</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://www.cncf.io/training/certification/cka/" rel="noopener">CKA</a> by CNCF</td>
+<td>install, run and repair a cluster; troubleshooting is the largest part</td>
+<td>tasks on a command line, 2 hours</td>
+<td>Paid, USD 445</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://www.cncf.io/training/certification/ckad/" rel="noopener">CKAD</a> by CNCF</td>
+<td>design, deploy and observe applications</td>
+<td>tasks on a command line, 2 hours</td>
+<td>Paid, USD 445</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://www.cncf.io/training/certification/cks/" rel="noopener">CKS</a> by CNCF</td>
+<td>harden clusters, supply chain, runtime security</td>
+<td>tasks on a command line, 2 hours</td>
+<td>Paid, USD 445</td>
+<td>A</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each price includes one free retake, and each certificate is valid for two years. Holding all five earns the title <a href="https://www.cncf.io/training/kubestronaut/" rel="noopener">Kubestronaut</a>.</p>
+<p>To prepare:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Resource</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/cncf/curriculum" rel="noopener">Exam curricula</a></td>
+<td>CNCF</td>
+<td>the exact topics and weights; use it as your checklist</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://docs.linuxfoundation.org/tc-docs/certification/certification-resources-allowed" rel="noopener">Resources allowed in the exam</a></td>
+<td>Linux Foundation</td>
+<td>which documentation sites you may open; practise searching them</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://docs.linuxfoundation.org/tc-docs/certification/lf-handbook2" rel="noopener">Candidate handbook</a></td>
+<td>Linux Foundation</td>
+<td>rules, identity check, how proctoring works</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://killer.sh/" rel="noopener">Killer Shell simulators</a></td>
+<td>Killer Shell</td>
+<td>practice exams that are close to the real form; two sessions come with a CKA, CKAD or CKS purchase</td>
+<td>Paid</td>
+<td>I</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout tip" data-label="Tip">
+<p>The command-line exams reward speed. Practise <code>kubectl create ... --dry-run=client -o yaml</code> and <code>kubectl explain</code> until you do not have to think (<a href="/kubernetes-bootcamp/commands/">Command cheatsheet</a>).</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="7 / 13" aria-labelledby="books">
+<h2 id="books">Books <a class="anchor" href="#books" aria-label="Link to this section">#</a></h2>
+<h3 id="free-to-read-online">Free to read online</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Book</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://sre.google/sre-book/table-of-contents/" rel="noopener">Site Reliability Engineering</a></td>
+<td>Google</td>
+<td>how a large operator thinks about reliability</td>
+<td>Online</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://sre.google/workbook/table-of-contents/" rel="noopener">The Site Reliability Workbook</a></td>
+<td>Google</td>
+<td>the same ideas as practical recipes</td>
+<td>Online</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://google.github.io/building-secure-and-reliable-systems/raw/toc.html" rel="noopener">Building Secure and Reliable Systems</a></td>
+<td>Google</td>
+<td>security and reliability designed together</td>
+<td>Online</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://www.redhat.com/rhdc/managed-files/cl-oreilly-kubernetes-patterns-ebook-399085-202306-en.pdf" rel="noopener">Kubernetes Patterns, 2nd edition</a></td>
+<td>Bilgin Ibryam and Roland Huss (PDF hosted by Red Hat)</td>
+<td>named, reusable ways to build on Kubernetes</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://linuxcommand.org/tlcl.php" rel="noopener">The Linux Command Line</a></td>
+<td>William Shotts</td>
+<td>the shell skills everything else sits on</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="paid">Paid</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Book</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://leanpub.com/thekubernetesbook" rel="noopener">The Kubernetes Book</a></td>
+<td>Nigel Poulton</td>
+<td>a clear first book</td>
+<td>Paid</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://www.manning.com/books/kubernetes-in-action-second-edition" rel="noopener">Kubernetes in Action, 2nd edition</a></td>
+<td>Marko Lukša and Kevin Conner (Manning)</td>
+<td>a long, detailed explanation of how it all works</td>
+<td>Paid</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://dataintensive.net/" rel="noopener">Designing Data-Intensive Applications</a></td>
+<td>Martin Kleppmann</td>
+<td>replication, consistency and why data is hard</td>
+<td>Paid</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://www.brendangregg.com/systems-performance-2nd-edition-book.html" rel="noopener">Systems Performance, 2nd edition</a></td>
+<td>Brendan Gregg</td>
+<td>finding why a system is slow</td>
+<td>Paid</td>
+<td>A</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="8 / 13" aria-labelledby="best-practice-guides">
+<h2 id="best-practice-guides">Best-practice guides <a class="anchor" href="#best-practice-guides" aria-label="Link to this section">#</a></h2>
+<p>Use these as a review list before something goes to production. Do not try to apply all of one in a day.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Guide</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://kubernetes.io/blog/2025/11/25/configuration-good-practices/" rel="noopener">Configuration good practices</a></td>
+<td>Kubernetes blog</td>
+<td>tidy, safe manifests</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://learnkube.com/production-best-practices" rel="noopener">Production readiness checklist</a></td>
+<td>LearnKube</td>
+<td>a go-live checklist for one application</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/docs/concepts/security/security-checklist/" rel="noopener">Security checklist</a></td>
+<td>Kubernetes project</td>
+<td>the cluster baseline</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/docs/concepts/security/application-security-checklist/" rel="noopener">Application security checklist</a></td>
+<td>Kubernetes project</td>
+<td>the baseline for developers</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html" rel="noopener">EKS best practices</a></td>
+<td>Amazon Web Services</td>
+<td>clusters on AWS, with reasons</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/kubernetes-engine/docs/best-practices" rel="noopener">GKE best practices</a></td>
+<td>Google Cloud</td>
+<td>clusters on Google Cloud</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/en-us/azure/aks/best-practices" rel="noopener">AKS best practices</a></td>
+<td>Microsoft</td>
+<td>clusters on Azure</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://www.cisa.gov/news-events/alerts/2022/03/15/updated-kubernetes-hardening-guide" rel="noopener">Kubernetes Hardening Guide</a></td>
+<td>US agencies NSA and CISA</td>
+<td>threats and defences; from 2022, so check newer features elsewhere</td>
+<td>Free</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://www.cisecurity.org/benchmark/kubernetes" rel="noopener">CIS Kubernetes Benchmark</a></td>
+<td>Center for Internet Security</td>
+<td>a numbered list of settings to audit; the download asks for your details</td>
+<td>Free</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://github.com/aquasecurity/kube-bench" rel="noopener">kube-bench</a></td>
+<td>Aqua Security</td>
+<td>runs the CIS checks against a cluster</td>
+<td>Free</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes-top10.owasp.org/" rel="noopener">OWASP Kubernetes Top Ten</a></td>
+<td>OWASP</td>
+<td>the most common security risks</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html" rel="noopener">Kubernetes security cheat sheet</a></td>
+<td>OWASP</td>
+<td>short, practical measures</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="9 / 13" aria-labelledby="the-platform-tools-one-by-one">
+<h2 id="the-platform-tools-one-by-one">The platform tools, one by one <a class="anchor" href="#the-platform-tools-one-by-one" aria-label="Link to this section">#</a></h2>
+<p>The part &quot;Platform tools&quot; introduces these. <a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a> says when each is worth adding. For every tool, read the official start page, try the tutorial on a local cluster, and only then plan for production.</p>
+<h3 id="delivery-argo-cd-argo-rollouts-flux">Delivery: Argo CD, Argo Rollouts, Flux</h3>
+<p>See <a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a> and <a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a>. <strong>GitOps</strong> means that a program in the cluster keeps it equal to what is written in a git repository (<a href="/kubernetes-bootcamp/gitops/">GitOps</a>).</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Resource</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://argo-cd.readthedocs.io/en/stable/" rel="noopener">Argo CD documentation</a></td>
+<td>Argo project</td>
+<td>the main reference, with <a href="https://argo-cd.readthedocs.io/en/stable/core_concepts/" rel="noopener">core concepts</a></td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://argo-cd.readthedocs.io/en/stable/getting_started/" rel="noopener">Argo CD getting started</a></td>
+<td>Argo project</td>
+<td>your first application</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/best_practices/" rel="noopener">Argo CD best practices</a></td>
+<td>Argo project</td>
+<td>how to lay out repositories</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://academy.akuity.io/courses/gitops-argocd-intro" rel="noopener">Introduction to GitOps and Argo CD</a></td>
+<td>Akuity</td>
+<td>a guided course with a lab</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://argo-rollouts.readthedocs.io/en/stable/" rel="noopener">Argo Rollouts documentation</a></td>
+<td>Argo project</td>
+<td>canary and blue-green releases</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://argo-rollouts.readthedocs.io/en/stable/best-practices/" rel="noopener">Rollouts best practices</a></td>
+<td>Argo project</td>
+<td>when not to use it</td>
+<td>Free</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://fluxcd.io/flux/" rel="noopener">Flux documentation</a></td>
+<td>Flux project</td>
+<td>the other main GitOps tool</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://fluxcd.io/flux/get-started/" rel="noopener">Get started with Flux</a></td>
+<td>Flux project</td>
+<td>a first setup from a repository</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://opengitops.dev/" rel="noopener">OpenGitOps principles</a></td>
+<td>CNCF working group</td>
+<td>what GitOps means, without any tool</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="scaling-karpenter-and-keda">Scaling: Karpenter and KEDA</h3>
+<p>See <a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a> and <a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a>. Karpenter adds and removes <strong>nodes</strong>. KEDA scales <strong>pods</strong> on events such as the length of a queue.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Resource</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://karpenter.sh/docs/" rel="noopener">Karpenter documentation</a></td>
+<td>Karpenter project</td>
+<td>NodePools and how nodes are chosen</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://karpenter.sh/docs/getting-started/getting-started-with-karpenter/" rel="noopener">Getting started with Karpenter</a></td>
+<td>Karpenter project</td>
+<td>a full setup on AWS; the cluster costs money</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html" rel="noopener">Karpenter best practices</a></td>
+<td>Amazon Web Services</td>
+<td>production settings</td>
+<td>Free</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://www.eksworkshop.com/docs/fundamentals/compute/karpenter/" rel="noopener">Karpenter lab</a></td>
+<td>Amazon Web Services</td>
+<td>a guided exercise; the AWS resources cost money</td>
+<td>Part</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://keda.sh/docs/latest/concepts/" rel="noopener">KEDA concepts</a></td>
+<td>KEDA project</td>
+<td>ScaledObject, ScaledJob, scaling to zero</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://keda.sh/docs/latest/scalers/" rel="noopener">KEDA scalers</a></td>
+<td>KEDA project</td>
+<td>the list of event sources</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="policy-kyverno-gatekeeper-and-built-in-policies">Policy: Kyverno, Gatekeeper and built-in policies</h3>
+<p>See <a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a>. A <strong>policy</strong> is a rule that the cluster checks before it accepts an object.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Resource</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/" rel="noopener">Validating admission policy</a></td>
+<td>Kubernetes project</td>
+<td>rules with nothing to install; start here</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://kyverno.io/docs/introduction/quick-start/" rel="noopener">Kyverno quick start</a></td>
+<td>Kyverno project</td>
+<td>check, change and create objects with YAML</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://kyverno.io/policies/" rel="noopener">Kyverno policy library</a></td>
+<td>Kyverno project</td>
+<td>ready-made policies</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://open-policy-agent.github.io/gatekeeper/website/docs/" rel="noopener">Gatekeeper documentation</a></td>
+<td>Open Policy Agent project</td>
+<td>constraints and templates</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://open-policy-agent.github.io/gatekeeper-library/website/" rel="noopener">Gatekeeper library</a></td>
+<td>Open Policy Agent project</td>
+<td>ready-made constraints</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="add-ons-certificates-secrets-dns-backups">Add-ons: certificates, secrets, DNS, backups</h3>
+<p>See <a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Resource</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://cert-manager.io/docs/" rel="noopener">cert-manager documentation</a></td>
+<td>cert-manager project</td>
+<td>certificates that renew themselves</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://external-secrets.io/latest/" rel="noopener">External Secrets Operator</a></td>
+<td>External Secrets project</td>
+<td>copy secrets from an outside store into the cluster</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://external-secrets.io/latest/introduction/getting-started/" rel="noopener">External Secrets getting started</a></td>
+<td>External Secrets project</td>
+<td>install and first secret</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes-sigs.github.io/external-dns/latest/" rel="noopener">ExternalDNS</a></td>
+<td>Kubernetes SIG Network</td>
+<td>DNS records made from Services and Ingresses</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://velero.io/docs/main/basic-install/" rel="noopener">Velero basic install</a></td>
+<td>Velero project</td>
+<td>install and storage setup (development version of the docs)</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://velero.io/docs/main/examples/" rel="noopener">Velero examples</a></td>
+<td>Velero project</td>
+<td>a backup and restore to try</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="service-mesh-and-networking-istio-linkerd-cilium">Service mesh and networking: Istio, Linkerd, Cilium</h3>
+<p>See <a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a>. A <strong>service mesh</strong> adds encryption, retries and traffic rules between your services without changing their code.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Resource</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://istio.io/latest/docs/" rel="noopener">Istio documentation</a></td>
+<td>Istio project</td>
+<td>the full reference</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://istio.io/latest/docs/ambient/getting-started/" rel="noopener">Istio ambient getting started</a></td>
+<td>Istio project</td>
+<td>the mode without a proxy in every pod</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://istio.io/latest/docs/ops/best-practices/" rel="noopener">Istio best practices</a></td>
+<td>Istio project</td>
+<td>deployment, security, traffic</td>
+<td>Free</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://linkerd.io/docs/overview/" rel="noopener">Linkerd overview</a></td>
+<td>Linkerd project</td>
+<td>how a smaller mesh works</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://linkerd.io/docs/getting-started/" rel="noopener">Linkerd getting started</a></td>
+<td>Linkerd project</td>
+<td>install and a sample app; a good first mesh exercise</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://docs.cilium.io/en/stable/" rel="noopener">Cilium documentation</a></td>
+<td>Cilium project</td>
+<td>eBPF networking and policies</td>
+<td>Free</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/" rel="noopener">Cilium quick installation</a></td>
+<td>Cilium project</td>
+<td>try it on a local cluster</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://isovalent.com/labs/" rel="noopener">Isovalent labs</a></td>
+<td>Isovalent, a Cilium vendor</td>
+<td>guided labs on Cilium and eBPF</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://ebpf.io/what-is-ebpf/" rel="noopener">What is eBPF</a></td>
+<td>eBPF community</td>
+<td>the technology under Cilium: small safe programs in the Linux kernel</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="seeing-what-happens-opentelemetry-prometheus-grafana">Seeing what happens: OpenTelemetry, Prometheus, Grafana</h3>
+<p>See <a href="/kubernetes-bootcamp/observability/">Observability</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Resource</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://opentelemetry.io/docs/" rel="noopener">OpenTelemetry documentation</a></td>
+<td>OpenTelemetry project</td>
+<td>traces, metrics, logs from your code</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://opentelemetry.io/docs/platforms/kubernetes/" rel="noopener">OpenTelemetry on Kubernetes</a></td>
+<td>OpenTelemetry project</td>
+<td>the Collector and its operator</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://opentelemetry.io/docs/demo/" rel="noopener">OpenTelemetry demo</a></td>
+<td>OpenTelemetry project</td>
+<td>a complete system to explore</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://prometheus.io/docs/introduction/overview/" rel="noopener">Prometheus overview</a></td>
+<td>Prometheus project</td>
+<td>what it is for, and what it is not</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://prometheus.io/docs/prometheus/latest/getting_started/" rel="noopener">Prometheus getting started</a></td>
+<td>Prometheus project</td>
+<td>run it and write first queries</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://promlabs.com/promql-cheat-sheet/" rel="noopener">PromQL cheat sheet</a></td>
+<td>PromLabs</td>
+<td>queries to copy</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://grafana.com/docs/grafana/latest/fundamentals/" rel="noopener">Grafana fundamentals</a></td>
+<td>Grafana Labs</td>
+<td>dashboards and data sources</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="building-a-platform-crossplane-and-backstage">Building a platform: Crossplane and Backstage</h3>
+<p>A <strong>platform</strong> is what one team builds so that other teams can ship without asking for help each time.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Resource</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://docs.crossplane.io/latest/get-started/" rel="noopener">Crossplane get started</a></td>
+<td>Crossplane project</td>
+<td>manage cloud resources as Kubernetes objects</td>
+<td>Free</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://backstage.io/docs/overview/what-is-backstage" rel="noopener">What is Backstage</a></td>
+<td>Backstage project</td>
+<td>a developer portal with a list of all services</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://platformengineering.org/" rel="noopener">Platform engineering community</a></td>
+<td>platformengineering.org</td>
+<td>articles and events</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="10 / 13" aria-labelledby="staying-current">
+<h2 id="staying-current">Staying current <a class="anchor" href="#staying-current" aria-label="Link to this section">#</a></h2>
+<p>Kubernetes has about three releases a year. You do not need to follow everything. One habit is enough: read the release announcement, and check what was <strong>removed</strong> before you upgrade.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Resource</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://kubernetes.io/releases/" rel="noopener">Releases</a></td>
+<td>Kubernetes project</td>
+<td>which versions are supported, and until when</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/docs/reference/using-api/deprecation-guide/" rel="noopener">Deprecation guide</a></td>
+<td>Kubernetes project</td>
+<td>APIs that disappear</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/" rel="noopener">Kubernetes blog</a></td>
+<td>Kubernetes project</td>
+<td>new features explained</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://lwkd.info/" rel="noopener">Last Week in Kubernetes Development</a></td>
+<td>community authors</td>
+<td>what changed in the code this week</td>
+<td>Free</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://sreweekly.com/" rel="noopener">SRE Weekly</a></td>
+<td>SRE Weekly</td>
+<td>a newsletter on reliability and outages</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://kubernetespodcast.com/" rel="noopener">Kubernetes Podcast</a></td>
+<td>Google</td>
+<td>news and interviews</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://kube.fm/" rel="noopener">KubeFM</a></td>
+<td>KubeFM</td>
+<td>people describing problems they solved</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/@cncf" rel="noopener">CNCF videos</a></td>
+<td>CNCF</td>
+<td>recorded conference talks</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://www.cncf.io/kubecon-cloudnativecon-events/" rel="noopener">KubeCon + CloudNativeCon</a></td>
+<td>CNCF</td>
+<td>the main conference; tickets cost money, talks appear online later</td>
+<td>Part</td>
+<td>I</td>
+</tr>
+<tr>
+<td><a href="https://landscape.cncf.io/" rel="noopener">CNCF Landscape</a></td>
+<td>CNCF</td>
+<td>the map of projects and products</td>
+<td>Free</td>
+<td>I</td>
+</tr>
+</tbody>
+</table></div>
+<p>Where to ask questions:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Place</th>
+<th>By</th>
+<th>Good for</th>
+<th>Cost</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://discuss.kubernetes.io/" rel="noopener">Discuss Kubernetes</a></td>
+<td>Kubernetes project</td>
+<td>longer questions that others can find later</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://slack.k8s.io/" rel="noopener">Kubernetes Slack</a></td>
+<td>Kubernetes project</td>
+<td>quick questions; needs an account</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+<tr>
+<td><a href="https://community.cncf.io/" rel="noopener">Local community groups</a></td>
+<td>CNCF</td>
+<td>meet-ups near you and online</td>
+<td>Free</td>
+<td>B</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout tip" data-label="Tip">
+<p>A good question states what you wanted, what happened, the exact error, the version and what you already tried. Remove secrets, host names and account numbers before you paste anything.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="11 / 13" aria-labelledby="after-each-part-of-this-course">
+<h2 id="after-each-part-of-this-course">After each part of this course <a class="anchor" href="#after-each-part-of-this-course" aria-label="Link to this section">#</a></h2>
+<p>Finished a part and want one or two things more? Take them from this table.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Part</th>
+<th>Read or do next</th>
+<th>Then</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start</td>
+<td><a href="https://kubernetes.io/docs/tutorials/kubernetes-basics/" rel="noopener">Kubernetes basics</a> (free, B)</td>
+<td><a href="/kubernetes-bootcamp/why-kubernetes/">The problem Kubernetes solves</a></td>
+</tr>
+<tr>
+<td>Foundations</td>
+<td><a href="https://linuxcommand.org/tlcl.php" rel="noopener">The Linux Command Line</a> (free, B)</td>
+<td><a href="https://docs.docker.com/build/building/best-practices/" rel="noopener">Dockerfile best practices</a> (free, I)</td>
+</tr>
+<tr>
+<td>Core objects</td>
+<td><a href="https://www.redhat.com/rhdc/managed-files/cl-oreilly-kubernetes-patterns-ebook-399085-202306-en.pdf" rel="noopener">Kubernetes Patterns</a> (free, I)</td>
+<td><a href="https://kubernetes.io/blog/2025/11/25/configuration-good-practices/" rel="noopener">Configuration good practices</a> (free, B)</td>
+</tr>
+<tr>
+<td>Networking</td>
+<td><a href="https://www.tkng.io/" rel="noopener">The Kubernetes Networking Guide</a> (free, A)</td>
+<td><a href="https://editor.networkpolicy.io/" rel="noopener">Network policy editor</a> (free, B)</td>
+</tr>
+<tr>
+<td>Security</td>
+<td><a href="https://kubernetes.io/docs/concepts/security/rbac-good-practices/" rel="noopener">RBAC good practices</a> (free, I)</td>
+<td><a href="https://kubernetes.io/docs/concepts/security/secrets-good-practices/" rel="noopener">Secrets good practices</a> (free, I)</td>
+</tr>
+<tr>
+<td>Delivery and automation</td>
+<td><a href="https://helm.sh/docs/chart_best_practices/" rel="noopener">Helm chart best practices</a> (free, I)</td>
+<td><a href="https://book.kubebuilder.io/" rel="noopener">The Kubebuilder Book</a> (free, A), to write an operator</td>
+</tr>
+<tr>
+<td>Platform tools</td>
+<td><a href="https://tag-app-delivery.cncf.io/whitepapers/platforms/" rel="noopener">CNCF Platforms white paper</a> (free, I)</td>
+<td><a href="https://boringtechnology.club/" rel="noopener">Choose boring technology</a> (free, B)</td>
+</tr>
+<tr>
+<td>Operations</td>
+<td><a href="https://sre.google/workbook/table-of-contents/" rel="noopener">Site Reliability Workbook</a> (online, I)</td>
+<td><a href="https://k8s.af/" rel="noopener">Failure stories</a> (free, I)</td>
+</tr>
+<tr>
+<td>Cloud</td>
+<td><a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html" rel="noopener">EKS best practices</a> (free, I)</td>
+<td><a href="https://aws-ia.github.io/terraform-aws-eks-blueprints/" rel="noopener">EKS Blueprints for Terraform</a> (free, A)</td>
+</tr>
+<tr>
+<td>Projects</td>
+<td><a href="https://github.com/kelseyhightower/kubernetes-the-hard-way" rel="noopener">Kubernetes The Hard Way</a> (free, A)</td>
+<td>the practice ideas below</td>
+</tr>
+<tr>
+<td>Reference</td>
+<td><a href="https://kubernetes.io/docs/reference/kubernetes-api/" rel="noopener">Kubernetes API</a> (free, I)</td>
+<td><a href="https://glossary.cncf.io/" rel="noopener">Cloud Native Glossary</a> (free, B)</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the delivery part, two more official starting points help when you automate: <a href="https://docs.github.com/en/actions" rel="noopener">GitHub Actions</a> (free, B) for pipelines and HashiCorp's <a href="https://developer.hashicorp.com/terraform/tutorials/kubernetes" rel="noopener">Terraform tutorials for Kubernetes</a> (free, I). For the supply chain: <a href="https://trivy.dev/docs/latest/guide/" rel="noopener">Trivy</a> (free, I) scans images, <a href="https://docs.sigstore.dev/" rel="noopener">Sigstore</a> (free, A) signs them, and <a href="https://slsa.dev/" rel="noopener">SLSA</a> (free, A) describes the levels of protection.</p>
+</section>
+<section class="band" data-tone="g" data-n="12 / 13" aria-labelledby="practice-projects-easiest-first">
+<h2 id="practice-projects-easiest-first">Practice projects, easiest first <a class="anchor" href="#practice-projects-easiest-first" aria-label="Link to this section">#</a></h2>
+<p>Projects teach what courses cannot: the mistakes are your own. Keep each one in a git repository, and write a short note on what broke.</p>
+<p>The five stages build on each other.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  one[&quot;1 Run one app well&quot;] --&gt; two[&quot;2 Deliver it from git&quot;]
+  two --&gt; three[&quot;3 See it and alert on it&quot;]
+  three --&gt; four[&quot;4 Secure and scale it&quot;]
+  four --&gt; five[&quot;5 Lose it and get it back&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>#</th>
+<th>Build this</th>
+<th>You practise</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>a small web app of your own on <code>kind</code>, with probes, limits and a ConfigMap</td>
+<td><a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a>, <a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a></td>
+<td>an update causes no failed request</td>
+</tr>
+<tr>
+<td>2</td>
+<td>add a database with a volume, and a Job that backs it up</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a>, <a href="/kubernetes-bootcamp/data-services/">Databases and caches</a></td>
+<td>you delete everything and restore the data</td>
+</tr>
+<tr>
+<td>3</td>
+<td>package it with Helm or Kustomize, for two environments</td>
+<td><a href="/kubernetes-bootcamp/helm/">Helm</a>, <a href="/kubernetes-bootcamp/kustomize/">Kustomize</a></td>
+<td>one command creates either environment</td>
+</tr>
+<tr>
+<td>4</td>
+<td>a pipeline that builds the image, and Argo CD that deploys it</td>
+<td><a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a>, <a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+<td>a commit reaches the cluster with no typed command</td>
+</tr>
+<tr>
+<td>5</td>
+<td>metrics, a dashboard, two alerts and a load test</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a>, <a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a></td>
+<td>you can say what one pod can carry</td>
+</tr>
+<tr>
+<td>6</td>
+<td>NetworkPolicy, restricted pod security, least-privilege RBAC, policies</td>
+<td><a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a>, <a href="/kubernetes-bootcamp/pod-security/">Pod security</a>, <a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+<td>a test of each forbidden action is refused</td>
+</tr>
+<tr>
+<td>7</td>
+<td>a canary release that aborts by itself</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+<td>a bad version never reaches most users</td>
+</tr>
+<tr>
+<td>8</td>
+<td>a worker that scales from zero on a queue</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+<td>pods appear with work and disappear after it</td>
+</tr>
+<tr>
+<td>9</td>
+<td>the whole system on a cloud cluster from code</td>
+<td><a href="/kubernetes-bootcamp/infrastructure-as-code/">Infrastructure as code</a>, <a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+<td>you destroy it and rebuild it in under an hour</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout warning" data-label="Warning">
+<p>Cloud clusters cost money for every hour they exist. Set a budget alert before you create one, and delete load balancers and volumes when you finish.</p>
+</aside>
+</section>
+<section class="band remember" data-tone="k" data-n="13 / 13" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Pick one goal and one main resource. More links do not make you learn faster.</li>
+<li>Practise on a real cluster: <code>kind</code>, a browser lab, or a cloud account with a budget.</li>
+<li>When a blog and the official documentation disagree, check the documentation for your version.</li>
+<li>KCNA and KCSA test ideas; CKA, CKAD and CKS test what you can do at a command line, and CKS needs CKA first.</li>
+<li>Before an upgrade, read what was removed.</li>
+<li>Build projects, break them on purpose and write down what you learned.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/glossary/"><span>Previous</span>Glossary</a><a rel="next" href="/kubernetes-bootcamp/automation-index/"><span>Next</span>Every automation, explained</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

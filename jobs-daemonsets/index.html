@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jobs, CronJobs and DaemonSets · Kubernetes Bootcamp</title>
+<meta name="description" content="Run tasks that finish, run them on a schedule, and run one helper on every node.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets" aria-current="page"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a><ol class="sub"><li><a href="#three-shapes-of-work">Three shapes of work</a></li><li><a href="#jobs">Jobs</a></li><li><a href="#cronjobs">CronJobs</a></li><li><a href="#daemonsets">DaemonSets</a></li><li><a href="#how-each-one-fails">How each one fails</a></li><li><a href="#in-production">In production</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="jobs-daemonsets" data-lab="yes">
+<header class="title"><p class="crumb">Core objects</p><h1>Jobs, CronJobs and DaemonSets</h1><p class="lede">Run tasks that finish, run them on a schedule, and run one helper on every node.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>4</b> tasks</li><li><b>12</b> command blocks to run</li><li><b>3</b> diagrams</li><li><b>9</b> sections</li></ul></header>
+<div class="intro">
+<p>Not everything is a server that runs for ever. A database migration runs once. A report runs every night. A log collector runs on every machine. Kubernetes has a separate object for each shape: <strong>Job</strong>, <strong>CronJob</strong> and <strong>DaemonSet</strong>.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#three-shapes-of-work" data-tone="b">Three shapes of work</a></li><li><a href="#jobs" data-tone="b">Jobs</a></li><li><a href="#cronjobs" data-tone="b">CronJobs</a></li><li><a href="#daemonsets" data-tone="b">DaemonSets</a></li><li><a href="#how-each-one-fails" data-tone="r">How each one fails</a></li><li><a href="#in-production" data-tone="b">In production</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 9" aria-labelledby="three-shapes-of-work">
+<h2 id="three-shapes-of-work">Three shapes of work <a class="anchor" href="#three-shapes-of-work" aria-label="Link to this section">#</a></h2>
+<p>A Deployment keeps N pods running and restarts them when they stop (see <a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a>). That is wrong for work that should stop. Compare the four.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  dep[&quot;Deployment:&lt;br/&gt;keep N running&quot;]
+  job[&quot;Job:&lt;br/&gt;run until N succeed&quot;]
+  cron[&quot;CronJob:&lt;br/&gt;start a Job on a schedule&quot;]
+  ds[&quot;DaemonSet:&lt;br/&gt;one pod on every node&quot;]
+  cron --&gt; job</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>You want to</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>serve requests all the time</td>
+<td>Deployment</td>
+</tr>
+<tr>
+<td>run a task once, to completion</td>
+<td>Job</td>
+</tr>
+<tr>
+<td>run a task at 02:00 every night</td>
+<td>CronJob</td>
+</tr>
+<tr>
+<td>run an agent on each node</td>
+<td>DaemonSet</td>
+</tr>
+</tbody>
+</table></div>
+<p>A Job's pods have <code>restartPolicy</code> <code>Never</code> or <code>OnFailure</code>. <code>Always</code> is rejected, because a task that restarts for ever never completes.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 9" aria-labelledby="jobs">
+<h2 id="jobs">Jobs <a class="anchor" href="#jobs" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>The course app has a task mode. With <code>args: [&quot;job&quot;]</code> it works for <code>SECONDS</code> seconds and ends with code 0, or with 1 if <code>FAIL=true</code> (or at random, with <code>FAIL_RATE</code> between 0 and 1).</p>
+<p>A Job is told how many successful runs it needs (<code>completions</code>) and how many to run at once (<code>parallelism</code>).</p>
+<figure class="code file" data-file="report.yaml"><figcaption><span class="where"><span class="fname">report.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: report
+<span class="k">spec</span>:
+  <span class="k">completions</span>: 3       <span class="c"> # three pods must succeed</span>
+  <span class="k">parallelism</span>: 2       <span class="c"> # at most two at a time</span>
+  <span class="k">backoffLimit</span>: 2      <span class="c"> # give up after this many failures</span>
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: job
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">args</span>: [&quot;job&quot;]
+        <span class="k">env</span>: [{name: SECONDS, value: &quot;4&quot;}]
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> Each pod takes about 4 seconds. How many pods are running right after you start, and how many pods exist at the end?</summary><p>Two run at once, because <code>parallelism</code> is 2. Three pods succeed in total. The third starts when one of the first two finishes. All three stay, as <code>Completed</code>.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> report.yaml
+sleep 2
+<span class="k">kubectl</span> get job,pods
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/report <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get job,pods</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME               STATUS    COMPLETIONS   DURATION   AGE
+job.batch/report   Running   0/3           2s         2s
+
+NAME               READY   STATUS    RESTARTS   AGE
+pod/report-fqsgg   1/1     Running   0          2s
+pod/report-k6q6k   1/1     Running   0          2s
+...
+job.batch/report   Complete   3/3           10s        10s
+pod/report-2cq4k   0/1     Completed   0          5s</code></pre></figure>
+<p>Watch it in <strong>Visualize</strong> too: the job-controller creates the pods. Finished pods are kept so you can read their logs.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> logs job/report
+<span class="k">kubectl</span> describe job report</code></pre></figure>
+<p><code>logs job/report</code> picks one of the pods. <code>describe</code> shows how many pods succeeded or failed, and the events that created them.</p>
+<section class="task" data-task="batch-count" data-kind="normal" data-test="[ &quot;$(kubectl get job count -o jsonpath='{.status.succeeded}')&quot; = &quot;4&quot; ] &amp;&amp; [ &quot;$(kubectl get job count -o jsonpath='{.spec.parallelism}')&quot; = &quot;2&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-batch-count">A job with four completions</h3>
+<p>Create a Job <code>count</code> that needs 4 successful runs of <code>busybox:1.37</code>, two at a time, and let it complete. Any command that succeeds is fine.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create job</code> cannot set completions, so write YAML from <code>report.yaml</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: batch/v1' 'kind: Job' 'metadata: {name: count}' 'spec:' '  completions: 4' '  parallelism: 2' '  template:' '    spec:' '      restartPolicy: Never' '      containers:' '      - name: c' '        image: busybox:1.37' '        command: [&quot;sleep&quot;, &quot;2&quot;]' '        resources: {limits: {memory: 48Mi}}' &gt; count.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> count.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/count <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<h3 id="when-a-job-fails">When a Job fails</h3>
+<p><code>backoffLimit</code> is the number of retries. The default is 6. The Job controller waits longer before each retry: about 10 s, 20 s, 40 s and so on.</p>
+<figure class="code file" data-file="broken.yaml"><figcaption><span class="where"><span class="fname">broken.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: broken
+<span class="k">spec</span>:
+  <span class="k">backoffLimit</span>: 2
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: job
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">args</span>: [&quot;job&quot;]
+        <span class="k">env</span>:
+        - {name: SECONDS, value: &quot;1&quot;}
+        - {name: FAIL, value: &quot;true&quot;}
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> <code>backoffLimit</code> is 2 and <code>restartPolicy</code> is <code>Never</code>. How many pods will there be when the Job gives up?</summary><p>Three: the first try and two retries. Each failed try is a new pod, left in <code>Error</code> for you to inspect.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> broken.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Failed job/broken <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> get job broken
+<span class="k">kubectl</span> get pods <span class="f">-l</span> job-name=broken
+<span class="k">kubectl</span> get job broken <span class="f">-o</span> jsonpath='{range .status.conditions[*]}{.type} {.reason} {.message}{&quot;\n&quot;}{end}'
+<span class="k">kubectl</span> logs <span class="f">-l</span> job-name=broken</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME     STATUS   COMPLETIONS   DURATION   AGE
+broken   Failed   0/1           34s        34s
+broken-9qcln   0/1     Error   0   23s
+broken-dgqmt   0/1     Error   0   34s
+broken-hpq82   0/1     Error   0   2s
+Failed BackoffLimitExceeded Job has reached the specified backoff limit
+... job failed, exit code 1</code></pre></figure>
+<p><code>-l job-name=broken</code> selects the pods of that Job by label. The condition <code>reason</code> tells why it failed.</p>
+<h3 id="never-or-onfailure">Never or OnFailure</h3>
+<p>The choice changes what you see after a failure.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th><code>restartPolicy</code></th>
+<th>On failure</th>
+<th>Evidence left behind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Never</code></td>
+<td>the Job creates a <strong>new pod</strong></td>
+<td>one failed pod per try: logs of each</td>
+</tr>
+<tr>
+<td><code>OnFailure</code></td>
+<td>the kubelet restarts the container <strong>in the same pod</strong></td>
+<td>only one pod; <code>RESTARTS</code> counts the tries. When the Job gives up, the pod is deleted</td>
+</tr>
+</tbody>
+</table></div>
+<p>Choose <code>Never</code> when you want to read the failures.</p>
+<h3 id="a-time-limit-and-cleanup">A time limit and cleanup</h3>
+<ul>
+<li><strong><code>activeDeadlineSeconds</code></strong> ends the whole Job after that many seconds, retries included. It beats <code>backoffLimit</code>. Use it so that a hung task cannot run for ever.</li>
+<li><strong><code>ttlSecondsAfterFinished</code></strong> deletes the Job and its pods this long after it ends. Without it, finished Jobs pile up.</li>
+</ul>
+<figure class="code file" data-file="retry.yaml"><figcaption><span class="where"><span class="fname">retry.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: retry
+<span class="k">spec</span>:
+  <span class="k">backoffLimit</span>: 4
+  <span class="k">activeDeadlineSeconds</span>: 25
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: OnFailure
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: job
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">args</span>: [&quot;job&quot;]
+        <span class="k">env</span>:
+        - {name: SECONDS, value: &quot;1&quot;}
+        - {name: FAIL, value: &quot;true&quot;}
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 12
+<span class="k">kubectl</span> get pods <span class="f">-l</span> job-name=retry
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Failed job/retry <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> get pods <span class="f">-l</span> job-name=retry
+<span class="k">kubectl</span> get job retry <span class="f">-o</span> jsonpath='{range .status.conditions[*]}{.type} {.reason}{&quot;\n&quot;}{end}'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>retry-xqw4r   0/1     CrashLoopBackOff   2 (3s ago)   15s
+...
+No resources found in default namespace.
+Failed DeadlineExceeded</code></pre></figure>
+<p>The reason is <code>DeadlineExceeded</code>, and the pod is gone. With <code>OnFailure</code> you must collect logs before the Job gives up.</p>
+<h3 id="many-parts-and-running-twice">Many parts, and running twice</h3>
+<p>With <code>completionMode: Indexed</code>, each pod gets a number in the variable <code>JOB_COMPLETION_INDEX</code>, from 0 up. Use it to split work: pod 0 handles part 0, and so on.</p>
+<figure class="code file" data-file="parts.yaml"><figcaption><span class="where"><span class="fname">parts.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: parts
+<span class="k">spec</span>:
+  <span class="k">completions</span>: 3
+  <span class="k">parallelism</span>: 3
+  <span class="k">completionMode</span>: Indexed
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: job
+        <span class="k">image</span>: busybox:1.37
+        <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;, &quot;echo I handle part $JOB_COMPLETION_INDEX&quot;]
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/parts <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> logs <span class="f">-l</span> job-name=parts <span class="f">--prefix</span></code></pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p>A Job can run your task <strong>more than once</strong>: a node dies, a pod is retried, a message is redelivered. Write tasks to be <strong>idempotent</strong>: running them twice gives the same result as once. For example &quot;create the table if it does not exist&quot;, not &quot;create the table&quot;.</p>
+</aside>
+<p>Also note that a Job's pod template cannot be changed. To change a task, delete the Job and create a new one. Clean up before going on:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete job report count broken retry parts <span class="f">--ignore-not-found</span></code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="3 / 9" aria-labelledby="cronjobs">
+<h2 id="cronjobs">CronJobs <a class="anchor" href="#cronjobs" aria-label="Link to this section">#</a></h2>
+<p>A <strong>CronJob</strong> creates a Job on a schedule. It does nothing else.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  cj[&quot;CronJob&lt;br/&gt;schedule: 0 2 * * *&quot;] --&gt;|at 02:00| j1[&quot;Job&quot;]
+  cj --&gt;|next night| j2[&quot;Job&quot;]
+  j1 --&gt; p1[&quot;Pod&quot;]
+  j2 --&gt; p2[&quot;Pod&quot;]</pre></figure>
+<p>The schedule has five fields: <strong>minute, hour, day of month, month, day of week</strong>. <code>*</code> means any value.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Schedule</th>
+<th>Runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*/5 * * * *</code></td>
+<td>every five minutes</td>
+</tr>
+<tr>
+<td><code>0 2 * * *</code></td>
+<td>every day at 02:00</td>
+</tr>
+<tr>
+<td><code>30 8 * * 1-5</code></td>
+<td>08:30, Monday to Friday</td>
+</tr>
+<tr>
+<td><code>0 0 1 * *</code></td>
+<td>midnight on the first of each month</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code file" data-file="cron.yaml"><figcaption><span class="where"><span class="fname">cron.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: CronJob
+<span class="k">metadata</span>:
+  <span class="k">name</span>: nightly
+<span class="k">spec</span>:
+  <span class="k">schedule</span>: &quot;0 2 * * *&quot;
+  <span class="k">timeZone</span>: &quot;UTC&quot;                 <span class="c"> # without it, the controller's own time zone is used</span>
+  <span class="k">concurrencyPolicy</span>: Forbid       <span class="c"> # do not start while the last run is still going</span>
+  <span class="k">startingDeadlineSeconds</span>: 300    <span class="c"> # skip a run that is more than 5 minutes late</span>
+  <span class="k">successfulJobsHistoryLimit</span>: 3
+  <span class="k">failedJobsHistoryLimit</span>: 1
+  <span class="k">jobTemplate</span>:
+    <span class="k">spec</span>:
+      <span class="k">ttlSecondsAfterFinished</span>: 3600
+      <span class="k">template</span>:
+        <span class="k">spec</span>:
+          <span class="k">restartPolicy</span>: Never
+          <span class="k">containers</span>:
+          - <span class="k">name</span>: job
+            <span class="k">image</span>: bootcamp/app:v1
+            <span class="k">args</span>: [&quot;job&quot;]
+            <span class="k">env</span>: [{name: SECONDS, value: &quot;2&quot;}]
+            <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get cronjob</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME      SCHEDULE    TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+nightly   0 2 * * *   UTC        False     0        &lt;none&gt;          0s</code></pre></figure>
+<p>Do not wait for 02:00 to find out whether the task works. You can create a Job from a CronJob's template at any time:</p>
+<details class="predict"><summary><span>Predict first</span> You create a Job from the CronJob by hand. Does it change the schedule or count towards its history?</summary><p>No. It is an ordinary Job that copies the template. The next scheduled run happens as planned.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create job manual-1 <span class="f">--from</span>=cronjob/nightly
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/manual-1 <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> logs job/manual-1</code></pre></figure>
+<p>The settings that matter:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>concurrencyPolicy</code></td>
+<td><code>Allow</code> (default) runs side by side, <code>Forbid</code> skips the new run, <code>Replace</code> stops the old one first</td>
+</tr>
+<tr>
+<td><code>startingDeadlineSeconds</code></td>
+<td>how late a run may still start. If the controller was down, late runs are otherwise started when it returns</td>
+</tr>
+<tr>
+<td><code>successfulJobsHistoryLimit</code>, <code>failedJobsHistoryLimit</code></td>
+<td>how many finished Jobs to keep (3 and 1)</td>
+</tr>
+<tr>
+<td><code>suspend: true</code></td>
+<td>stop creating new Jobs. Running ones carry on</td>
+</tr>
+<tr>
+<td><code>timeZone</code></td>
+<td>a name such as <code>Europe/London</code>. Without it, schedules follow the cluster's clock, often UTC</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout lab" data-label="In the browser cluster">
+<p>The browser cluster only knows <code>UTC</code> as a time zone. A real cluster accepts names such as <code>Asia/Tokyo</code>.</p>
+</aside>
+<p>To pause a CronJob, for a maintenance window:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch cronjob nightly <span class="f">-p</span> '{&quot;spec&quot;:{&quot;suspend&quot;:true}}'
+<span class="k">kubectl</span> get cronjob</code></pre></figure>
+<section class="task" data-task="batch-manual-run" data-kind="normal" data-test="[ &quot;$(kubectl get job report-now -o jsonpath='{.status.succeeded}')&quot; = &quot;1&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-batch-manual-run">Run the schedule now</h3>
+<p>Without waiting for the schedule, run the <code>nightly</code> task once as a Job named <code>report-now</code> and let it finish.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create job NAME --from=cronjob/NAME</code></p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create job report-now <span class="f">--from</span>=cronjob/nightly
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/report-now <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="4 / 9" aria-labelledby="daemonsets">
+<h2 id="daemonsets">DaemonSets <a class="anchor" href="#daemonsets" aria-label="Link to this section">#</a></h2>
+<p>A <strong>DaemonSet</strong> keeps exactly one pod on every node that it matches. When a node joins, it gets a pod. When a node leaves, the pod goes with it. There is no <code>replicas</code> field: the number of nodes decides.</p>
+<p>It is meant for things that belong to the <strong>machine</strong>: log and metrics agents, the network plug-in that connects pods (CNI), storage plug-ins, security scanners.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  ds[&quot;DaemonSet agent&quot;]
+  subgraph n1[&quot;node tab-1&quot;]
+    a1[&quot;agent pod&quot;]
+  end
+  subgraph n2[&quot;node tab-2&quot;]
+    a2[&quot;agent pod&quot;]
+  end
+  ds --&gt; a1
+  ds --&gt; a2</pre></figure>
+<figure class="code file" data-file="agent.yaml"><figcaption><span class="where"><span class="fname">agent.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: DaemonSet
+<span class="k">metadata</span>:
+  <span class="k">name</span>: agent
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: agent}
+  <span class="k">updateStrategy</span>:
+    <span class="k">type</span>: RollingUpdate
+    <span class="k">rollingUpdate</span>: {maxUnavailable: 1}  <span class="c"> # replace one node at a time</span>
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: agent}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: agent
+        <span class="k">image</span>: busybox:1.37
+        <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;, &quot;echo watching $NODE_NAME; sleep 3600&quot;]
+        <span class="k">env</span>:
+        - <span class="k">name</span>: NODE_NAME
+          <span class="k">valueFrom</span>: {fieldRef: {fieldPath: spec.nodeName}}
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The cluster has two nodes. How many pods does this DaemonSet create?</summary><p>Two, one on each node.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status daemonset/agent <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get ds,pods <span class="f">-o</span> wide
+<span class="k">kubectl</span> logs <span class="f">-l</span> app=agent <span class="f">--prefix</span></code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>daemonset.apps/agent   2   2   2   2   2   ...
+pod/agent-hmrqp   1/1   Running   ... tab-2
+pod/agent-zvpbk   1/1   Running   ... tab-1
+[pod/agent-zvpbk/agent] watching tab-1
+[pod/agent-hmrqp/agent] watching tab-2</code></pre></figure>
+<p>Updates work like Deployments, with <code>kubectl set image</code> and <code>rollout status</code>. The strategy <code>RollingUpdate</code> replaces pods node by node. <code>OnDelete</code> waits until you delete each pod yourself.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> set image daemonset/agent agent=alpine:3.25
+<span class="k">kubectl</span> rollout status daemonset/agent <span class="f">--timeout</span>=90s</code></pre></figure>
+<h3 id="taints-and-tolerations">Taints and tolerations</h3>
+<p>A <strong>taint</strong> is a mark on a node that keeps pods away. A <strong>toleration</strong> is a pod's permission to ignore a taint (see <a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a>). Control-plane nodes usually carry a taint, so an agent that must run everywhere needs a matching toleration.</p>
+<p>Taint one node and restart the DaemonSet:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> taint node tab-2 dedicated=db:NoSchedule
+<span class="k">kubectl</span> rollout restart daemonset/agent
+sleep 20
+<span class="k">kubectl</span> get ds,pods <span class="f">-o</span> wide</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME    DESIRED   CURRENT   READY ...
+agent   1         1         1</code></pre></figure>
+<p><code>DESIRED</code> is now 1: the DaemonSet does not count a node it may not use. That is a quiet failure. A node without your log agent looks fine until you need its logs. Always compare <code>DESIRED</code> with the number of nodes.</p>
+<section class="task" data-task="batch-tolerate" data-kind="normal" data-test="[ &quot;$(kubectl get ds agent -o jsonpath='{.status.numberReady}')&quot; = &quot;2&quot; ] &amp;&amp; [ &quot;$(kubectl get node tab-2 -o jsonpath='{.spec.taints[?(@.key==&quot;dedicated&quot;)].value}')&quot; = &quot;db&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-batch-tolerate">Cover every node again</h3>
+<p><code>tab-2</code> is still tainted. Change the <code>agent</code> DaemonSet so that it runs on both nodes, keeping the taint.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Add a <code>tolerations</code> entry to the pod template for the key <code>dedicated</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch daemonset agent <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;spec&quot;:{&quot;tolerations&quot;:[{&quot;key&quot;:&quot;dedicated&quot;,&quot;operator&quot;:&quot;Exists&quot;,&quot;effect&quot;:&quot;NoSchedule&quot;}]}}}}'
+<span class="k">kubectl</span> rollout status daemonset/agent <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<p>DaemonSet pods also get some tolerations automatically, so that they keep running on a node with memory or disk pressure, or one that is not ready. <code>describe pod</code> lists them.</p>
+</section>
+<section class="band" data-tone="r" data-n="5 / 9" aria-labelledby="how-each-one-fails">
+<h2 id="how-each-one-fails">How each one fails <a class="anchor" href="#how-each-one-fails" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Where to look</th>
+<th>Common cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Job stays <code>Running</code>, never completes</td>
+<td>pod status and logs</td>
+<td>the program hangs, or it is a server that never exits</td>
+</tr>
+<tr>
+<td>Job <code>Failed</code>, <code>BackoffLimitExceeded</code></td>
+<td>logs of the failed pods</td>
+<td>the task itself errors</td>
+</tr>
+<tr>
+<td>Job <code>Failed</code>, <code>DeadlineExceeded</code></td>
+<td><code>describe job</code></td>
+<td>too slow, or the deadline is too short</td>
+</tr>
+<tr>
+<td>Job exists, no pods</td>
+<td><code>describe job</code> events</td>
+<td>quota or admission refused the pod (see <a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>)</td>
+</tr>
+<tr>
+<td>CronJob never runs</td>
+<td><code>get cronjob</code>: <code>SUSPEND</code>, <code>LAST SCHEDULE</code>; events</td>
+<td>suspended, wrong schedule or time zone, or missed deadline</td>
+</tr>
+<tr>
+<td>Runs overlap or are skipped</td>
+<td><code>concurrencyPolicy</code>, job duration</td>
+<td>the task takes longer than the interval</td>
+</tr>
+<tr>
+<td>DaemonSet <code>DESIRED</code> below node count</td>
+<td>node taints and labels</td>
+<td>missing toleration, <code>nodeSelector</code></td>
+</tr>
+<tr>
+<td>DaemonSet pod <code>Pending</code></td>
+<td><code>describe pod</code></td>
+<td>the node has no room for it</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="6 / 9" aria-labelledby="in-production">
+<h2 id="in-production">In production <a class="anchor" href="#in-production" aria-label="Link to this section">#</a></h2>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># schema migration as part of a release: wait, and stop the release if it fails</span>
+<span class="k">kubectl</span> apply <span class="f">-f</span> migrate-job.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/migrate <span class="f">--timeout</span>=10m
+
+<span class="c"># which CronJobs have not run lately</span>
+<span class="k">kubectl</span> get cronjobs <span class="f">-A</span>
+<span class="k">kubectl</span> get jobs <span class="f">-A</span> <span class="f">--sort-by</span>=.metadata.creationTimestamp</code></pre></figure>
+<ul>
+<li>Alert when a scheduled task has <strong>not succeeded</strong> for too long, not only when it fails. A task that never starts raises no error.</li>
+<li>Give DaemonSets small requests and a high priority, because they take room on every node.</li>
+<li>Keep backups and reports as CronJobs, and test restoring a backup.</li>
+</ul>
+</section>
+<section class="band" data-tone="g" data-n="7 / 9" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="batch-review-storage" data-kind="review" data-test="[ &quot;$(kubectl get pvc ledger -o jsonpath='{.status.phase}')&quot; = &quot;Bound&quot; ] &amp;&amp; [ &quot;$(kubectl exec bookkeeper -- cat /ledger/total)&quot; = &quot;42&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-batch-review-storage">Data that outlives its pod</h3>
+<p>Create a claim <code>ledger</code> of 50Mi, a pod <code>bookkeeper</code> (busybox) that mounts it at <code>/ledger</code>, and write <code>42</code> into <code>/ledger/total</code>. Then delete the pod and create it again. The value must still be there.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>A claim file, then a pod that refers to it.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: v1' 'kind: PersistentVolumeClaim' 'metadata: {name: ledger}' 'spec:' '  accessModes: [ReadWriteOnce]' '  resources: {requests: {storage: 50Mi}}' &gt; ledger.yaml
+printf '%s\n' 'apiVersion: v1' 'kind: Pod' 'metadata: {name: bookkeeper}' 'spec:' '  volumes: [{name: d, persistentVolumeClaim: {claimName: ledger}}]' '  containers:' '  - name: c' '    image: busybox:1.37' '    command: [&quot;sleep&quot;, &quot;3600&quot;]' '    volumeMounts: [{name: d, mountPath: /ledger}]' &gt; bookkeeper.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> ledger.yaml <span class="f">-f</span> bookkeeper.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/bookkeeper <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> exec bookkeeper -- sh <span class="f">-c</span> 'echo 42 &gt; /ledger/total'
+<span class="k">kubectl</span> delete pod bookkeeper
+<span class="k">kubectl</span> apply <span class="f">-f</span> bookkeeper.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/bookkeeper <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="8 / 9" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A Job runs pods until enough succeed. Its <code>restartPolicy</code> is <code>Never</code> or <code>OnFailure</code>.</li>
+<li><code>backoffLimit</code> caps retries, <code>activeDeadlineSeconds</code> caps time, <code>ttlSecondsAfterFinished</code> cleans up.</li>
+<li>Make tasks safe to run twice.</li>
+<li>A CronJob only creates Jobs. Test it with <code>kubectl create job --from=cronjob/...</code>.</li>
+<li><code>concurrencyPolicy</code> decides what happens when runs overlap.</li>
+<li>A DaemonSet runs one pod per matching node. Taints can silently leave a node out.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="9 / 9" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/job/" rel="noopener">Jobs</a>: the reference page. Read &quot;Handling Pod and container failures&quot; and &quot;Job termination and cleanup&quot;, then the indexed completion mode.</li>
+<li><a href="https://kubernetes.io/docs/tasks/job/pod-failure-policy/" rel="noopener">Handling retriable and non-retriable pod failures</a>: an official walk-through of a Pod failure policy, so that a Job stops early on a real bug and does not count disruptions against you.</li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/" rel="noopener">CronJob</a>: schedule syntax, time zones, starting deadlines and the documented limitations.</li>
+<li><a href="https://kubernetes.io/docs/tasks/manage-daemon/update-daemon-set/" rel="noopener">Perform a Rolling Update on a DaemonSet</a>: how a change reaches every node, and what to check when the rollout is stuck.</li>
+<li><a href="https://crontab.guru/" rel="noopener">crontab.guru</a>: a small editor that says in words what a schedule means. Use it before you save one.</li>
+<li><a href="https://argo-workflows.readthedocs.io/en/latest/" rel="noopener">Argo Workflows</a>: the project's documentation for running steps that depend on each other, which a single Job cannot express.</li>
+<li><a href="https://kueue.sigs.k8s.io/docs/overview/" rel="noopener">Kueue: Overview</a>: a Kubernetes SIG project that queues Jobs and shares capacity between teams, for when batch work outgrows the cluster.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/storage/"><span>Previous</span>Storage and StatefulSets</a><a rel="next" href="/kubernetes-bootcamp/scheduling/"><span>Next</span>Scheduling and node maintenance</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

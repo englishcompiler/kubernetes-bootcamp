@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every automation, explained · Kubernetes Bootcamp</title>
+<meta name="description" content="Explain what every script and automation of the course does, why it is built that way, and how it reports failure.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index" aria-current="page"><span class="n">62</span><span class="t">Every automation, explained</span></a><ol class="sub"><li><a href="#the-two-sets-of-automation">The two sets of automation</a></li><li><a href="#part-a-the-local-lab">Part A: the local lab</a></li><li><a href="#part-a-the-go-services">Part A: the Go services</a></li><li><a href="#part-a-the-aws-files">Part A: the AWS files</a></li><li><a href="#part-a-the-platform-tool-labs">Part A: the platform tool labs</a></li><li><a href="#part-b-the-automations-of-this-site">Part B: the automations of this site</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="automation-index" data-lab="no">
+<header class="title"><p class="crumb">Reference</p><h1>Every automation, explained</h1><p class="lede">Explain what every script and automation of the course does, why it is built that way, and how it reports failure.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>8</b> diagrams</li><li><b>8</b> sections</li></ul></header>
+<div class="intro">
+<p>This chapter is the reference for every automation in the course. For each one you get its purpose, how to run it, what it does, why it was designed that way, and what you see when it fails. Read the part you need. You do not have to read it in order.</p>
+<p>It has two parts. <strong>Part A</strong> is the local lab: the <code>shop</code> system that you run on your own machine, in the <code>lab/</code> folder of the course repository. <strong>Part B</strong> is the machinery behind this website. The blocks marked &quot;Your machine&quot; are excerpts or commands for your own computer. None of them runs in the browser cluster.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-two-sets-of-automation" data-tone="b">The two sets of automation</a></li><li><a href="#part-a-the-local-lab" data-tone="b">Part A: the local lab</a></li><li><a href="#part-a-the-go-services" data-tone="b">Part A: the Go services</a></li><li><a href="#part-a-the-aws-files" data-tone="b">Part A: the AWS files</a></li><li><a href="#part-a-the-platform-tool-labs" data-tone="b">Part A: the platform tool labs</a></li><li><a href="#part-b-the-automations-of-this-site" data-tone="b">Part B: the automations of this site</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 8" aria-labelledby="the-two-sets-of-automation">
+<h2 id="the-two-sets-of-automation">The two sets of automation <a class="anchor" href="#the-two-sets-of-automation" aria-label="Link to this section">#</a></h2>
+<p>Look at which side each script belongs to. The left group builds and tests the lab on your machine. The right group builds and checks the website.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  repo[Course repository] --&gt; lab[&quot;lab/ (your machine)&quot;]
+  repo --&gt; site[&quot;scripts/ (the website)&quot;]
+  lab --&gt; up[&quot;up.sh: build&quot;]
+  lab --&gt; check[&quot;check.sh: prove&quot;]
+  lab --&gt; brk[&quot;break.sh: damage&quot;]
+  lab --&gt; load[&quot;load.js: stress&quot;]
+  site --&gt; reg[&quot;registry.mjs: images&quot;]
+  site --&gt; build[&quot;build.mjs: pages&quot;]
+  site --&gt; test[&quot;test.mjs: proof&quot;]</pre></figure>
+<p>Both sides follow habits worth copying into your own work:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Habit</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Safe to run again</td>
+<td>After a failure you fix the cause and rerun. You do not clean up by hand first</td>
+</tr>
+<tr>
+<td>Check where you are before you change anything</td>
+<td>The worst script accident is the right command on the wrong cluster or account</td>
+</tr>
+<tr>
+<td>Fail loudly and early</td>
+<td>A script that continues after an error produces a second, confusing error</td>
+</tr>
+<tr>
+<td>Prove the result from outside</td>
+<td>&quot;The command ran&quot; and &quot;the system works&quot; are different claims</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="2 / 8" aria-labelledby="part-a-the-local-lab">
+<h2 id="part-a-the-local-lab">Part A: the local lab <a class="anchor" href="#part-a-the-local-lab" aria-label="Link to this section">#</a></h2>
+<p><code>shop</code> has three services you write and two you run from public images. <code>edge</code> receives requests from outside, <code>api</code> stores orders, and <code>worker</code> processes them. PostgreSQL holds the orders. Redis holds the queue between <code>api</code> and <code>worker</code>.</p>
+<p>Follow one order through the diagram.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  you[You: curl] --&gt;|&quot;port 9088&quot;| gw[Gateway]
+  gw --&gt; edge[shop-edge]
+  edge --&gt;|HTTP| api[shop-api]
+  api --&gt;|store| pg[(PostgreSQL)]
+  api --&gt;|add to stream| redis[(Redis)]
+  redis --&gt;|read| worker[shop-worker]
+  worker --&gt;|mark done| pg</pre></figure>
+<p>To start it:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>cd lab
+./up.sh
+./check.sh</code></pre></figure>
+<p>You need Docker Desktop, <code>kind</code>, <code>kubectl</code>, Helm 4, <code>curl</code> and <code>openssl</code>. The file <code>lab/README.md</code> lists the details. Everything in <code>lab/</code> is for a local lab only.</p>
+<h3 id="up-sh-from-nothing-to-a-running-system">up.sh: from nothing to a running system</h3>
+<p><strong>What it is for.</strong> It builds the whole system, so that after any accident you are minutes away from a working lab. Do the steps by hand once before you rely on it. <a href="/kubernetes-bootcamp/project-shop/">Project: build a system from nothing</a> is the chapter for that.</p>
+<p><strong>How to run it.</strong> <code>./up.sh</code> with Docker Desktop. On Docker Engine for Linux, run <code>DOCKER_CONTEXT=default ./up.sh</code>.</p>
+<p><strong>What it does.</strong> The order matters, because each step needs the one before it.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  img[&quot;1 build three images (in the background)&quot;] --&gt; cl[2 create the kind cluster]
+  cl --&gt; crd[3 install Gateway API kinds]
+  crd --&gt; net[4 install Cilium: the network]
+  net --&gt; plat[&quot;5 metrics-server, Gateway, namespace, Secret&quot;]
+  plat --&gt; data[6 PostgreSQL and Redis]
+  data --&gt; load[7 load images into the node]
+  load --&gt; svc[&quot;8 helm: api, worker, edge&quot;]</pre></figure>
+<p>The first lines decide how the rest behaves:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>set <span class="f">-euo</span> pipefail
+cd &quot;$(dirname &quot;$0&quot;)&quot;
+export DOCKER_CONTEXT=&quot;${DOCKER_CONTEXT:-desktop-linux}&quot; KUBECONFIG=&quot;$HOME/.kube/kind-shop.conf&quot;
+CILIUM=1.20.1 GWAPI=v1.6.1 METRICS=3.14.0
+step() { printf '\n[%3ss] %s\n' &quot;$SECONDS&quot; &quot;$*&quot;; }</code></pre></figure>
+<ul>
+<li><code>set -euo pipefail</code> stops the script at the first failed command, at the first use of an unset variable, and when any part of a pipe fails.</li>
+<li>A separate <code>KUBECONFIG</code> file means this cluster never appears in your default configuration. Your other clusters cannot be changed by accident.</li>
+<li>Versions are pinned at the top. A lab that worked yesterday must work today.</li>
+<li><code>step</code> prints the seconds since the start, so you see which step is slow.</li>
+</ul>
+<p>Images build in the background while the cluster is created, because neither needs the other:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>builds=()
+for s in edge api worker; do docker build <span class="f">-q</span> <span class="f">--build-arg</span> CMD=$s <span class="f">-t</span> shop/$s:v1 app &gt;/dev/null &amp; builds+=($!); done
+<span class="k">kind</span> get clusters 2&gt;/dev/null | grep <span class="f">-qx</span> shop || <span class="k">kind</span> create cluster <span class="f">--config</span> cluster/kind-shop.yaml <span class="f">--kubeconfig</span> &quot;$KUBECONFIG&quot;
+[ &quot;$(<span class="k">kubectl</span> config current-context)&quot; = kind-shop ] || { echo &quot;wrong cluster: $(<span class="k">kubectl</span> config current-context)&quot;; exit 1; }</code></pre></figure>
+<p>The <code>||</code> makes cluster creation happen only when no cluster named <code>shop</code> exists. The next line is a guard: if the current context is anything but <code>kind-shop</code>, the script stops.</p>
+<p>Later, <code>for p in &quot;${builds[@]}&quot;; do wait &quot;$p&quot;; done</code> collects each background build. <code>wait</code> returns the exit status of that build, so a failed build stops the script there and not earlier.</p>
+<p>The Gateway API is a set of extra object kinds (see <a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a>). They are installed <strong>before</strong> Cilium, so that Cilium finds them when its Gateway controller starts:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>node_ip=$(<span class="k">docker</span> inspect shop-control-plane <span class="f">-f</span> '{{(index .NetworkSettings.Networks &quot;kind&quot;).IPAddress}}')
+<span class="k">helm</span> upgrade <span class="f">--install</span> cilium cilium <span class="f">--repo</span> https://helm.cilium.io <span class="f">--version</span> $CILIUM <span class="f">-n</span> kube-system \
+  <span class="f">-f</span> cluster/cilium-values.yaml <span class="f">--set</span> k8sServiceHost=&quot;$node_ip&quot; <span class="f">--wait</span> <span class="f">--timeout</span> 8m &gt;/dev/null
+<span class="k">kubectl</span> wait node <span class="f">--all</span> <span class="f">--for</span>=condition=Ready <span class="f">--timeout</span>=3m</code></pre></figure>
+<aside class="callout why" data-label="Why it is built this way">
+<p>This cluster has no <code>kube-proxy</code>. <code>kube-proxy</code> is what normally makes Service addresses work, including the address of the API server. So Cilium cannot use that address to reach the API server before Cilium itself is running. It gets the node's real address instead. That address exists only after the cluster is created, which is why it is passed on the command line.</p>
+</aside>
+<p><code>helm upgrade --install</code> means &quot;install it, or upgrade it if it is there&quot;. This one form is what makes the script safe to run again.</p>
+<p>The database password is generated once and never written into a file of the repository:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>if ! kubectl <span class="f">-n</span> shop get secret shop-db &gt;/dev/null 2&gt;&amp;1; then
+  pw=$(openssl rand <span class="f">-hex</span> 16)
+  kubectl <span class="f">-n</span> shop create secret generic shop-db <span class="f">--from-literal</span>=POSTGRES_PASSWORD=&quot;$pw&quot; \
+    <span class="f">--from-literal</span>=DATABASE_URL=&quot;postgres://shop:$pw@postgres:5432/shop?sslmode=disable&quot;
+fi</code></pre></figure>
+<p>The <code>if</code> is essential. PostgreSQL reads <code>POSTGRES_PASSWORD</code> only when it creates an empty data folder. A new password on the second run would update the Secret but not the database, and every login would fail.</p>
+<p><code>sslmode=disable</code> is acceptable only because both ends are pods of a one-node lab. A real database connection is encrypted.</p>
+<p>Last, <code>kind load docker-image</code> copies your three images into the node. A kind node has its own image store and cannot see the images of your Docker. The chart uses <code>imagePullPolicy: IfNotPresent</code>, so the kubelet uses the loaded copy and never looks for <code>shop/api</code> in a public registry. Then the script waits for the database and the queue, and installs the services with <code>helm ... --wait</code>.</p>
+<p><strong>What can fail, and how you see it.</strong></p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wrong cluster: ...</code></td>
+<td>your kubeconfig file for <code>shop</code> points elsewhere. Delete the cluster and run again</td>
+</tr>
+<tr>
+<td>Stops at the Cilium step after 8 minutes</td>
+<td>the machine is short of memory, or the chart could not be downloaded</td>
+</tr>
+<tr>
+<td><code>ImagePullBackOff</code> on a shop service</td>
+<td>the image was not loaded into the node</td>
+</tr>
+<tr>
+<td><code>port is already allocated</code></td>
+<td>something else uses port 9088 or 9448</td>
+</tr>
+<tr>
+<td>A service step times out</td>
+<td>run <code>kubectl -n shop get pods</code> and <code>describe</code> the pod that is not ready: see <a href="/kubernetes-bootcamp/troubleshooting/">Troubleshooting method</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-kind-cluster">The kind cluster</h3>
+<p><code>cluster/kind-shop.yaml</code> describes the cluster as a file, which is the first step of <a href="/kubernetes-bootcamp/infrastructure-as-code/">Infrastructure as code</a>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">networking</span>:
+  <span class="k">disableDefaultCNI</span>: true
+  <span class="k">kubeProxyMode</span>: none
+  <span class="k">podSubnet</span>: 10.20.0.0/16
+  <span class="k">serviceSubnet</span>: 10.30.0.0/16
+<span class="k">nodes</span>:
+  - <span class="k">role</span>: control-plane
+    <span class="k">labels</span>:
+      <span class="k">shop.local/gateway</span>: &quot;true&quot;
+    <span class="k">extraPortMappings</span>:
+      - { containerPort: 80, hostPort: 9088, listenAddress: 127.0.0.1, protocol: TCP }
+      - { containerPort: 443, hostPort: 9448, listenAddress: 127.0.0.1, protocol: TCP }</code></pre></figure>
+<p>The first two lines stop kind from installing its own pod network, because Cilium does both jobs. Until it does, the node stays <code>NotReady</code>. The label marks the node on which the Gateway listens. The two port mappings replace a cloud load balancer, and <code>127.0.0.1</code> keeps the lab reachable from your machine only.</p>
+<p>The matching choice in <code>cluster/cilium-values.yaml</code> is <code>gatewayAPI.hostNetwork.enabled: true</code>. The Gateway's proxy listens directly on the node's port 80, because there is no load balancer to give it an address. Binding a port below 1024 needs an extra Linux capability, which the <code>envoy.securityContext</code> lines grant. Only port 80 has a listener. Port 443 is mapped and ready for a TLS exercise (<a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a>).</p>
+<h3 id="the-platform-manifests-in-order">The platform manifests, in order</h3>
+<p><code>platform/</code> holds what every service needs and no single service owns. The numbers in the names give the order.</p>
+<p><code>00-gateway.yaml</code> creates the way in. <code>01-namespace.yaml</code> creates the fence before anything runs inside it. <code>02-postgres.yaml</code> and <code>03-redis.yaml</code> then add the database and the queue, each with its own two network policies.</p>
+<p>The namespace file is the most instructive. It sets four limits on a whole environment:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">labels</span>:
+  <span class="k">shop.local/routes</span>: &quot;true&quot;
+  <span class="k">pod-security.kubernetes.io/enforce</span>: restricted</code></pre></figure>
+<p>The first label lets this namespace attach routes to the Gateway. The second refuses any pod that does not meet the strict security profile (<a href="/kubernetes-bootcamp/pod-security/">Pod security</a>). That is why every workload in the lab runs as a non-root user with all capabilities dropped.</p>
+<p>A <strong>ResourceQuota</strong> caps what the namespace may request in total, including 25 pods. A <strong>LimitRange</strong> gives defaults to containers that state none (<a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>). Then <code>default-deny</code> blocks all traffic to and from every pod, and <code>allow-dns</code> opens the one path everybody needs: port 53 to the cluster DNS.</p>
+<aside class="callout why" data-label="Why it is built this way">
+<p>Access is granted <strong>by capability</strong>, not by service name. The database accepts any pod that carries the label <code>shop.local/uses-db: &quot;true&quot;</code>, and a second policy lets those pods send to it. A new service gets database access by setting one value in its file. Nobody edits the database's policy. <a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a> explains how the two directions combine.</p>
+</aside>
+<p>PostgreSQL and Redis are StatefulSets with a volume claim each, so their data survives a pod restart (<a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a>, <a href="/kubernetes-bootcamp/data-services/">Databases and caches</a>). Two settings are deliberate:</p>
+<ul>
+<li>PostgreSQL runs with <code>max_connections=30</code>. The limit is low so that you can reach it in a load test and see what it looks like.</li>
+<li>Redis runs with <code>--maxmemory-policy noeviction</code>. A queue must never drop entries silently to save memory. When Redis is full it refuses new writes, and the error is visible.</li>
+</ul>
+<p>Each also has <code>readOnlyRootFilesystem: true</code>. The places that must be writable are separate volumes: the data folder, and for PostgreSQL also <code>/tmp</code> and its socket folder.</p>
+<h3 id="one-chart-many-services">One chart, many services</h3>
+<p><code>chart/</code> is a single Helm chart. Each service is one release of that chart with its own values file in <code>env/</code>. <a href="/kubernetes-bootcamp/helm/">Helm</a> teaches the mechanism. Here is the design.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  chart[&quot;chart/ (templates and defaults)&quot;] --&gt; a[release shop-api]
+  chart --&gt; w[release shop-worker]
+  chart --&gt; e[release shop-edge]
+  va[env/shop-api.yaml] --&gt; a
+  vw[env/shop-worker.yaml] --&gt; w
+  ve[env/shop-edge.yaml] --&gt; e</pre></figure>
+<p>The alternative is three charts that are copies of each other. Then a security fix must be made three times, and one copy is forgotten. With one chart, a service states only how it differs:</p>
+<p><code>shop-edge</code> has two replicas, a public route and a disruption budget. <code>shop-api</code> turns on the migration and uses the database and the queue. <code>shop-worker</code> uses both too, and has no port.</p>
+<p>Here is one whole values file:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">image</span>: { repository: shop/edge, tag: v1 }
+<span class="k">replicas</span>: 2
+<span class="k">probes</span>: { ready: /healthz }
+<span class="k">calls</span>: [{ app: shop-api, port: 8080 }]
+<span class="k">route</span>: { enabled: true, host: shop.localhost }
+<span class="k">pdb</span>: { enabled: true }
+<span class="k">config</span>: { API_URL: &quot;http://shop-api&quot;, TRUSTED_PROXIES: 1, RATE_PER_MINUTE: 60 }</code></pre></figure>
+<p>The service's name is the release name, so it appears nowhere in the file. <code>port: 0</code> turns off the Service, the ports and the probes in one step. A queue worker has no one to call it.</p>
+<p><strong>What the templates do, and why.</strong></p>
+<p>The image must be given. <code>required</code> makes a missing value an error at render time, with a message that names it:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{{ required &quot;image.repository is required&quot; .Values.image.repository }}</code></pre></figure>
+<p>A change of settings must restart pods. A ConfigMap change alone does not: environment variables are read once, at start (<a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a>). So the pod template carries a fingerprint of the settings:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">annotations</span>:
+  <span class="k">checksum/config</span>: {{ .Values.config | toJson | sha256sum }}</code></pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p>The fingerprint covers <code>config</code> only. If you change the Secret <code>shop-db</code>, no pod restarts, and the old password stays in use until something else restarts them. Run <code>kubectl -n shop rollout restart deploy/shop-api</code> after you change a Secret.</p>
+</aside>
+<p>Rollouts never reduce capacity, and pods leave politely:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">strategy</span>: { rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+<span class="k">lifecycle</span>: { preStop: { sleep: { seconds: {{ .Values.preStopSeconds }} } } }</code></pre></figure>
+<p>The <code>preStop</code> sleep gives the cluster a few seconds to stop sending traffic before the process is told to end (<a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a>). It uses the built-in <code>sleep</code> action because the image has no shell.</p>
+<p>The schema migration is a <strong>hook</strong>: a Job that Helm runs before an install or upgrade, and waits for. If it fails, the new version is not rolled out. Because it runs before the release's own objects exist, it uses none of them: no ServiceAccount of the chart and no ConfigMap. It reads the Secret, which <code>up.sh</code> made earlier, and it carries the <code>uses-db</code> label so that the database admits it.</p>
+<p>The network template writes a NetworkPolicy from <code>calls</code> and <code>calledBy</code>. The port it names is the <strong>pod's</strong> port, 8080, not the Service's port 80, because a policy sees the real destination. For the public route it also writes a <code>CiliumNetworkPolicy</code>. The Gateway's proxy is not a pod with labels, so the standard policy kind cannot name it.</p>
+<p><code>helm template shop-api chart -n shop -f env/shop-api.yaml</code> prints the manifests without a cluster. Read them before you apply a chart you changed.</p>
+<h3 id="check-sh-what-a-health-check-should-prove">check.sh: what a health check should prove</h3>
+<p><strong>What it is for.</strong> It answers one question: can a user place an order and have it completed? Pods that show <code>Running</code> do not answer that.</p>
+<p><strong>How to run it.</strong> <code>./check.sh</code>. You can set <code>URL</code>, <code>HOST</code> and <code>WAIT</code> (seconds to wait for the worker, 12 by default).</p>
+<p><strong>What it does.</strong> Three checks, each one hop deeper:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>r=$(ask &quot;$URL/whoami&quot;);            code=${r##*$'\n'}
+[ &quot;$code&quot; = 200 ] || bad &quot;gateway -&gt; edge: HTTP $code&quot;
+
+r=$(ask <span class="f">-X</span> POST &quot;$URL/api/orders&quot; <span class="f">-d</span> '{&quot;item&quot;:&quot;check&quot;,&quot;qty&quot;:1}'); code=${r##*$'\n'}
+[ &quot;$code&quot; = 201 ] || bad &quot;edge -&gt; api -&gt; database: HTTP $code  $(head -1 &lt;&lt;&lt;&quot;$r&quot; | cut <span class="f">-c1-120</span>)&quot;
+
+for _ in $(seq &quot;$WAIT&quot;); do
+  case &quot;$(ask &quot;$URL/api/orders/$id&quot;)&quot; in *'&quot;status&quot;:&quot;done&quot;'*) echo &quot;ok    queue -&gt; worker -&gt; database&quot;; exit 0;; esac
+  sleep 1
+done
+bad &quot;queue -&gt; worker: order $id still not done after ${WAIT}s&quot;</code></pre></figure>
+<p><code>ask</code> is <code>curl</code> with a 4 second timeout that adds the status code as a last line. <code>${r##*$'\n'}</code> keeps only that line.</p>
+<p><strong>Why it is built this way.</strong></p>
+<ul>
+<li>It tests from <strong>outside</strong>, on the same path a user takes: Gateway, Service, pod, database.</li>
+<li>It does a real write and follows it to the end. A system can accept orders and never process them.</li>
+<li>It says <strong>where</strong> it stops, never why. The &quot;why&quot; is your job, and the place narrows the search.</li>
+<li>The exit code is 0 or 1, so another script or a pipeline can use it (<a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a>).</li>
+</ul>
+<p><strong>How to read a failure.</strong></p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th><code>FAIL</code> line</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gateway -&gt; edge: HTTP 000</code></td>
+<td>nothing answered: the cluster, the port mapping, the Gateway, the policy that admits its proxy</td>
+</tr>
+<tr>
+<td><code>gateway -&gt; edge: HTTP 404</code></td>
+<td>the route: is it accepted by the Gateway?</td>
+</tr>
+<tr>
+<td><code>edge -&gt; api -&gt; database: HTTP 502</code></td>
+<td><code>shop-api</code>: its Service, endpoints and pods</td>
+</tr>
+<tr>
+<td><code>edge -&gt; api -&gt; database: HTTP 429</code></td>
+<td>the edge's rate limit</td>
+</tr>
+<tr>
+<td><code>queue -&gt; worker: ...</code></td>
+<td>the worker, Redis, and the API's log line <code>order stored but not queued</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The check writes a real order each time, which is acceptable only in a lab.</p>
+<h3 id="break-sh-and-the-drills-fault-injection">break.sh and the drills: fault injection</h3>
+<p><strong>What it is for.</strong> To practise finding faults that you did not cause knowingly. <strong>Fault injection</strong> means breaking a system on purpose in a controlled place.</p>
+<p><strong>How to run it.</strong></p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>./break.sh          # a random fault
+./break.sh 7        # that fault
+./break.sh reveal   # what was done
+./break.sh fix      # put everything back</code></pre></figure>
+<p><strong>What it does.</strong> It refuses to run unless the context is <code>kind-shop</code>. It applies one of twelve faults, writes its number to <code>~/.kube/shop-drill</code>, and tells you to start the clock. It does not tell you what it did. <code>reveal</code> reads the number back.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>[ &quot;$(<span class="k">kubectl</span> config current-context)&quot; = kind-shop ] || { echo &quot;not kind-shop, stopping&quot;; exit 1; }
+...
+random) n=$((RANDOM % COUNT + 1)); fault $n; echo $n &gt;&quot;$STATE&quot;</code></pre></figure>
+<p>Each fault is one small change of the kind that happens by mistake. Try to find a fault before you read its row.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>#</th>
+<th>The change</th>
+<th>What it teaches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Service selector has a typo</td>
+<td>a Service with no endpoints: <a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Service <code>targetPort</code> is wrong</td>
+<td>endpoints exist, connections fail</td>
+</tr>
+<tr>
+<td>3</td>
+<td>egress policy to Redis removed</td>
+<td>a hang, not an error, and possible duplicate orders</td>
+</tr>
+<tr>
+<td>4</td>
+<td>wrong database password, API pods deleted</td>
+<td>running but never ready</td>
+</tr>
+<tr>
+<td>5</td>
+<td>namespace label for routes removed</td>
+<td>the Gateway rejects the route</td>
+</tr>
+<tr>
+<td>6</td>
+<td>policy that admits the Gateway proxy removed</td>
+<td>blocked before the first pod</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>DB_MAX_CONNS</code> set to the word <code>five</code></td>
+<td>a crash at start whose last log line names the cause</td>
+</tr>
+<tr>
+<td>8</td>
+<td>worker scaled to zero</td>
+<td>nothing is broken and nothing works</td>
+</tr>
+<tr>
+<td>9</td>
+<td>DNS policy removed, edge pods deleted</td>
+<td>names stop resolving</td>
+</tr>
+<tr>
+<td>10</td>
+<td>quota allows 1 pod, API pods deleted</td>
+<td>the reason is in the ReplicaSet's events</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Redis memory limit set to 1 kB</td>
+<td><code>201</code> to the caller, work lost in silence</td>
+</tr>
+<tr>
+<td>12</td>
+<td>rate limit set to 0</td>
+<td>every API call gets <code>429</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Several faults delete pods after the change. A running process keeps its old settings and often its old connections, so without a restart the fault might not show for hours. Real incidents are like that: the change and the symptom are far apart in time.</p>
+<p><code>fix</code> shows what &quot;put it back&quot; takes:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> platform/01-namespace.yaml <span class="f">-f</span> platform/02-postgres.yaml <span class="f">-f</span> platform/03-redis.yaml &gt;/dev/null
+...
+for s in api worker edge; do
+  helm upgrade <span class="f">--install</span> shop-$s chart <span class="f">-n</span> shop <span class="f">-f</span> env/shop-$s.yaml <span class="f">--server-side</span>=true <span class="f">--force-conflicts</span> &gt;/dev/null
+done</code></pre></figure>
+<p>It reapplies the files, which restores deleted policies. It rebuilds the Secret and resets the Redis limit. Helm 4 will not overwrite a field that <code>kubectl patch</code> changed unless you say <code>--force-conflicts</code>, because that field now has another owner. The API goes first, because its migration Job needs a free place in the quota.</p>
+<p>This is the idea behind <a href="/kubernetes-bootcamp/gitops/">GitOps</a>.</p>
+<p><strong>The drill target.</strong> <code>drills/base.yaml</code> is a smaller playground: two web pods, their Service and a <code>client</code> pod with <code>curl</code>. Apply it to an empty namespace, break one field by hand, and find it from the client. <a href="/kubernetes-bootcamp/break-fix-drills/">Break-fix drills</a> gives you more of this practice.</p>
+<h3 id="load-js-a-load-test-with-a-verdict">load.js: a load test with a verdict</h3>
+<p><strong>What it is for.</strong> To see how the system behaves when requests arrive faster than it can serve them (<a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a>). It uses k6, an open source load tool.</p>
+<p><strong>How to run it.</strong> The edge allows each client 60 requests a minute. Lift that limit first, or you only test the limiter:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>export KUBECONFIG=&quot;$HOME/.kube/kind-shop.conf&quot;
+<span class="k">helm</span> upgrade shop-edge chart <span class="f">-n</span> shop <span class="f">-f</span> env/shop-edge.yaml <span class="f">--set</span> config.RATE_PER_MINUTE=10000000 <span class="f">--wait</span>
+<span class="k">k6</span> run load.js
+RATE=35 FOR=30s PATH_='/api/debug/hold?ms=200' k6 run load.js</code></pre></figure>
+<p>Run <code>helm upgrade</code> once more without <code>--set</code> to restore the limit.</p>
+<p><strong>What it does.</strong></p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>export const options = {
+  scenarios: { steady: { executor: 'constant-arrival-rate', rate, timeUnit: '1s', duration: __ENV.FOR || '40s',
+    preAllocatedVUs: 50, maxVUs: 300 } },
+  thresholds: { http_req_failed: ['rate&lt;0.01'], http_req_duration: ['p(95)&lt;300'] },
+};</code></pre></figure>
+<p>There is one <strong>stage</strong>: a steady rate, 20 requests a second for 40 seconds by default. A <strong>VU</strong> (virtual user) is one worker inside k6 that sends a request and waits for the answer. k6 starts more of them when answers get slow, up to 300.</p>
+<aside class="callout why" data-label="Why it is built this way">
+<p><code>constant-arrival-rate</code> is an <strong>open model</strong>: new requests arrive on schedule whether or not the old ones finished. Real users behave like that. A closed model, where a fixed number of users each wait for an answer, sends less when the system slows down, and so hides the problem you are looking for.</p>
+</aside>
+<p>A <strong>threshold</strong> is a pass or fail rule: fewer than 1% failed requests, and 95% of requests faster than 300 ms. When a rule is broken, k6 exits with a non-zero code, so a pipeline can stop a release on it.</p>
+<p>The two debug paths exist to create two different kinds of pressure. <code>/debug/burn</code> uses CPU. <code>/debug/hold</code> keeps a database connection busy without using CPU. With a pool of 5 connections and 200 ms per request, one API pod can serve about 25 such requests a second. Above that, requests queue, latency climbs, and CPU stays low. An autoscaler that watches CPU would not react (<a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a>).</p>
+<p><strong>What can fail.</strong> Many <code>429</code> answers mean the limit was not lifted. <code>dropped_iterations</code> in the summary means k6 itself could not keep the rate, so the numbers describe the test tool as much as the system. Numbers from a laptop are not capacity figures. The shape of the curve is what carries over.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 8" aria-labelledby="part-a-the-go-services">
+<h2 id="part-a-the-go-services">Part A: the Go services <a class="anchor" href="#part-a-the-go-services" aria-label="Link to this section">#</a></h2>
+<p>The three programs are small on purpose. Each shows a few production habits you can recognise in any language.</p>
+<p>One order passes through them like this. Watch where the caller gets its answer: before the work is done.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant C as Caller
+  participant E as edge
+  participant A as api
+  participant D as PostgreSQL
+  participant R as Redis
+  participant W as worker
+  C-&gt;&gt;E: POST /api/orders
+  E-&gt;&gt;A: POST /orders
+  A-&gt;&gt;D: insert, status new
+  A-&gt;&gt;R: add order id
+  A--&gt;&gt;E: 201
+  E--&gt;&gt;C: 201
+  W-&gt;&gt;R: read
+  W-&gt;&gt;D: status done
+  W-&gt;&gt;R: acknowledge</pre></figure>
+<h3 id="the-shared-kit-package">The shared kit package</h3>
+<p><code>app/internal/kit</code> holds what all three share: reading settings, JSON logs, request metrics and clean shutdown. A fix made there reaches every service.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c">// Must reads a setting that has no sensible default and names it when it is missing.</span>
+<span class="k">func</span> Must(key string) string {
+	v := os.Getenv(key)
+	if v == &quot;&quot; {
+		slog.Error(&quot;required setting is missing&quot;, &quot;key&quot;, key)
+		os.Exit(1)
+	}
+	return v
+}</code></pre></figure>
+<p>A missing setting stops the program at start, with the name in the last log line. That is far better than a failure an hour later on the first request.</p>
+<p><code>Measure</code> records a histogram of response times. Its label is the route (<code>GET /orders/{id}</code>), never the real path, because one time series per order number would fill the metrics store (<a href="/kubernetes-bootcamp/observability/">Observability</a>). <code>Stop</code> turns <code>SIGTERM</code>, the signal the kubelet sends, into a cancelled context, and <code>Serve</code> then gives requests in progress 20 seconds to finish. That fits inside the pod's 30 second grace period, with the 5 second <code>preStop</code> sleep.</p>
+<h3 id="edge">edge</h3>
+<p>The edge is the only service reachable from outside. It limits each client and passes <code>/api/...</code> on to the API, without the <code>/api</code> prefix.</p>
+<p>To limit a client it must know who the client is. Behind a proxy, the connection comes from the proxy. The proxy adds the caller's address to the end of the <code>X-Forwarded-For</code> header:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>hops := strings.Split(strings.Join(r.Header.Values(&quot;X-Forwarded-For&quot;), &quot;,&quot;), &quot;,&quot;)
+if len(hops) &gt;= trusted {
+	if ip := strings.TrimSpace(hops[len(hops)-trusted]); ip != &quot;&quot; {
+		return ip
+	}
+}</code></pre></figure>
+<p>With one trusted proxy, only the last entry counts. Everything before it was written by the caller and can be a lie. <code>main_test.go</code> proves this with a caller who sends a false address: run it with <code>go test ./...</code> in <code>lab/app</code>.</p>
+<p>The limit is counted in each pod's memory. With two edge pods a client can get up to twice the limit. A shared counter would fix that and would add a dependency to every request. The open endpoint <code>/whoami</code> shows what a pod believes about you.</p>
+<h3 id="api">api</h3>
+<p>The API owns the database schema. The same program has a second mode, <code>api migrate</code>, which the chart's hook runs. So the code and the schema it expects are always the same version.</p>
+<p>It has two health endpoints, and the difference between them matters:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Path</th>
+<th>Checks</th>
+<th>On failure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/healthz</code></td>
+<td>the process answers</td>
+<td>the container is restarted</td>
+</tr>
+<tr>
+<td><code>/readyz</code></td>
+<td>the database answers</td>
+<td>the pod gets no traffic</td>
+</tr>
+</tbody>
+</table></div>
+<p>If liveness depended on the database, a database outage would restart every API pod and make the outage worse (<a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a>).</p>
+<p>The API has one weakness, left in on purpose:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>if err := queue.XAdd(r.Context(), &amp;redis.XAddArgs{Stream: &quot;orders&quot;, ...}).Err(); err != nil {
+	slog.Error(&quot;order stored but not queued&quot;, &quot;id&quot;, o.ID, &quot;err&quot;, err)
+}
+reply(w, http.StatusCreated, o)</code></pre></figure>
+<p>The order is in the database, the queue write failed, and the caller still gets <code>201</code>. That order is never processed. The usual cure is an <strong>outbox table</strong>: write the order and a &quot;to be sent&quot; row in one database transaction, and let a separate loop send the rows to the queue. Drill 11 makes you meet this.</p>
+<h3 id="worker">worker</h3>
+<p>The worker has no port. It reads order numbers from a Redis stream with a <strong>consumer group</strong>: each entry goes to one consumer and stays &quot;pending&quot; until that consumer acknowledges it. So a crash loses nothing:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>left, _, err := queue.XAutoClaim(ctx, &amp;redis.XAutoClaimArgs{Stream: stream, Group: group,
+	Consumer: me, MinIdle: 30 * time.Second, Start: &quot;0&quot;, Count: 10}).Result()</code></pre></figure>
+<p>Each round, it first takes over entries that another worker held for more than 30 seconds. This means an order can be handled twice, so the work must be safe to repeat:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">UPDATE</span> orders SET status = 'done' WHERE id = $1::bigint AND status &lt;&gt; 'done'</code></pre></figure>
+<p>The word for this is <strong>idempotent</strong>: doing it again changes nothing. An order that was started is also finished during shutdown, because the handler does not use the shutdown context.</p>
+<h3 id="the-dockerfile">The Dockerfile</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">Dockerfile</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">FROM</span> golang:1.25-alpine AS build
+<span class="k">WORKDIR</span> /src
+<span class="k">COPY</span> go.mod go.sum ./
+<span class="k">RUN</span> go mod download
+<span class="k">COPY</span> . .
+<span class="k">ARG</span> CMD
+<span class="k">RUN</span> CGO_ENABLED=0 go build -trimpath -ldflags=&quot;-s -w&quot; -o /out/app ./cmd/${CMD}
+
+<span class="k">FROM</span> gcr.io/distroless/static-debian12:nonroot
+<span class="k">COPY</span> --from=build /out/app /app
+<span class="k">USER</span> 65532:65532
+<span class="k">ENTRYPOINT</span> [&quot;/app&quot;]</code></pre></figure>
+<p>One file builds three images, chosen by <code>--build-arg CMD=api</code>. The module files are copied first, so the download layer is reused until a dependency changes (<a href="/kubernetes-bootcamp/containers/">Containers and images</a>). The final image holds the program and almost nothing else: no shell and no package manager. That is safer and smaller. The price is that <code>kubectl exec ... sh</code> does not work in these pods.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 8" aria-labelledby="part-a-the-aws-files">
+<h2 id="part-a-the-aws-files">Part A: the AWS files <a class="anchor" href="#part-a-the-aws-files" aria-label="Link to this section">#</a></h2>
+<aside class="callout warning" data-label="Warning">
+<p>The <code>aws/</code> folder is for a real AWS account and costs money by the hour. Use a separate sandbox account, set a budget alert first, and delete everything the same day.</p>
+</aside>
+<p>The folder has the files you apply while you build <code>shop</code> on EKS by hand, plus a script that removes it all. It has <strong>no script that creates</strong> the AWS resources: creating them yourself is the lesson of <a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a>, <a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a> and <a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a>.</p>
+<h3 id="env-sh-the-guard">env.sh: the guard</h3>
+<p>Source it in every terminal, from the <code>lab</code> folder: <code>. aws/env.sh</code>. It sets the profile and region, and defines three helpers.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>guard() {
+  local a; a=$(<span class="k">aws</span> sts get-caller-identity <span class="f">--query</span> Account <span class="f">--output</span> text) || return 1
+  if [ &quot;$a&quot; = &quot;${LAB_ACCOUNT:-unset}&quot; ]; then echo &quot;account $a, region $AWS_REGION: ok&quot;; else echo &quot;WRONG ACCOUNT $a (expected ${LAB_ACCOUNT:-unset}). Stop.&quot; &gt;&amp;2; return 1; fi
+}</code></pre></figure>
+<p>A profile is only a name. Keys in environment variables silently win over it. The account number comes from AWS itself, so <code>guard</code> compares that. You set the expected number once with <code>save LAB_ACCOUNT 123456789012</code>, using your own number.</p>
+<p><code>save NAME value</code> stores an ID in <code>~/.aws-shop-lab.env</code>, so that a new terminal still knows it. It refuses an empty value, <code>None</code> or <code>null</code>, which are what a failed command leaves behind. <code>tags</code> produces the <code>Name</code> and <code>project=shop-lab</code> tags, which is how the cleanup finds things.</p>
+<h3 id="destroy-sh-cleanup-in-the-right-order">destroy.sh: cleanup in the right order</h3>
+<p>It asks you to type <code>shop-lab</code>, then removes things in the order in which AWS allows it.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  k[&quot;1 inside the cluster: Gateway, namespace, disks&quot;] --&gt; n[2 node group, then cluster]
+  n --&gt; d[3 database]
+  d --&gt; net[4 network, only if tagged]
+  net --&gt; r[&quot;5 image repositories, bucket, roles&quot;]
+  r --&gt; c[6 search for leftovers]</pre></figure>
+<p>Step 1 is the one people get wrong. The load balancer and the disks were not made by you. Controllers inside the cluster made them. If you delete the cluster first, nothing is left to remove them, and you keep paying. So the script deletes the Kubernetes objects and then waits until the things are really gone:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>try kubectl delete gateway <span class="f">--all</span> <span class="f">-n</span> gateway-system <span class="f">--wait</span>=false
+gone &quot;the load balancer&quot; <span class="k">kubectl</span> <span class="f">--request-timeout</span>=5s <span class="f">-n</span> gateway-system get svc <span class="f">-o</span> 'jsonpath={.items[?(@.spec.type==&quot;LoadBalancer&quot;)].metadata.name}'</code></pre></figure>
+<ul>
+<li><code>try</code> runs a command. &quot;Does not exist&quot; counts as success, so the script is safe to run again. Any other error is printed and counted.</li>
+<li><code>gone</code> asks every 5 seconds until the answer is empty, for at most 5 minutes.</li>
+<li>The network is deleted only if the VPC carries the tag <code>project=shop-lab</code>.</li>
+<li>At the end it looks for volumes, NAT gateways, addresses, VPCs, databases and clusters that are left. It prints <code>clean</code> or <code>NOT clean</code> and exits with 1 in the second case.</li>
+</ul>
+<aside class="callout warning" data-label="Warning">
+<p>Step 5 deletes the image repositories <code>shop/edge</code>, <code>shop/api</code> and <code>shop/worker</code>. Those names do not start with <code>shop-lab</code>. Never run the script in an account where they hold something else.</p>
+</aside>
+<h3 id="policies-who-may-do-what">Policies: who may do what</h3>
+<p><code>aws/policies/</code> holds IAM documents. A <strong>trust policy</strong> says who may wear a role. A <strong>permission policy</strong> says what the wearer may do.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>File</th>
+<th>Kind</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trust-eks.json</code></td>
+<td>trust</td>
+<td>the EKS service may wear the cluster role</td>
+</tr>
+<tr>
+<td><code>trust-ec2.json</code></td>
+<td>trust</td>
+<td>a node may wear the node role</td>
+</tr>
+<tr>
+<td><code>trust-pod-identity.json</code></td>
+<td>trust</td>
+<td>a pod may wear a role, through EKS Pod Identity</td>
+</tr>
+<tr>
+<td><code>cilium-operator.json</code></td>
+<td>permission</td>
+<td>create network interfaces and assign pod addresses</td>
+</tr>
+<tr>
+<td><code>app-s3.json</code></td>
+<td>permission</td>
+<td>list one bucket, read, write and delete its objects</td>
+</tr>
+<tr>
+<td><code>ci.json</code></td>
+<td>permission</td>
+<td>push images to <code>shop/*</code> and find the cluster. Nothing else</td>
+</tr>
+</tbody>
+</table></div>
+<p>Replace the words <code>ACCOUNT</code> and <code>BUCKET</code> with your own values before use. Note how narrow <code>ci.json</code> is: the pipeline gets no AWS right to change infrastructure. Its rights inside the cluster come from Kubernetes RBAC.</p>
+<h3 id="the-manifests">The manifests</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>File</th>
+<th>What it does</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cilium-values.yaml</code></td>
+<td>pods get real VPC addresses, in blocks, so a node holds more of them</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td><code>storageclass.yaml</code></td>
+<td>encrypted <code>gp3</code> disks, created in the zone where the pod lands</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td><code>rbac.yaml</code></td>
+<td>a deployer Role for <code>shop:deployer</code>, and view rights on routes for <code>shop:viewers</code></td>
+<td><a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>, <a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td><code>gateway.yaml</code></td>
+<td>the Gateway behind a network load balancer, target type <code>instance</code> because no pod stands behind it</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td><code>rds-policy.yaml</code></td>
+<td>egress to the database subnets. The ranges are examples: use yours</td>
+<td><a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a></td>
+</tr>
+<tr>
+<td><code>db-setup.yaml</code></td>
+<td>a one-time Job that creates the application's own database login from a short-lived Secret <code>db-admin</code></td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td><code>files-check.yaml</code></td>
+<td>a throwaway pod that shows which IAM role a pod gets</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>rbac.yaml</code> binds rights to <strong>group names</strong>. AWS puts the group on the request; these bindings give it a meaning. <code>db-setup.yaml</code> exists so that the application never uses the database administrator's password. Delete the <code>db-admin</code> Secret and the Job as soon as the Job has completed.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 8" aria-labelledby="part-a-the-platform-tool-labs">
+<h2 id="part-a-the-platform-tool-labs">Part A: the platform tool labs <a class="anchor" href="#part-a-the-platform-tool-labs" aria-label="Link to this section">#</a></h2>
+<p>The part &quot;Platform tools&quot; has one folder per tool under <code>lab/</code>. Each folder is small and stands alone: a <code>README.md</code> that lists the files and the order to apply them, a script that creates the cluster, and the manifests the chapter shows.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Folder</th>
+<th>What it sets up</th>
+<th>Runs on</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lab/argocd/</code></td>
+<td>Argo CD from its Helm chart, a project, Applications, an ApplicationSet, a Kustomize base with overlays, and sync hooks</td>
+<td>kind on Docker Desktop</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td><code>lab/rollouts/</code></td>
+<td>Argo Rollouts with a Gateway, Prometheus, an AnalysisTemplate, a canary Rollout with a good and a bad release, and a blue-green Rollout</td>
+<td>kind on Docker Desktop</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td><code>lab/karpenter/</code></td>
+<td>An EKS cluster with Karpenter, an EC2NodeClass, a NodePool, a workload that forces new nodes, and headroom pods</td>
+<td>AWS: costs money</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td><code>lab/keda/</code></td>
+<td>KEDA, a queue, a worker, a ScaledObject, a ScaledJob, the HTTP add-on, and one example per common scaler</td>
+<td>kind on Docker Desktop</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td><code>lab/policy/</code></td>
+<td>Admission policies, Kyverno and Gatekeeper with a starter set of rules and their tests</td>
+<td>kind on Docker Desktop</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td><code>lab/addons/</code></td>
+<td>cert-manager, the External Secrets Operator, Reloader and metrics-server with a small example of each</td>
+<td>kind on Docker Desktop</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td><code>lab/mesh/</code></td>
+<td>Istio, Linkerd or Cilium, each on its own cluster, with a demo app, a route and a traffic generator</td>
+<td>kind on Docker Desktop</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Three habits are the same in every folder, and they are worth copying into your own scripts:</p>
+<ol>
+<li><strong>A cluster of its own, with a kubeconfig file of its own.</strong> Each script creates a named kind cluster and writes its access file to a separate path, so a command can never land on another cluster by accident.</li>
+<li><strong>Pinned versions.</strong> Every chart and every tool has an exact version in the script, and the README says which versions the files were checked against.</li>
+<li><strong>A guard before anything that costs money.</strong> <code>lab/karpenter/env.sh</code> refuses to continue until you name your sandbox account and are signed in to exactly that account, and <code>destroy.sh</code> removes Karpenter's nodes before it deletes the cluster.</li>
+</ol>
+<aside class="callout warning" data-label="Warning">
+<p>None of these folders is run by the course's checks: the scripts and manifests were checked for syntax only. Read a script before you run it, as you would with any script from the internet.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="6 / 8" aria-labelledby="part-b-the-automations-of-this-site">
+<h2 id="part-b-the-automations-of-this-site">Part B: the automations of this site <a class="anchor" href="#part-b-the-automations-of-this-site" aria-label="Link to this section">#</a></h2>
+<p>The website is a set of static files. There is no server program behind it, and yet its pages run a real cluster. These scripts make that possible and keep the chapters honest.</p>
+<p>Read this diagram from the top. Text and image lists go in, checks stand in the middle, and a folder of plain files comes out. <code>npm run images</code>, <code>npm run build</code>, <code>npm run serve</code> and <code>npm test</code> run the four main scripts.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  md[&quot;content/*.md and course.json&quot;] --&gt; build[build.mjs]
+  list[images.json and images/app] --&gt; reg[registry.mjs]
+  reg --&gt; folder[&quot;registry/ (static files)&quot;]
+  build --&gt; dist[&quot;dist/ (the site)&quot;]
+  folder --&gt; dist
+  dist --&gt; test[&quot;test.mjs: headless cluster&quot;]
+  md --&gt; diag[&quot;diagrams.mjs: parse check&quot;]
+  test --&gt; pub[Published site]
+  diag --&gt; pub</pre></figure>
+<p>The page shell and the <strong>Visualize</strong> tab are described in <a href="/kubernetes-bootcamp/site-design/">How this site works</a>. Two more scripts stand at the end of the line: <code>ui.mjs</code> tests the finished site in a browser, and <code>deploy.mjs</code> publishes it.</p>
+<h3 id="registry-mjs-a-container-registry-made-of-files">registry.mjs: a container registry made of files</h3>
+<p><strong>What it is for.</strong> Pods in the browser cluster have to pull images from somewhere. The reading side of a registry is only <code>GET</code> requests, so a folder with the right file names on any static host is a registry. See <a href="/kubernetes-bootcamp/containers/">Containers and images</a> for manifests, layers and digests.</p>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>/v2/&lt;repository&gt;/manifests/&lt;tag or digest&gt;   the list of an image's parts
+/v2/&lt;repository&gt;/blobs/&lt;digest&gt;              one part: the config or a layer</code></pre></figure>
+<p><strong>How to run it.</strong> <code>npm run images</code>. It needs the internet, and Go for the demo app. It does not need Docker.</p>
+<p><strong>Mirroring an existing image.</strong> For each entry of <code>images.json</code> it does this:</p>
+<ol>
+<li>Ask the upstream registry for the manifest. A <code>401</code> answer names a token service. An anonymous token is enough for public images.</li>
+<li>If the answer is an index (one entry per processor type), pick <code>linux/arm64</code>, because that is what the cluster in the page runs.</li>
+<li>Fetch the config and every layer, and <strong>verify each digest</strong>:</li>
+</ol>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>const data = await blob(part.digest);
+if (sha256(data) !== part.digest) throw new Error(`${part.digest}: the bytes do not match the digest`);</code></pre></figure>
+<ol start="4">
+<li>Write the blobs, and write the manifest twice: under its tag and under its digest, because a client may ask either way.</li>
+</ol>
+<p>The manifest is stored as the exact bytes that arrived. Its digest is a hash of those bytes, so reformatting the JSON would break it.</p>
+<p><strong>Building the demo app without Docker.</strong> An image is a list of compressed tar archives plus a config file. So the script cross-compiles the Go program for <code>linux/arm64</code>, puts that one file into a tar archive that it writes itself, compresses it, and adds it as a layer on top of <code>busybox</code>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>header.write(&quot;00000000000\0&quot;, 136); // time 0, so the archive is the same on every build
+...
+const layer = gzipSync(tar, { level: 9 });
+rootfs: { type: &quot;layers&quot;, diff_ids: [...baseConfig.rootfs.diff_ids, sha256(tar)] },
+layers: [...baseManifest.layers, { mediaType: &quot;application/vnd.oci.image.layer.v1.tar+gzip&quot;, digest: sha256(layer), size: layer.length }],</code></pre></figure>
+<p>Notice the two different hashes. The <strong>config</strong> lists the hash of the uncompressed tar (<code>diff_ids</code>). The <strong>manifest</strong> lists the hash of the compressed bytes that travel over the network. Mixing them up gives an image that downloads and then fails to unpack.</p>
+<p>The file times are zero, the creation date is fixed in <code>images.json</code>, and the Go build ID is removed. So the same source and tools give the same digest. Three tags (<code>v1</code>, <code>v2</code>, <code>v3</code>) share the same program and differ only in environment variables. <code>v3</code> sets <code>CRASH_ON_START=true</code>.</p>
+<p><strong>Why the file names contain <code>sha256:</code>.</strong> The registry protocol puts the digest, including that prefix, into the URL. A static host maps a URL path to a file name, so the file must be named exactly like that.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>Windows does not allow <code>:</code> in file names. A checkout of the <code>registry/</code> folder fails there. Use Linux, macOS or WSL.</p>
+</aside>
+<p><strong>What can fail.</strong> An upstream answer other than success stops the run and prints the URL and status. An image without an <code>arm64</code> variant is refused. A single part over 95 MiB is refused, because GitHub does not accept files of 100 MiB or more. Downloads are cached in <code>.cache/blobs</code> by digest, so a second run fetches only what is new. Old files are not deleted from <code>registry/</code>. After you remove an image from the list, delete the folder and build again.</p>
+<h3 id="images-app-main-go-the-demo-app-with-failure-switches">images/app/main.go: the demo app with failure switches</h3>
+<p><strong>What it is for.</strong> Most lessons need an application that can be healthy, slow or broken on demand. It uses only Go's standard library, so it is small and builds anywhere.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Switch</th>
+<th>Effect</th>
+<th>Teaches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CRASH_ON_START</code>, <code>CRASH_AFTER</code></td>
+<td>exit with code 1</td>
+<td>CrashLoopBackOff</td>
+</tr>
+<tr>
+<td><code>STARTUP_DELAY</code></td>
+<td>listen late</td>
+<td>startup probes</td>
+</tr>
+<tr>
+<td><code>READY_AFTER</code>, <code>/admin/ready?on=false</code></td>
+<td><code>/readyz</code> fails</td>
+<td>readiness</td>
+</tr>
+<tr>
+<td><code>/admin/hang</code></td>
+<td><code>/healthz</code> fails</td>
+<td>liveness restarts</td>
+</tr>
+<tr>
+<td><code>/admin/hog?mb=100</code></td>
+<td>take memory</td>
+<td>memory limits</td>
+</tr>
+<tr>
+<td><code>IGNORE_SIGTERM</code></td>
+<td>do not stop</td>
+<td>forced kill, exit code 137</td>
+</tr>
+<tr>
+<td><code>REQUIRE_ENV</code></td>
+<td>exit if a variable is missing</td>
+<td>configuration errors</td>
+</tr>
+<tr>
+<td><code>app job</code> with <code>FAIL_RATE</code></td>
+<td>end with 0 or 1</td>
+<td>Jobs and retries</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two details show care. The memory hog writes into every block it allocates:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>block[j] = byte(j) // touch every page, or the kernel hands out nothing</code></pre></figure>
+<p>And the program speaks just enough of the Redis protocol for <code>/visits</code> by hand, so that it needs no library. Values of environment variables whose names contain <code>password</code>, <code>secret</code> or <code>token</code> are hidden in <code>/env</code>.</p>
+<p>On a bad value, such as <code>DRAIN=abc</code>, it stops and names the variable. Its log lines say what it is doing and why, because reading logs is what the lessons practise.</p>
+<h3 id="build-mjs-the-site-generator">build.mjs: the site generator</h3>
+<p><strong>What it is for.</strong> It turns the Markdown chapters into complete HTML pages, which can be read without JavaScript.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>node scripts/build.mjs                        # build dist/
+node scripts/build.mjs <span class="f">--lint</span> automation-index   # check one chapter, write nothing
+node scripts/build.mjs <span class="f">--strict</span>               # also fail on a missing chapter</code></pre></figure>
+<p><strong>What it does.</strong> It reads <code>course.json</code>, checks every chapter's front matter, renders the Markdown and writes the pages, a search index, the cluster's files and the image registry. If there is any problem, nothing is written.</p>
+<p><strong>Custom blocks.</strong> The word after the three backticks decides what a block becomes:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Block</th>
+<th>Becomes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sh run</code></td>
+<td>a command with a Run button</td>
+</tr>
+<tr>
+<td><code>file=name.yaml</code></td>
+<td>a file saved into the terminal, optionally with an Apply button</td>
+</tr>
+<tr>
+<td><code>local</code></td>
+<td>text for your own machine, with a Copy button only</td>
+</tr>
+<tr>
+<td><code>task</code>, <code>predict</code>, <code>setup</code></td>
+<td>a checked task, a folded question, a cluster preparation</td>
+</tr>
+<tr>
+<td><code>mermaid</code>, <code>output</code></td>
+<td>a diagram, an example output</td>
+</tr>
+</tbody>
+</table></div>
+<p>While it renders, it also records a list of <strong>steps</strong> for each chapter: every file, command, setup and checked task, in page order. That list is what the checker replays. One source produces both the page and the test, so they cannot drift apart.</p>
+<p><strong>The command lint.</strong> The terminal in the browser is a small shell with a short list of tools. A chapter that says <code>curl</code> would fail only when a reader presses Run. So the build reads every runnable command first:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>const TOOLS = new Set((&quot;kubectl k wget grep head tail cut sort uniq wc tr base64 cat ls mkdir ...&quot;).split(&quot; &quot;));
+...
+if (!TOOLS.has(words[0])) found.push(`&quot;${words[0]}&quot; does not exist in the browser terminal ...`);</code></pre></figure>
+<p>It takes quoted strings out, looks inside every <code>$(...)</code>, and checks the first word of each command. It also knows the limits of the cluster: here-documents, <code>kubectl logs --previous</code>, <code>kubectl top</code>, commands that never return, and images that are not in the registry. Text inside quotes is not checked, so a command you run inside a pod with <code>sh -c '...'</code> is only tested by running it.</p>
+<p>The lint also reports unknown <code>[[links]]</code>, duplicate task IDs, unknown skills and tasks without a solution. A link to a chapter that exists in <code>course.json</code> but is not written yet is a warning, not an error.</p>
+<h3 id="lab-runner-mjs-and-lab-mjs-a-cluster-without-a-person">lab-runner.mjs and lab.mjs: a cluster without a person</h3>
+<p><strong>What it is for.</strong> The cluster exists only inside a browser. To test commands from a terminal, a script has to drive a browser.</p>
+<p><strong>How to run it.</strong></p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">npm</span> run build
+node scripts/lab.mjs <span class="f">-c</span> 'kubectl get nodes'</code></pre></figure>
+<p><code>lab.mjs</code> splits your text into statements, runs each one, and prints the output, the exit code and the time. It exits with 0 only if every statement did.</p>
+<p><strong>What the runner does.</strong> It serves <code>dist/</code> on a free local port, starts Chrome without a window, and opens <code>probe.html</code>, a hidden page that holds one cluster session. Each lab gets a private browser context, so nothing is left from the last one. Every extra hidden frame is one more node.</p>
+<p>A command that never returns cannot be cancelled. After the timeout the runner marks the session as stuck and refuses further commands, instead of reporting nonsense for them.</p>
+<p><strong>The slot lock.</strong> Each cluster takes several hundred megabytes, so at most three run at once on a machine (<code>LAB_SLOTS</code> changes this). The lock is a folder, because creating a folder either succeeds or fails, with nothing in between:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>mkdirSync(dir);                 // throws if another process has this slot
+writeFileSync(path.join(dir, &quot;pid&quot;), String(process.pid));</code></pre></figure>
+<p>A crashed process leaves its folder behind. The next one reads the process ID and asks whether that process still exists, with <code>process.kill(pid, 0)</code>, which sends no signal. If it is gone, the slot is taken over. A folder without a process ID is left alone for 20 seconds, because its owner may be writing it now. This is a lock for one developer's machine, not a distributed lock. After 45 minutes of waiting it gives up.</p>
+<h3 id="test-mjs-the-chapter-checker">test.mjs: the chapter checker</h3>
+<p><strong>What it is for.</strong> To prove that every command in the course works and that every task can be done.</p>
+<p><strong>How to run it.</strong> <code>npm run build</code>, then <code>node scripts/test.mjs pods</code>. Add <code>--verbose</code> to see each step.</p>
+<p>The order for one task is what gives the check its value. Watch for the two test runs.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant T as test.mjs
+  participant C as Fresh cluster
+  T-&gt;&gt;C: files and commands, in page order
+  T-&gt;&gt;C: task test (should fail)
+  T-&gt;&gt;C: task solution
+  loop up to 40 tries
+    T-&gt;&gt;C: task test
+  end
+  C--&gt;&gt;T: exit 0 means the task works</pre></figure>
+<p><strong>What it does.</strong></p>
+<ul>
+<li>It stops at once if the lint finds a problem.</li>
+<li>It opens a fresh cluster for each chapter and replays the steps.</li>
+<li>A command must exit with 0, or must fail if its block says <code>fails</code>.</li>
+<li>Blocks marked <code>interactive</code> are skipped and listed in the notes.</li>
+<li>If a test already passes before the solution, you get a note: the reader would have nothing to do.</li>
+</ul>
+<p><strong>What it does not do.</strong> It does not compare your <code>output</code> blocks with real output, and it cannot judge self-check tasks. A <code>setup</code> block with <code>reset: true</code> wipes the cluster before its hidden script runs, as the button does, and the chapter's files are saved again afterwards. That is what keeps the drills of one chapter apart.</p>
+<p>A failure names the chapter, the step, the command and the last lines of output. The exit code is 1.</p>
+<h3 id="diagrams-mjs-the-diagram-checker">diagrams.mjs: the diagram checker</h3>
+<p>A Mermaid diagram with a mistake shows up only in the browser, as an error box. This script finds every <code>mermaid</code> block, renders it in a headless Chrome with the same Mermaid version the site ships, and reports the file and line of any that do not parse.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>node scripts/diagrams.mjs automation-index</code></pre></figure>
+<p>It also warns when a diagram is wider than 1500 pixels, because it would be shrunk until the labels are hard to read. A parse error makes it exit with 1. The width warning does not.</p>
+<h3 id="serve-mjs-the-local-web-server">serve.mjs: the local web server</h3>
+<p><code>npm run serve</code> serves <code>dist/</code> on <code>127.0.0.1</code> under the same path prefix the published site uses. A link that works here works there. It listens on your machine only, and it refuses paths that lead outside the folder. The lab runner uses the same function, so tests load the site the way a reader does.</p>
+<h3 id="links-mjs-every-link-to-another-site-answers">links.mjs: every link to another site answers</h3>
+<p>The chapters end with reading lists, and a dead link there wastes the reader's time. This script collects every link to another site from the text (not from code blocks), asks each address once, and fails on anything that does not answer.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>node scripts/links.mjs                 # all chapters
+node scripts/links.mjs argo-cd keda    # only these
+node scripts/links.mjs <span class="f">--list</span>          # print the links, ask nothing</code></pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Result</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>answers</td>
+<td>The site returned the page.</td>
+</tr>
+<tr>
+<td>could not check</td>
+<td>The site refuses automated requests (it answered 401, 403 or 429). Open these by hand once; they do not fail the run.</td>
+</tr>
+<tr>
+<td>broken</td>
+<td>Not found, gone, a server error or no answer after a second try. The run fails and names the chapter and line.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Good answers are remembered for a day in <code>.cache/links.json</code>, so a second run only asks for what failed or is new.</p>
+<h3 id="ui-mjs-the-site-tested-as-a-reader-uses-it">ui.mjs: the site, tested as a reader uses it</h3>
+<p>The chapter checker proves the commands. This script proves the page. It builds the site into a folder of its own, serves it, and drives a headless Chrome through what a reader does:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>node scripts/ui.mjs</code></pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Step</th>
+<th>What must be true</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open the first page</td>
+<td>No script error, no failed request, the diagrams are drawn</td>
+</tr>
+<tr>
+<td>Start the cluster</td>
+<td>Two nodes are ready</td>
+</tr>
+<tr>
+<td>Press <strong>Run</strong>, then run three commands in a row</td>
+<td>Each is typed into the terminal and waits for the one before</td>
+</tr>
+<tr>
+<td>Open <strong>Visualize</strong></td>
+<td>The changes are filed under the command that caused them, and the read-only commands are named as such</td>
+</tr>
+<tr>
+<td>Type a command by hand</td>
+<td>The page notices it and shows its changes</td>
+</tr>
+<tr>
+<td>Go to another chapter</td>
+<td>The cluster and its objects are still there</td>
+</tr>
+<tr>
+<td>Search, then <strong>Reset</strong></td>
+<td>Results appear; the cluster is empty again</td>
+</tr>
+<tr>
+<td>Click through a whole chapter and solve its first task</td>
+<td>The check passes and the chapter list shows 1 of 2</td>
+</tr>
+<tr>
+<td>Open a chapter that needs three nodes</td>
+<td>Three nodes are ready and drawn</td>
+</tr>
+<tr>
+<td>Open a chapter and look at its layout</td>
+<td>Every section has its coloured band, the facts and the contents are there, the typeface is loaded, the open chapter is visible in the chapter list, and a contents link jumps to its section</td>
+</tr>
+<tr>
+<td>Phone-sized window</td>
+<td>The page is not wider than the screen</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each step either passes or adds a line to a list of problems, with a screenshot in <code>.cache/ui/</code>. Any problem makes the script exit with 1.</p>
+<h3 id="deploy-mjs-publishing">deploy.mjs: publishing</h3>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">npm</span> run deploy
+node scripts/deploy.mjs <span class="f">--dry-run</span>     # build and commit locally, push nothing</code></pre></figure>
+<p>It builds the site in strict mode (a missing chapter or any lint problem stops it), then makes one commit that holds only <code>dist/</code> and pushes it, forced, to the branch <code>gh-pages</code>. GitHub Pages serves that branch. Three choices are worth copying:</p>
+<ul>
+<li><strong>It refuses to publish a site that does not build cleanly.</strong> The check sits in the path to production, not beside it.</li>
+<li><strong>The published branch has no history.</strong> It is about 100 MB of generated files, and each release replaces the last. The history that matters is on <code>main</code>, and the commit message names the source commit.</li>
+<li><strong>It says what it did</strong>: how many files, to which repository.</li>
+</ul>
+</section>
+<section class="band remember" data-tone="k" data-n="7 / 8" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A good automation is safe to run again, checks which cluster or account it is in, and stops at the first error.</li>
+<li>Order is part of the design: CRDs before controllers, network before pods, namespace rules before workloads, in-cluster objects before the cluster.</li>
+<li>One chart with one values file per service keeps a fix in one place.</li>
+<li>A health check follows a real request to its last effect and says where it stopped.</li>
+<li>Fault injection is practice: change one thing, find it from the evidence, and repair from the files.</li>
+<li>A load test needs an arrival rate and pass or fail thresholds, and you must know which limit you are really testing.</li>
+<li>This site is static files: the registry, the pages and the cluster. Its checks replay each chapter against a real cluster.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="8 / 8" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://google.github.io/styleguide/shellguide.html" rel="noopener">Shell Style Guide</a>: Google's rules for shell scripts, including quoting, error handling and when to use another language.</li>
+<li><a href="https://www.shellcheck.net/" rel="noopener">ShellCheck</a>: a free tool that finds bugs in shell scripts. Run it on scripts like <code>up.sh</code> before you change them.</li>
+<li><a href="https://kind.sigs.k8s.io/docs/user/configuration/" rel="noopener">kind configuration</a>: the kind documentation. Every setting of the cluster file, such as nodes, port mappings and versions.</li>
+<li><a href="https://docs.docker.com/build/building/best-practices/" rel="noopener">Docker building best practices</a>: the Docker documentation. Multi-stage builds, base images, cache and pinning, to compare with the lab's Dockerfile.</li>
+<li><a href="https://grafana.com/docs/k6/latest/using-k6/thresholds/" rel="noopener">k6 thresholds</a>: the Grafana k6 documentation. How a load test decides pass or fail, as <code>load.js</code> does.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/further-learning/"><span>Previous</span>Where to go deeper: guides, courses and practice</a><a rel="next" href="/kubernetes-bootcamp/site-design/"><span>Next</span>How this site works</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

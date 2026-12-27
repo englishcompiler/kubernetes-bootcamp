@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployments, rollouts and rollbacks · Kubernetes Bootcamp</title>
+<meta name="description" content="Run several copies of an app, release a new version without downtime, and roll back a bad one.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments" aria-current="page"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a><ol class="sub"><li><a href="#three-objects-one-chain">Three objects, one chain</a></li><li><a href="#a-first-deployment">A first Deployment</a></li><li><a href="#releasing-a-new-version">Releasing a new version</a></li><li><a href="#a-broken-release">A broken release</a></li><li><a href="#pause-resume-restart">Pause, resume, restart</a></li><li><a href="#selectors-cannot-change">Selectors cannot change</a></li><li><a href="#recreate-all-at-once">Recreate: all at once</a></li><li><a href="#in-production">In production</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="deployments" data-lab="yes">
+<header class="title"><p class="crumb">Core objects</p><h1>Deployments, rollouts and rollbacks</h1><p class="lede">Run several copies of an app, release a new version without downtime, and roll back a bad one.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>3</b> tasks</li><li><b>14</b> command blocks to run</li><li><b>4</b> diagrams</li><li><b>11</b> sections</li></ul></header>
+<div class="intro">
+<p>One pod is fragile: nothing replaces it, and updating it means a gap in service. A <strong>Deployment</strong> keeps a number of identical pods running and changes them to a new version a few at a time. It is the object you will use most.</p>
+<p>In this chapter you release three versions of an app, one of them broken, and get out of trouble safely.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#three-objects-one-chain" data-tone="b">Three objects, one chain</a></li><li><a href="#a-first-deployment" data-tone="b">A first Deployment</a></li><li><a href="#releasing-a-new-version" data-tone="b">Releasing a new version</a></li><li><a href="#a-broken-release" data-tone="r">A broken release</a></li><li><a href="#pause-resume-restart" data-tone="b">Pause, resume, restart</a></li><li><a href="#selectors-cannot-change" data-tone="b">Selectors cannot change</a></li><li><a href="#recreate-all-at-once" data-tone="b">Recreate: all at once</a></li><li><a href="#in-production" data-tone="b">In production</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 11" aria-labelledby="three-objects-one-chain">
+<h2 id="three-objects-one-chain">Three objects, one chain <a class="anchor" href="#three-objects-one-chain" aria-label="Link to this section">#</a></h2>
+<p>You write a Deployment. It does not create pods itself. It creates a <strong>ReplicaSet</strong>, an object whose only job is &quot;keep N pods that match this template alive&quot;. The ReplicaSet creates the pods.</p>
+<p>A <strong>controller</strong> is a program in the cluster that compares what you asked for with what exists, and acts until they match. Follow who creates what.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  you[&quot;You: kubectl apply&quot;] --&gt; d[&quot;Deployment&lt;br/&gt;web, replicas 4&quot;]
+  d --&gt;|&quot;deployment-controller&quot;| rs[&quot;ReplicaSet&lt;br/&gt;web-6c9cb64b5f&quot;]
+  rs --&gt;|&quot;replicaset-controller&quot;| p1[&quot;Pod&quot;]
+  rs --&gt; p2[&quot;Pod&quot;]
+  rs --&gt; p3[&quot;Pod&quot;]
+  rs --&gt; p4[&quot;Pod&quot;]</pre></figure>
+<p>The strange suffix in the ReplicaSet's name is the <strong>pod-template-hash</strong>. It is a short fingerprint of the pod template (the <code>spec.template</code> part of your YAML). The controller puts it in the ReplicaSet's name and as a label on its pods. The hash answers one question: &quot;do I already have a ReplicaSet for exactly this template?&quot; A new template means a new ReplicaSet. An old template that returns means the old ReplicaSet is used again.</p>
+<p>That is why a Deployment can roll out and roll back: each version of the template has its own ReplicaSet, and a release just moves replicas from one to another.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 11" aria-labelledby="a-first-deployment">
+<h2 id="a-first-deployment">A first Deployment <a class="anchor" href="#a-first-deployment" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+  <span class="k">annotations</span>:
+    <span class="k">kubernetes.io/change-cause</span>: &quot;first release, v1&quot;
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 4
+  <span class="k">revisionHistoryLimit</span>: 5        <span class="c"> # how many old ReplicaSets to keep for rollback</span>
+  <span class="k">progressDeadlineSeconds</span>: 40    <span class="c"> # report failure after 40s without progress</span>
+  <span class="k">minReadySeconds</span>: 5             <span class="c"> # a new pod must stay ready 5s to count</span>
+  <span class="k">strategy</span>:
+    <span class="k">type</span>: RollingUpdate
+    <span class="k">rollingUpdate</span>:
+      <span class="k">maxSurge</span>: 1                <span class="c"> # at most 1 pod above 4 during a rollout</span>
+      <span class="k">maxUnavailable</span>: 0          <span class="c"> # never fewer than 4 available</span>
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}      <span class="c"> # which pods are mine</span>
+  <span class="k">template</span>:                      <span class="c"> # the pod to stamp out</span>
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}         <span class="c"> # must match the selector</span>
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">ports</span>: [{containerPort: 8080}]
+        <span class="k">resources</span>: {limits: {memory: 64Mi}}
+        <span class="k">readinessProbe</span>:
+          <span class="k">httpGet</span>: {path: /readyz, port: 8080}
+          <span class="k">periodSeconds</span>: 2
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: web}
+  <span class="k">ports</span>: [{port: 80, targetPort: 8080}]</code></pre></figure>
+<p>The Service gives the pods one stable address (see <a href="/kubernetes-bootcamp/services/">Services and DNS</a>). The readiness probe says when a pod can take requests (see <a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a>).</p>
+<details class="predict"><summary><span>Predict first</span> You apply this file. How many ReplicaSets and how many pods exist a few seconds later?</summary><p>One ReplicaSet and four pods. The pods all carry the same <code>pod-template-hash</code> label.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> web.yaml
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get deploy,rs,pods <span class="f">--show-labels</span></code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME                  READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/web   4/4     4            4           6s
+
+NAME                             DESIRED   CURRENT   READY   AGE
+replicaset.apps/web-6c9cb64b5f   4         4         4       6s
+
+NAME                       READY   STATUS    RESTARTS   AGE   LABELS
+pod/web-6c9cb64b5f-9gdns   1/1     Running   0          6s    app=web,pod-template-hash=6c9cb64b5f
+pod/web-6c9cb64b5f-kgl8j   1/1     Running   0          6s    app=web,pod-template-hash=6c9cb64b5f
+...</code></pre></figure>
+<p>Your hashes and pod suffixes may differ. The columns of a Deployment:</p>
+<ul>
+<li><code>READY 4/4</code>: pods that are ready, out of the number you asked for.</li>
+<li><code>UP-TO-DATE</code>: pods made from the newest template.</li>
+<li><code>AVAILABLE</code>: ready for at least <code>minReadySeconds</code>.</li>
+</ul>
+<p>Open <strong>Visualize</strong> and look at the workload tree: Deployment, ReplicaSet, four pods, spread over the two nodes.</p>
+<h3 id="self-healing-and-scaling">Self-healing and scaling</h3>
+<p>If a pod disappears, the ReplicaSet makes another. To change the number of copies you edit <code>replicas</code>, or use <code>scale</code>. Scaling does not create a new version, so no new ReplicaSet appears.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod <span class="f">-l</span> app=web
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods</code></pre></figure>
+<p>You deleted all four, and four new ones with new names took their place.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 11" aria-labelledby="releasing-a-new-version">
+<h2 id="releasing-a-new-version">Releasing a new version <a class="anchor" href="#releasing-a-new-version" aria-label="Link to this section">#</a></h2>
+<p>Changing the template starts a <strong>rollout</strong>. Change the image to <code>v2</code> (green).</p>
+<p>The controller grows the new ReplicaSet and shrinks the old one in steps. Two numbers set the speed.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>maxSurge</code></td>
+<td>how many pods may exist above <code>replicas</code></td>
+<td>25%, rounded up</td>
+</tr>
+<tr>
+<td><code>maxUnavailable</code></td>
+<td>how many may be unavailable</td>
+<td>25%, rounded down</td>
+</tr>
+</tbody>
+</table></div>
+<p>With four replicas, surge 1 and unavailable 0, one step looks like this.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant c as deployment-controller
+  participant n as New ReplicaSet (v2)
+  participant o as Old ReplicaSet (v1)
+  c-&gt;&gt;n: scale to 1 (5 pods in total)
+  Note over n: wait until ready for minReadySeconds
+  c-&gt;&gt;o: scale to 3
+  c-&gt;&gt;n: scale to 2
+  Note over n: wait again
+  c-&gt;&gt;o: scale to 2
+  Note over c: repeat until new = 4, old = 0</pre></figure>
+<p>The rule to remember: <strong>the old pods are only removed after new pods prove they are ready.</strong> Readiness is the gate of a rollout.</p>
+<details class="predict"><summary><span>Predict first</span> After the rollout, what happens to the old ReplicaSet <code>web-6c9cb64b5f</code>?</summary><p>It stays, scaled to 0. It holds the old template, so you can go back to it.</p>
+</details>
+<p>Open <strong>Visualize</strong>, then run this and watch the two ReplicaSets trade pods.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> set image deploy/web app=bootcamp/app:v2
+<span class="k">kubectl</span> annotate deploy web kubernetes.io/change-cause=&quot;v2: green&quot; <span class="f">--overwrite</span>
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get rs
+<span class="k">kubectl</span> rollout history deploy/web</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>deployment.apps/web image updated
+...
+Waiting for deployment &quot;web&quot; rollout to finish: 1 old replicas are pending termination...
+deployment &quot;web&quot; successfully rolled out
+NAME             DESIRED   CURRENT   READY   AGE
+web-6c9cb64b5f   0         0         0       26s
+web-c45dfc784    4         4         4       20s
+REVISION  CHANGE-CAUSE
+1         first release, v1
+2         v2: green</code></pre></figure>
+<p><code>set image</code> changes one field of the template; <code>app</code> is the container's name. The annotation <code>kubernetes.io/change-cause</code> is the note that appears in the history. Write it on each release, or the column says <code>&lt;none&gt;</code>.</p>
+<p>A client inside the cluster shows the answers from the new version:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run client <span class="f">--image</span>=busybox:1.37 -- sleep 3600
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/client <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> exec client -- sh <span class="f">-c</span> 'for i in 1 2 3 4; do wget <span class="f">-qO-</span> http://web; done'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Hello from web-c45dfc784-5vblb | version v2 | color green
+Hello from web-c45dfc784-pqd4l | version v2 | color green
+...</code></pre></figure>
+<aside class="callout note" data-label="Note">
+<p>During a rollout both versions serve at the same time. A new version must work beside the old one: the same database schema, compatible messages and URLs.</p>
+</aside>
+<h3 id="what-starts-a-rollout">What starts a rollout</h3>
+<p>Only a change to <code>spec.template</code>: image, environment, resources, probes, labels, volumes and so on. Changing <code>replicas</code>, the strategy or an annotation on the Deployment itself starts nothing. Editing a ConfigMap does not either (see <a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a>).</p>
+<p><code>kubectl rollout restart</code> is a trick on this rule. It adds a timestamp annotation to the template, so a new rollout replaces every pod with the same image.</p>
+</section>
+<section class="band" data-tone="r" data-n="4 / 11" aria-labelledby="a-broken-release">
+<h2 id="a-broken-release">A broken release <a class="anchor" href="#a-broken-release" aria-label="Link to this section">#</a></h2>
+<p>Now ship <code>v3</code>, which crashes as soon as it starts.</p>
+<details class="predict"><summary><span>Predict first</span> <code>maxUnavailable</code> is 0 and <code>v3</code> never becomes ready. How many old pods will the controller remove? Do users notice?</summary><p>None. The new pod never passes readiness, so the controller never shrinks the old ReplicaSet. All four v2 pods keep serving. The rollout stalls.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> set image deploy/web app=bootcamp/app:v3
+<span class="k">kubectl</span> annotate deploy web kubernetes.io/change-cause=&quot;v3: broken&quot; <span class="f">--overwrite</span></code></pre></figure>
+<p><code>rollout status</code> waits, then gives up, so this command fails:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Waiting for deployment &quot;web&quot; rollout to finish: 1 out of 4 new replicas have been updated...
+error: deployment &quot;web&quot; exceeded its progress deadline</code></pre></figure>
+<p>Look at all three levels.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get deploy,rs,pods
+<span class="k">kubectl</span> get deploy web <span class="f">-o</span> jsonpath='{range .status.conditions[*]}{.type}={.status} {.reason}{&quot;\n&quot;}{end}'
+<span class="k">kubectl</span> logs <span class="f">-l</span> app=web <span class="f">--tail</span>=3
+<span class="k">kubectl</span> exec client -- sh <span class="f">-c</span> 'for i in 1 2 3 4; do wget <span class="f">-qO-</span> http://web; done'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>deployment.apps/web   4/4     1            4           67s
+replicaset.apps/web-66c758855c   1         1         0       41s
+replicaset.apps/web-c45dfc784    4         4         4       61s
+pod/web-66c758855c-574nd   0/1     CrashLoopBackOff   3 (11s ago)   41s
+...
+Available=True MinimumReplicasAvailable
+Progressing=False ProgressDeadlineExceeded
+19:38:14 FATAL: cannot start: CRASH_ON_START is true (this version is broken on purpose)
+...</code></pre></figure>
+<p>Read it: <code>READY 4/4</code> and <code>UP-TO-DATE 1</code>. Users are fine, but the release is not finished.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  svc[&quot;Service web&quot;] --&gt; old[&quot;4 old pods (v2)&lt;br/&gt;ready&quot;]
+  svc -.-&gt;|&quot;not ready,&lt;br/&gt;gets no traffic&quot;| new[&quot;1 new pod (v3)&lt;br/&gt;crash loop&quot;]</pre></figure>
+<p><code>progressDeadlineSeconds</code> only <strong>reports</strong>. It does not roll back. A pipeline should check <code>rollout status</code> and act on the failure.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>A rollout without a readiness probe does not stall. A pod counts as ready as soon as its program starts, so a broken version that crashes after a few seconds can replace every good pod. Set a readiness probe, and use <code>minReadySeconds</code> so that an early crash is caught.</p>
+</aside>
+<h3 id="roll-back">Roll back</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout history deploy/web
+<span class="k">kubectl</span> rollout history deploy/web <span class="f">--revision</span>=2
+<span class="k">kubectl</span> rollout undo deploy/web
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get rs
+<span class="k">kubectl</span> rollout history deploy/web</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>REVISION  CHANGE-CAUSE
+1         first release, v1
+3         v3: broken
+4         v2: green</code></pre></figure>
+<p><code>undo</code> copies the template of the previous revision back into the Deployment. The controller recognises the hash and scales the old ReplicaSet up again. Revision 2 became revision 4: history moves forward, never back. <code>--to-revision=1</code> picks a specific one.</p>
+<p><code>kubectl</code> warns that undo does not update what <code>kubectl apply</code> remembers. In real life, after a rollback, <strong>also revert the change in your files</strong>, or the next apply brings the broken version back.</p>
+<section class="task" data-task="deploy-undo" data-kind="normal" data-test="[ &quot;$(kubectl get deploy web -o jsonpath='{.spec.template.spec.containers[0].image}')&quot; = &quot;bootcamp/app:v1&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.status.updatedReplicas}')&quot; = &quot;4&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.status.availableReplicas}')&quot; = &quot;4&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-deploy-undo">Go back to version 1</h3>
+<p>Without typing an image name, return <code>web</code> to the template it had in the first release, and wait until all four pods are ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Look at <code>kubectl rollout history</code> and the <code>--to-revision</code> flag.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout undo deploy/web <span class="f">--to-revision</span>=1
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="5 / 11" aria-labelledby="pause-resume-restart">
+<h2 id="pause-resume-restart">Pause, resume, restart <a class="anchor" href="#pause-resume-restart" aria-label="Link to this section">#</a></h2>
+<p>If you change three things one after another, you get three rollouts. <strong>Pause</strong> the Deployment, make all the changes, then <strong>resume</strong> for a single rollout.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout pause deploy/web
+<span class="k">kubectl</span> set env deploy/web MESSAGE=hello
+<span class="k">kubectl</span> set resources deploy/web <span class="f">-c</span> app <span class="f">--limits</span>=memory=72Mi
+<span class="k">kubectl</span> get rs</code></pre></figure>
+<p>No new ReplicaSet has appeared. Now let it go.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout resume deploy/web
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get rs</code></pre></figure>
+<p><code>kubectl rollout restart deploy/web</code> replaces all pods with fresh ones, following the same rolling rules. Use it after changing a ConfigMap or Secret.</p>
+<section class="task" data-task="deploy-pause" data-kind="normal" data-test="[ &quot;$(kubectl get deploy web -o jsonpath='{.spec.template.spec.containers[0].image}')&quot; = &quot;bootcamp/app:v2&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name==&quot;MESSAGE&quot;)].value}')&quot; = &quot;release-two&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.spec.paused}')&quot; != &quot;true&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.status.updatedReplicas}')&quot; = &quot;4&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.status.availableReplicas}')&quot; = &quot;4&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-deploy-pause">Ship two changes as one release</h3>
+<p>Change <code>web</code> so that it runs <code>bootcamp/app:v2</code> and has <code>MESSAGE=release-two</code>, with a single rollout. It must end with four available pods and not paused.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Pause, change twice, resume.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout pause deploy/web
+<span class="k">kubectl</span> set image deploy/web app=bootcamp/app:v2
+<span class="k">kubectl</span> set env deploy/web MESSAGE=release-two
+<span class="k">kubectl</span> rollout resume deploy/web
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="6 / 11" aria-labelledby="selectors-cannot-change">
+<h2 id="selectors-cannot-change">Selectors cannot change <a class="anchor" href="#selectors-cannot-change" aria-label="Link to this section">#</a></h2>
+<p>The selector decides which pods belong to a Deployment. If it could change, the Deployment would abandon its pods or grab someone else's. So the API refuses:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch deploy web <span class="f">-p</span> '{&quot;spec&quot;:{&quot;selector&quot;:{&quot;matchLabels&quot;:{&quot;app&quot;:&quot;other&quot;}},&quot;template&quot;:{&quot;metadata&quot;:{&quot;labels&quot;:{&quot;app&quot;:&quot;other&quot;}}}}}'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>The Deployment &quot;web&quot; is invalid: spec.selector: ... field is immutable</code></pre></figure>
+<p>Choose labels you will not want to change. To change them you delete the Deployment and create a new one. Also make sure two Deployments never select the same pods.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 11" aria-labelledby="recreate-all-at-once">
+<h2 id="recreate-all-at-once">Recreate: all at once <a class="anchor" href="#recreate-all-at-once" aria-label="Link to this section">#</a></h2>
+<p>The other strategy, <code>Recreate</code>, removes <strong>all</strong> old pods first and only then creates new ones. There is a gap with nothing running.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  subgraph rolling[&quot;RollingUpdate&quot;]
+    a1[&quot;old and new&lt;br/&gt;serve together&quot;] --&gt; a2[&quot;no gap&quot;]
+  end
+  subgraph recreate[&quot;Recreate&quot;]
+    b1[&quot;all old stopped&quot;] --&gt; b2[&quot;gap: nothing serves&quot;] --&gt; b3[&quot;all new start&quot;]
+  end</pre></figure>
+<p>Use it when two versions must never run together: a schema change that breaks the old code, or a volume that only one node can attach (see <a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a>).</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete deploy web</code></pre></figure>
+<figure class="code file" data-file="solo.yaml"><figcaption><span class="where"><span class="fname">solo.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: solo
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">strategy</span>: {type: Recreate}
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: solo}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: solo}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>: {limits: {memory: 64Mi}}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/solo <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> set image deploy/solo app=bootcamp/app:v2
+<span class="k">kubectl</span> rollout status deploy/solo <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> describe deploy solo</code></pre></figure>
+<p>The events at the bottom show the old ReplicaSet scaled from 2 to 0 before the new one is scaled from 0 to 2.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete deploy solo
+<span class="k">kubectl</span> delete pod client</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="8 / 11" aria-labelledby="in-production">
+<h2 id="in-production">In production <a class="anchor" href="#in-production" aria-label="Link to this section">#</a></h2>
+<p>A release usually looks like this:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> deploy.yaml
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=5m || <span class="k">kubectl</span> rollout undo deploy/api</code></pre></figure>
+<p>Settings that are common and why:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Setting</th>
+<th>Usual value</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>replicas</code></td>
+<td>2 or more</td>
+<td>one pod means an outage on every node problem</td>
+</tr>
+<tr>
+<td><code>maxUnavailable</code> / <code>maxSurge</code></td>
+<td><code>0</code> / <code>25%</code></td>
+<td>never lose capacity during a release</td>
+</tr>
+<tr>
+<td><code>minReadySeconds</code></td>
+<td>5 to 30</td>
+<td>catch a version that dies shortly after starting</td>
+</tr>
+<tr>
+<td><code>progressDeadlineSeconds</code></td>
+<td>600 (default)</td>
+<td>long enough for slow image pulls</td>
+</tr>
+<tr>
+<td>image tag</td>
+<td>unique per build</td>
+<td>a tag that moves cannot be rolled back to</td>
+</tr>
+</tbody>
+</table></div>
+<p>Surge needs spare room in the cluster. With <code>maxSurge: 1</code> and full nodes, the new pod stays <code>Pending</code> and the rollout waits. Also think about running only one Deployment that owns each set of pods, and about <a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a>, which changes <code>replicas</code> for you: then leave <code>replicas</code> out of your file.</p>
+<p>Rolling updates shift traffic by pod count, not by percentage of requests. Canary and blue-green releases are covered in <a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a>.</p>
+</section>
+<section class="band" data-tone="g" data-n="9 / 11" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="deploy-review-health" data-kind="review" data-test="[ &quot;$(kubectl get deploy checkout -o jsonpath='{.spec.template.spec.containers[0].startupProbe.httpGet.path}')&quot; = &quot;/healthz&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy checkout -o jsonpath='{.spec.template.spec.containers[0].readinessProbe.httpGet.path}')&quot; = &quot;/readyz&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy checkout -o jsonpath='{.status.readyReplicas}')&quot; = &quot;2&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-deploy-review-health">A Deployment that knows when it is ready</h3>
+<p>Create a Deployment <code>checkout</code> with two replicas of <code>bootcamp/app:v1</code>. It takes time to start: set <code>STARTUP_DELAY=8s</code>. Give it a startup probe on <code>/healthz</code> and a readiness probe on <code>/readyz</code> (port 8080), and get both pods ready with no restarts.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The startup budget is <code>periodSeconds × failureThreshold</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment checkout <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=2
+<span class="k">kubectl</span> patch deploy checkout <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;spec&quot;:{&quot;containers&quot;:[{&quot;name&quot;:&quot;app&quot;,&quot;env&quot;:[{&quot;name&quot;:&quot;STARTUP_DELAY&quot;,&quot;value&quot;:&quot;8s&quot;}],&quot;startupProbe&quot;:{&quot;httpGet&quot;:{&quot;path&quot;:&quot;/healthz&quot;,&quot;port&quot;:8080},&quot;periodSeconds&quot;:2,&quot;failureThreshold&quot;:20},&quot;readinessProbe&quot;:{&quot;httpGet&quot;:{&quot;path&quot;:&quot;/readyz&quot;,&quot;port&quot;:8080},&quot;periodSeconds&quot;:3}}]}}}}'
+<span class="k">kubectl</span> rollout status deploy/checkout <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="10 / 11" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Deployment → ReplicaSet → Pods. Each template version has its own ReplicaSet, named by the pod-template-hash.</li>
+<li>A rollout starts only when <code>spec.template</code> changes.</li>
+<li><code>maxSurge</code> and <code>maxUnavailable</code> set the pace. Readiness decides whether it continues.</li>
+<li>A bad release with a good readiness probe stalls and leaves the old pods serving.</li>
+<li><code>rollout undo</code> goes back. Fix your files too.</li>
+<li>The selector cannot be changed.</li>
+<li><code>Recreate</code> means downtime, and is for versions that cannot run side by side.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="11 / 11" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" rel="noopener">Deployments</a>: the reference page. Read &quot;Updating a Deployment&quot; for <code>maxSurge</code> and <code>maxUnavailable</code>, and &quot;Deployment status&quot; for how a stuck rollout is reported.</li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/pods/disruptions/" rel="noopener">Disruptions</a>: the next thing that threatens availability: node drains and upgrades, and how a PodDisruptionBudget limits them.</li>
+<li><a href="https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/" rel="noopener">Performing a Rolling Update</a>: a short official tutorial that repeats update and rollback on a cluster of your own.</li>
+<li><a href="https://argo-rollouts.readthedocs.io/en/stable/concepts/" rel="noopener">Argo Rollouts: Concepts</a>: the Argo project's explanation of canary and blue-green releases, which a plain Deployment does not do for you, and when to choose each.</li>
+<li><a href="https://martinfowler.com/bliki/BlueGreenDeployment.html" rel="noopener">Blue Green Deployment</a>: Martin Fowler's short article on the idea behind releasing into a second environment, including the database question.</li>
+<li><a href="https://learnkube.com/production-best-practices" rel="noopener">Kubernetes production readiness checklist</a>: LearnKube's checklist for an application about to go live. Use the parts on your application and your manifests.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/probes-and-lifecycle/"><span>Previous</span>Probes, shutdown and exit codes</a><a rel="next" href="/kubernetes-bootcamp/config/"><span>Next</span>ConfigMaps and Secrets</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

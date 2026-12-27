@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A production release on EKS · Kubernetes Bootcamp</title>
+<meta name="description" content="Plan an EKS platform, run a release through it with checks and ways back, and keep it running, upgraded and affordable.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production" aria-current="page"><span class="n">52</span><span class="t">A production release on EKS</span></a><ol class="sub"><li><a href="#the-target-architecture">The target architecture</a></li><li><a href="#environments-and-accounts">Environments and accounts</a></li><li><a href="#the-release-pipeline">The release pipeline</a></li><li><a href="#data">Data</a></li><li><a href="#before-go-live-the-readiness-checklist">Before go-live: the readiness checklist</a></li><li><a href="#the-release-step-by-step">The release, step by step</a></li><li><a href="#the-ways-back-after-a-bad-release">The ways back after a bad release</a></li><li><a href="#upgrading-the-cluster">Upgrading the cluster</a></li><li><a href="#cost">Cost</a></li><li><a href="#disaster-recovery">Disaster recovery</a></li><li><a href="#clean-up-a-sandbox">Clean up a sandbox</a></li><li><a href="#self-check">Self-check</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="eks-production" data-lab="no">
+<header class="title"><p class="crumb">Cloud: AWS and EKS</p><h1>A production release on EKS</h1><p class="lede">Plan an EKS platform, run a release through it with checks and ways back, and keep it running, upgraded and affordable.</p><ul class="facts"><li><b>about 75 min</b></li><li><b>3</b> tasks</li><li><b>4</b> diagrams</li><li><b>14</b> sections</li></ul></header>
+<div class="intro">
+<p>A cluster that runs your pods is not yet a production system. Production means that one failure does not take you down, that a release can be checked and undone, that data can be brought back, and that someone knows what to do at night. This chapter is a plan with reasons: the platform you build once, the release you repeat, and the operating work afterwards. It builds on <a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a> and <a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a>.</p>
+<aside class="callout warning" data-label="Warning">
+<p>A small EKS setup costs real money: the control plane, nodes, NAT gateway, load balancer and database together often come to several hundred dollars a month, and a forgotten sandbox still bills every hour. Practise in a <strong>sandbox account</strong> with a budget alert, and destroy everything the same day.</p>
+</aside>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-target-architecture" data-tone="b">The target architecture</a></li><li><a href="#environments-and-accounts" data-tone="b">Environments and accounts</a></li><li><a href="#the-release-pipeline" data-tone="b">The release pipeline</a></li><li><a href="#data" data-tone="b">Data</a></li><li><a href="#before-go-live-the-readiness-checklist" data-tone="b">Before go-live: the readiness checklist</a></li><li><a href="#the-release-step-by-step" data-tone="b">The release, step by step</a></li><li><a href="#the-ways-back-after-a-bad-release" data-tone="b">The ways back after a bad release</a></li><li><a href="#upgrading-the-cluster" data-tone="b">Upgrading the cluster</a></li><li><a href="#cost" data-tone="b">Cost</a></li><li><a href="#disaster-recovery" data-tone="b">Disaster recovery</a></li><li><a href="#clean-up-a-sandbox" data-tone="b">Clean up a sandbox</a></li><li><a href="#self-check" data-tone="b">Self-check</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 14" aria-labelledby="the-target-architecture">
+<h2 id="the-target-architecture">The target architecture <a class="anchor" href="#the-target-architecture" aria-label="Link to this section">#</a></h2>
+<aside class="callout note" data-label="Note">
+<p>The node layer has a chapter of its own: <a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a> covers NodePools, Spot capacity, consolidation and the IAM setup on EKS in depth.</p>
+</aside>
+<p>Look at what lives in each layer and what is outside the cluster.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  users((Users)) --&gt; dns[&quot;Route 53 and ACM&quot;]
+  dns --&gt; alb[&quot;Load balancer&lt;br/&gt;public subnets, 3 zones&quot;]
+  alb --&gt; eks[&quot;EKS nodes and pods&lt;br/&gt;private subnets, 3 zones&quot;]
+  eks --&gt; rds[(&quot;RDS&lt;br/&gt;Multi-AZ&quot;)]
+  eks --&gt; aws[&quot;S3, SQS, Secrets Manager&quot;]
+  ecr[&quot;ECR images&quot;] --&gt; eks
+  git[&quot;Git repository&quot;] --&gt; gitops[&quot;GitOps agent&lt;br/&gt;in the cluster&quot;]
+  gitops --&gt; eks
+  eks --&gt; obs[&quot;Metrics, logs, alerts&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Choice</th>
+<th>Recommendation</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zones</td>
+<td>three</td>
+<td>one can fail, and a database quorum survives</td>
+</tr>
+<tr>
+<td>Nodes</td>
+<td>private subnets, <strong>managed node groups</strong> or <strong>Karpenter</strong></td>
+<td>AWS replaces and updates them in a controlled way</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>on-demand for the baseline, spot for work that tolerates interruption</td>
+<td>spot is cheap but can be taken with two minutes' notice</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>managed (RDS), Multi-AZ</td>
+<td>backups, failover and patching are done for you</td>
+</tr>
+<tr>
+<td>Access</td>
+<td>access entries and Pod Identity</td>
+<td>no long-lived keys</td>
+</tr>
+<tr>
+<td>Changes</td>
+<td>infrastructure as code, applications by GitOps or a pipeline</td>
+<td>reviewed, repeatable, reversible</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>managed node group</strong> is a set of EC2 machines that AWS creates, drains and replaces for you, with a size range. <strong>Karpenter</strong> is a controller that creates nodes of the right size when pods are waiting and removes them when they are not needed. It gives better packing and more instance choice; node groups are simpler. A common pattern is a small node group for system components and Karpenter for applications. <strong>EKS Auto Mode</strong> goes further and lets AWS manage nodes and several add-ons.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">nodepool.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: karpenter.sh/v1
+<span class="k">kind</span>: NodePool
+<span class="k">metadata</span>:
+  <span class="k">name</span>: general
+<span class="k">spec</span>:
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">nodeClassRef</span>:
+        <span class="k">group</span>: karpenter.k8s.aws
+        <span class="k">kind</span>: EC2NodeClass
+        <span class="k">name</span>: default
+      <span class="k">requirements</span>:
+        - <span class="k">key</span>: kubernetes.io/arch
+          <span class="k">operator</span>: In
+          <span class="k">values</span>: [arm64]
+        - <span class="k">key</span>: karpenter.sh/capacity-type
+          <span class="k">operator</span>: In
+          <span class="k">values</span>: [on-demand]
+  <span class="k">limits</span>:
+    <span class="k">cpu</span>: &quot;64&quot;
+  <span class="k">disruption</span>:
+    <span class="k">consolidationPolicy</span>: WhenEmptyOrUnderutilized
+    <span class="k">consolidateAfter</span>: 5m</code></pre></figure>
+<h3 id="the-add-ons">The add-ons</h3>
+<p>A new cluster needs more than a control plane. <strong>Add-ons</strong> are the system components you install. EKS can manage several of them and update them with the cluster.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Add-on</th>
+<th>Does</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Amazon VPC CNI</td>
+<td>pod networking</td>
+<td>or another CNI you choose</td>
+</tr>
+<tr>
+<td>CoreDNS</td>
+<td>cluster DNS</td>
+<td>run at least two, spread across nodes</td>
+</tr>
+<tr>
+<td>kube-proxy</td>
+<td>Service routing on each node</td>
+<td></td>
+</tr>
+<tr>
+<td>EBS CSI driver</td>
+<td>creates disks for PersistentVolumes</td>
+<td>needs an IAM role</td>
+</tr>
+<tr>
+<td>Pod Identity agent</td>
+<td>credentials for pods</td>
+<td></td>
+</tr>
+<tr>
+<td>AWS Load Balancer Controller</td>
+<td>ALB and NLB from your objects</td>
+<td></td>
+</tr>
+<tr>
+<td>ExternalDNS</td>
+<td>DNS records in Route 53</td>
+<td></td>
+</tr>
+<tr>
+<td>cert-manager or ACM</td>
+<td>certificates</td>
+<td>ACM for AWS load balancers, cert-manager inside the cluster</td>
+</tr>
+<tr>
+<td>metrics-server</td>
+<td>CPU and memory for autoscaling</td>
+<td>required by the HorizontalPodAutoscaler</td>
+</tr>
+<tr>
+<td>observability</td>
+<td>metrics, logs, traces, alerts</td>
+<td>see <a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>GitOps agent</td>
+<td>keeps the cluster equal to Git</td>
+<td>Argo CD or Flux, see <a href="/kubernetes-bootcamp/gitops/">GitOps</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="create-it">Create it</h3>
+<p>Use a file, not clicks. The <strong>eksctl</strong> config below shows the shape; <strong>Terraform</strong> is the usual choice for a team, so that the network, cluster, roles and database live in one reviewed code base (<a href="/kubernetes-bootcamp/infrastructure-as-code/">Infrastructure as code</a>). Versions are examples: use a current supported one.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">cluster.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: eksctl.io/v1alpha5
+<span class="k">kind</span>: ClusterConfig
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+  <span class="k">region</span>: eu-west-1
+  <span class="k">version</span>: &quot;1.34&quot;
+<span class="k">accessConfig</span>:
+  <span class="k">authenticationMode</span>: API
+  <span class="k">bootstrapClusterCreatorAdminPermissions</span>: false
+  <span class="k">accessEntries</span>:
+    - <span class="k">principalARN</span>: arn:aws:iam::123456789012:role/platform-admin
+      <span class="k">accessPolicies</span>:
+        - <span class="k">policyARN</span>: arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy
+          <span class="k">accessScope</span>:
+            <span class="k">type</span>: cluster
+<span class="k">vpc</span>:
+  <span class="k">cidr</span>: 10.40.0.0/16
+  <span class="k">clusterEndpoints</span>:
+    <span class="k">privateAccess</span>: true
+    <span class="k">publicAccess</span>: true
+  <span class="k">publicAccessCIDRs</span>: [&quot;203.0.113.5/32&quot;]
+  <span class="k">nat</span>:
+    <span class="k">gateway</span>: HighlyAvailable
+<span class="k">addons</span>:
+  - <span class="k">name</span>: vpc-cni
+  - <span class="k">name</span>: coredns
+  - <span class="k">name</span>: kube-proxy
+  - <span class="k">name</span>: eks-pod-identity-agent
+  - <span class="k">name</span>: aws-ebs-csi-driver
+    <span class="k">podIdentityAssociations</span>:
+      - <span class="k">namespace</span>: kube-system
+        <span class="k">serviceAccountName</span>: ebs-csi-controller-sa
+        <span class="k">wellKnownPolicies</span>:
+          <span class="k">ebsCSIController</span>: true
+<span class="k">managedNodeGroups</span>:
+  - <span class="k">name</span>: system
+    <span class="k">instanceType</span>: m7g.large
+    <span class="k">privateNetworking</span>: true
+    <span class="k">desiredCapacity</span>: 3
+    <span class="k">minSize</span>: 3
+    <span class="k">maxSize</span>: 6
+<span class="k">cloudWatch</span>:
+  <span class="k">clusterLogging</span>:
+    <span class="k">enableTypes</span>: [api, audit, authenticator]</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">eksctl</span> create cluster <span class="f">-f</span> cluster.yaml <span class="f">--dry-run</span>     # read what it would make
+<span class="k">eksctl</span> create cluster <span class="f">-f</span> cluster.yaml               # costs money from now on
+<span class="k">aws</span> eks update-kubeconfig <span class="f">--name</span> shop <span class="f">--region</span> eu-west-1 <span class="f">--role-arn</span> arn:aws:iam::123456789012:role/platform-admin
+<span class="k">kubectl</span> get nodes <span class="f">-L</span> topology.kubernetes.io/zone
+<span class="k">kubectl</span> get pods <span class="f">-A</span></code></pre></figure>
+<p>A Terraform version of the core, using the widely used community module (check its current inputs):</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">main.tf</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">module</span> &quot;eks&quot; {
+  source  = &quot;terraform-aws-modules/eks/aws&quot;
+  version = &quot;~&gt; 21.0&quot;
+
+  name               = &quot;shop&quot;
+  kubernetes_version = &quot;1.34&quot;
+  vpc_id             = module.vpc.vpc_id
+  subnet_ids         = module.vpc.private_subnets
+
+  endpoint_public_access       = true
+  endpoint_public_access_cidrs = [&quot;203.0.113.5/32&quot;]
+
+  eks_managed_node_groups = {
+    system = {
+      instance_types = [&quot;m7g.large&quot;]
+      ami_type       = &quot;AL2023_ARM_64_STANDARD&quot;
+      min_size       = 3
+      max_size       = 6
+      desired_size   = 3
+    }
+  }
+}</code></pre></figure>
+<p>The default StorageClass for EKS disks should be encrypted and should wait for a pod before creating the disk, because a disk lives in one zone:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">gp3.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: storage.k8s.io/v1
+<span class="k">kind</span>: StorageClass
+<span class="k">metadata</span>:
+  <span class="k">name</span>: gp3
+  <span class="k">annotations</span>:
+    <span class="k">storageclass.kubernetes.io/is-default-class</span>: &quot;true&quot;
+<span class="k">provisioner</span>: ebs.csi.aws.com
+<span class="k">parameters</span>:
+  <span class="k">type</span>: gp3
+  <span class="k">encrypted</span>: &quot;true&quot;
+<span class="k">volumeBindingMode</span>: WaitForFirstConsumer
+<span class="k">allowVolumeExpansion</span>: true</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="2 / 14" aria-labelledby="environments-and-accounts">
+<h2 id="environments-and-accounts">Environments and accounts <a class="anchor" href="#environments-and-accounts" aria-label="Link to this section">#</a></h2>
+<p>Keep environments in <strong>separate AWS accounts</strong>: a mistake or a stolen credential in development cannot touch production, and the bill splits itself. AWS Organizations groups accounts and can forbid dangerous actions for all of them.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Account</th>
+<th>Holds</th>
+<th>Who may change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>shared</td>
+<td>the image registry, CI, DNS root</td>
+<td>platform team</td>
+</tr>
+<tr>
+<td>development</td>
+<td>cheap cluster, fake data</td>
+<td>developers</td>
+</tr>
+<tr>
+<td>staging</td>
+<td>a copy of production in shape, not in size</td>
+<td>the pipeline</td>
+</tr>
+<tr>
+<td>production</td>
+<td>the real system</td>
+<td>the pipeline and, rarely, a few people</td>
+</tr>
+</tbody>
+</table></div>
+<p>Staging is useful only if it behaves like production: same add-ons, same versions, same network shape, same image. Settings differ (size, addresses, secrets), never code.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 14" aria-labelledby="the-release-pipeline">
+<h2 id="the-release-pipeline">The release pipeline <a class="anchor" href="#the-release-pipeline" aria-label="Link to this section">#</a></h2>
+<p>A release is a chain of steps. Each step has a check, and a failed check stops the chain.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  c[&quot;Commit reviewed and merged&quot;] --&gt; b[&quot;Build image and test&quot;]
+  b --&gt; s{&quot;Scan: serious vulnerability?&quot;}
+  s --&gt;|yes| stop[&quot;Stop and fix&quot;]
+  s --&gt;|no| p[&quot;Push to ECR, immutable tag&quot;]
+  p --&gt; st[&quot;Deploy to staging&quot;]
+  st --&gt; v{&quot;Smoke test and metrics ok?&quot;}
+  v --&gt;|no| stop
+  v --&gt;|yes| ap[&quot;Approve&quot;]
+  ap --&gt; prod[&quot;Deploy the same digest to production&quot;]
+  prod --&gt; w[&quot;Watch, then keep or roll back&quot;]</pre></figure>
+<p><strong>Build once, promote the same image.</strong> The image tested in staging is the one that runs in production, identified by its <strong>digest</strong> (a fingerprint of the content). A tag can be moved; a digest cannot. Turn on tag immutability in ECR.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>REG=123456789012.dkr.ecr.eu-west-1.amazonaws.com
+<span class="k">aws</span> ecr create-repository <span class="f">--repository-name</span> shop/api <span class="f">--image-tag-mutability</span> IMMUTABLE \
+  <span class="f">--image-scanning-configuration</span> scanOnPush=true
+<span class="k">aws</span> ecr get-login-password <span class="f">--region</span> eu-west-1 | <span class="k">docker</span> login <span class="f">--username</span> AWS <span class="f">--password-stdin</span> $REG
+
+VERSION=1.4.0
+<span class="k">docker</span> buildx build <span class="f">--platform</span> linux/amd64,linux/arm64 <span class="f">-t</span> $REG/shop/api:$VERSION <span class="f">--push</span> .
+<span class="k">trivy</span> image <span class="f">--severity</span> HIGH,CRITICAL <span class="f">--exit-code</span> 1 $REG/shop/api:$VERSION
+<span class="k">aws</span> ecr describe-images <span class="f">--repository-name</span> shop/api <span class="f">--image-ids</span> imageTag=$VERSION \
+  <span class="f">--query</span> 'imageDetails[0].imageDigest' <span class="f">--output</span> text</code></pre></figure>
+<p>Build for the processor your nodes have. An amd64 image on an arm64 (Graviton) node dies with <code>exec format error</code>.</p>
+<p>The pipeline signs in to AWS with a short-lived role (for example GitHub Actions or your CI server using OIDC), not with a stored access key. See <a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a>.</p>
+<h3 id="push-or-pull">Push or pull</h3>
+<p>Two ways to get the new image into the cluster:</p>
+<ul>
+<li><strong>Push</strong>: the pipeline runs <code>helm upgrade</code> against the cluster. Simple, and the result is in the job log. The pipeline needs cluster credentials.</li>
+<li><strong>Pull (GitOps)</strong>: the pipeline commits the new image digest to a Git repository, and an agent in the cluster applies it. Git records every change, drift is corrected, and the pipeline needs no cluster access (<a href="/kubernetes-bootcamp/gitops/">GitOps</a>).</li>
+</ul>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">api-values-prod.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">image</span>:
+  <span class="k">repository</span>: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/shop/api
+  <span class="k">digest</span>: sha256:0000000000000000000000000000000000000000000000000000000000000000
+<span class="k">replicaCount</span>: 3
+<span class="k">resources</span>:
+  <span class="k">requests</span>:
+    <span class="k">cpu</span>: 200m
+    <span class="k">memory</span>: 256Mi
+  <span class="k">limits</span>:
+    <span class="k">memory</span>: 512Mi</code></pre></figure>
+<p>A push release with Helm 4 (in Helm 3 the flag is <code>--atomic</code>):</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> upgrade <span class="f">--install</span> api ./charts/shop <span class="f">-n</span> shop <span class="f">-f</span> api-values-prod.yaml \
+  <span class="f">--wait</span> <span class="f">--timeout</span> 5m <span class="f">--rollback-on-failure</span></code></pre></figure>
+<p><code>--rollback-on-failure</code> returns the objects to the old version if the new pods do not become ready. It cannot undo a database migration that already ran, or anything the new pods already did.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 14" aria-labelledby="data">
+<h2 id="data">Data <a class="anchor" href="#data" aria-label="Link to this section">#</a></h2>
+<p>The database is the part that is hard to take back.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>RDS (managed)</th>
+<th>Database in the cluster</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backups and point-in-time restore</td>
+<td>built in</td>
+<td>you build and test them</td>
+</tr>
+<tr>
+<td>Failover</td>
+<td>built in with Multi-AZ</td>
+<td>an operator, which you must understand</td>
+</tr>
+<tr>
+<td>Patching</td>
+<td>a maintenance window</td>
+<td>yours</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>higher per hour</td>
+<td>lower, plus your time</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>production</td>
+<td>development, or a team with database experience</td>
+</tr>
+</tbody>
+</table></div>
+<p>Give the application its own database user with only the rights it needs. Require TLS. Store the password in Secrets Manager and watch for rotation: if the application holds a password that AWS changes automatically, it works until the next rotation and then fails. See <a href="/kubernetes-bootcamp/data-services/">Databases and caches</a>.</p>
+<p><strong>Backups that are not tested do not count.</strong> A restore to a point in time creates a <strong>new</strong> database with a new address; it never repairs the old one. Practise it and time it: that time is your real recovery time.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">aws</span> rds describe-db-instances <span class="f">--db-instance-identifier</span> shop \
+  <span class="f">--query</span> 'DBInstances[0].[DBInstanceStatus,BackupRetentionPeriod,LatestRestorableTime,MultiAZ]'
+<span class="k">aws</span> rds create-db-snapshot <span class="f">--db-instance-identifier</span> shop <span class="f">--db-snapshot-identifier</span> shop-before-1-4-0
+<span class="k">aws</span> rds restore-db-instance-to-point-in-time <span class="f">--source-db-instance-identifier</span> shop \
+  <span class="f">--target-db-instance-identifier</span> shop-restore <span class="f">--use-latest-restorable-time</span>   # a second, billed database</code></pre></figure>
+<h3 id="migrations-expand-then-contract">Migrations: expand, then contract</h3>
+<p>During a rolling update, old and new code run side by side, and a schema change that ran first is used by both. So the <strong>old code must work with the new schema</strong>. Make changes in steps. To rename a column <code>name</code> to <code>title</code>:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Release</th>
+<th>Schema</th>
+<th>Code</th>
+<th>Old code still works?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 expand</td>
+<td>add <code>title</code>, optional</td>
+<td>writes both, reads <code>name</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2 migrate</td>
+<td>copy old rows in small batches</td>
+<td>reads <code>title</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>3 contract</td>
+<td>drop <code>name</code></td>
+<td>uses only <code>title</code></td>
+<td>no, so wait days before this step</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run migrations as a Job that must succeed before the new version starts (<a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a>), and make them safe to run twice.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 14" aria-labelledby="before-go-live-the-readiness-checklist">
+<h2 id="before-go-live-the-readiness-checklist">Before go-live: the readiness checklist <a class="anchor" href="#before-go-live-the-readiness-checklist" aria-label="Link to this section">#</a></h2>
+<p>One &quot;no&quot; is a reason to wait.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Area</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Health</td>
+<td>readiness, liveness and startup probes set and honest (<a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a>)?</td>
+</tr>
+<tr>
+<td>Resources</td>
+<td>requests and memory limits set on every container (<a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>)?</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td>at least two replicas, PodDisruptionBudgets, spread across zones (<a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a>)?</td>
+</tr>
+<tr>
+<td>Scaling</td>
+<td>autoscaling tested, and room for the surge pods of a rollout (<a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a>)?</td>
+</tr>
+<tr>
+<td>Shutdown</td>
+<td>the app finishes requests after SIGTERM?</td>
+</tr>
+<tr>
+<td>Alerts</td>
+<td>alerts on symptoms (errors, latency, saturation), reaching a person?</td>
+</tr>
+<tr>
+<td>Runbooks</td>
+<td>the first three actions for each alert, written down?</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>backup taken <strong>and</strong> restored once?</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>tried, not just described?</td>
+</tr>
+<tr>
+<td>Load</td>
+<td>load-tested at more than the expected peak (<a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a>)?</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>no public database; least-privilege roles; no secrets in images or Git; image scanned (<a href="/kubernetes-bootcamp/pod-security/">Pod security</a>)?</td>
+</tr>
+<tr>
+<td>Certificates and quotas</td>
+<td>certificate valid for more than 30 days; AWS service quotas have room?</td>
+</tr>
+</tbody>
+</table></div>
+<p>A production Deployment that answers several rows at once:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">api.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 3
+  <span class="k">strategy</span>:
+    <span class="k">type</span>: RollingUpdate
+    <span class="k">rollingUpdate</span>:
+      <span class="k">maxSurge</span>: 1
+      <span class="k">maxUnavailable</span>: 0
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: api
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        <span class="k">app</span>: api
+    <span class="k">spec</span>:
+      <span class="k">topologySpreadConstraints</span>:
+        - <span class="k">maxSkew</span>: 1
+          <span class="k">topologyKey</span>: topology.kubernetes.io/zone
+          <span class="k">whenUnsatisfiable</span>: ScheduleAnyway
+          <span class="k">labelSelector</span>:
+            <span class="k">matchLabels</span>:
+              <span class="k">app</span>: api
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: api
+          <span class="k">image</span>: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/shop/api@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          <span class="k">ports</span>:
+            - <span class="k">containerPort</span>: 8080
+          <span class="k">resources</span>:
+            <span class="k">requests</span>:
+              <span class="k">cpu</span>: 200m
+              <span class="k">memory</span>: 256Mi
+            <span class="k">limits</span>:
+              <span class="k">memory</span>: 512Mi
+          <span class="k">readinessProbe</span>:
+            <span class="k">httpGet</span>:
+              <span class="k">path</span>: /readyz
+              <span class="k">port</span>: 8080
+          <span class="k">livenessProbe</span>:
+            <span class="k">httpGet</span>:
+              <span class="k">path</span>: /healthz
+              <span class="k">port</span>: 8080
+            <span class="k">periodSeconds</span>: 15
+---
+<span class="k">apiVersion</span>: policy/v1
+<span class="k">kind</span>: PodDisruptionBudget
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">maxUnavailable</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: api</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="6 / 14" aria-labelledby="the-release-step-by-step">
+<h2 id="the-release-step-by-step">The release, step by step <a class="anchor" href="#the-release-step-by-step" aria-label="Link to this section">#</a></h2>
+<p>Do the steps in order and do not skip a check.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant Y as You
+  participant C as Cluster
+  participant L as Load balancer
+  participant U as Users
+  Y-&gt;&gt;C: 1 preflight checks
+  Y-&gt;&gt;C: 2 migration Job, then deploy
+  C--&gt;&gt;Y: 3 rollout status
+  Y-&gt;&gt;L: 4 test through the real balancer
+  Y-&gt;&gt;U: 5 open traffic (DNS or weight)
+  U--&gt;&gt;Y: 6 watch metrics against stop numbers
+  Y-&gt;&gt;C: 7 keep, or roll back</pre></figure>
+<h3 id="1-preflight">1. Preflight</h3>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> config current-context                 # the right cluster?
+<span class="k">aws</span> sts get-caller-identity                    # the right account and role?
+<span class="k">kubectl</span> <span class="f">-n</span> shop get deploy,pdb,hpa
+<span class="k">helm</span> <span class="f">-n</span> shop list
+<span class="k">kubectl</span> <span class="f">-n</span> shop describe quota
+<span class="k">kubectl</span> get nodes
+<span class="k">kubectl</span> <span class="f">-n</span> shop get events <span class="f">--field-selector</span> type=Warning <span class="f">--sort-by</span>=.lastTimestamp
+<span class="k">aws</span> rds describe-db-instances <span class="f">--db-instance-identifier</span> shop <span class="f">--query</span> 'DBInstances[0].LatestRestorableTime'</code></pre></figure>
+<p>Check: nothing unhealthy already, a recent backup exists, the person who can decide is available, and it is not late Friday.</p>
+<h3 id="2-migrate-and-deploy">2. Migrate and deploy</h3>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop apply <span class="f">-f</span> migrate-job.yaml
+<span class="k">kubectl</span> <span class="f">-n</span> shop wait <span class="f">--for</span>=condition=Complete job/api-migrate-1-4-0 <span class="f">--timeout</span>=5m
+<span class="k">kubectl</span> <span class="f">-n</span> shop logs job/api-migrate-1-4-0
+<span class="k">kubectl</span> <span class="f">-n</span> shop apply <span class="f">-f</span> api.yaml</code></pre></figure>
+<p>Check: the Job is <code>Complete</code>. If it failed, stop: nothing new is running yet.</p>
+<h3 id="3-watch-the-rollout">3. Watch the rollout</h3>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop rollout status deploy/api <span class="f">--timeout</span>=5m
+<span class="k">kubectl</span> <span class="f">-n</span> shop get pods <span class="f">-l</span> app=api <span class="f">-o</span> wide
+<span class="k">kubectl</span> <span class="f">-n</span> shop logs <span class="f">-l</span> app=api <span class="f">--since</span>=5m <span class="f">--prefix</span> | grep <span class="f">-iE</span> 'error|panic'</code></pre></figure>
+<p>Check: all pods ready, no restarts, no new errors.</p>
+<h3 id="4-test-through-the-real-front-door">4. Test through the real front door</h3>
+<p><strong>Deploy</strong> puts a version into the cluster; <strong>release</strong> gives it to users. Test between them, through the real load balancer with the real host name, before DNS points there:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>LB=$(<span class="k">kubectl</span> <span class="f">-n</span> shop get ingress edge <span class="f">-o</span> jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+IP=$(dig +short $LB | head -1)
+<span class="k">curl</span> <span class="f">-sS</span> <span class="f">--resolve</span> shop.example.com:443:$IP https://shop.example.com/healthz</code></pre></figure>
+<p>Check: a full user journey works, not only the health page: sign in, place an order, upload a file.</p>
+<h3 id="5-move-traffic">5. Move traffic</h3>
+<p>For a first launch, lower the DNS record's lifetime (TTL) <strong>a day earlier</strong>, then point the name at the new balancer. Old answers stay cached for the old lifetime, so keep the old system running for a while: it is your way back. For later releases, choose rolling, blue-green or canary (<a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a>).</p>
+<h3 id="6-watch-with-stop-numbers">6. Watch with stop numbers</h3>
+<p>Write the limits down <strong>before</strong> you start, so nobody argues during a problem:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Signal</th>
+<th>Example of a stop number</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>share of 5xx errors</td>
+<td>above 1% for 5 minutes</td>
+</tr>
+<tr>
+<td>slowest 5% of requests (p95)</td>
+<td>twice the same hour yesterday</td>
+</tr>
+<tr>
+<td>restarts</td>
+<td>any crash loop or out-of-memory kill</td>
+</tr>
+<tr>
+<td>database connections</td>
+<td>above 80% of the maximum</td>
+</tr>
+<tr>
+<td>healthy targets</td>
+<td>fewer than expected</td>
+</tr>
+<tr>
+<td>business number</td>
+<td>orders per minute at half the usual</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last row catches the case where every technical graph is green and nobody can pay. Watch for at least 30 minutes, then again after the next busy period and the next morning.</p>
+<h3 id="7-close">7. Close</h3>
+<p>Tag the release, note what happened, and remove the old system only after it has had no traffic for several days.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 14" aria-labelledby="the-ways-back-after-a-bad-release">
+<h2 id="the-ways-back-after-a-bad-release">The ways back after a bad release <a class="anchor" href="#the-ways-back-after-a-bad-release" aria-label="Link to this section">#</a></h2>
+<p>First decide <strong>what moved</strong>: code, configuration, data, or traffic. Each has its own way back.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  bad[&quot;Release is bad&quot;] --&gt; q{&quot;What is wrong?&quot;}
+  q --&gt;|&quot;code or config&quot;| r[&quot;Roll back the Deployment&lt;br/&gt;or revert in Git&quot;]
+  q --&gt;|&quot;data destroyed&quot;| d[&quot;Restore to a point in time&quot;]
+  q --&gt;|&quot;whole system or region&quot;| f[&quot;Fail over or point DNS back&quot;]
+  q --&gt;|&quot;schema, additive only&quot;| n[&quot;Old code still runs: just roll back code&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Way back</th>
+<th>Use when</th>
+<th>Loses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubectl rollout undo</code> or <code>helm rollback</code></td>
+<td>code or config is bad and the old version is still valid</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>Revert the commit (GitOps)</td>
+<td>you use GitOps: the only way that lasts</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>Fix forward</td>
+<td>the schema already moved in a way old code cannot use</td>
+<td>time</td>
+</tr>
+<tr>
+<td>Restore data</td>
+<td>rows were destroyed or corrupted</td>
+<td>everything written after the restore point</td>
+</tr>
+<tr>
+<td>Fail over</td>
+<td>a zone, a region or a whole stack is broken</td>
+<td>depends on how replication was set up</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop rollout history deploy/api
+<span class="k">kubectl</span> <span class="f">-n</span> shop rollout undo deploy/api
+<span class="k">helm</span> <span class="f">-n</span> shop history api &amp;&amp; <span class="k">helm</span> <span class="f">-n</span> shop rollback api <span class="f">--wait</span>
+<span class="k">git</span> revert HEAD &amp;&amp; <span class="k">git</span> push          # GitOps: the agent applies the old state</code></pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p>After a <code>kubectl rollout undo</code> in a GitOps cluster, the agent sees that the cluster differs from Git and puts the bad version back. A rollback is finished only when the <strong>source</strong> says the old version too.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="8 / 14" aria-labelledby="upgrading-the-cluster">
+<h2 id="upgrading-the-cluster">Upgrading the cluster <a class="anchor" href="#upgrading-the-cluster" aria-label="Link to this section">#</a></h2>
+<p>EKS supports each Kubernetes version for a limited time: <strong>standard support</strong> first, then <strong>extended support</strong> at a much higher price per hour. Upgrade about two or three times a year. Order matters: control plane first, <strong>one minor version at a time</strong>, then add-ons, then nodes. Nodes may be older than the control plane, never newer.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">aws</span> eks list-insights <span class="f">--cluster-name</span> shop          # deprecated APIs still in use, and by whom
+<span class="k">aws</span> eks update-cluster-version <span class="f">--name</span> shop <span class="f">--kubernetes-version</span> 1.35   # cannot be paused
+<span class="k">aws</span> eks describe-addon-versions <span class="f">--addon-name</span> coredns <span class="f">--kubernetes-version</span> 1.35
+<span class="k">aws</span> eks update-addon <span class="f">--cluster-name</span> shop <span class="f">--addon-name</span> coredns
+<span class="k">aws</span> eks update-nodegroup-version <span class="f">--cluster-name</span> shop <span class="f">--nodegroup-name</span> system</code></pre></figure>
+<p>The node update drains nodes one by one and respects PodDisruptionBudgets. A budget that allows no eviction (for example <code>minAvailable: 1</code> with one replica) stalls it; raise the replicas rather than forcing. Try every upgrade on staging first, and read the release notes for removed APIs. AWS has added a limited way to roll a control plane upgrade back for a short period; check the current documentation for its conditions before you count on it. See <a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a>.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 14" aria-labelledby="cost">
+<h2 id="cost">Cost <a class="anchor" href="#cost" aria-label="Link to this section">#</a></h2>
+<p>An EKS bill has a few main parts.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Part</th>
+<th>Driver</th>
+<th>How to keep it down</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Control plane</td>
+<td>per cluster per hour; far more in extended support</td>
+<td>fewer clusters; upgrade on time</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>node hours, usually the largest part</td>
+<td>right-size requests, Karpenter consolidation, Graviton, spot, Savings Plans</td>
+</tr>
+<tr>
+<td>Load balancers</td>
+<td>count and traffic</td>
+<td>share one Ingress for many services</td>
+</tr>
+<tr>
+<td>NAT gateway</td>
+<td>hours and gigabytes</td>
+<td>S3 gateway endpoint, interface endpoints for heavy services</td>
+</tr>
+<tr>
+<td>Cross-zone traffic</td>
+<td>gigabytes</td>
+<td>topology-aware routing where safe</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>disks, snapshots, images</td>
+<td>delete unused volumes, ECR lifecycle rules</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>instance size, storage, Multi-AZ</td>
+<td>size from real load; stop dev instances at night</td>
+</tr>
+<tr>
+<td>Logs and metrics</td>
+<td>gigabytes ingested and kept</td>
+<td>drop noise, set retention</td>
+</tr>
+</tbody>
+</table></div>
+<p>Requests are what you pay for, because the scheduler packs nodes by requests. Compare them with real use regularly (<a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a>). Tag every resource with its environment and owner so the bill can be read, and set budget alerts.</p>
+</section>
+<section class="band" data-tone="b" data-n="10 / 14" aria-labelledby="disaster-recovery">
+<h2 id="disaster-recovery">Disaster recovery <a class="anchor" href="#disaster-recovery" aria-label="Link to this section">#</a></h2>
+<p>Two numbers decide the design. <strong>RPO</strong> (recovery point objective) is how much data you may lose. <strong>RTO</strong> (recovery time objective) is how long you may be down.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Strategy</th>
+<th>What runs in the second region</th>
+<th>RTO</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backup and restore</td>
+<td>only copies of data</td>
+<td>hours</td>
+<td>low</td>
+</tr>
+<tr>
+<td>Pilot light</td>
+<td>data replicated, little else</td>
+<td>tens of minutes</td>
+<td>low to medium</td>
+</tr>
+<tr>
+<td>Warm standby</td>
+<td>a small working copy</td>
+<td>minutes</td>
+<td>medium</td>
+</tr>
+<tr>
+<td>Active-active</td>
+<td>full copies serving users</td>
+<td>near zero</td>
+<td>high, and complex</td>
+</tr>
+</tbody>
+</table></div>
+<p>For most teams the right answer is three zones in one region, plus backups copied to another region and a tested rebuild from code. A cluster should be disposable: its definition is in Terraform, its applications in Git, and only the data needs saving. Practise the rebuild once a year and measure the time.</p>
+</section>
+<section class="band" data-tone="b" data-n="11 / 14" aria-labelledby="clean-up-a-sandbox">
+<h2 id="clean-up-a-sandbox">Clean up a sandbox <a class="anchor" href="#clean-up-a-sandbox" aria-label="Link to this section">#</a></h2>
+<p>Delete in this order, so that controllers can still remove what they created:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete ingress,svc <span class="f">--all</span> <span class="f">-n</span> shop      # releases the load balancers
+<span class="k">kubectl</span> delete pvc <span class="f">--all</span> <span class="f">-n</span> shop              # releases the disks
+<span class="k">eksctl</span> delete cluster <span class="f">-f</span> cluster.yaml
+<span class="k">aws</span> rds delete-db-instance <span class="f">--db-instance-identifier</span> shop <span class="f">--skip-final-snapshot</span>   # sandbox only
+<span class="k">aws</span> rds delete-db-instance <span class="f">--db-instance-identifier</span> shop-restore <span class="f">--skip-final-snapshot</span></code></pre></figure>
+<p>Then look for leftovers that still bill: NAT gateways, Elastic IPs, load balancers, volumes and snapshots.</p>
+</section>
+<section class="band" data-tone="b" data-n="12 / 14" aria-labelledby="self-check">
+<h2 id="self-check">Self-check <a class="anchor" href="#self-check" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="eksprod-checklist" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-eksprod-checklist">Run the readiness checklist on a system</h3>
+<p>Take a system you know (or the shop example) and answer every row of the checklist with yes or no and the evidence. Write down the three most dangerous &quot;no&quot; answers and what you would do first.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="eksprod-wayback" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-eksprod-wayback">Write the release plan with ways back</h3>
+<p>Plan a release that renames a database column. List the releases in order, the check after each step, the stop numbers, and the way back at every point.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="eksprod-drill" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-eksprod-drill">Rehearse a release and a rollback in a sandbox</h3>
+<p>In a sandbox account (this costs money until deleted), deploy a small app to EKS, release a second version, roll it back, and restore a database snapshot while timing it. Delete everything the same day.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="13 / 14" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Three zones, private nodes, managed database, no long-lived keys.</li>
+<li>Separate accounts for environments; the infrastructure is code.</li>
+<li>Build once, scan, and promote the same digest to production.</li>
+<li>Deploy is not release: test through the real load balancer before users arrive.</li>
+<li>The old code must work with the new schema; change the schema in steps.</li>
+<li>Write stop numbers and the way back before you start.</li>
+<li>Backups and rollbacks only count after you have tried them.</li>
+<li>Upgrade on schedule, and watch the bill by requests, NAT, load balancers and logs.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="14 / 14" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html" rel="noopener">Amazon EKS Best Practices Guide</a>: AWS. Use its reliability, security and cost sections as a second review of your readiness checklist.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html" rel="noopener">Best practices for cluster upgrades</a>: the Best Practices Guide. An upgrade checklist, how to find removed APIs, and in-place against blue-green cluster upgrades.</li>
+<li><a href="https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html" rel="noopener">Disaster recovery options in the cloud</a>: an AWS whitepaper. The four strategies of this chapter in detail, with the AWS services for each.</li>
+<li><a href="https://github.com/terraform-aws-modules/terraform-aws-eks" rel="noopener">AWS EKS Terraform module</a>: the community module used above. Check its inputs and examples before you copy the block in this chapter.</li>
+<li><a href="https://sre.google/workbook/canarying-releases/" rel="noopener">Canarying Releases</a>: a chapter of Google's Site Reliability Workbook, free online. How to choose the signals and stop numbers for a gradual release.</li>
+<li><a href="https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments" rel="noopener">Ensuring rollback safety during deployments</a>: Sandeep Pokkunuri, Amazon Builders' Library. Why old and new versions must understand each other, and the two-phase technique that keeps a rollback possible.</li>
+<li><a href="https://learnkube.com/production-best-practices" rel="noopener">Kubernetes production readiness checklist</a>: LearnKube. A longer list for the application, its manifests, security, scaling and going live.</li>
+<li><a href="https://www.eksworkshop.com/" rel="noopener">Amazon EKS Workshop</a>: AWS's hands-on labs for autoscaling with Karpenter, observability, security and automation. Running them in your own account costs money.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/eks-identity/"><span>Previous</span>AWS identity for EKS</a><a rel="next" href="/kubernetes-bootcamp/project-shop/"><span>Next</span>Project: build a system from nothing</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

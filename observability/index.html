@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observability · Kubernetes Bootcamp</title>
+<meta name="description" content="Read metrics, logs and traces, write the main PromQL queries, and design alerts that wake people only when users are hurt.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability" aria-current="page"><span class="n">42</span><span class="t">Observability</span></a><ol class="sub"><li><a href="#the-model-three-signals-three-questions">The model: three signals, three questions</a></li><li><a href="#metrics-with-prometheus">Metrics with Prometheus</a></li><li><a href="#predict-then-do-metrics-by-hand">Predict, then do: metrics by hand</a></li><li><a href="#logs">Logs</a></li><li><a href="#traces">Traces</a></li><li><a href="#kubernetes-metrics-who-produces-what">Kubernetes metrics: who produces what</a></li><li><a href="#slis-slos-and-error-budgets">SLIs, SLOs and error budgets</a></li><li><a href="#alert-design">Alert design</a></li><li><a href="#dashboards">Dashboards</a></li><li><a href="#in-production-a-complete-stack">In production: a complete stack</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="observability" data-lab="yes">
+<header class="title"><p class="crumb">Operations</p><h1>Observability</h1><p class="lede">Read metrics, logs and traces, write the main PromQL queries, and design alerts that wake people only when users are hurt.</p><ul class="facts"><li><b>about 70 min</b></li><li><b>4</b> tasks</li><li><b>6</b> command blocks to run</li><li><b>6</b> diagrams</li><li><b>13</b> sections</li></ul></header>
+<div class="intro">
+<p>A system in production fails while you are not watching it. <strong>Observability</strong> means that you can find out what is happening inside a system from the data it sends out, without logging in and poking around. In this chapter you learn the three kinds of data, how Prometheus collects numbers, how to decide what is worth an alert, and how a complete monitoring stack fits into a cluster.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model-three-signals-three-questions" data-tone="b">The model: three signals, three questions</a></li><li><a href="#metrics-with-prometheus" data-tone="b">Metrics with Prometheus</a></li><li><a href="#predict-then-do-metrics-by-hand" data-tone="b">Predict, then do: metrics by hand</a></li><li><a href="#logs" data-tone="b">Logs</a></li><li><a href="#traces" data-tone="b">Traces</a></li><li><a href="#kubernetes-metrics-who-produces-what" data-tone="b">Kubernetes metrics: who produces what</a></li><li><a href="#slis-slos-and-error-budgets" data-tone="b">SLIs, SLOs and error budgets</a></li><li><a href="#alert-design" data-tone="b">Alert design</a></li><li><a href="#dashboards" data-tone="b">Dashboards</a></li><li><a href="#in-production-a-complete-stack" data-tone="b">In production: a complete stack</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 13" aria-labelledby="the-model-three-signals-three-questions">
+<h2 id="the-model-three-signals-three-questions">The model: three signals, three questions <a class="anchor" href="#the-model-three-signals-three-questions" aria-label="Link to this section">#</a></h2>
+<p>A program can tell you about itself in three ways.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Signal</th>
+<th>What it is</th>
+<th>Question it answers</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Metric</strong></td>
+<td>a number measured again and again</td>
+<td><em>Is something wrong, how much, since when?</em></td>
+<td>low: size does not grow with traffic</td>
+</tr>
+<tr>
+<td><strong>Log</strong></td>
+<td>a line of text about one event</td>
+<td><em>What exactly did this process see?</em></td>
+<td>grows with traffic</td>
+</tr>
+<tr>
+<td><strong>Trace</strong></td>
+<td>the timed path of one request through many services</td>
+<td><em>Where did the time go, and which service failed?</em></td>
+<td>high, so you keep only a sample</td>
+</tr>
+</tbody>
+</table></div>
+<p>The usual path through an incident goes from the cheap signal to the detailed one: a metric tells you that errors rose at 10:41, a trace shows that the slow step is a call to the database, and a log line says why that call failed.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  alert[&quot;Alert: errors high&quot;] --&gt;|&quot;1 where and since when&quot;| metrics[&quot;Metrics dashboard&quot;]
+  metrics --&gt;|&quot;2 which step is slow&quot;| traces[&quot;Traces&quot;]
+  traces --&gt;|&quot;3 what happened there&quot;| logs[&quot;Logs&quot;]
+  logs --&gt;|&quot;4 cause&quot;| fix[&quot;Fix&quot;]</pre></figure>
+<aside class="callout why" data-label="Why it is built this way">
+<p>Why not log everything and count the lines? You can, but then every question costs a search through gigabytes. A metric is counted once, inside the program, and costs the same whether it served ten requests or ten million.</p>
+</aside>
+<h3 id="what-to-measure">What to measure</h3>
+<p>You could measure thousands of things. Three short lists tell you which few matter.</p>
+<p>The <strong>four golden signals</strong> (from Google's site reliability work) describe any service that answers requests:</p>
+<ol>
+<li><strong>Latency</strong>: how long a request takes. Count failed requests separately, because a fast error makes the average look good.</li>
+<li><strong>Traffic</strong>: how much demand there is, usually requests per second.</li>
+<li><strong>Errors</strong>: the share of requests that fail.</li>
+<li><strong>Saturation</strong>: how full the service is, for example how many requests are waiting in a queue.</li>
+</ol>
+<p><strong>RED</strong> is the same idea in three words for a <em>service</em>: <strong>R</strong>ate, <strong>E</strong>rrors, <strong>D</strong>uration.</p>
+<p><strong>USE</strong> is for a <em>resource</em> such as a CPU, a disk or a connection pool: <strong>U</strong>tilisation (how busy it is), <strong>S</strong>aturation (how much work is waiting for it), <strong>E</strong>rrors. Saturation usually warns you earlier than utilisation. A disk that is 70% busy can be fine, while a queue that keeps growing is not.</p>
+<p>Use RED for your services and USE for what they run on.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 13" aria-labelledby="metrics-with-prometheus">
+<h2 id="metrics-with-prometheus">Metrics with Prometheus <a class="anchor" href="#metrics-with-prometheus" aria-label="Link to this section">#</a></h2>
+<p><strong>Prometheus</strong> is the most common metrics system around Kubernetes. It is a server that stores numbers over time and answers queries about them.</p>
+<h3 id="the-scrape-model">The scrape model</h3>
+<p>Prometheus <strong>pulls</strong>. Every program offers its current numbers on an HTTP page, usually <code>/metrics</code>, and Prometheus reads that page every 15 to 60 seconds. One such read is a <strong>scrape</strong>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  app[&quot;api pods&lt;br/&gt;/metrics&quot;] --&gt;|&quot;scrape&quot;| prom[&quot;Prometheus&quot;]
+  exp[&quot;Exporter next to&lt;br/&gt;the database&quot;] --&gt;|&quot;scrape&quot;| prom
+  k8s[&quot;API server&quot;] -.-&gt;|&quot;which targets exist&quot;| prom
+  prom --&gt;|&quot;firing alerts&quot;| am[&quot;Alertmanager&quot;]
+  graf[&quot;Grafana&quot;] --&gt;|&quot;PromQL&quot;| prom</pre></figure>
+<p>Look at the dotted line: Prometheus asks the Kubernetes API which pods exist, so a new pod is scraped without any change of configuration.</p>
+<p>Pulling has a useful side effect. If Prometheus cannot read a target, it records the metric <code>up</code> as <code>0</code>. A dead program is visible, not merely quiet.</p>
+<p>A program you cannot change (a database, a Linux node) gets an <strong>exporter</strong>: a small program that reads the system's own statistics and offers them as <code>/metrics</code>.</p>
+<h3 id="what-a-metric-looks-like">What a metric looks like</h3>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code># TYPE app_requests_total counter
+app_requests_total{version=&quot;v1&quot;} 1274</code></pre></figure>
+<p><code>app_requests_total</code> is the name. <code>version=&quot;v1&quot;</code> is a <strong>label</strong>. One name with one set of label values is a <strong>series</strong>, and Prometheus stores a list of (time, value) pairs for it.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Type</th>
+<th>Behaviour</th>
+<th>How you read it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Counter</strong></td>
+<td>only goes up, starts at 0 after a restart</td>
+<td>how fast it grows: <code>rate()</code></td>
+</tr>
+<tr>
+<td><strong>Gauge</strong></td>
+<td>goes up and down</td>
+<td>the value itself (memory in use, queue length)</td>
+</tr>
+<tr>
+<td><strong>Histogram</strong></td>
+<td>counters of &quot;how many took at most X&quot;</td>
+<td><code>histogram_quantile()</code> for percentiles</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="labels-and-cardinality">Labels and cardinality</h3>
+<p>Every new combination of label values is a new series, held in memory. The number of series is the <strong>cardinality</strong>. It multiplies:</p>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>10 routes x 5 status codes x 20 pods x 12 histogram buckets = 12,000 series</code></pre></figure>
+<p>That is fine. Now add a <code>user_id</code> label with 100,000 users and the same metric becomes more than a billion series. Prometheus runs out of memory, or your hosted metrics bill explodes.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>Never put a user id, an order id, an e-mail address or a raw URL path (<code>/orders/8812</code>) in a label. Use the route pattern (<code>/orders/:id</code>) as the label, and put the id in a log line.</p>
+</aside>
+<h3 id="promql-in-five-steps">PromQL in five steps</h3>
+<p><strong>PromQL</strong> is the query language. The demo app of this course has counters only, so the latency query below uses the kind of histogram a real <code>shop</code> API would offer.</p>
+<p><strong>1. Pick series.</strong> Labels filter them.</p>
+<figure class="code plain"><figcaption><span class="where">promql</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>http_requests_total{namespace=&quot;shop&quot;, service=&quot;api&quot;}</code></pre></figure>
+<p><strong>2. Turn a counter into a speed.</strong> <code>rate()</code> looks at a time window and gives the average increase per second.</p>
+<figure class="code plain"><figcaption><span class="where">promql</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>rate(http_requests_total{namespace=&quot;shop&quot;}[5m])</code></pre></figure>
+<p><strong>3. Add series together.</strong> <code>sum by</code> keeps only the labels you name and adds the rest.</p>
+<figure class="code plain"><figcaption><span class="where">promql</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sum by (service) (rate(http_requests_total{namespace=&quot;shop&quot;}[5m]))</code></pre></figure>
+<p><strong>4. Error rate.</strong> Failing requests divided by all requests. <code>=~</code> matches a regular expression.</p>
+<figure class="code plain"><figcaption><span class="where">promql</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sum by (service) (rate(http_requests_total{namespace=&quot;shop&quot;, code=~&quot;5..&quot;}[5m]))
+/
+sum by (service) (rate(http_requests_total{namespace=&quot;shop&quot;}[5m]))</code></pre></figure>
+<p>The answer <code>0.02</code> means 2% of requests fail.</p>
+<p><strong>5. The 95th percentile (p95) of latency.</strong> p95 is the time that 95% of requests stay under. A histogram counts requests in buckets; the label <code>le</code> (&quot;less than or equal&quot;) is the upper edge of a bucket.</p>
+<figure class="code plain"><figcaption><span class="where">promql</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>histogram_quantile(
+  0.95,
+  sum by (le, service) (rate(http_request_duration_seconds_bucket{namespace=&quot;shop&quot;}[5m]))
+)</code></pre></figure>
+<p>Read it from the inside out: the speed of every bucket counter, added across pods while keeping <code>le</code>, then the value below which 95% fall.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Mistake</th>
+<th>Why the result is wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>graph a counter without <code>rate()</code></td>
+<td>a line that only goes up and says nothing</td>
+</tr>
+<tr>
+<td>a <code>rate()</code> window shorter than four scrapes</td>
+<td>gaps and jumps; with 15 s scrapes use at least <code>[1m]</code></td>
+</tr>
+<tr>
+<td><code>avg()</code> of each pod's p95</td>
+<td>percentiles cannot be averaged; add the buckets first, then take the quantile</td>
+</tr>
+<tr>
+<td>forget <code>le</code> in <code>sum by</code></td>
+<td><code>histogram_quantile</code> has no buckets to work with and returns nothing</td>
+</tr>
+<tr>
+<td>no traffic</td>
+<td>0 divided by 0 is &quot;no data&quot;, which is not the same as healthy</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="3 / 13" aria-labelledby="predict-then-do-metrics-by-hand">
+<h2 id="predict-then-do-metrics-by-hand">Predict, then do: metrics by hand <a class="anchor" href="#predict-then-do-metrics-by-hand" aria-label="Link to this section">#</a></h2>
+<p>The browser cluster has no Prometheus. That is useful here: you do by hand what Prometheus does, and <code>rate()</code> stops being magic.</p>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>Two copies of the demo app behind a Service:</p>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: web
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        <span class="k">app</span>: web
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: web
+          <span class="k">image</span>: bootcamp/app:v1
+          <span class="k">ports</span>:
+            - <span class="k">containerPort</span>: 8080
+          <span class="k">resources</span>:
+            <span class="k">limits</span>:
+              <span class="k">memory</span>: 64Mi
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">app</span>: web
+  <span class="k">ports</span>:
+    - <span class="k">port</span>: 80
+      <span class="k">targetPort</span>: 8080</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The app counts requests in a counter. Two pods run. If you send ten requests to the Service from this terminal, will each pod count five?</summary><p>No. Each pod keeps its own counter, and from this terminal a ClusterIP always reaches the same pod. One pod counts everything. From other pods the Service spreads requests. Either way, one reading tells you about one pod only, and this is why Prometheus scrapes every pod itself and you add them with <code>sum</code>.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>IP=$(<span class="k">kubectl</span> get svc web <span class="f">-o</span> jsonpath='{.spec.clusterIP}')
+for i in 1 2 3 4 5 6 7 8 9 10; do wget <span class="f">-qO-</span> http://$IP/ &gt;/dev/null; done
+for p in $(<span class="k">kubectl</span> get pods <span class="f">-l</span> app=web <span class="f">-o</span> jsonpath='{.items[*].status.podIP}'); do echo &quot;--- $p&quot;; <span class="k">wget</span> <span class="f">-qO-</span> http://$p:8080/metrics | grep <span class="f">-v</span> '#'; done</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>--- 10.244.0.2
+app_requests_total{version=&quot;v1&quot;} 12
+app_errors_total{version=&quot;v1&quot;} 0
+app_uptime_seconds 3
+--- 10.244.1.2
+app_requests_total{version=&quot;v1&quot;} 1
+app_errors_total{version=&quot;v1&quot;} 0
+app_uptime_seconds 3</code></pre></figure>
+<p>Your numbers will differ. Reading <code>/metrics</code> is a request too, so it is counted.</p>
+<h3 id="compute-a-rate">Compute a rate</h3>
+<p>A counter value alone (&quot;12&quot;) says nothing. Take two readings and divide the difference by the time between them. The app's own <code>app_uptime_seconds</code> serves as the clock. Pick one pod and read it, send 30 requests, wait, and read it again:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>POD=$(<span class="k">kubectl</span> get pods <span class="f">-l</span> app=web <span class="f">-o</span> jsonpath='{.items[0].status.podIP}')
+<span class="k">wget</span> <span class="f">-qO-</span> http://$POD:8080/metrics | grep <span class="f">-E</span> '^app_(requests|uptime)'
+for i in $(seq 1 30); do wget <span class="f">-qO-</span> http://$POD:8080/ &gt;/dev/null; done
+sleep 10
+<span class="k">wget</span> <span class="f">-qO-</span> http://$POD:8080/metrics | grep <span class="f">-E</span> '^app_(requests|uptime)'</code></pre></figure>
+<p>Now do the sum with your own numbers:</p>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>rate = (requests at the second reading - requests at the first)
+       / (uptime at the second reading - uptime at the first)
+
+example: (43 - 12) / (12 - 2) = 31 / 10 = 3.1 requests per second</code></pre></figure>
+<p>That is all <code>rate()</code> does. It also handles the one case you must think about: when a pod restarts, its counter goes back to 0. <code>rate()</code> sees the drop and treats it as a restart, not as negative traffic.</p>
+<h3 id="make-errors">Make errors</h3>
+<p>The path <code>/call?url=...</code> makes the app call another address. Point it at a Service that does not exist:</p>
+<details class="predict"><summary><span>Predict first</span> The app tries to call <code>http://payments/</code>, and no Service of that name exists. What do you get back, and which counter moves?</summary><p>The app cannot resolve the name, so it answers with <code>502 Bad Gateway</code> and adds one to <code>app_errors_total</code>. <code>app_requests_total</code> also grows, because a failed request is still a request.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">wget</span> <span class="f">-qO-</span> http://$POD:8080/call?url=http://payments/</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>wget: http://10.244.0.2:8080/call?url=http://payments/: 502 Bad Gateway</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>for i in 1 2 3 4 5; do wget <span class="f">-qO-</span> http://$POD:8080/call?url=http://payments/ &gt;/dev/null 2&gt;&amp;1; done; echo sent
+<span class="k">wget</span> <span class="f">-qO-</span> http://$POD:8080/metrics | grep <span class="f">-E</span> '^app_(requests|errors)'</code></pre></figure>
+<p>Divide errors by requests and you have the error ratio since the pod started. A real alert uses the ratio over the last few minutes, because one bad hour last week should not stay in the number.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 13" aria-labelledby="logs">
+<h2 id="logs">Logs <a class="anchor" href="#logs" aria-label="Link to this section">#</a></h2>
+<p>A container should write its log to <strong>standard output</strong> and standard error, not to a file inside the container. The container runtime saves those streams to files on the node, and <code>kubectl logs</code> reads them.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> logs <span class="f">-l</span> app=web <span class="f">--prefix</span> <span class="f">--tail</span>=4</code></pre></figure>
+<p><code>-l</code> selects all pods with a label and <code>--prefix</code> shows which pod wrote each line.</p>
+<p><code>kubectl logs</code> is enough to look at a few pods now. It is not enough in production: logs vanish when a pod is deleted, and you cannot search fifty pods at once. So a <strong>node agent</strong> (Grafana Alloy, Fluent Bit or Vector), run as a <a href="/kubernetes-bootcamp/jobs-daemonsets/">DaemonSet</a> with one copy per node, reads the files and sends the lines to a central store.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  app[&quot;Containers&lt;br/&gt;write to stdout&quot;] --&gt; files[&quot;Log files&lt;br/&gt;on the node&quot;]
+  files --&gt; agent[&quot;Log agent&lt;br/&gt;(one per node)&quot;]
+  agent --&gt; store[&quot;Loki or&lt;br/&gt;Elasticsearch&quot;]
+  store --&gt; ui[&quot;Grafana or Kibana&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Store</th>
+<th>What it indexes</th>
+<th>Good at</th>
+<th>Price you pay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Loki</strong></td>
+<td>only the labels (namespace, pod, app)</td>
+<td>cheap storage, searching a known app and time range</td>
+<td>a search without good labels reads a lot</td>
+</tr>
+<tr>
+<td><strong>Elasticsearch / OpenSearch</strong></td>
+<td>the content of every line</td>
+<td>fast free-text search and analytics</td>
+<td>much more memory and disk</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="structured-logs">Structured logs</h3>
+<p>A <strong>structured log</strong> is one JSON object per line. A program can filter it without guessing.</p>
+<figure class="code plain"><figcaption><span class="where">json</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{&quot;time&quot;:&quot;2030-05-04T10:41:07Z&quot;,&quot;level&quot;:&quot;error&quot;,&quot;msg&quot;:&quot;payment call failed&quot;,&quot;route&quot;:&quot;/orders&quot;,&quot;status&quot;:502,&quot;duration_ms&quot;:3004,&quot;trace_id&quot;:&quot;4bf92f3577b34da6a3ce929d0e0e4736&quot;,&quot;order_id&quot;:&quot;8812&quot;}</code></pre></figure>
+<p>In Loki you then ask for one service's errors, and count them:</p>
+<figure class="code plain"><figcaption><span class="where">logql</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{namespace=&quot;shop&quot;, app=&quot;api&quot;} | json | level=&quot;error&quot;
+sum by (app) (count_over_time({namespace=&quot;shop&quot;} |= &quot;panic&quot; [5m]))</code></pre></figure>
+<p>The cardinality rule applies here too. In Loki, <strong>labels</strong> must be few and stable (namespace, app, level). Ids such as <code>order_id</code> stay inside the line, where the query can still filter on them.</p>
+<aside class="callout warning" data-label="Warning">
+<p>Logs are copied to many places and kept for weeks. Never log passwords, tokens, full card numbers or whole request bodies. A connection string printed at startup often carries the database password.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="5 / 13" aria-labelledby="traces">
+<h2 id="traces">Traces <a class="anchor" href="#traces" aria-label="Link to this section">#</a></h2>
+<p>One click in a shop may pass through <code>edge</code>, then <code>api</code>, then the database. A <strong>trace</strong> follows that one request. Each step is a <strong>span</strong>: a name, a start time, a duration, a status and a link to its parent span.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant E as edge
+  participant A as api
+  participant D as database
+  participant W as worker
+  E-&gt;&gt;A: POST /orders (trace id T, parent span 1)
+  A-&gt;&gt;D: INSERT order (span 3)
+  A--&gt;&gt;W: queue message carries trace id T
+  A--&gt;&gt;E: 201 after 180 ms
+  W-&gt;&gt;D: process order (span 4, same trace)</pre></figure>
+<p>The spans join up only if each service passes the trace id on. This is <strong>context propagation</strong>. For HTTP the standard is the W3C header <code>traceparent</code>:</p>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+             version - trace id - parent span id - flags (01 = sampled)</code></pre></figure>
+<p>One service that drops the header cuts the trace in two. Work that goes through a queue is the usual place where this happens: the message has to carry the id.</p>
+<p><strong>OpenTelemetry</strong> (often written OTel) is the vendor-neutral standard for producing this data. Your code uses an OpenTelemetry library, which sends spans to a <strong>Collector</strong>, a small server that receives, filters and forwards them to a trace store such as Tempo or Jaeger.</p>
+<p>Storing every trace is expensive, so you <strong>sample</strong>:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Kind</th>
+<th>Decision made</th>
+<th>Good</th>
+<th>Bad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Head sampling</strong></td>
+<td>when the request starts, for example keep 5%</td>
+<td>cheap and simple</td>
+<td>the one failed request is probably among the 95% thrown away</td>
+</tr>
+<tr>
+<td><strong>Tail sampling</strong></td>
+<td>after the trace is complete</td>
+<td>keep all errors and slow requests</td>
+<td>the Collector must hold spans in memory, and all spans of a trace must reach the same Collector</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="6 / 13" aria-labelledby="kubernetes-metrics-who-produces-what">
+<h2 id="kubernetes-metrics-who-produces-what">Kubernetes metrics: who produces what <a class="anchor" href="#kubernetes-metrics-who-produces-what" aria-label="Link to this section">#</a></h2>
+<p>Four components with similar names. Mixing them up is very common.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Component</th>
+<th>What it reports</th>
+<th>Where from</th>
+<th>Who reads it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>cAdvisor</strong> (built into the kubelet)</td>
+<td>CPU, memory, network used by each container</td>
+<td>the node's kernel</td>
+<td>Prometheus</td>
+</tr>
+<tr>
+<td><strong>node-exporter</strong> (DaemonSet)</td>
+<td>the node itself: disk, memory, load, network cards</td>
+<td>Linux</td>
+<td>Prometheus</td>
+</tr>
+<tr>
+<td><strong>kube-state-metrics</strong></td>
+<td>the state of <em>objects</em>: desired and ready replicas, restarts, Pending pods, requests and limits</td>
+<td>the API server</td>
+<td>Prometheus</td>
+</tr>
+<tr>
+<td><strong>metrics-server</strong></td>
+<td>only current CPU and memory, not stored</td>
+<td>the kubelets</td>
+<td><code>kubectl top</code> and the <a href="/kubernetes-bootcamp/autoscaling/">autoscaler</a></td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout note" data-label="Note">
+<p>metrics-server is not a monitoring system. It keeps no history, and removing Prometheus does not break <code>kubectl top</code>. The browser cluster has neither.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="7 / 13" aria-labelledby="slis-slos-and-error-budgets">
+<h2 id="slis-slos-and-error-budgets">SLIs, SLOs and error budgets <a class="anchor" href="#slis-slos-and-error-budgets" aria-label="Link to this section">#</a></h2>
+<p>&quot;Is the system reliable?&quot; has no answer until you say what reliable means.</p>
+<ul>
+<li>An <strong>SLI</strong> (service level indicator) is a measurement that users would agree with. Usually <em>good events divided by all events</em>: requests answered without a 5xx error and in under 500 ms.</li>
+<li>An <strong>SLO</strong> (objective) is the target for it: 99.9% over 30 days.</li>
+<li>The <strong>error budget</strong> is what is left: 0.1% may fail.</li>
+</ul>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>SLO over 30 days</th>
+<th>Time you may be completely down</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>99%</td>
+<td>7 hours 12 minutes</td>
+</tr>
+<tr>
+<td>99.9%</td>
+<td>43 minutes</td>
+</tr>
+<tr>
+<td>99.95%</td>
+<td>22 minutes</td>
+</tr>
+<tr>
+<td>99.99%</td>
+<td>4 minutes. No human reacts that fast, so recovery must be automatic</td>
+</tr>
+</tbody>
+</table></div>
+<p>The budget turns an argument (&quot;may we release on Friday?&quot;) into a number. While budget remains, ship. When it is used up, do only work that makes the system more reliable until it recovers.</p>
+<p>Pick the indicator that matches what the user wants. If <code>shop</code> answers <code>201</code> and then the worker never processes the order, an SLI built from HTTP answers says 100% good. You need a second indicator, such as the share of orders completed within one minute.</p>
+<h3 id="burn-rate-alerts">Burn-rate alerts</h3>
+<p>The <strong>burn rate</strong> is how fast you use the budget compared with &quot;exactly on target&quot;. With a 99.9% SLO, the budget is an error ratio of 0.001. An error ratio of 0.0144 is a burn rate of 14.4: at that speed you spend 2% of the month's budget in one hour.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  r[&quot;Error ratio now&quot;] --&gt; q1{&quot;over 14.4 x budget&lt;br/&gt;for 1h and 5m?&quot;}
+  q1 --&gt;|yes| page[&quot;Page someone&quot;]
+  q1 --&gt;|no| q2{&quot;over 6 x budget&lt;br/&gt;for 6h and 30m?&quot;}
+  q2 --&gt;|yes| page
+  q2 --&gt;|no| q3{&quot;over 1 x budget&lt;br/&gt;for 3d and 6h?&quot;}
+  q3 --&gt;|yes| ticket[&quot;Open a ticket&quot;]
+  q3 --&gt;|no| fine[&quot;Nothing to do&quot;]</pre></figure>
+<p>Each rule checks two windows. The long one proves the problem is big enough to matter. The short one proves it is still happening, so the alert stops soon after the fix.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 13" aria-labelledby="alert-design">
+<h2 id="alert-design">Alert design <a class="anchor" href="#alert-design" aria-label="Link to this section">#</a></h2>
+<p>An alert interrupts a person. Each one must pass four tests.</p>
+<ol>
+<li><strong>Symptom, not cause.</strong> Alert on what users feel: errors, latency, &quot;no pod is ready&quot;, orders not processed. High CPU is a cause that may hurt nobody. Put causes on dashboards.</li>
+<li><strong>Actionable.</strong> If the reader of the alert can do nothing, it is not an alert.</li>
+<li><strong>Urgent enough for its channel.</strong> A page means &quot;now, even at night&quot;. Everything else is a ticket.</li>
+<li><strong>Has a runbook link</strong> that says what it means and what to check first. See <a href="/kubernetes-bootcamp/incidents/">Incidents and postmortems</a>.</li>
+</ol>
+<p>Two exceptions to &quot;symptoms only&quot; are worth having: things that will certainly fail later (a disk that will be full in a day, a certificate that expires next week), and the monitoring itself (<code>up == 0</code>, or a metric that disappeared). A rule that looks at a missing series never fires, and that silence looks like health.</p>
+<h3 id="alertmanager">Alertmanager</h3>
+<p>Prometheus evaluates alert rules. <strong>Alertmanager</strong> decides who hears about them.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Feature</th>
+<th>What it does</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Routing</strong></td>
+<td>chooses a receiver by labels</td>
+<td><code>severity=page</code> goes to the on-call phone, <code>severity=ticket</code> to a chat channel</td>
+</tr>
+<tr>
+<td><strong>Grouping</strong></td>
+<td>merges related alerts into one message</td>
+<td>30 pods failing is one message listing 30 pods</td>
+</tr>
+<tr>
+<td><strong>Inhibition</strong></td>
+<td>mutes some alerts while another fires</td>
+<td>while &quot;database down&quot; fires, mute &quot;API error rate&quot;</td>
+</tr>
+<tr>
+<td><strong>Silence</strong></td>
+<td>mutes matching alerts for a set time</td>
+<td>during planned maintenance, with a comment and an end time</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout trap" data-label="Common mistake">
+<p>A silence with no real end, or one that matches more than you think (<code>namespace=shop</code>), hides the next outage. Always set an end time and a reason.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="9 / 13" aria-labelledby="dashboards">
+<h2 id="dashboards">Dashboards <a class="anchor" href="#dashboards" aria-label="Link to this section">#</a></h2>
+<p>A good service dashboard answers three questions, top to bottom: <strong>Is it broken?</strong> (error ratio and p95 against the SLO), <strong>Where?</strong> (the same split by service, route and version), <strong>Since when?</strong> (a time axis with deploys marked on it). Then saturation: CPU against request, memory against limit, restarts, queue length, database connections.</p>
+<p>A wall of forty graphs answers none of them. One row for the user's experience, one row per dependency, and links to the logs for the same time range are enough.</p>
+<p>Queries that belong on almost every Kubernetes dashboard:</p>
+<figure class="code plain"><figcaption><span class="where">promql</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># restarts in the last hour</span>
+increase(kube_pod_container_status_restarts_total{namespace=&quot;shop&quot;}[1h]) &gt; 0
+<span class="c"># memory against the limit (close to 1 means a kill is near)</span>
+max by (pod) (container_memory_working_set_bytes{namespace=&quot;shop&quot;, container!=&quot;&quot;})
+  / max by (pod) (kube_pod_container_resource_limits{namespace=&quot;shop&quot;, resource=&quot;memory&quot;})
+<span class="c"># share of CPU periods in which the container was throttled</span>
+sum by (pod) (rate(container_cpu_cfs_throttled_periods_total{namespace=&quot;shop&quot;}[5m]))
+  / sum by (pod) (rate(container_cpu_cfs_periods_total{namespace=&quot;shop&quot;}[5m]))</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="10 / 13" aria-labelledby="in-production-a-complete-stack">
+<h2 id="in-production-a-complete-stack">In production: a complete stack <a class="anchor" href="#in-production-a-complete-stack" aria-label="Link to this section">#</a></h2>
+<p>The common starting point is the Helm chart <code>kube-prometheus-stack</code>. It installs the <strong>Prometheus Operator</strong>, Prometheus, Alertmanager, Grafana, node-exporter and kube-state-metrics. You add a log store, a log agent and a tracing backend.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  apps[&quot;shop pods&quot;] --&gt;|metrics| prom[&quot;Prometheus&quot;]
+  apps --&gt;|&quot;spans (OTLP)&quot;| col[&quot;OTel Collector&quot;]
+  apps --&gt;|stdout| alloy[&quot;Log agent&quot;]
+  alloy --&gt; loki[&quot;Loki&quot;]
+  col --&gt; tempo[&quot;Tempo&quot;]
+  prom --&gt; am[&quot;Alertmanager&quot;]
+  am --&gt; people[&quot;On-call and chat&quot;]
+  prom --&gt; graf[&quot;Grafana&quot;]
+  loki --&gt; graf
+  tempo --&gt; graf</pre></figure>
+<p><a href="/kubernetes-bootcamp/helm/">Helm</a> explains charts and values files. These values are examples; check the chart's own documentation for the version you install.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">monitoring-values.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">prometheus</span>:
+  <span class="k">prometheusSpec</span>:
+    <span class="k">retention</span>: 15d
+    <span class="k">scrapeInterval</span>: 30s
+    <span class="k">serviceMonitorSelectorNilUsesHelmValues</span>: false  <span class="c"> # pick up every ServiceMonitor</span>
+    <span class="k">ruleSelectorNilUsesHelmValues</span>: false
+    <span class="k">resources</span>:
+      <span class="k">requests</span>: { cpu: 500m, memory: 2Gi }
+      <span class="k">limits</span>: { memory: 3Gi }
+    <span class="k">storageSpec</span>:
+      <span class="k">volumeClaimTemplate</span>:
+        <span class="k">spec</span>:
+          <span class="k">accessModes</span>: [&quot;ReadWriteOnce&quot;]
+          <span class="k">resources</span>: { requests: { storage: 50Gi } }
+<span class="k">alertmanager</span>:
+  <span class="k">config</span>:
+    <span class="k">route</span>:
+      <span class="k">receiver</span>: tickets
+      <span class="k">group_by</span>: [&quot;alertname&quot;, &quot;namespace&quot;, &quot;service&quot;]
+      <span class="k">group_wait</span>: 30s
+      <span class="k">group_interval</span>: 5m
+      <span class="k">repeat_interval</span>: 4h
+      <span class="k">routes</span>:
+        - <span class="k">matchers</span>: ['severity=&quot;page&quot;']
+          <span class="k">receiver</span>: oncall
+    <span class="k">inhibit_rules</span>:
+      - <span class="k">source_matchers</span>: ['alertname=&quot;ShopApiNoReadyPods&quot;']
+        <span class="k">target_matchers</span>: ['alertname=&quot;ShopApiHighErrorBurn&quot;']
+        <span class="k">equal</span>: [&quot;namespace&quot;]
+    <span class="k">receivers</span>:
+      - <span class="k">name</span>: oncall
+        <span class="k">webhook_configs</span>:
+          - <span class="k">url</span>: https://paging.example.com/hook/&lt;your-token&gt;
+      - <span class="k">name</span>: tickets
+        <span class="k">webhook_configs</span>:
+          - <span class="k">url</span>: https://chat.example.com/hook/&lt;your-token&gt;
+<span class="k">grafana</span>:
+  <span class="k">adminPassword</span>: &lt;your-password&gt;</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> repo add prometheus-community https://prometheus-community.github.io/helm-charts
+<span class="k">helm</span> install monitoring prometheus-community/kube-prometheus-stack \
+  <span class="f">-n</span> monitoring <span class="f">--create-namespace</span> <span class="f">-f</span> monitoring-values.yaml</code></pre></figure>
+<p>The Operator adds its own object types (see <a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a>). A <strong>ServiceMonitor</strong> says which Services to scrape. It selects a Service by label and a port by <strong>name</strong>, so your Service must name its port <code>http</code>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">api-servicemonitor.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: monitoring.coreos.com/v1
+<span class="k">kind</span>: ServiceMonitor
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: api
+  <span class="k">endpoints</span>:
+    - <span class="k">port</span>: http
+      <span class="k">path</span>: /metrics
+      <span class="k">interval</span>: 30s</code></pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p>A ServiceMonitor that matches nothing raises no error. Check the <strong>Targets</strong> page of Prometheus: if your service is not listed, compare the Service's labels and port name with the monitor.</p>
+</aside>
+<p>A <strong>PrometheusRule</strong> holds alert rules. Here are two: a fast burn of a 99.9% budget, and a service with no ready pod.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">api-alerts.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: monitoring.coreos.com/v1
+<span class="k">kind</span>: PrometheusRule
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-alerts
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">groups</span>:
+    - <span class="k">name</span>: shop-api
+      <span class="k">rules</span>:
+        - <span class="k">alert</span>: ShopApiHighErrorBurn
+          <span class="k">expr</span>: |
+            (
+              sum(rate(http_requests_total{namespace=&quot;shop&quot;,service=&quot;api&quot;,code=~&quot;5..&quot;}[1h]))
+              / sum(rate(http_requests_total{namespace=&quot;shop&quot;,service=&quot;api&quot;}[1h]))
+              &gt; 14.4 * 0.001
+            )
+            and
+            (
+              sum(rate(http_requests_total{namespace=&quot;shop&quot;,service=&quot;api&quot;,code=~&quot;5..&quot;}[5m]))
+              / sum(rate(http_requests_total{namespace=&quot;shop&quot;,service=&quot;api&quot;}[5m]))
+              &gt; 14.4 * 0.001
+            )
+          <span class="k">for</span>: 2m
+          <span class="k">labels</span>:
+            <span class="k">severity</span>: page
+            <span class="k">namespace</span>: shop
+          <span class="k">annotations</span>:
+            <span class="k">summary</span>: &quot;shop api is spending its error budget 14x too fast&quot;
+            <span class="k">runbook_url</span>: &quot;https://wiki.example.com/runbooks/shop-api-errors&quot;
+        - <span class="k">alert</span>: ShopApiNoReadyPods
+          <span class="k">expr</span>: |
+            kube_deployment_status_replicas_available{namespace=&quot;shop&quot;,deployment=&quot;api&quot;} == 0
+            or absent(kube_deployment_status_replicas_available{namespace=&quot;shop&quot;,deployment=&quot;api&quot;})
+          <span class="k">for</span>: 2m
+          <span class="k">labels</span>:
+            <span class="k">severity</span>: page
+            <span class="k">namespace</span>: shop
+          <span class="k">annotations</span>:
+            <span class="k">summary</span>: &quot;shop api has no available pod&quot;
+            <span class="k">runbook_url</span>: &quot;https://wiki.example.com/runbooks/shop-api-down&quot;</code></pre></figure>
+<p><code>for: 2m</code> means the condition must hold for two minutes before the alert fires, so a single bad scrape does not wake anybody.</p>
+<p>And an OpenTelemetry Collector that keeps every error and slow trace, plus 5% of the rest:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">otel-collector.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">receivers</span>:
+  <span class="k">otlp</span>:
+    <span class="k">protocols</span>:
+      <span class="k">grpc</span>:
+        <span class="k">endpoint</span>: 0.0.0.0:4317
+      <span class="k">http</span>:
+        <span class="k">endpoint</span>: 0.0.0.0:4318
+<span class="k">processors</span>:
+  <span class="k">memory_limiter</span>:
+    <span class="k">check_interval</span>: 1s
+    <span class="k">limit_mib</span>: 400
+  <span class="k">tail_sampling</span>:           <span class="c"> # in the &quot;contrib&quot; build of the Collector</span>
+    <span class="k">decision_wait</span>: 10s
+    <span class="k">policies</span>:
+      - <span class="k">name</span>: errors
+        <span class="k">type</span>: status_code
+        <span class="k">status_code</span>: { status_codes: [ERROR] }
+      - <span class="k">name</span>: slow
+        <span class="k">type</span>: latency
+        <span class="k">latency</span>: { threshold_ms: 1000 }
+      - <span class="k">name</span>: baseline
+        <span class="k">type</span>: probabilistic
+        <span class="k">probabilistic</span>: { sampling_percentage: 5 }
+  <span class="k">batch</span>: {}
+<span class="k">exporters</span>:
+  <span class="k">otlp</span>:
+    <span class="k">endpoint</span>: tempo.monitoring.svc.cluster.local:4317
+    <span class="k">tls</span>:
+      <span class="k">insecure</span>: true       <span class="c"> # inside the cluster only; use TLS across networks</span>
+<span class="k">service</span>:
+  <span class="k">pipelines</span>:
+    <span class="k">traces</span>:
+      <span class="k">receivers</span>: [otlp]
+      <span class="k">processors</span>: [memory_limiter, tail_sampling, batch]
+      <span class="k">exporters</span>: [otlp]</code></pre></figure>
+<p>Your applications send to it by setting <code>OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector.monitoring:4318</code>.</p>
+<p>Size and protect the stack like any production system. Prometheus is one pod with a disk by default, so for long history or high availability you run two copies and send data to a long-term store (Thanos, Mimir or a hosted service). Watch the watcher: an always-firing &quot;watchdog&quot; alert sent to an outside service tells you when the whole pipeline has stopped.</p>
+</section>
+<section class="band" data-tone="g" data-n="11 / 13" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="obs-errors" data-kind="normal" data-test="n=0; for p in $(kubectl get pods -l app=web -o jsonpath='{.items[*].status.podIP}'); do wget -qO- http://$p:8080/metrics | grep -qE '^app_errors_total[{].*[}] ([5-9]|[1-9][0-9]+)$' &amp;&amp; n=$((n+1)); done; [ $n -ge 2 ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-obs-errors">Make both pods show errors</h3>
+<p>So far only one pod has errors. Make the <strong>other</strong> pod fail at least five times too (use <code>/call?url=</code> with a name that does not exist), so that both pods report <code>app_errors_total</code> of 5 or more.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl get pods -o wide</code> shows both IPs. Call the second pod directly in a loop.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>OTHER=$(<span class="k">kubectl</span> get pods <span class="f">-l</span> app=web <span class="f">-o</span> jsonpath='{.items[1].status.podIP}')
+for i in 1 2 3 4 5 6; do wget <span class="f">-qO-</span> http://$OTHER:8080/call?url=http://payments/ &gt;/dev/null 2&gt;&amp;1; done; echo sent
+<span class="k">wget</span> <span class="f">-qO-</span> http://$OTHER:8080/metrics | grep '^app_errors'</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="obs-fix-dependency" data-kind="normal" data-test="IP=$(kubectl get svc web -o jsonpath='{.spec.clusterIP}') &amp;&amp; wget -qO- &quot;http://$IP/call?url=http://payments/&quot; | grep -q payments">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-obs-fix-dependency">Fix the cause of the errors</h3>
+<p>The errors come from a dependency that is missing. Create it: a Deployment <code>payments</code> (image <code>bootcamp/app:v1</code>, with a memory limit) and a Service <code>payments</code> on port 80, so that calling <code>/call?url=http://payments/</code> on <code>web</code> succeeds.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create deployment</code>, <code>kubectl set resources</code>, then <code>kubectl expose</code> with <code>--port=80 --target-port=8080</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment payments <span class="f">--image</span>=bootcamp/app:v1
+<span class="k">kubectl</span> set resources deploy payments <span class="f">--limits</span>=memory=64Mi
+<span class="k">kubectl</span> expose deploy payments <span class="f">--port</span>=80 <span class="f">--target-port</span>=8080
+<span class="k">kubectl</span> rollout status deploy/payments <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<p>After the fix, look at the <strong>Visualize</strong> tab: the <code>payments</code> Service now has an endpoint. Then notice that <code>app_errors_total</code> does <strong>not</strong> go back down. A counter remembers. Only its rate returns to zero, and that is why alerts use <code>rate()</code>.</p>
+<section class="task" data-task="obs-slo-math" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-obs-slo-math">Work out an error budget</h3>
+<p>A service has an SLO of 99.5% over 30 days and gets 2 million requests in that time. On paper: how many requests may fail? If errors run at 4% right now, what is the burn rate, and in how many days would the whole budget be gone? (Answers: 10,000 requests; burn rate 8; 3.75 days.)</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="obs-alert-review" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-obs-alert-review">Judge three alerts</h3>
+<p>For each, decide page, ticket or delete, and say why: (1) &quot;CPU of an api pod above 80% for 5 minutes&quot;; (2) &quot;share of orders not completed within 60 s above 5% for 10 minutes&quot;; (3) &quot;certificate of shop.example.com expires in 14 days&quot;. A good answer: (1) delete or dashboard only, it is a cause; (2) page, users feel it; (3) ticket, it is certain but not urgent.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="12 / 13" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Metrics say <em>that</em> something is wrong, traces say <em>where</em>, logs say <em>why</em>.</li>
+<li>Use RED for services, USE for resources, and watch saturation as well as utilisation.</li>
+<li>Prometheus scrapes <code>/metrics</code>; a counter is read with <code>rate()</code>, added with <code>sum by</code>, and percentiles come from histogram buckets.</li>
+<li>Every label value is a new series: never label with ids.</li>
+<li>Logs go to stdout; a node agent ships them; keep labels few and secrets out.</li>
+<li>Traces join only if every service passes the <code>traceparent</code> context on.</li>
+<li>An SLO gives you an error budget, and burn-rate alerts page only when it drains too fast.</li>
+<li>Page on symptoms, with a runbook link, and also alert when the monitoring itself goes silent.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="13 / 13" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://sre.google/sre-book/monitoring-distributed-systems/" rel="noopener">Monitoring Distributed Systems</a>: a chapter of Google's Site Reliability Engineering book, free to read online. The source of the four golden signals, with the reasoning for alerting on symptoms.</li>
+<li><a href="https://sre.google/workbook/alerting-on-slos/" rel="noopener">Alerting on SLOs</a>: from Google's free Site Reliability Workbook. It builds burn-rate alerts step by step and shows what each simpler design gets wrong.</li>
+<li><a href="https://prometheus.io/docs/practices/histograms/" rel="noopener">Histograms and summaries</a>: the Prometheus project's guide to buckets and percentiles. Read it before you choose bucket edges for your own latency metric.</li>
+<li><a href="https://promlabs.com/promql-cheat-sheet/" rel="noopener">PromQL cheat sheet</a>: by PromLabs, the company of a Prometheus co-founder. Short, correct examples to copy; the same company sells <a href="https://training.promlabs.com/" rel="noopener">training courses</a> (paid).</li>
+<li><a href="https://grafana.com/docs/loki/latest/get-started/labels/" rel="noopener">Loki: understand labels</a>: Grafana Labs on which labels to use in Loki and why high cardinality hurts.</li>
+<li><a href="https://opentelemetry.io/docs/concepts/sampling/" rel="noopener">OpenTelemetry: sampling</a>: the OpenTelemetry project's explanation of head and tail sampling and when you need neither.</li>
+<li><a href="https://opentelemetry.io/docs/demo/" rel="noopener">OpenTelemetry demo</a>: a small online shop made of many services, already instrumented. Run it on your own cluster to see metrics, logs and traces working together.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/service-mesh/"><span>Previous</span>Service mesh and eBPF networking</a><a rel="next" href="/kubernetes-bootcamp/performance-capacity/"><span>Next</span>Performance, capacity and cost</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

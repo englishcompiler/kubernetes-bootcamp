@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Failure catalogue · Kubernetes Bootcamp</title>
+<meta name="description" content="Look up a symptom, see its likely causes, prove which one it is and fix it.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue" aria-current="page"><span class="n">47</span><span class="t">Failure catalogue</span></a><ol class="sub"><li><a href="#how-to-use-it">How to use it</a></li><li><a href="#pod-start">Pod start</a></li><li><a href="#images">Images</a></li><li><a href="#configuration">Configuration</a></li><li><a href="#resources">Resources</a></li><li><a href="#scheduling">Scheduling</a></li><li><a href="#storage">Storage</a></li><li><a href="#networking-and-dns">Networking and DNS</a></li><li><a href="#services-and-ingress">Services and ingress</a></li><li><a href="#rollouts">Rollouts</a></li><li><a href="#rbac-and-admission">RBAC and admission</a></li><li><a href="#nodes">Nodes</a></li><li><a href="#control-plane">Control plane</a></li><li><a href="#autoscaling">Autoscaling</a></li><li><a href="#data-stores">Data stores</a></li><li><a href="#when-nothing-matches">When nothing matches</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="failure-catalogue" data-lab="no">
+<header class="title"><p class="crumb">Operations</p><h1>Failure catalogue</h1><p class="lede">Look up a symptom, see its likely causes, prove which one it is and fix it.</p><ul class="facts"><li><b>about 30 min</b></li><li><b>2</b> diagrams</li><li><b>17</b> sections</li></ul></header>
+<div class="intro">
+<p>This is a reference page. Do not read it from top to bottom: find the message you see, run the command that proves the cause, then fix it. The method behind it is in <a href="/kubernetes-bootcamp/troubleshooting/">Troubleshooting method</a>.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#how-to-use-it" data-tone="b">How to use it</a></li><li><a href="#pod-start" data-tone="b">Pod start</a></li><li><a href="#images" data-tone="b">Images</a></li><li><a href="#configuration" data-tone="b">Configuration</a></li><li><a href="#resources" data-tone="b">Resources</a></li><li><a href="#scheduling" data-tone="b">Scheduling</a></li><li><a href="#storage" data-tone="b">Storage</a></li><li><a href="#networking-and-dns" data-tone="b">Networking and DNS</a></li><li><a href="#services-and-ingress" data-tone="b">Services and ingress</a></li><li><a href="#rollouts" data-tone="b">Rollouts</a></li><li><a href="#rbac-and-admission" data-tone="b">RBAC and admission</a></li><li><a href="#nodes" data-tone="b">Nodes</a></li><li><a href="#control-plane" data-tone="b">Control plane</a></li><li><a href="#autoscaling" data-tone="b">Autoscaling</a></li><li><a href="#data-stores" data-tone="b">Data stores</a></li><li><a href="#when-nothing-matches" data-tone="b">When nothing matches</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 17" aria-labelledby="how-to-use-it">
+<h2 id="how-to-use-it">How to use it <a class="anchor" href="#how-to-use-it" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  s[&quot;Find your symptom&quot;] --&gt; p[&quot;Run the proving command&quot;]
+  p --&gt;|&quot;confirms a cause&quot;| f[&quot;Apply the fix&quot;]
+  p --&gt;|&quot;does not&quot;| n[&quot;Try the next cause&quot;]
+  n --&gt; p
+  f --&gt; v[&quot;Verify as a user would&quot;]</pre></figure>
+<p>In the commands, <code>X</code> is the name of the object. Add <code>-n &lt;namespace&gt;</code> where needed. &quot;Events&quot; means the lines at the end of <code>kubectl describe</code>, which are kept for about an hour.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 17" aria-labelledby="pod-start">
+<h2 id="pod-start">Pod start <a class="anchor" href="#pod-start" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/pods/">Pods</a> and <a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pending</code>, no node assigned</td>
+<td>not enough room, a taint, affinity, or an unbound volume</td>
+<td><code>kubectl describe pod X</code> (read <code>FailedScheduling</code>)</td>
+<td>see the Scheduling and Storage tables</td>
+</tr>
+<tr>
+<td>no pod at all, Deployment shows <code>0/3</code></td>
+<td>quota, Pod Security or a webhook refused it</td>
+<td><code>kubectl describe rs</code></td>
+<td>free quota or make the pod comply</td>
+</tr>
+<tr>
+<td><code>ContainerCreating</code> for minutes</td>
+<td>volume cannot mount, missing ConfigMap volume, node network not ready</td>
+<td><code>kubectl describe pod X</code></td>
+<td>fix the volume or object; check the network plugin</td>
+</tr>
+<tr>
+<td><code>Init:0/1</code> or <code>Init:CrashLoopBackOff</code></td>
+<td>an init container waits or fails</td>
+<td><code>kubectl logs X -c &lt;init-name&gt;</code></td>
+<td>fix what it waits for</td>
+</tr>
+<tr>
+<td><code>CrashLoopBackOff</code></td>
+<td>the program exits: bad config, missing variable, unreachable dependency</td>
+<td><code>kubectl logs X --previous</code></td>
+<td>fix the configuration or dependency</td>
+</tr>
+<tr>
+<td><code>CrashLoopBackOff</code> with a clean log, exit 143</td>
+<td>a failing liveness probe restarts a healthy app</td>
+<td><code>kubectl describe pod X</code> (<code>Liveness probe failed</code>)</td>
+<td>correct the probe; add a startup probe</td>
+</tr>
+<tr>
+<td><code>Completed</code> over and over</td>
+<td>a server whose process ends with code 0</td>
+<td><code>kubectl get pod X -o yaml</code> (<code>lastState</code>)</td>
+<td>keep the process in the foreground, or use a Job</td>
+</tr>
+<tr>
+<td><code>RunContainerError</code>, <code>StartError</code></td>
+<td>the command does not exist or is not executable</td>
+<td>events: <code>executable file not found</code></td>
+<td>fix <code>command</code>, <code>args</code> or the image</td>
+</tr>
+<tr>
+<td><code>Running</code> but <code>0/1</code> ready</td>
+<td>readiness probe fails or app waits for a dependency</td>
+<td><code>kubectl describe pod X</code> (<code>Readiness probe failed</code>)</td>
+<td>fix path, port or dependency</td>
+</tr>
+<tr>
+<td><code>Terminating</code> for ever</td>
+<td>a finalizer is not removed, or the node is gone</td>
+<td><code>kubectl get pod X -o jsonpath='{.metadata.finalizers}'</code></td>
+<td>repair the controller that owns the finalizer; remove it only as a last step</td>
+</tr>
+<tr>
+<td><code>Unknown</code></td>
+<td>the node stopped reporting</td>
+<td><code>kubectl get nodes</code></td>
+<td>see Nodes</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="3 / 17" aria-labelledby="images">
+<h2 id="images">Images <a class="anchor" href="#images" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/containers/">Containers and images</a> and <a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ErrImagePull</code>, <code>ImagePullBackOff</code>, <code>not found</code></td>
+<td>wrong name or tag, tag deleted</td>
+<td>events of <code>kubectl describe pod X</code></td>
+<td>use an existing tag, better a digest</td>
+</tr>
+<tr>
+<td><code>401 Unauthorized</code>, <code>denied</code> in pull events</td>
+<td>no or wrong registry credentials</td>
+<td><code>kubectl get sa default -o yaml</code> (<code>imagePullSecrets</code>)</td>
+<td>add a pull secret or node permission</td>
+</tr>
+<tr>
+<td><code>toomanyrequests</code></td>
+<td>registry rate limit</td>
+<td>events</td>
+<td>authenticate, or mirror the image</td>
+</tr>
+<tr>
+<td><code>i/o timeout</code> while pulling</td>
+<td>node cannot reach the registry</td>
+<td>test from the node</td>
+<td>fix routing, proxy or firewall</td>
+</tr>
+<tr>
+<td><code>ErrImageNeverPull</code></td>
+<td><code>imagePullPolicy: Never</code> and the node lacks the image</td>
+<td>events</td>
+<td>load the image or change the policy</td>
+</tr>
+<tr>
+<td><code>exec format error</code> in the log</td>
+<td>image built for another CPU architecture</td>
+<td><code>kubectl get node -o wide</code>, inspect the image</td>
+<td>build for the node's architecture</td>
+</tr>
+<tr>
+<td>new code does not appear</td>
+<td>the same tag was pushed again and the node has the old one</td>
+<td>compare <code>imageID</code> in <code>kubectl get pod X -o yaml</code></td>
+<td>never reuse tags</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="4 / 17" aria-labelledby="configuration">
+<h2 id="configuration">Configuration <a class="anchor" href="#configuration" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CreateContainerConfigError</code></td>
+<td>Secret, ConfigMap or key is missing</td>
+<td><code>kubectl describe pod X</code></td>
+<td>create it; the pod then starts by itself</td>
+</tr>
+<tr>
+<td>changed a ConfigMap, app behaves the same</td>
+<td>environment variables are read at start only</td>
+<td><code>kubectl exec X -- env</code></td>
+<td><code>kubectl rollout restart deploy/X</code></td>
+</tr>
+<tr>
+<td>mounted file did not change</td>
+<td>updates take a minute; <code>subPath</code> mounts never update</td>
+<td><code>kubectl exec X -- cat &lt;path&gt;</code></td>
+<td>avoid <code>subPath</code>, or restart</td>
+</tr>
+<tr>
+<td><code>password authentication failed</code> with the &quot;right&quot; password</td>
+<td>trailing newline in the Secret value</td>
+<td><code>kubectl get secret X -o jsonpath='{.data.password}'</code> then decode</td>
+<td>create it with <code>--from-literal</code></td>
+</tr>
+<tr>
+<td><code>read-only file system</code> in the log</td>
+<td><code>readOnlyRootFilesystem</code>, or writing into a ConfigMap mount</td>
+<td><code>kubectl get pod X -o yaml</code></td>
+<td>mount an <code>emptyDir</code> for writable paths</td>
+</tr>
+<tr>
+<td>a manual change disappeared</td>
+<td>GitOps or the next release put the old value back</td>
+<td><code>kubectl get deploy X -o yaml --show-managed-fields</code></td>
+<td>change it at the source</td>
+</tr>
+<tr>
+<td><code>permission denied</code> on a file</td>
+<td>the container user may not read it</td>
+<td><code>kubectl exec X -- id</code></td>
+<td>set <code>fsGroup</code> or file mode</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="5 / 17" aria-labelledby="resources">
+<h2 id="resources">Resources <a class="anchor" href="#resources" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a> and <a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OOMKilled</code>, exit code 137</td>
+<td>memory limit too low, or a leak</td>
+<td><code>kubectl describe pod X</code> (<code>Last State</code>)</td>
+<td>raise the limit; find the leak</td>
+</tr>
+<tr>
+<td>exit 137 with reason <code>Error</code></td>
+<td>killed by memory limit (some setups) or by the end of the grace period</td>
+<td>events and memory graph</td>
+<td>limit or shutdown handling</td>
+</tr>
+<tr>
+<td>latency spikes, low average CPU</td>
+<td>CPU limit throttling</td>
+<td>throttled periods metric</td>
+<td>raise or remove the CPU limit</td>
+</tr>
+<tr>
+<td><code>Evicted</code>, <code>The node was low on resource</code></td>
+<td>node ran short; this pod used more than it requested</td>
+<td><code>kubectl describe pod X</code></td>
+<td>set honest requests; free the node</td>
+</tr>
+<tr>
+<td><code>exceeded quota</code></td>
+<td>namespace ResourceQuota is full</td>
+<td><code>kubectl describe quota</code></td>
+<td>free or raise the quota</td>
+</tr>
+<tr>
+<td><code>must specify limits.memory</code></td>
+<td>a quota requires it and the pod declares none</td>
+<td><code>kubectl describe quota</code></td>
+<td>declare it, or add a LimitRange</td>
+</tr>
+<tr>
+<td><code>maximum memory usage per Container is ...</code></td>
+<td>a LimitRange forbids the size</td>
+<td><code>kubectl describe limitrange</code></td>
+<td>lower the value</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="6 / 17" aria-labelledby="scheduling">
+<h2 id="scheduling">Scheduling <a class="anchor" href="#scheduling" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a> and <a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Insufficient cpu</code> / <code>Insufficient memory</code></td>
+<td>requests exceed free allocatable</td>
+<td><code>kubectl describe node</code> (<code>Allocated resources</code>)</td>
+<td>lower requests, add nodes</td>
+</tr>
+<tr>
+<td><code>Too many pods</code></td>
+<td>node's pod limit reached</td>
+<td><code>kubectl describe node</code></td>
+<td>more nodes, or a higher limit</td>
+</tr>
+<tr>
+<td><code>had untolerated taint</code></td>
+<td>node reserved or unhealthy</td>
+<td><code>kubectl describe node</code> (<code>Taints</code>)</td>
+<td>add a toleration or fix the node</td>
+</tr>
+<tr>
+<td><code>didn't match Pod's node affinity/selector</code></td>
+<td>no node has the label</td>
+<td><code>kubectl get nodes --show-labels</code></td>
+<td>label a node or relax the rule</td>
+</tr>
+<tr>
+<td><code>didn't match pod anti-affinity rules</code></td>
+<td>more replicas than separate nodes</td>
+<td><code>kubectl get pods -o wide</code></td>
+<td>make the rule preferred, or add nodes</td>
+</tr>
+<tr>
+<td><code>didn't match pod topology spread constraints</code></td>
+<td>a zone is full or missing</td>
+<td><code>kubectl get nodes -L topology.kubernetes.io/zone</code></td>
+<td>add capacity there, or <code>ScheduleAnyway</code></td>
+</tr>
+<tr>
+<td><code>node(s) were unschedulable</code></td>
+<td>cordoned and forgotten</td>
+<td><code>kubectl get nodes</code></td>
+<td><code>kubectl uncordon</code></td>
+</tr>
+<tr>
+<td>lower-priority pods vanish</td>
+<td>preemption by a higher PriorityClass</td>
+<td>events <code>Preempted</code></td>
+<td>add capacity or review priorities</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="7 / 17" aria-labelledby="storage">
+<h2 id="storage">Storage <a class="anchor" href="#storage" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a> and <a href="/kubernetes-bootcamp/data-services/">Databases and caches</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PVC <code>Pending</code></td>
+<td>no default StorageClass, wrong class name, or waiting for the first pod</td>
+<td><code>kubectl describe pvc X</code></td>
+<td>set the class; <code>WaitForFirstConsumer</code> is normal until a pod exists</td>
+</tr>
+<tr>
+<td><code>pod has unbound immediate PersistentVolumeClaims</code></td>
+<td>the claim above</td>
+<td><code>kubectl get pvc</code></td>
+<td>fix the claim</td>
+</tr>
+<tr>
+<td><code>Multi-Attach error</code></td>
+<td>a single-node volume is still attached to the old node</td>
+<td>events</td>
+<td>wait, or confirm the old node is off and remove its attachment</td>
+</tr>
+<tr>
+<td><code>volume node affinity conflict</code></td>
+<td>volume lives in a zone with no usable node</td>
+<td><code>kubectl get pv -o yaml</code> (<code>nodeAffinity</code>)</td>
+<td>add a node in that zone, or restore elsewhere</td>
+</tr>
+<tr>
+<td><code>No space left on device</code></td>
+<td>volume full</td>
+<td><code>kubectl exec X -- df -h</code></td>
+<td>expand the claim (if the class allows), clean up</td>
+</tr>
+<tr>
+<td>data gone after a restart</td>
+<td>written outside the volume, or <code>emptyDir</code></td>
+<td>check <code>volumeMounts</code></td>
+<td>mount a PVC at the real data path; restore</td>
+</tr>
+<tr>
+<td>StatefulSet update stuck on one pod</td>
+<td>that pod is not ready, and updates go one at a time</td>
+<td><code>kubectl rollout status sts/X</code></td>
+<td>fix the template, then delete the broken pod</td>
+</tr>
+<tr>
+<td><code>Forbidden: updates to statefulset spec</code></td>
+<td><code>volumeClaimTemplates</code> cannot be changed</td>
+<td>the error text</td>
+<td>recreate the StatefulSet with <code>--cascade=orphan</code>, resize claims directly</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="8 / 17" aria-labelledby="networking-and-dns">
+<h2 id="networking-and-dns">Networking and DNS <a class="anchor" href="#networking-and-dns" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a>, <a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a> and <a href="/kubernetes-bootcamp/services/">Services and DNS</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bad address</code> / <code>no such host</code></td>
+<td>wrong name or namespace</td>
+<td><code>kubectl exec X -- nslookup &lt;name&gt;</code></td>
+<td>use <code>name.namespace</code></td>
+</tr>
+<tr>
+<td>every lookup fails in one namespace</td>
+<td>egress policy blocks DNS</td>
+<td><code>kubectl get netpol</code></td>
+<td>allow UDP and TCP 53 to cluster DNS</td>
+</tr>
+<tr>
+<td>lookups fail now and then, delays of 5 s</td>
+<td>DNS overloaded, or packet loss</td>
+<td>DNS server metrics and logs</td>
+<td>more DNS replicas, a node-local cache</td>
+</tr>
+<tr>
+<td>connection times out</td>
+<td>NetworkPolicy, firewall, or dead node</td>
+<td><code>kubectl get netpol</code>, then test pod to pod</td>
+<td>allow both directions that are needed</td>
+</tr>
+<tr>
+<td>a policy seems to do nothing</td>
+<td>the network plugin does not enforce NetworkPolicy</td>
+<td>test a connection that should fail</td>
+<td>use a plugin that enforces it</td>
+</tr>
+<tr>
+<td><code>connection refused</code> to a pod IP</td>
+<td>app not listening there or bound to <code>127.0.0.1</code></td>
+<td><code>kubectl exec X -- netstat -tln</code></td>
+<td>listen on <code>0.0.0.0</code></td>
+</tr>
+<tr>
+<td>pods on one node cannot reach others</td>
+<td>network plugin agent broken on that node</td>
+<td><code>kubectl get pods -n kube-system -o wide</code></td>
+<td>restart or repair the agent</td>
+</tr>
+<tr>
+<td>long connections drop at fixed intervals</td>
+<td>idle timeout at a load balancer or proxy</td>
+<td>note the exact interval</td>
+<td>send keepalives, raise the timeout</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="9 / 17" aria-labelledby="services-and-ingress">
+<h2 id="services-and-ingress">Services and ingress <a class="anchor" href="#services-and-ingress" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/services/">Services and DNS</a>, <a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a> and <a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service refuses or times out, pods healthy</td>
+<td>selector matches nothing</td>
+<td><code>kubectl get endpointslices -l kubernetes.io/service-name=X</code></td>
+<td>match the labels</td>
+</tr>
+<tr>
+<td>endpoints empty, selector correct</td>
+<td>no pod is ready</td>
+<td><code>kubectl get pods</code></td>
+<td>fix readiness</td>
+</tr>
+<tr>
+<td><code>connection refused</code> with endpoints present</td>
+<td>wrong <code>targetPort</code></td>
+<td><code>kubectl get endpointslices -o yaml</code> (<code>ports</code>)</td>
+<td>use the container's port, by name</td>
+</tr>
+<tr>
+<td><code>LoadBalancer</code> stuck <code>&lt;pending&gt;</code></td>
+<td>no load balancer controller, or cloud quota</td>
+<td><code>kubectl describe svc X</code></td>
+<td>install or fix the controller</td>
+</tr>
+<tr>
+<td>ingress returns 404</td>
+<td>no rule for this host or path, or wrong class</td>
+<td><code>kubectl describe ingress X</code></td>
+<td>fix host, path or <code>ingressClassName</code></td>
+</tr>
+<tr>
+<td>ingress returns 502 during releases</td>
+<td>pods stop before they leave rotation</td>
+<td>errors line up with rollouts</td>
+<td>a short <code>preStop</code> pause and graceful shutdown</td>
+</tr>
+<tr>
+<td>ingress returns 503</td>
+<td>backend Service has no ready endpoint</td>
+<td><code>kubectl get endpointslices</code></td>
+<td>fix the backend</td>
+</tr>
+<tr>
+<td>504 after exactly 60 s</td>
+<td>proxy timeout shorter than the request</td>
+<td>proxy logs</td>
+<td>make it faster, or raise that timeout</td>
+</tr>
+<tr>
+<td><code>certificate has expired</code> or wrong name</td>
+<td>renewal failed, wrong Secret or host</td>
+<td><code>kubectl describe certificate X</code> or check the served certificate</td>
+<td>renew, fix the Secret, alert earlier</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="10 / 17" aria-labelledby="rollouts">
+<h2 id="rollouts">Rollouts <a class="anchor" href="#rollouts" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a>, <a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a> and <a href="/kubernetes-bootcamp/helm/">Helm</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rollout status</code> hangs</td>
+<td>new pods not ready</td>
+<td><code>kubectl get pods</code>, describe a new one</td>
+<td>fix, or <code>kubectl rollout undo</code></td>
+</tr>
+<tr>
+<td><code>ProgressDeadlineExceeded</code></td>
+<td>no progress for 10 minutes</td>
+<td><code>kubectl describe deploy X</code></td>
+<td>find why the new pods fail</td>
+</tr>
+<tr>
+<td><code>field is immutable</code></td>
+<td>changed a selector or Job template</td>
+<td>the message names the field</td>
+<td>delete and recreate that object</td>
+</tr>
+<tr>
+<td><code>another operation is in progress</code> (Helm)</td>
+<td>an interrupted release</td>
+<td><code>helm history X</code></td>
+<td>roll back to the last good revision</td>
+</tr>
+<tr>
+<td>applied, but nothing changed</td>
+<td>wrong context, namespace or values key</td>
+<td><code>kubectl config current-context</code>, <code>helm get manifest X</code></td>
+<td>apply to the right place</td>
+</tr>
+<tr>
+<td>errors on every release</td>
+<td>no readiness probe, or no graceful shutdown</td>
+<td>error rate next to rollout times</td>
+<td>add both, keep <code>maxUnavailable: 0</code></td>
+</tr>
+<tr>
+<td>rollback did not help</td>
+<td>the database schema or configuration changed too</td>
+<td>compare what else changed</td>
+<td>roll those back, or fix forward</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="11 / 17" aria-labelledby="rbac-and-admission">
+<h2 id="rbac-and-admission">RBAC and admission <a class="anchor" href="#rbac-and-admission" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a> and <a href="/kubernetes-bootcamp/pod-security/">Pod security</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Unauthorized</code> (401)</td>
+<td>token expired or wrong cluster</td>
+<td><code>kubectl config current-context</code></td>
+<td>get new credentials</td>
+</tr>
+<tr>
+<td><code>forbidden: User &quot;...&quot; cannot list resource</code> (403)</td>
+<td>no role grants it</td>
+<td><code>kubectl auth can-i --list --as=&lt;user&gt;</code></td>
+<td>bind the smallest role; check the API group</td>
+</tr>
+<tr>
+<td><code>violates PodSecurity &quot;restricted&quot;</code></td>
+<td>pod asks for more than the namespace allows</td>
+<td>the message lists each field</td>
+<td>set the <code>securityContext</code></td>
+</tr>
+<tr>
+<td><code>admission webhook &quot;...&quot; denied the request</code></td>
+<td>a policy engine refused it</td>
+<td>the message</td>
+<td>comply with the policy</td>
+</tr>
+<tr>
+<td><code>failed calling webhook</code></td>
+<td>the webhook service is down, so all creates fail</td>
+<td><code>kubectl get validatingwebhookconfigurations</code></td>
+<td>restore the webhook service; review its failure policy</td>
+</tr>
+<tr>
+<td><code>container has runAsNonRoot and image will run as root</code></td>
+<td>image user is root</td>
+<td>events</td>
+<td>set <code>runAsUser</code> or rebuild the image</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="12 / 17" aria-labelledby="nodes">
+<h2 id="nodes">Nodes <a class="anchor" href="#nodes" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NotReady</code></td>
+<td>kubelet or runtime stopped, network lost, machine dead</td>
+<td><code>kubectl describe node X</code>, then <code>journalctl -u kubelet</code></td>
+<td>restart the service or replace the node</td>
+</tr>
+<tr>
+<td><code>DiskPressure</code></td>
+<td>images, logs or <code>emptyDir</code> fill the disk</td>
+<td><code>df -h</code> and <code>df -i</code> on the node</td>
+<td>clean up, set ephemeral storage limits, bigger disk</td>
+</tr>
+<tr>
+<td><code>MemoryPressure</code></td>
+<td>requests far below real use</td>
+<td><code>kubectl top pod -A</code></td>
+<td>raise requests, add nodes</td>
+</tr>
+<tr>
+<td><code>PIDPressure</code></td>
+<td>a process leak</td>
+<td><code>ps</code> on the node</td>
+<td>restart the leaking pod, set a PID limit</td>
+</tr>
+<tr>
+<td>drain never finishes</td>
+<td>a budget allows no disruption</td>
+<td><code>kubectl get pdb -A</code></td>
+<td>add replicas or loosen the budget</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="13 / 17" aria-labelledby="control-plane">
+<h2 id="control-plane">Control plane <a class="anchor" href="#control-plane" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a> and <a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>connection to the server ... was refused</code></td>
+<td>API server down or wrong address</td>
+<td><code>kubectl config view --minify</code></td>
+<td>check the control plane pods on the node</td>
+</tr>
+<tr>
+<td><code>x509: certificate has expired</code> from kubectl</td>
+<td>cluster certificates expired</td>
+<td><code>kubeadm certs check-expiration</code></td>
+<td>renew and restart the components</td>
+</tr>
+<tr>
+<td><code>x509: certificate signed by unknown authority</code></td>
+<td>cluster was rebuilt, old kubeconfig</td>
+<td>compare the cluster entry</td>
+<td>fetch a new kubeconfig</td>
+</tr>
+<tr>
+<td><code>etcdserver: request timed out</code></td>
+<td>slow disk or lost quorum</td>
+<td>etcd logs and member list</td>
+<td>faster disk; restore quorum</td>
+</tr>
+<tr>
+<td><code>etcdserver: mvcc: database space exceeded</code></td>
+<td>etcd is full and read-only</td>
+<td><code>etcdctl alarm list</code></td>
+<td>compact, defragment, disarm; find the object spammer</td>
+</tr>
+<tr>
+<td>Deployments do not create pods, no errors</td>
+<td>controller manager not running</td>
+<td><code>kubectl get pods -n kube-system</code></td>
+<td>restart it</td>
+</tr>
+<tr>
+<td>new pods stay <code>Pending</code> with no events</td>
+<td>scheduler not running</td>
+<td>same</td>
+<td>restart it</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="14 / 17" aria-labelledby="autoscaling">
+<h2 id="autoscaling">Autoscaling <a class="anchor" href="#autoscaling" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HPA target <code>&lt;unknown&gt;</code></td>
+<td>no metrics server, or no CPU request</td>
+<td><code>kubectl describe hpa X</code></td>
+<td>install metrics-server, set requests</td>
+</tr>
+<tr>
+<td>replicas go up and down repeatedly</td>
+<td>target too close to normal load</td>
+<td>HPA events</td>
+<td>lower the target, longer scale-down window</td>
+</tr>
+<tr>
+<td>HPA at maximum, still slow</td>
+<td>the bottleneck is elsewhere</td>
+<td>dependency graphs</td>
+<td>fix the dependency; do not raise the maximum blindly</td>
+</tr>
+<tr>
+<td>scale-up helps only after minutes</td>
+<td>new nodes and image pulls take time</td>
+<td>event timestamps</td>
+<td>more minimum replicas or spare capacity</td>
+</tr>
+<tr>
+<td>node autoscaler adds nothing</td>
+<td>the pod fits no node type, or the group is at its maximum</td>
+<td>autoscaler logs</td>
+<td>change the request or the group</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="15 / 17" aria-labelledby="data-stores">
+<h2 id="data-stores">Data stores <a class="anchor" href="#data-stores" aria-label="Link to this section">#</a></h2>
+<p>See <a href="/kubernetes-bootcamp/data-services/">Databases and caches</a>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom as seen</th>
+<th>Likely causes</th>
+<th>Command that proves it</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>too many clients already</code></td>
+<td>pods x pool exceeds <code>max_connections</code></td>
+<td>count rows in <code>pg_stat_activity</code></td>
+<td>smaller pools, a pooler</td>
+</tr>
+<tr>
+<td><code>no pg_hba.conf entry for host</code></td>
+<td>the client's address or database is not allowed</td>
+<td>the server log</td>
+<td>add the right rule</td>
+</tr>
+<tr>
+<td>queries hang, database CPU low</td>
+<td>waiting on a lock</td>
+<td><code>pg_stat_activity</code> with <code>wait_event_type = 'Lock'</code></td>
+<td>end the blocker; set lock timeouts</td>
+</tr>
+<tr>
+<td><code>cannot execute INSERT in a read-only transaction</code></td>
+<td>connected to a standby</td>
+<td><code>SELECT pg_is_in_recovery();</code></td>
+<td>connect through the primary's Service</td>
+</tr>
+<tr>
+<td>disk of the primary keeps growing</td>
+<td>unused replication slot or failed WAL archiving</td>
+<td><code>pg_replication_slots</code>, <code>pg_stat_archiver</code></td>
+<td>drop the slot or repair archiving</td>
+</tr>
+<tr>
+<td><code>OOM command not allowed</code> (Valkey/Redis)</td>
+<td><code>maxmemory</code> reached with <code>noeviction</code></td>
+<td><code>valkey-cli info memory</code></td>
+<td>more memory, expiry, or eviction</td>
+</tr>
+<tr>
+<td><code>READONLY You can't write against a read only replica</code></td>
+<td>client still uses the old primary</td>
+<td><code>valkey-cli info replication</code></td>
+<td>ask Sentinel for the primary; reconnect</td>
+</tr>
+<tr>
+<td>keys disappear</td>
+<td>eviction or an expiry</td>
+<td><code>valkey-cli info stats</code> (<code>evicted_keys</code>)</td>
+<td>do not keep must-have data in a cache</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="16 / 17" aria-labelledby="when-nothing-matches">
+<h2 id="when-nothing-matches">When nothing matches <a class="anchor" href="#when-nothing-matches" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;Symptom is not listed&quot;] --&gt; b[&quot;What changed just before?&quot;]
+  b --&gt; c[&quot;Compare with a working copy:&lt;br/&gt;environment, revision, pod&quot;]
+  c --&gt; d[&quot;Test layer by layer&quot;]
+  d --&gt; e[&quot;Write down what you ruled out,&lt;br/&gt;then ask for help&quot;]</pre></figure>
+<p>Also check the causes that are not Kubernetes: a full disk, an expired certificate or token, a wrong clock, DNS, and a change somebody made by hand.</p>
+</section>
+<section class="band deeper" data-tone="a" data-n="17 / 17" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://k8s.af/" rel="noopener">Kubernetes failure stories</a>: a public collection, started by Henning Jacobs, of real outages told by the people who had them. Read a few and add the missing symptoms to your own list.</li>
+<li><a href="https://github.com/danluu/post-mortems" rel="noopener">Post-mortems</a>: Dan Luu's list of published incident reports, grouped by cause. Not only Kubernetes.</li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/" rel="noopener">Pod lifecycle</a>: the official meaning of every phase, state and restart rule behind the pod symptoms above.</li>
+<li><a href="https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/" rel="noopener">Node-pressure eviction</a>: the official thresholds and the order in which pods are evicted.</li>
+<li><a href="https://kubernetes.io/docs/tasks/debug/debug-cluster/" rel="noopener">Troubleshooting clusters</a>: the official page for node and control plane faults and where their logs are.</li>
+<li><a href="https://kubernetes.io/docs/tasks/debug/debug-cluster/crictl/" rel="noopener">Debugging nodes with crictl</a>: how to look at containers on a node when the API cannot tell you enough.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/troubleshooting/"><span>Previous</span>Troubleshooting method</a><a rel="next" href="/kubernetes-bootcamp/incidents/"><span>Next</span>Incidents and postmortems</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

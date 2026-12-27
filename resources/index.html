@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requests, limits and quotas · Kubernetes Bootcamp</title>
+<meta name="description" content="Set CPU and memory requests and limits, predict what gets killed or left pending, and share a cluster with quotas.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources" aria-current="page"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a><ol class="sub"><li><a href="#requests-and-limits">Requests and limits</a></li><li><a href="#cpu-and-memory-fail-differently">CPU and memory fail differently</a></li><li><a href="#a-program-that-takes-too-much-memory">A program that takes too much memory</a></li><li><a href="#eviction-briefly">Eviction, briefly</a></li><li><a href="#quality-of-service">Quality of service</a></li><li><a href="#how-full-is-a-node">How full is a node?</a></li><li><a href="#sharing-a-cluster-limitrange-and-resourcequota">Sharing a cluster: LimitRange and ResourceQuota</a></li><li><a href="#how-to-choose-the-numbers">How to choose the numbers</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="resources" data-lab="yes">
+<header class="title"><p class="crumb">Core objects</p><h1>Requests, limits and quotas</h1><p class="lede">Set CPU and memory requests and limits, predict what gets killed or left pending, and share a cluster with quotas.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>3</b> tasks</li><li><b>13</b> command blocks to run</li><li><b>4</b> diagrams</li><li><b>11</b> sections</li></ul></header>
+<div class="intro">
+<p>A cluster is a pile of CPU and memory that many programs share. Unless you say what each needs, one greedy program can starve the rest, and the scheduler has to guess where pods fit. This chapter shows how you state those needs and what happens when a program exceeds them.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#requests-and-limits" data-tone="b">Requests and limits</a></li><li><a href="#cpu-and-memory-fail-differently" data-tone="r">CPU and memory fail differently</a></li><li><a href="#a-program-that-takes-too-much-memory" data-tone="b">A program that takes too much memory</a></li><li><a href="#eviction-briefly" data-tone="b">Eviction, briefly</a></li><li><a href="#quality-of-service" data-tone="b">Quality of service</a></li><li><a href="#how-full-is-a-node" data-tone="b">How full is a node?</a></li><li><a href="#sharing-a-cluster-limitrange-and-resourcequota" data-tone="b">Sharing a cluster: LimitRange and ResourceQuota</a></li><li><a href="#how-to-choose-the-numbers" data-tone="b">How to choose the numbers</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 11" aria-labelledby="requests-and-limits">
+<h2 id="requests-and-limits">Requests and limits <a class="anchor" href="#requests-and-limits" aria-label="Link to this section">#</a></h2>
+<p>Each container can declare two numbers for CPU and for memory:</p>
+<ul>
+<li><strong>Request</strong>: the amount it is guaranteed. The <strong>scheduler</strong> (the part that picks a node for each pod) only places a pod on a node with that much not yet promised to others.</li>
+<li><strong>Limit</strong>: the most it may use. The <strong>kernel</strong> on the node enforces this while the program runs.</li>
+</ul>
+<p>Follow a pod from the wish to the running program.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  spec[&quot;Pod: request 64Mi, limit 128Mi&quot;] --&gt; sch[&quot;Scheduler:&lt;br/&gt;is 64Mi still unpromised on a node?&quot;]
+  sch --&gt;|yes| run[&quot;Runs on that node&quot;]
+  sch --&gt;|no| pend[&quot;Pending&quot;]
+  run --&gt; use[&quot;Program uses memory&quot;]
+  use --&gt;|&quot;up to 128Mi&quot;| ok[&quot;Fine&quot;]
+  use --&gt;|&quot;more than 128Mi&quot;| kill[&quot;Killed&quot;]</pre></figure>
+<p>The scheduler looks at <strong>requests</strong>, never at what programs really use right now. A node can be 90 percent idle and still refuse a pod, because the requests of the pods on it add up to everything.</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">resources</span>:
+  <span class="k">requests</span>:
+    <span class="k">cpu</span>: 100m       <span class="c"> # a tenth of one CPU core</span>
+    <span class="k">memory</span>: 64Mi    <span class="c"> # 64 mebibytes</span>
+  <span class="k">limits</span>:
+    <span class="k">memory</span>: 128Mi</code></pre></figure>
+<h3 id="units">Units</h3>
+<ul>
+<li><strong>CPU</strong>: <code>1</code> is one core. <code>1000m</code> (millicores) is the same. <code>100m</code> is a tenth.</li>
+<li><strong>Memory</strong>: <code>Mi</code> is 1024 × 1024 bytes, <code>Gi</code> is 1024 Mi. <code>M</code> and <code>G</code> are slightly smaller decimal units.</li>
+</ul>
+<aside class="callout trap" data-label="Common mistake">
+<p><code>memory: 128m</code> means 0.128 bytes, because <code>m</code> means &quot;thousandth&quot;. You meant <code>128Mi</code>.</p>
+</aside>
+<p>If you set a limit but no request, the request becomes equal to the limit.</p>
+</section>
+<section class="band" data-tone="r" data-n="2 / 11" aria-labelledby="cpu-and-memory-fail-differently">
+<h2 id="cpu-and-memory-fail-differently">CPU and memory fail differently <a class="anchor" href="#cpu-and-memory-fail-differently" aria-label="Link to this section">#</a></h2>
+<p>CPU can be shared out in time. Memory cannot be taken back.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Over the CPU limit</th>
+<th>Over the memory limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What happens</td>
+<td><strong>throttled</strong>: the container is paused for part of each 100 ms window</td>
+<td><strong>killed</strong> by the kernel (OOM, &quot;out of memory&quot;)</td>
+</tr>
+<tr>
+<td>You see</td>
+<td>slow answers, nothing in the logs</td>
+<td>a restart, exit code 137</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>runs slowly and carries on</td>
+<td>the program starts again from nothing</td>
+</tr>
+</tbody>
+</table></div>
+<p>CPU throttling is hard to notice. A container limited to <code>200m</code> may use 20 ms of CPU in every 100 ms window and then waits. Average usage looks modest, while some requests take far longer than usual.</p>
+<aside class="callout lab" data-label="In the browser cluster">
+<p>The browser cluster stores CPU requests and limits and uses them for scheduling and quotas, but it does not throttle. You learn throttling from the model here; memory limits are real.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="3 / 11" aria-labelledby="a-program-that-takes-too-much-memory">
+<h2 id="a-program-that-takes-too-much-memory">A program that takes too much memory <a class="anchor" href="#a-program-that-takes-too-much-memory" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<figure class="code file" data-file="hog.yaml"><figcaption><span class="where"><span class="fname">hog.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: hog
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: app
+    <span class="k">image</span>: bootcamp/app:v1
+    <span class="k">resources</span>:
+      <span class="k">requests</span>: {cpu: 50m, memory: 64Mi}
+      <span class="k">limits</span>: {memory: 64Mi}</code></pre></figure>
+<p>The app has a switch, <code>/admin/hog</code>, that makes it hold on to memory.</p>
+<details class="predict"><summary><span>Predict first</span> The limit is 64Mi. You ask the app to hold 20 MiB, then 200 MiB. What happens each time, and what does the pod look like afterwards?</summary><p>20 MiB fits. 200 MiB does not: the kernel kills the program. The kubelet restarts the container, so <code>RESTARTS</code> goes up and the last state shows exit code 137.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/hog <span class="f">--timeout</span>=90s
+IP=$(<span class="k">kubectl</span> get pod hog <span class="f">-o</span> jsonpath='{.status.podIP}'); <span class="k">wget</span> <span class="f">-qO-</span> &quot;http://$IP:8080/admin/hog?mb=20&quot;
+<span class="k">kubectl</span> get pod hog
+<span class="k">wget</span> <span class="f">-qO-</span> &quot;http://$IP:8080/admin/hog?mb=200&quot; || echo &quot;the connection broke: the program was killed&quot;
+sleep 5
+<span class="k">kubectl</span> get pod hog
+<span class="k">kubectl</span> describe pod hog</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>holding 20 MiB now
+NAME   READY   STATUS    RESTARTS   AGE
+hog    1/1     Running   0          1s
+wget: ...: EOF
+the connection broke: the program was killed
+NAME   READY   STATUS             RESTARTS     AGE
+hog    0/1     CrashLoopBackOff   1 (5s ago)   6s
+...
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    137
+    Restart Count:  1</code></pre></figure>
+<p>Exit code <strong>137</strong> is 128 + 9: the program was forced to stop. On a real cluster the reason reads <code>OOMKilled</code>. In the browser cluster it reads <code>Error</code>, so look at the exit code.</p>
+<p>The kill can also happen for a reason you did not set: when a whole <strong>node</strong> runs low on memory, the kubelet removes pods to protect itself. That is called <strong>eviction</strong>, and it looks different: the pod's status is <code>Evicted</code>.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 11" aria-labelledby="eviction-briefly">
+<h2 id="eviction-briefly">Eviction, briefly <a class="anchor" href="#eviction-briefly" aria-label="Link to this section">#</a></h2>
+<p>The kubelet watches the node's free memory and disk. When either drops below a threshold, it evicts pods until the node is healthy again, and marks the node with a condition such as <code>MemoryPressure</code>. A Deployment then makes replacement pods, often on another node. This is why a pod with no requests is risky: it was placed without reserving anything, so it is the first to go when the node is squeezed. Disk can cause eviction too: logs and <code>emptyDir</code> files count against a pod's local storage.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 11" aria-labelledby="quality-of-service">
+<h2 id="quality-of-service">Quality of service <a class="anchor" href="#quality-of-service" aria-label="Link to this section">#</a></h2>
+<p>Kubernetes sorts every pod into one of three <strong>QoS classes</strong> (quality of service) from its requests and limits. You do not set the class. It decides who is sacrificed first when a node runs short.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Class</th>
+<th>Rule</th>
+<th>Under memory pressure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Guaranteed</code></td>
+<td>every container has CPU and memory limits, and requests equal to them</td>
+<td>evicted last</td>
+</tr>
+<tr>
+<td><code>Burstable</code></td>
+<td>at least one request or limit, but not Guaranteed</td>
+<td>in the middle</td>
+</tr>
+<tr>
+<td><code>BestEffort</code></td>
+<td>no requests and no limits at all</td>
+<td>evicted first</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  pressure[&quot;Node short of memory&quot;] --&gt; be[&quot;1. BestEffort&quot;]
+  be --&gt; bu[&quot;2. Burstable using&lt;br/&gt;more than requested&quot;]
+  bu --&gt; gu[&quot;3. Guaranteed&lt;br/&gt;and the rest&quot;]</pre></figure>
+<p>More precisely, the kubelet looks first at pods that use more memory than they requested, then at pod priority (see <a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a>).</p>
+<details class="predict"><summary><span>Predict first</span> <code>hog</code> has a memory limit, a memory request and a CPU request, but no CPU limit. Which class is it?</summary><p><code>Burstable</code>. Guaranteed needs a limit for both CPU and memory.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run solid <span class="f">--image</span>=busybox:1.37 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;containers&quot;:[{&quot;name&quot;:&quot;solid&quot;,&quot;image&quot;:&quot;busybox:1.37&quot;,&quot;command&quot;:[&quot;sleep&quot;,&quot;3600&quot;],&quot;resources&quot;:{&quot;requests&quot;:{&quot;cpu&quot;:&quot;100m&quot;,&quot;memory&quot;:&quot;48Mi&quot;},&quot;limits&quot;:{&quot;cpu&quot;:&quot;100m&quot;,&quot;memory&quot;:&quot;48Mi&quot;}}}]}}'
+<span class="k">kubectl</span> run loose <span class="f">--image</span>=busybox:1.37 -- sleep 3600
+<span class="k">kubectl</span> get pods <span class="f">-o</span> custom-columns=NAME:.metadata.name,QOS:.status.qosClass
+<span class="k">kubectl</span> get pod solid <span class="f">-o</span> jsonpath='{.status.qosClass}{&quot;\n&quot;}'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME    QOS
+hog     Burstable
+loose   BestEffort
+solid   Guaranteed
+Guaranteed</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod hog solid loose</code></pre></figure>
+<section class="task" data-task="res-guaranteed" data-kind="normal" data-test="[ &quot;$(kubectl get pod steady -o jsonpath='{.status.qosClass}')&quot; = &quot;Guaranteed&quot; ] &amp;&amp; [ &quot;$(kubectl get pod steady -o jsonpath='{.spec.containers[0].resources.limits.memory}')&quot; = &quot;48Mi&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-res-guaranteed">Make a Guaranteed pod</h3>
+<p>Create a pod named <code>steady</code> from <code>nginx:1.31</code> whose QoS class is <code>Guaranteed</code>, with a memory limit of 48Mi.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Both CPU and memory need limits. If you give only limits, the requests copy them.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run steady <span class="f">--image</span>=nginx:1.31 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;containers&quot;:[{&quot;name&quot;:&quot;steady&quot;,&quot;image&quot;:&quot;nginx:1.31&quot;,&quot;resources&quot;:{&quot;limits&quot;:{&quot;cpu&quot;:&quot;100m&quot;,&quot;memory&quot;:&quot;48Mi&quot;}}}]}}'
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/steady <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="6 / 11" aria-labelledby="how-full-is-a-node">
+<h2 id="how-full-is-a-node">How full is a node? <a class="anchor" href="#how-full-is-a-node" aria-label="Link to this section">#</a></h2>
+<p>A node does not offer all of its hardware to pods. Some is kept for the operating system and the kubelet. What is left is <strong>allocatable</strong>. A node also has a maximum number of pods.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod steady <span class="f">--ignore-not-found</span>
+<span class="k">kubectl</span> describe node tab-1</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Allocatable:
+  cpu:     10
+  memory:  16Gi
+  pods:    8
+...
+Allocated resources:
+  Resource   Requests    Limits
+  cpu        0 (0%)      0 (0%)
+  memory     0 (0%)      0 (0%)</code></pre></figure>
+<p>The CPU and memory figures depend on your computer. The pod limit of 8 is how the browser cluster is set up; real nodes usually allow 30 to 110 or more. <code>Allocated resources</code> adds up the requests and limits of the pods on the node. Limits may add up to more than the node has. That is <strong>overcommit</strong>.</p>
+<p>A pod that fits nowhere stays <code>Pending</code>.</p>
+<details class="predict"><summary><span>Predict first</span> A pod requests 500 CPU cores. What does the scheduler do?</summary><p>It tries every node, finds none with enough unpromised CPU, and leaves the pod Pending. The event says why.</p>
+</details>
+<figure class="code file" data-file="huge.yaml"><figcaption><span class="where"><span class="fname">huge.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: huge
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: c
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [&quot;sleep&quot;, &quot;3600&quot;]
+    <span class="k">resources</span>:
+      <span class="k">requests</span>: {cpu: &quot;500&quot;}
+      <span class="k">limits</span>: {memory: 48Mi}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 3
+<span class="k">kubectl</span> get pod huge
+<span class="k">kubectl</span> describe pod huge</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME   READY   STATUS    RESTARTS   AGE
+huge   0/1     Pending   0          3s
+...
+  Warning  FailedScheduling  0/2 nodes are available: 2 Insufficient cpu. ...</code></pre></figure>
+<p>A node can also be full by pod count. To see it without starting many pods, close one node for new pods with <code>cordon</code>, then ask for ten.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod huge
+<span class="k">kubectl</span> cordon tab-2
+<span class="k">kubectl</span> create deployment fill <span class="f">--image</span>=busybox:1.37 <span class="f">--replicas</span>=10 -- sleep 3600
+sleep 20
+<span class="k">kubectl</span> get pods
+<span class="k">kubectl</span> get events <span class="f">--field-selector</span> reason=FailedScheduling</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>fill-764dfc9f9c-2f8lf   1/1     Running   0   20s
+fill-764dfc9f9c-4vhlj   0/1     Pending   0   20s
+...
+  0/2 nodes are available: 1 Too many pods, 1 node(s) were unschedulable. ...</code></pre></figure>
+<p>The same reading applies to <code>Insufficient memory</code>, <code>Insufficient cpu</code> and <code>Too many pods</code>: the scheduler has found no node with room. A real cluster may add a node for you (<a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a>). Put the node back:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete deploy fill
+<span class="k">kubectl</span> uncordon tab-2</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="7 / 11" aria-labelledby="sharing-a-cluster-limitrange-and-resourcequota">
+<h2 id="sharing-a-cluster-limitrange-and-resourcequota">Sharing a cluster: LimitRange and ResourceQuota <a class="anchor" href="#sharing-a-cluster-limitrange-and-resourcequota" aria-label="Link to this section">#</a></h2>
+<p>Teams and environments usually get their own <strong>namespace</strong>, a named compartment of the cluster. Two objects control what happens inside one:</p>
+<ul>
+<li>A <strong>LimitRange</strong> sets defaults and bounds for <strong>each container</strong>.</li>
+<li>A <strong>ResourceQuota</strong> caps the <strong>total</strong> for the namespace: pods, requests, limits, and more.</li>
+</ul>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  pod[&quot;New pod arrives&lt;br/&gt;in namespace team&quot;] --&gt; lr[&quot;LimitRange:&lt;br/&gt;fill in missing values,&lt;br/&gt;refuse out-of-bounds&quot;]
+  lr --&gt; rq[&quot;ResourceQuota:&lt;br/&gt;would the total exceed the cap?&quot;]
+  rq --&gt;|no| made[&quot;Pod created&quot;]
+  rq --&gt;|yes| refused[&quot;Refused: never created&quot;]</pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace team</code></pre></figure>
+<figure class="code file" data-file="team.yaml"><figcaption><span class="where"><span class="fname">team.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: LimitRange
+<span class="k">metadata</span>: {name: defaults, namespace: team}
+<span class="k">spec</span>:
+  <span class="k">limits</span>:
+  - <span class="k">type</span>: Container
+    <span class="k">defaultRequest</span>: {cpu: 100m, memory: 48Mi}  <span class="c"> # used when a container has none</span>
+    <span class="k">default</span>: {memory: 64Mi}                    <span class="c"> # default limit</span>
+    <span class="k">max</span>: {memory: 128Mi}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ResourceQuota
+<span class="k">metadata</span>: {name: team-quota, namespace: team}
+<span class="k">spec</span>:
+  <span class="k">hard</span>:
+    <span class="k">pods</span>: &quot;2&quot;
+    <span class="k">requests.cpu</span>: 500m
+    <span class="k">requests.memory</span>: 256Mi
+    <span class="k">limits.memory</span>: 512Mi</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> You create a Deployment with 3 replicas in <code>team</code>, and the quota allows 2 pods. Is the third pod Pending?</summary><p>No. It is never created. The quota rejects the request to create it, so there is no third pod to look at. The message is on the ReplicaSet.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment web <span class="f">-n</span> team <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=3</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/web <span class="f">-n</span> team <span class="f">--timeout</span>=20s</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get deploy,rs,pods <span class="f">-n</span> team
+<span class="k">kubectl</span> describe rs <span class="f">-n</span> team</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>deployment.apps/web   2/3     2            2
+...
+  Warning  FailedCreate  replicaset-controller  Error creating: pods &quot;web-69d488c465-ncg5r&quot; is forbidden: exceeded quota: team-quota, requested: pods=1, used: pods=2, limited: pods=2</code></pre></figure>
+<p>Open <strong>Visualize</strong>: the ReplicaSet wants three and has two. When a Deployment has fewer pods than you asked for and nothing is Pending, <strong>describe the ReplicaSet</strong>.</p>
+<p>Your Deployment gave no resources, yet the pods have some. The LimitRange added them:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pods <span class="f">-n</span> team <span class="f">-o</span> jsonpath='{.items[0].spec.containers[0].resources}{&quot;\n&quot;}'
+<span class="k">kubectl</span> describe resourcequota <span class="f">-n</span> team</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>{&quot;limits&quot;:{&quot;memory&quot;:&quot;64Mi&quot;},&quot;requests&quot;:{&quot;cpu&quot;:&quot;100m&quot;,&quot;memory&quot;:&quot;48Mi&quot;}}
+Resource         Used   Hard
+limits.memory    128Mi  512Mi
+pods             2      2
+requests.cpu     200m   500m
+requests.memory  96Mi   256Mi</code></pre></figure>
+<p>A container that asks for more than the LimitRange maximum is refused at once:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run big <span class="f">-n</span> team <span class="f">--image</span>=busybox:1.37 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;containers&quot;:[{&quot;name&quot;:&quot;big&quot;,&quot;image&quot;:&quot;busybox:1.37&quot;,&quot;command&quot;:[&quot;sleep&quot;,&quot;3600&quot;],&quot;resources&quot;:{&quot;limits&quot;:{&quot;memory&quot;:&quot;256Mi&quot;}}}]}}'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Error from server (Forbidden): pods &quot;big&quot; is forbidden: maximum memory usage per Container is 128Mi, but limit is 256Mi</code></pre></figure>
+<h3 id="what-a-quota-can-count">What a quota can count</h3>
+<p>A quota is not only about CPU and memory. It can cap the number of objects in a namespace, so that a runaway script cannot fill the cluster.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Key</th>
+<th>Caps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>requests.cpu</code>, <code>requests.memory</code></td>
+<td>the sum of all requests</td>
+</tr>
+<tr>
+<td><code>limits.cpu</code>, <code>limits.memory</code></td>
+<td>the sum of all limits</td>
+</tr>
+<tr>
+<td><code>pods</code></td>
+<td>pods that are not finished</td>
+</tr>
+<tr>
+<td><code>requests.storage</code>, <code>persistentvolumeclaims</code></td>
+<td>disk space and claims (see <a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a>)</td>
+</tr>
+<tr>
+<td><code>services</code>, <code>services.loadbalancers</code></td>
+<td>Services, especially the ones that cost money</td>
+</tr>
+<tr>
+<td><code>configmaps</code>, <code>secrets</code>, <code>count/deployments.apps</code></td>
+<td>numbers of objects</td>
+</tr>
+</tbody>
+</table></div>
+<p>A quota only stops <strong>new</strong> things. Lowering it below current use does not delete anything, it only blocks the next creation. Remember that a rolling update needs spare room: with <code>maxSurge</code>, a new pod exists beside the old ones for a moment, and a quota sized to exactly today's pods makes the rollout stall.</p>
+<p>Namespaces are the unit for quotas, and also for permissions (<a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>) and network rules (<a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a>). A common layout is one namespace per team or per environment, each with a quota and a LimitRange.</p>
+<aside class="callout note" data-label="Note">
+<p>Once a namespace has a quota on <code>requests.cpu</code> or <code>limits.memory</code>, every pod must state those values. A LimitRange with defaults keeps that from breaking simple deployments.</p>
+</aside>
+<section class="task" data-task="res-quota" data-kind="normal" data-test="[ &quot;$(kubectl get deploy web -n team -o jsonpath='{.status.readyReplicas}')&quot; = &quot;3&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-res-quota">Make room for all three</h3>
+<p>Get all three <code>web</code> pods in <code>team</code> ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Raise the pod quota. The ReplicaSet waits longer and longer between retries, so give it a push with a restart.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch resourcequota team-quota <span class="f">-n</span> team <span class="f">-p</span> '{&quot;spec&quot;:{&quot;hard&quot;:{&quot;pods&quot;:&quot;5&quot;}}}'
+sleep 2
+<span class="k">kubectl</span> rollout restart deploy/web <span class="f">-n</span> team
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">-n</span> team <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="8 / 11" aria-labelledby="how-to-choose-the-numbers">
+<h2 id="how-to-choose-the-numbers">How to choose the numbers <a class="anchor" href="#how-to-choose-the-numbers" aria-label="Link to this section">#</a></h2>
+<p>Do not guess. Measure the app under realistic load, then set:</p>
+<ol>
+<li><strong>CPU request</strong>: roughly what one pod uses at the busy-but-normal level (a high percentile such as p95, meaning 95% of samples are below it).</li>
+<li><strong>Memory request</strong>: the steady memory use under load plus a margin.</li>
+<li><strong>Memory limit</strong>: equal to the request for important services. Then the pod can never be a surprise victim of a neighbour.</li>
+<li><strong>CPU limit</strong>: usually none, or generous.</li>
+</ol>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  m[&quot;Measure real usage&quot;] --&gt; r[&quot;Set requests&lt;br/&gt;near p95&quot;]
+  r --&gt; l[&quot;Set memory limit&quot;]
+  l --&gt; o[&quot;Watch: restarts,&lt;br/&gt;throttling, waste&quot;]
+  o --&gt; m</pre></figure>
+<p>People disagree about CPU limits, and both sides are reasonable:</p>
+<ul>
+<li><strong>Without a CPU limit</strong>, a pod can borrow idle CPU. Requests still guarantee its share. Latency is usually better.</li>
+<li><strong>With a CPU limit</strong>, behaviour is predictable and one team cannot lean on another's spare capacity. Some runtimes also use the limit to size their thread pools. The price is throttling.</li>
+</ul>
+<p>Programs with their own memory settings (Java heap, Go's <code>GOMEMLIMIT</code>, database caches) need headroom below the container limit, because other things in the process use memory too. A common starting point is 75 to 90 percent of the limit.</p>
+<p>On a real cluster with a metrics server:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> top pod <span class="f">-n</span> shop <span class="f">--containers</span>
+<span class="k">kubectl</span> describe node &lt;node-name&gt;</code></pre></figure>
+<p>Clusters often request two or three times what they use, which you pay for. The autoscaler also measures CPU as a percentage of the <strong>request</strong> (<a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a>), so requests change how it behaves.</p>
+</section>
+<section class="band" data-tone="g" data-n="9 / 11" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="res-review-config" data-kind="review" data-test="[ &quot;$(kubectl exec greeter -- printenv GREETING)&quot; = &quot;namaste&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-res-review-config">A setting from a ConfigMap</h3>
+<p>Create a ConfigMap <code>greet</code> with the key <code>GREETING</code> set to <code>namaste</code>, and a running pod <code>greeter</code> (busybox) that has it as an environment variable called <code>GREETING</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>envFrom</code> or <code>env</code> with <code>configMapKeyRef</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create configmap greet <span class="f">--from-literal</span>=GREETING=namaste
+<span class="k">kubectl</span> run greeter <span class="f">--image</span>=busybox:1.37 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;containers&quot;:[{&quot;name&quot;:&quot;greeter&quot;,&quot;image&quot;:&quot;busybox:1.37&quot;,&quot;command&quot;:[&quot;sleep&quot;,&quot;3600&quot;],&quot;envFrom&quot;:[{&quot;configMapRef&quot;:{&quot;name&quot;:&quot;greet&quot;}}]}]}}'
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/greeter <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="10 / 11" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Requests reserve room for scheduling. Limits cap use while running.</li>
+<li>Over the CPU limit: slower. Over the memory limit: killed, exit 137.</li>
+<li>QoS class follows from requests and limits: Guaranteed is evicted last, BestEffort first.</li>
+<li><code>Pending</code> with <code>FailedScheduling</code> means no node has room by requests, or by pod count.</li>
+<li>LimitRange sets per-container defaults; ResourceQuota caps a namespace. A refused pod is never created, so read the ReplicaSet.</li>
+<li>Measure first, then set requests from real usage.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="11 / 11" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" rel="noopener">Resource Management for Pods and Containers</a>: the reference for units, scheduling by requests, how limits are applied, local disk and in-place resizing.</li>
+<li><a href="https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/" rel="noopener">Node-pressure Eviction</a>: the full rules behind &quot;Eviction, briefly&quot;: signals, thresholds and the order in which pods are chosen.</li>
+<li><a href="https://learnkube.com/setting-cpu-memory-limits-requests" rel="noopener">Setting the right requests and limits in Kubernetes</a>: LearnKube's article that follows both numbers down to Linux cgroups, throttling and the out-of-memory killer.</li>
+<li><a href="https://home.robusta.dev/blog/stop-using-cpu-limits" rel="noopener">For the Love of God, Stop Using CPU Limits on Kubernetes</a>: an opinion piece by Robusta that argues one side of a real debate. Weigh it against your own need for predictable performance.</li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/" rel="noopener">Vertical Pod Autoscaling</a>: the official page on the add-on that recommends or sets requests from observed use. Start with the &quot;Off&quot; update mode.</li>
+<li><a href="https://goldilocks.docs.fairwinds.com/" rel="noopener">Goldilocks</a>: an open source tool by Fairwinds that shows suggested requests and limits for your workloads, built on those recommendations.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/config/"><span>Previous</span>ConfigMaps and Secrets</a><a rel="next" href="/kubernetes-bootcamp/storage/"><span>Next</span>Storage and StatefulSets</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pods · Kubernetes Bootcamp</title>
+<meta name="description" content="Write a Pod by hand, read every part of its description, and find out why a pod is not running.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods" aria-current="page"><span class="n">11</span><span class="t">Pods</span></a><ol class="sub"><li><a href="#what-a-pod-is">What a pod is</a></li><li><a href="#the-pod-spec">The pod spec</a></li><li><a href="#run-your-first-pod">Run your first pod</a></li><li><a href="#read-kubectl-describe-pod">Read kubectl describe pod</a></li><li><a href="#phases-states-and-the-status-column">Phases, states and the STATUS column</a></li><li><a href="#more-than-one-container">More than one container</a></li><li><a href="#why-you-rarely-create-bare-pods">Why you rarely create bare pods</a></li><li><a href="#break-it">Break it</a></li><li><a href="#in-production">In production</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="pods" data-lab="yes">
+<header class="title"><p class="crumb">Core objects</p><h1>Pods</h1><p class="lede">Write a Pod by hand, read every part of its description, and find out why a pod is not running.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>4</b> tasks</li><li><b>14</b> command blocks to run</li><li><b>5</b> diagrams</li><li><b>12</b> sections</li></ul></header>
+<div class="intro">
+<p>Everything you run on Kubernetes runs inside a pod. Deployments, StatefulSets and Jobs are all ways of saying &quot;make pods for me&quot;. When something breaks, the pod is where the evidence is.</p>
+<p>In this chapter you write a pod by hand, put more than one container in it, break it on purpose and read what Kubernetes tells you.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#what-a-pod-is" data-tone="b">What a pod is</a></li><li><a href="#the-pod-spec" data-tone="b">The pod spec</a></li><li><a href="#run-your-first-pod" data-tone="b">Run your first pod</a></li><li><a href="#read-kubectl-describe-pod" data-tone="b">Read kubectl describe pod</a></li><li><a href="#phases-states-and-the-status-column" data-tone="b">Phases, states and the STATUS column</a></li><li><a href="#more-than-one-container" data-tone="b">More than one container</a></li><li><a href="#why-you-rarely-create-bare-pods" data-tone="b">Why you rarely create bare pods</a></li><li><a href="#break-it" data-tone="b">Break it</a></li><li><a href="#in-production" data-tone="b">In production</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 12" aria-labelledby="what-a-pod-is">
+<h2 id="what-a-pod-is">What a pod is <a class="anchor" href="#what-a-pod-is" aria-label="Link to this section">#</a></h2>
+<p>A <strong>container</strong> is one program running in its own isolated view of a machine, with its own files (see <a href="/kubernetes-bootcamp/containers/">Containers and images</a>). A <strong>pod</strong> is a small group of containers that always live together. Kubernetes places the whole group on one <strong>node</strong> (one machine of the cluster) and starts and stops it as one unit.</p>
+<p>Look at what the containers in one pod share, and what they keep to themselves.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  subgraph pod[&quot;Pod: one IP address, one node&quot;]
+    direction LR
+    c1[&quot;Container: app&lt;br/&gt;own filesystem&lt;br/&gt;listens on 8080&quot;]
+    c2[&quot;Container: helper&lt;br/&gt;own filesystem&quot;]
+    vol[(&quot;Shared volume&quot;)]
+    c1 --- vol
+    c2 --- vol
+    c2 --&gt;|&quot;localhost:8080&quot;| c1
+  end
+  other[&quot;Another pod&quot;] --&gt;|&quot;pod IP:8080&quot;| c1</pre></figure>
+<p>Containers in the same pod share:</p>
+<ul>
+<li><strong>The network.</strong> The pod has one IP address. Its containers reach each other on <code>localhost</code>. Two of them cannot listen on the same port.</li>
+<li><strong>Volumes you give them.</strong> A <strong>volume</strong> is a folder that exists outside a container's own files. A container only sees it if it mounts it.</li>
+<li><strong>Their fate.</strong> They are scheduled together and deleted together.</li>
+</ul>
+<p>They do <strong>not</strong> share their files or their process list. Each container has its own image.</p>
+<aside class="callout why" data-label="Why it is built this way">
+<p>Why not just run containers? Some programs only make sense next to each other: a web server and the agent that ships its log files, or an app and a proxy that encrypts its traffic. They need to share <code>localhost</code> or a folder, and they must be on the same machine. A pod is that &quot;same machine&quot; promise. Putting both programs into one image would tie their releases together and hide one crash behind the other.</p>
+</aside>
+<p>The usual pod has <strong>one</strong> application container. Add a second one only when it is a helper for the first. A web app and its database belong in different pods, because you scale, update and restart them at different times.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 12" aria-labelledby="the-pod-spec">
+<h2 id="the-pod-spec">The pod spec <a class="anchor" href="#the-pod-spec" aria-label="Link to this section">#</a></h2>
+<p>You describe a pod in YAML (see <a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a>). The part called <code>spec</code> is the wish: which containers to run and how.</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: example
+  <span class="k">labels</span>:
+    <span class="k">app</span>: example           <span class="c"> # labels are how other objects find this pod</span>
+<span class="k">spec</span>:
+  <span class="k">restartPolicy</span>: Always    <span class="c"> # Always (default), OnFailure or Never</span>
+  <span class="k">volumes</span>:                 <span class="c"> # folders the pod offers to its containers</span>
+  - <span class="k">name</span>: scratch
+    <span class="k">emptyDir</span>: {}
+  <span class="k">initContainers</span>: []       <span class="c"> # run first, one after another, to completion</span>
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: app
+    <span class="k">image</span>: bootcamp/app:v1 <span class="c"> # what to run</span>
+    <span class="k">imagePullPolicy</span>: IfNotPresent
+    <span class="k">command</span>: []            <span class="c"> # replaces the image's ENTRYPOINT</span>
+    <span class="k">args</span>: []               <span class="c"> # replaces the image's CMD</span>
+    <span class="k">env</span>:                   <span class="c"> # environment variables</span>
+    - <span class="k">name</span>: MESSAGE
+      <span class="k">value</span>: &quot;hello&quot;
+    <span class="k">ports</span>:
+    - <span class="k">containerPort</span>: 8080  <span class="c"> # documentation; opens and closes nothing</span>
+    <span class="k">volumeMounts</span>:          <span class="c"> # where a volume appears inside this container</span>
+    - <span class="k">name</span>: scratch
+      <span class="k">mountPath</span>: /tmp/scratch
+    <span class="k">resources</span>:             <span class="c"> # see the chapter on requests and limits</span>
+      <span class="k">limits</span>:
+        <span class="k">memory</span>: 64Mi</code></pre></figure>
+<h3 id="command-args-entrypoint-cmd">command, args, ENTRYPOINT, CMD</h3>
+<p>An image can say what to run when it starts. In a Dockerfile these are <code>ENTRYPOINT</code> (the program) and <code>CMD</code> (its default arguments). The pod spec can replace them.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>You set in the pod</th>
+<th>What runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nothing</td>
+<td>the image's ENTRYPOINT + the image's CMD</td>
+</tr>
+<tr>
+<td><code>args</code> only</td>
+<td>the image's ENTRYPOINT + your <code>args</code></td>
+</tr>
+<tr>
+<td><code>command</code> only</td>
+<td>your <code>command</code> (the image's CMD is dropped too)</td>
+</tr>
+<tr>
+<td><code>command</code> and <code>args</code></td>
+<td>your <code>command</code> + your <code>args</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The names are confusing: <code>command</code> is Docker's ENTRYPOINT, and <code>args</code> is Docker's CMD. Neither runs through a shell. If you need pipes, <code>;</code> or <code>$VARIABLES</code>, ask for a shell yourself: <code>command: [&quot;sh&quot;, &quot;-c&quot;, &quot;echo $HOME&quot;]</code>.</p>
+<h3 id="the-other-fields">The other fields</h3>
+<ul>
+<li><strong><code>env</code></strong> sets environment variables. Values are strings: write <code>&quot;8080&quot;</code> and <code>&quot;true&quot;</code> with quotes, or the API rejects them. A program reads its environment once, when it starts.</li>
+<li><strong><code>ports</code></strong> is only information. A program that listens on 9000 is reachable on 9000 whether or not you list it.</li>
+<li><strong><code>imagePullPolicy</code></strong> says when the node downloads the image. <code>IfNotPresent</code> uses a copy the node already has. <code>Always</code> asks the registry every time which image the tag means now. <code>Never</code> only uses the local copy. If you leave it out, it is <code>Always</code> for the tag <code>latest</code> (or no tag) and <code>IfNotPresent</code> for any other tag.</li>
+<li><strong><code>restartPolicy</code></strong> applies to every container in the pod. <code>Always</code> restarts a container whenever it exits, even with success. <code>OnFailure</code> restarts only after an error. <code>Never</code> leaves it. Servers use <code>Always</code>, one-off tasks use the other two (see <a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a>).</li>
+</ul>
+</section>
+<section class="band" data-tone="b" data-n="3 / 12" aria-labelledby="run-your-first-pod">
+<h2 id="run-your-first-pod">Run your first pod <a class="anchor" href="#run-your-first-pod" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>This file is one pod with the course's demo web app. The page saves it in the terminal's home folder.</p>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+  <span class="k">labels</span>:
+    <span class="k">app</span>: web
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: app
+    <span class="k">image</span>: bootcamp/app:v1
+    <span class="k">ports</span>:
+    - <span class="k">containerPort</span>: 8080
+    <span class="k">env</span>:
+    - <span class="k">name</span>: MESSAGE
+      <span class="k">value</span>: &quot;from the pod spec&quot;
+    <span class="k">resources</span>:
+      <span class="k">limits</span>:
+        <span class="k">memory</span>: 64Mi</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> You send this file to the cluster and ask for the pod at once. What STATUS do you expect, and is the program already running?</summary><p>Usually <code>Pending</code> or <code>ContainerCreating</code>, for a moment. The API server has only stored your wish. The scheduler still has to choose a node, and the kubelet (the agent on that node) still has to fetch the image and start the container.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> web.yaml
+<span class="k">kubectl</span> get pod web
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pod web <span class="f">-o</span> wide</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME   READY   STATUS    RESTARTS   AGE
+web    0/1     Pending   0          0s
+pod/web condition met
+NAME   READY   STATUS    RESTARTS   AGE   IP           NODE    NOMINATED NODE   READINESS GATES
+web    1/1     Running   0          0s    10.244.0.2   tab-1   &lt;none&gt;           &lt;none&gt;</code></pre></figure>
+<p><code>READY 1/1</code> means one of one containers is ready. The pod has its own IP and sits on a node. Your IP, node and ages will differ, here and in every output below.</p>
+<p>Open <strong>Visualize</strong> and look at what the last command changed: the pod went from Pending to Running, and you can see which component did each step.</p>
+<p>Now talk to it, and read what it printed. The first line stores the pod's IP in a shell variable.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>IP=$(<span class="k">kubectl</span> get pod web <span class="f">-o</span> jsonpath='{.status.podIP}'); <span class="k">wget</span> <span class="f">-qO-</span> http://$IP:8080/
+<span class="k">kubectl</span> logs web</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Hello from web | version v1 | color blue
+message: from the pod spec
+19:32:19 starting app v1 (blue) on web, pid 1, uid 65534
+19:32:19 listening on :8080</code></pre></figure>
+<p><code>kubectl logs</code> shows what the program wrote to its standard output. Programs in containers should log there and not into files, so that the cluster can collect the lines.</p>
+<p>You can also run a command inside the container:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec web -- ps
+<span class="k">kubectl</span> exec web -- env</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="4 / 12" aria-labelledby="read-kubectl-describe-pod">
+<h2 id="read-kubectl-describe-pod">Read <code>kubectl describe pod</code> <a class="anchor" href="#read-kubectl-describe-pod" aria-label="Link to this section">#</a></h2>
+<p><code>describe</code> is the most useful command for one pod. It puts the spec, the current state and the recent events on one page.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> describe pod web</code></pre></figure>
+<p>A shortened copy of the output:</p>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Name:             web
+Namespace:        default
+Node:             tab-1/10.0.1.1
+Labels:           app=web
+Status:           Running
+IP:               10.244.0.2
+Containers:
+  app:
+    Image:          bootcamp/app:v1
+    Port:           8080/TCP
+    State:          Running
+      Started:      Sun, 27 Dec 2026 01:02:19 +0530
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  64Mi
+    Environment:
+      MESSAGE:  from the pod spec
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-gpwzh (ro)
+Conditions:
+  Type                        Status
+  PodScheduled                True
+  Initialized                 True
+  ContainersReady             True
+  Ready                       True
+QoS Class:                   Burstable
+Events:
+  Type    Reason     From               Message
+  Normal  Scheduled  default-scheduler  Successfully assigned default/web to tab-1
+  Normal  Pulled     kubelet            Successfully pulled image &quot;bootcamp/app:v1&quot;
+  Normal  Created    kubelet            Created container: app
+  Normal  Started    kubelet            Started container app</code></pre></figure>
+<p>Read it from the top:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Block</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Node</code>, <code>Status</code>, <code>IP</code></td>
+<td>Was it placed? Does it have an address?</td>
+</tr>
+<tr>
+<td><code>Containers</code> → <code>State</code></td>
+<td>What each container is doing now, with a reason if it is not running</td>
+</tr>
+<tr>
+<td><code>Last State</code></td>
+<td>Why the previous run ended (only after a restart)</td>
+</tr>
+<tr>
+<td><code>Restart Count</code></td>
+<td>A number that keeps growing means a crash loop</td>
+</tr>
+<tr>
+<td><code>Limits</code>, <code>Environment</code>, <code>Mounts</code></td>
+<td>What the container really got. Compare with what you meant</td>
+</tr>
+<tr>
+<td><code>Conditions</code></td>
+<td>How far the pod came: scheduled, initialized, ready</td>
+</tr>
+<tr>
+<td><code>Events</code></td>
+<td>What the scheduler and kubelet did, and what failed. <strong>Read this first when something is wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>Mounts</code> line you did not write is the pod's identity: a token for talking to the API, covered in <a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>. Events are kept for about an hour, then they disappear.</p>
+<section class="task" data-task="pods-hello" data-kind="normal" data-test="[ &quot;$(kubectl get pod hello -o jsonpath='{.spec.containers[0].image}')&quot; = &quot;bootcamp/app:v2&quot; ] &amp;&amp; [ &quot;$(kubectl get pod hello -o jsonpath='{.spec.containers[0].env[0].value}')&quot; = &quot;hi there&quot; ] &amp;&amp; [ &quot;$(kubectl get pod hello -o jsonpath='{.status.containerStatuses[0].ready}')&quot; = &quot;true&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-pods-hello">Run a pod of your own</h3>
+<p>Run a pod named <code>hello</code> from the image <code>bootcamp/app:v2</code>, with the environment variable <code>MESSAGE</code> set to <code>hi there</code>. Get it Ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl run NAME --image=IMAGE --env=KEY=VALUE</code>. Quote the whole <code>--env</code> value if it has a space.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run hello <span class="f">--image</span>=bootcamp/app:v2 <span class="f">--env</span>=&quot;MESSAGE=hi there&quot;
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/hello <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="5 / 12" aria-labelledby="phases-states-and-the-status-column">
+<h2 id="phases-states-and-the-status-column">Phases, states and the STATUS column <a class="anchor" href="#phases-states-and-the-status-column" aria-label="Link to this section">#</a></h2>
+<p>There are three different things that sound alike.</p>
+<p>The <strong>phase</strong> is one rough word for the whole pod:</p>
+<figure class="diagram"><pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Pending: accepted by the API
+  Pending --&gt; Running: placed, at least one container runs
+  Running --&gt; Succeeded: all containers ended with 0
+  Running --&gt; Failed: all containers ended, one with an error
+  Succeeded --&gt; [*]
+  Failed --&gt; [*]</pre></figure>
+<p>There is also <code>Unknown</code>, when the cluster has lost contact with the node.</p>
+<p>Each <strong>container</strong> has its own state: <code>Waiting</code> (with a reason), <code>Running</code>, or <code>Terminated</code> (with a reason and an exit code). An <strong>exit code</strong> is the number a program returns when it ends: 0 means success.</p>
+<p>The <strong>STATUS column</strong> of <code>kubectl get pods</code> is neither of these. kubectl picks the most telling word it can find, often the reason of a waiting or terminated container:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>STATUS</th>
+<th>What it means</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pending</code></td>
+<td>Not running anywhere yet. Often no node fits, or a volume is missing</td>
+<td><code>describe</code>, Events</td>
+</tr>
+<tr>
+<td><code>ContainerCreating</code></td>
+<td>Placed on a node. Image and volumes are being prepared</td>
+<td>Events, if it stays</td>
+</tr>
+<tr>
+<td><code>Running</code></td>
+<td>At least one container runs. Check <code>READY</code> too: <code>0/1 Running</code> is not working yet</td>
+<td>probes, logs</td>
+</tr>
+<tr>
+<td><code>Completed</code></td>
+<td>All containers ended with exit code 0</td>
+<td>normal for a one-off task</td>
+</tr>
+<tr>
+<td><code>Error</code></td>
+<td>A container ended with a non-zero code and will not be restarted (or not yet)</td>
+<td>logs, exit code</td>
+</tr>
+<tr>
+<td><code>CrashLoopBackOff</code></td>
+<td>The container keeps ending. Kubernetes waits longer before each new try</td>
+<td>logs, <code>Last State</code></td>
+</tr>
+<tr>
+<td><code>ErrImagePull</code>, <code>ImagePullBackOff</code></td>
+<td>The image cannot be downloaded. The second word means &quot;waiting before the next try&quot;</td>
+<td>the image name in Events</td>
+</tr>
+<tr>
+<td><code>Init:0/2</code>, <code>Init:Error</code></td>
+<td>Init containers have not finished</td>
+<td><code>logs -c &lt;init name&gt;</code></td>
+</tr>
+<tr>
+<td><code>Terminating</code></td>
+<td>Deletion was asked for. The containers are being stopped</td>
+<td><a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a></td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout lab" data-label="In the browser cluster">
+<p>In the browser cluster a deleted pod disappears at once, so you will not catch <code>Terminating</code> here. On a real cluster it lasts up to the grace period, 30 seconds by default.</p>
+</aside>
+<p>See the two finished states yourself. These pods are told never to restart.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run done1 <span class="f">--image</span>=busybox:1.37 <span class="f">--restart</span>=Never -- echo finished
+<span class="k">kubectl</span> run err1 <span class="f">--image</span>=busybox:1.37 <span class="f">--restart</span>=Never -- sh <span class="f">-c</span> 'echo oh no; exit 3'
+sleep 10
+<span class="k">kubectl</span> get pods done1 err1
+<span class="k">kubectl</span> logs err1
+<span class="k">kubectl</span> get pod err1 <span class="f">-o</span> jsonpath='{.status.phase} {.status.containerStatuses[0].state.terminated.exitCode}{&quot;\n&quot;}'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME    READY   STATUS      RESTARTS   AGE
+done1   0/1     Completed   0          10s
+err1    0/1     Error       0          10s
+oh no
+Failed 3</code></pre></figure>
+<p>The logs of a finished pod are still there. The pod stays until someone deletes it. Clean up, so the cluster keeps room:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod done1 err1 hello <span class="f">--ignore-not-found</span></code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="6 / 12" aria-labelledby="more-than-one-container">
+<h2 id="more-than-one-container">More than one container <a class="anchor" href="#more-than-one-container" aria-label="Link to this section">#</a></h2>
+<h3 id="init-containers">Init containers</h3>
+<p>An <strong>init container</strong> runs to completion <em>before</em> the application containers start. If there are several, they run one at a time, in order. If one fails, the pod does not go on.</p>
+<p>Use them for preparation: wait for something, download a file, set up a folder. The preparation tools stay out of the application image.</p>
+<h3 id="sidecars">Sidecars</h3>
+<p>A <strong>sidecar</strong> is a helper that runs <em>beside</em> the application for the whole life of the pod: a log shipper, a proxy, a metrics agent. In current Kubernetes you declare it as an init container with <code>restartPolicy: Always</code>. That gives you three things a plain second container does not:</p>
+<ol>
+<li>It starts <strong>before</strong> the application containers.</li>
+<li>It does not stop a Job from finishing.</li>
+<li>It is stopped <strong>after</strong> the application containers.</li>
+</ol>
+<p>Follow the start order, from top to bottom.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant k as kubelet
+  participant i as prepare (init)
+  participant s as logger (sidecar)
+  participant a as app containers
+  k-&gt;&gt;i: start
+  i--&gt;&gt;k: exit 0
+  k-&gt;&gt;s: start, keeps running
+  k-&gt;&gt;a: start</pre></figure>
+<p>Other patterns have names too. An <strong>adapter</strong> changes the app's output into another format. An <strong>ambassador</strong> is a local proxy, so the app talks to <code>localhost</code> and the helper finds the real server. They are all sidecars with different jobs.</p>
+<h3 id="try-it">Try it</h3>
+<p>This pod has one init container, one sidecar and two app containers. <code>writer</code> asks <code>web</code> for a page every five seconds over <code>localhost</code> and writes the answer into a shared file. <code>logger</code> prints that file.</p>
+<figure class="code file" data-file="two.yaml"><figcaption><span class="where"><span class="fname">two.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: two
+<span class="k">spec</span>:
+  <span class="k">volumes</span>:
+  - <span class="k">name</span>: shared
+    <span class="k">emptyDir</span>: {}           <span class="c"> # an empty folder that lives as long as the pod</span>
+  <span class="k">initContainers</span>:
+  - <span class="k">name</span>: prepare
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;, &quot;echo 'written by the init container' &gt; /data/start.txt&quot;]
+    <span class="k">volumeMounts</span>: [{name: shared, mountPath: /data}]
+    <span class="k">resources</span>: {limits: {memory: 48Mi}}
+  - <span class="k">name</span>: logger
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">restartPolicy</span>: Always  <span class="c"> # this makes it a sidecar</span>
+    <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;, &quot;touch /data/app.log; tail -F /data/app.log&quot;]
+    <span class="k">volumeMounts</span>: [{name: shared, mountPath: /data}]
+    <span class="k">resources</span>: {limits: {memory: 48Mi}}
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: writer
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;, &quot;while true; do wget -qO- http://localhost:8080/ &gt;&gt; /data/app.log 2&gt;&amp;1; sleep 5; done&quot;]
+    <span class="k">volumeMounts</span>: [{name: shared, mountPath: /data}]
+    <span class="k">resources</span>: {limits: {memory: 48Mi}}
+  - <span class="k">name</span>: web
+    <span class="k">image</span>: bootcamp/app:v2
+    <span class="k">resources</span>: {limits: {memory: 64Mi}}</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The <code>writer</code> container has no web server. What happens when it calls <code>http://localhost:8080/</code>?</summary><p>It gets the answer from the <code>web</code> container. Both use the pod's network, so <code>localhost</code> is the same for them.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> two.yaml
+<span class="k">kubectl</span> get pod two
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/two <span class="f">--timeout</span>=90s
+sleep 8
+<span class="k">kubectl</span> get pod two
+<span class="k">kubectl</span> logs two <span class="f">-c</span> logger <span class="f">--tail</span>=4
+<span class="k">kubectl</span> exec two <span class="f">-c</span> writer -- cat /data/start.txt
+<span class="k">kubectl</span> exec two <span class="f">-c</span> writer -- ps</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME   READY   STATUS     RESTARTS   AGE
+two    0/3     Init:0/2   0          0s
+pod/two condition met
+NAME   READY   STATUS    RESTARTS   AGE
+two    3/3     Running   0          8s
+wget: can't connect to remote host (127.0.0.1): Connection refused
+Hello from two | version v2 | color green
+written by the init container
+PID   USER     TIME  COMMAND
+    1 root      0:00 sh -c while true; do wget -qO- http://localhost:8080/ &gt;&gt; /data/app.log 2&gt;&amp;1; sleep 5; done
+    5 root      0:00 sleep 5
+    7 root      0:00 ps</code></pre></figure>
+<p>Four things to notice:</p>
+<ul>
+<li><code>READY</code> counts 3: <code>writer</code>, <code>web</code> and the sidecar. The finished init container is not counted.</li>
+<li>The first line in the log may be <code>Connection refused</code>. App containers in a pod start at about the same time, so <code>writer</code> can be faster than <code>web</code>. Containers must cope with a helper or a partner that is not ready yet.</li>
+<li><code>ps</code> in <code>writer</code> shows only <code>writer</code>'s own processes. The web server is not in the list.</li>
+<li>With several containers, say which one you mean: <code>-c &lt;name&gt;</code>.</li>
+</ul>
+<section class="task" data-task="pods-sidecar" data-kind="normal" data-test="[ &quot;$(kubectl exec relay -c reader -- cat /shared/status)&quot; = &quot;ready&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-pods-sidecar">Share a folder between two containers</h3>
+<p>Create a pod named <code>relay</code> with two containers called <code>maker</code> and <code>reader</code>, both <code>busybox:1.37</code>, and one <code>emptyDir</code> volume mounted at <code>/shared</code> in both. <code>maker</code> writes the word <code>ready</code> into <code>/shared/status</code> and then sleeps. <code>reader</code> just sleeps. Get the pod to <code>2/2</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Copy the <code>volumes</code> and <code>volumeMounts</code> parts of <code>two.yaml</code> into a new file (<code>vi relay.yaml</code>), keep two containers, and apply it.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run relay <span class="f">--image</span>=busybox:1.37 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;volumes&quot;:[{&quot;name&quot;:&quot;s&quot;,&quot;emptyDir&quot;:{}}],&quot;containers&quot;:[{&quot;name&quot;:&quot;maker&quot;,&quot;image&quot;:&quot;busybox:1.37&quot;,&quot;command&quot;:[&quot;sh&quot;,&quot;-c&quot;,&quot;echo ready &gt; /shared/status; sleep 3600&quot;],&quot;volumeMounts&quot;:[{&quot;name&quot;:&quot;s&quot;,&quot;mountPath&quot;:&quot;/shared&quot;}],&quot;resources&quot;:{&quot;limits&quot;:{&quot;memory&quot;:&quot;48Mi&quot;}}},{&quot;name&quot;:&quot;reader&quot;,&quot;image&quot;:&quot;busybox:1.37&quot;,&quot;command&quot;:[&quot;sleep&quot;,&quot;3600&quot;],&quot;volumeMounts&quot;:[{&quot;name&quot;:&quot;s&quot;,&quot;mountPath&quot;:&quot;/shared&quot;}],&quot;resources&quot;:{&quot;limits&quot;:{&quot;memory&quot;:&quot;48Mi&quot;}}}]}}'
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/relay <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="7 / 12" aria-labelledby="why-you-rarely-create-bare-pods">
+<h2 id="why-you-rarely-create-bare-pods">Why you rarely create bare pods <a class="anchor" href="#why-you-rarely-create-bare-pods" aria-label="Link to this section">#</a></h2>
+<p>A pod that you create yourself is called a <strong>bare pod</strong>. Nothing watches over it.</p>
+<details class="predict"><summary><span>Predict first</span> You delete the pod <code>web</code>. Does the cluster make a new one?</summary><p>No. You asked for one pod object, you removed it, and nothing else wants it to exist.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod web relay two <span class="f">--ignore-not-found</span>
+<span class="k">kubectl</span> get pods</code></pre></figure>
+<p>A bare pod is not recreated if you delete it, if its node fails, or if it is evicted. It cannot be updated to a new image with a rolling change, and there is only one of it. A <strong>controller</strong> solves this: a program in the cluster that keeps comparing what you asked for with what exists. A Deployment keeps a number of identical pods alive (<a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a>). A StatefulSet, a Job and a DaemonSet do the same with other rules.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  bare[&quot;Bare pod&quot;] --&gt;|deleted| gone[&quot;Gone&quot;]
+  dep[&quot;Deployment: 'I want 3'&quot;] --&gt; rs[&quot;ReplicaSet&quot;]
+  rs --&gt; p1[&quot;Pod&quot;]
+  rs --&gt; p2[&quot;Pod&quot;]
+  rs --&gt; p3[&quot;Pod (deleted)&quot;]
+  rs --&gt;|makes a new one| p4[&quot;Pod&quot;]</pre></figure>
+<p>Bare pods are still useful for learning and for a quick test client.</p>
+<aside class="callout note" data-label="Note">
+<p>A container that crashes is restarted <strong>in the same pod</strong>. A pod is never &quot;restarted&quot; or moved: when one is replaced, the new pod has a new name and a new IP. This is why nothing should depend on a pod's IP (see <a href="/kubernetes-bootcamp/services/">Services and DNS</a>).</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="8 / 12" aria-labelledby="break-it">
+<h2 id="break-it">Break it <a class="anchor" href="#break-it" aria-label="Link to this section">#</a></h2>
+<p>Now cause the common failures and read the evidence. Three pods, three different mistakes:</p>
+<ol>
+<li>An image that does not exist (<code>v9</code>).</li>
+<li>A command that is not in the image.</li>
+<li>An app that needs a setting it did not get. The demo app exits if the variable named in <code>REQUIRE_ENV</code> is missing.</li>
+</ol>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run badimage <span class="f">--image</span>=bootcamp/app:v9
+<span class="k">kubectl</span> run badcommand <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--command</span> -- /no/such/binary
+<span class="k">kubectl</span> run noenv <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--env</span>=REQUIRE_ENV=DATABASE_URL
+sleep 20
+<span class="k">kubectl</span> get pods</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME         READY   STATUS             RESTARTS     AGE
+badcommand   0/1     CrashLoopBackOff   2 (3s ago)   20s
+badimage     0/1     ErrImagePull       0            20s
+noenv        0/1     CrashLoopBackOff   2 (4s ago)   20s</code></pre></figure>
+<p><code>STATUS</code> tells you where to look next. Work in this order.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  s[&quot;1. kubectl get pods&lt;br/&gt;what is the STATUS?&quot;] --&gt; d[&quot;2. kubectl describe pod&lt;br/&gt;State, Last State, Events&quot;]
+  d --&gt; q{&quot;Did the container ever start?&quot;}
+  q --&gt;|no| ev[&quot;The answer is in Events:&lt;br/&gt;image, volume, config, scheduling&quot;]
+  q --&gt;|yes| l[&quot;3. kubectl logs&lt;br/&gt;what did the program say?&quot;]
+  l --&gt; e[&quot;4. kubectl exec&lt;br/&gt;only if it is still running&quot;]</pre></figure>
+<h3 id="the-image-cannot-be-pulled">The image cannot be pulled</h3>
+<p>The container never started, so there are no logs. Read the events.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> describe pod badimage</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Events:
+  Type     Reason     From     Message
+  Warning  Failed     kubelet  Failed to pull image &quot;bootcamp/app:v9&quot;: ... docker.io/bootcamp/app:v9: not found
+  Warning  Failed     kubelet  Error: ErrImagePull
+  Normal   BackOff    kubelet  Back-off pulling image &quot;bootcamp/app:v9&quot;</code></pre></figure>
+<p><code>not found</code> means the name or tag is wrong. On a real cluster you may also see <code>unauthorized</code> (no credentials for a private registry) or a timeout (the node cannot reach the registry).</p>
+<h3 id="the-command-does-not-exist">The command does not exist</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> describe pod badcommand</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Events:
+  Warning  Failed   kubelet  Error: failed to create containerd task: ... exec: &quot;/no/such/binary&quot;: no such file or directory
+  Warning  BackOff  kubelet  Back-off restarting failed container badcommand in pod badcommand_default(...)</code></pre></figure>
+<p>The image is fine, but the program could not be started. Again there is nothing to read in the logs, because no program ran:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> logs badcommand</code></pre></figure>
+<h3 id="the-program-starts-and-gives-up">The program starts and gives up</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> logs noenv
+<span class="k">kubectl</span> get pod noenv <span class="f">-o</span> jsonpath='{.status.containerStatuses[0].lastState.terminated.exitCode}{&quot;\n&quot;}'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>19:33:55 starting app v1 (blue) on noenv, pid 1, uid 65534
+19:33:55 FATAL: the required variable DATABASE_URL is not set
+1</code></pre></figure>
+<p>Here the events only say &quot;back-off restarting&quot;. The reason is in the program's own words, in the logs. This is the most common crash in real life: a missing variable, a wrong password, an address that does not answer.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>People read the logs of a crash-looping pod, see nothing, and stop. The current container may have only just started. Use <code>kubectl logs &lt;pod&gt; --previous</code> to read the run that died. The browser cluster does not support <code>--previous</code>.</p>
+</aside>
+<p>You cannot edit most fields of a running pod. To repair it, delete it and create a correct one.</p>
+<section class="task" data-task="pods-repair" data-kind="normal" data-test="[ &quot;$(kubectl get pod noenv -o jsonpath='{.status.containerStatuses[0].ready}')&quot; = &quot;true&quot; ] &amp;&amp; [ &quot;$(kubectl get pod noenv -o jsonpath='{.spec.containers[0].env[?(@.name==&quot;REQUIRE_ENV&quot;)].value}')&quot; = &quot;DATABASE_URL&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-pods-repair">Repair the crashing pod</h3>
+<p>Make the pod <code>noenv</code> run. Keep the image <code>bootcamp/app:v1</code> and keep <code>REQUIRE_ENV=DATABASE_URL</code>. Give the app what it asks for (any value will do).</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Delete the pod, then run it again with a second <code>--env</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod noenv
+<span class="k">kubectl</span> run noenv <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--env</span>=REQUIRE_ENV=DATABASE_URL <span class="f">--env</span>=DATABASE_URL=db.example.com
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/noenv <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<p>Remove the broken pods:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod badimage badcommand noenv</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="9 / 12" aria-labelledby="in-production">
+<h2 id="in-production">In production <a class="anchor" href="#in-production" aria-label="Link to this section">#</a></h2>
+<p>A real cluster gives you more tools for the same steps.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># the logs of the run that died</span>
+<span class="k">kubectl</span> logs web <span class="f">--previous</span>
+
+<span class="c"># events of one namespace, newest last</span>
+<span class="k">kubectl</span> get events <span class="f">-n</span> shop <span class="f">--sort-by</span>=.lastTimestamp
+
+<span class="c"># add a temporary debug container to a running pod that has no shell</span>
+<span class="k">kubectl</span> debug <span class="f">-it</span> web <span class="f">--image</span>=busybox:1.37 <span class="f">--target</span>=app</code></pre></figure>
+<p>Things that are usually different there:</p>
+<ul>
+<li><strong>Images have no shell.</strong> Small production images often contain only the program, so <code>kubectl exec ... -- sh</code> fails. That is what <code>kubectl debug</code> is for.</li>
+<li><strong>Logs are collected.</strong> <code>kubectl logs</code> only reads what the node still has. A log system keeps them after the pod is gone (see <a href="/kubernetes-bootcamp/observability/">Observability</a>).</li>
+<li><strong>Tags never move.</strong> Teams give every build its own tag, or use the image digest (a fingerprint such as <code>@sha256:...</code>). Then every node runs the same bytes.</li>
+<li><strong>Pods have requests, limits, probes and a security context.</strong> See <a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>, <a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a> and <a href="/kubernetes-bootcamp/pod-security/">Pod security</a>.</li>
+</ul>
+</section>
+<section class="band" data-tone="g" data-n="10 / 12" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="pods-review-kubectl" data-kind="review" data-test="[ &quot;$(kubectl get pods -n review -l team=blue -o jsonpath='{.items[0].metadata.name}')&quot; = &quot;probe&quot; ] &amp;&amp; [ &quot;$(kubectl get pod probe -n review -o jsonpath='{.metadata.annotations.owner}')&quot; = &quot;shop&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-pods-review-kubectl">Make, label and annotate without a file</h3>
+<p>In a new namespace named <code>review</code>, run a pod named <code>probe</code> from <code>busybox:1.37</code> that sleeps for an hour. Give it the label <code>team=blue</code> and the annotation <code>owner=shop</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>create namespace</code>, <code>run ... -n</code>, <code>label</code>, <code>annotate</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace review
+<span class="k">kubectl</span> run probe <span class="f">-n</span> review <span class="f">--image</span>=busybox:1.37 -- sleep 3600
+<span class="k">kubectl</span> label pod probe <span class="f">-n</span> review team=blue
+<span class="k">kubectl</span> annotate pod probe <span class="f">-n</span> review owner=shop</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="11 / 12" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A pod is one or more containers that share one IP, <code>localhost</code> and chosen volumes, on one node.</li>
+<li><code>command</code> replaces ENTRYPOINT, <code>args</code> replaces CMD. There is no shell unless you ask for one.</li>
+<li>Init containers run first and must finish. A sidecar is an init container with <code>restartPolicy: Always</code>.</li>
+<li>The STATUS column is a summary. The real story is in <code>describe</code>: container state, last state, events.</li>
+<li>Debug in order: status, describe and events, logs, exec.</li>
+<li>No container started means read the events. A program that exits means read its logs.</li>
+<li>A bare pod is never replaced. Let a controller such as a Deployment own your pods.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="12 / 12" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/" rel="noopener">Pod Lifecycle</a>: the official page on phases, container states, conditions and restart behaviour. It is the reference behind the STATUS column.</li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/" rel="noopener">Sidecar Containers</a>: how sidecars start, stop and count against resources, and how they differ from init containers.</li>
+<li><a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/" rel="noopener">Debug Running Pods</a>: the next step after this chapter: ephemeral debug containers for images with no shell, copies of a pod, and a shell on the node.</li>
+<li><a href="https://learnkube.com/troubleshooting-deployments" rel="noopener">A visual guide on troubleshooting Kubernetes deployments</a>: LearnKube's flowchart and article that walk from a pending or crashing pod on to Services and Ingress.</li>
+<li><a href="https://killercoda.com/ckad" rel="noopener">Killercoda: CKAD practice</a>: free tasks on a real cluster, checked automatically (sign-in needed), in the style of the application developer exam.</li>
+<li><a href="https://kodekloud.com/courses/kubernetes-for-the-absolute-beginners-hands-on-tutorial" rel="noopener">Kubernetes for the Absolute Beginners</a>: a video course by KodeKloud with browser labs on pods, YAML and Deployments (paid).</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/kubectl/"><span>Previous</span>kubectl in depth</a><a rel="next" href="/kubernetes-bootcamp/probes-and-lifecycle/"><span>Next</span>Probes, shutdown and exit codes</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

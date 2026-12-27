@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEDA: scaling on events, and to zero · Kubernetes Bootcamp</title>
+<meta name="description" content="Scale workers on the length of a queue and other events, down to zero and back, and know what KEDA does behind your Deployment.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda" aria-current="page"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a><ol class="sub"><li><a href="#what-the-plain-hpa-cannot-do">What the plain HPA cannot do</a></li><li><a href="#how-keda-is-built">How KEDA is built</a></li><li><a href="#two-phases-activation-and-scaling">Two phases: activation and scaling</a></li><li><a href="#be-keda">Be KEDA</a></li><li><a href="#scaledobject-field-by-field">ScaledObject field by field</a></li><li><a href="#scaledjob-one-job-per-piece-of-work">ScaledJob: one Job per piece of work</a></li><li><a href="#credentials-triggerauthentication">Credentials: TriggerAuthentication</a></li><li><a href="#the-scalers-you-will-use">The scalers you will use</a></li><li><a href="#choosing-the-numbers">Choosing the numbers</a></li><li><a href="#keda-on-your-machine">KEDA on your machine</a></li><li><a href="#with-the-rest-of-the-platform">With the rest of the platform</a></li><li><a href="#operating-keda">Operating KEDA</a></li><li><a href="#what-goes-wrong">What goes wrong</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="keda" data-lab="yes">
+<header class="title"><p class="crumb">Platform tools</p><h1>KEDA: scaling on events, and to zero</h1><p class="lede">Scale workers on the length of a queue and other events, down to zero and back, and know what KEDA does behind your Deployment.</p><ul class="facts"><li><b>about 100 min</b></li><li><b>5</b> tasks</li><li><b>13</b> command blocks to run</li><li><b>7</b> diagrams</li><li><b>16</b> sections</li></ul></header>
+<div class="intro">
+<p>A worker that reads messages from a queue hardly uses CPU while it waits for a database. Its CPU stays low while ten thousand messages pile up, so an autoscaler that watches CPU does nothing. At night the queue is empty, and the worker still runs and still costs money. <strong>KEDA</strong> (Kubernetes Event-Driven Autoscaling) scales on the number you care about, such as the length of the queue, and can take a workload to <strong>zero</strong> pods and back.</p>
+<p><a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a> explains the HorizontalPodAutoscaler (HPA) and mentions KEDA in one paragraph. This chapter goes through all of it: how it is built, every field you write, the scalers you are likely to need, and how it fails.</p>
+<aside class="callout note" data-label="Note">
+<p>Checked against KEDA 2.21 (release 2.21.2) and the KEDA HTTP add-on 0.16 in December 2026. The objects are <code>keda.sh/v1alpha1</code>. KEDA 2.21 is tested with Kubernetes 1.34 to 1.36. Compare with the documentation of your version.</p>
+</aside>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#what-the-plain-hpa-cannot-do" data-tone="b">What the plain HPA cannot do</a></li><li><a href="#how-keda-is-built" data-tone="b">How KEDA is built</a></li><li><a href="#two-phases-activation-and-scaling" data-tone="b">Two phases: activation and scaling</a></li><li><a href="#be-keda" data-tone="b">Be KEDA</a></li><li><a href="#scaledobject-field-by-field" data-tone="b">ScaledObject field by field</a></li><li><a href="#scaledjob-one-job-per-piece-of-work" data-tone="b">ScaledJob: one Job per piece of work</a></li><li><a href="#credentials-triggerauthentication" data-tone="b">Credentials: TriggerAuthentication</a></li><li><a href="#the-scalers-you-will-use" data-tone="b">The scalers you will use</a></li><li><a href="#choosing-the-numbers" data-tone="b">Choosing the numbers</a></li><li><a href="#keda-on-your-machine" data-tone="a">KEDA on your machine</a></li><li><a href="#with-the-rest-of-the-platform" data-tone="b">With the rest of the platform</a></li><li><a href="#operating-keda" data-tone="b">Operating KEDA</a></li><li><a href="#what-goes-wrong" data-tone="r">What goes wrong</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 16" aria-labelledby="what-the-plain-hpa-cannot-do">
+<h2 id="what-the-plain-hpa-cannot-do">What the plain HPA cannot do <a class="anchor" href="#what-the-plain-hpa-cannot-do" aria-label="Link to this section">#</a></h2>
+<p>The HPA reads numbers through three <strong>metrics APIs</strong> inside Kubernetes: resource metrics (CPU and memory, from metrics-server), custom metrics, and external metrics. An <strong>external metric</strong> is a number about something outside the cluster, such as a queue at your cloud provider. Kubernetes defines the API but ships nothing that answers it. You need an <strong>adapter</strong>, a server that fetches the number and offers it in the shape the HPA understands.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>You want</th>
+<th>Plain HPA</th>
+<th>With KEDA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scale on a queue length</td>
+<td>only with an adapter that you install and configure</td>
+<td>built in, with many sources</td>
+</tr>
+<tr>
+<td>Credentials for the source</td>
+<td>the adapter's configuration</td>
+<td>per workload, through <code>TriggerAuthentication</code></td>
+</tr>
+<tr>
+<td>Scale to zero</td>
+<td>Kubernetes 1.37 and later, for external or object metrics only. Older clusters: no</td>
+<td>on any supported version</td>
+</tr>
+<tr>
+<td>Separate rule for &quot;wake up&quot;</td>
+<td>no</td>
+<td>activation threshold</td>
+</tr>
+<tr>
+<td>Run one Job per message</td>
+<td>no</td>
+<td><code>ScaledJob</code></td>
+</tr>
+<tr>
+<td>Scale on a timetable</td>
+<td>no</td>
+<td><code>cron</code> trigger</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout note" data-label="Note">
+<p>Since Kubernetes 1.37 the HPA accepts <code>minReplicas: 0</code> by default (the <code>HPAScaleToZero</code> feature, now beta), when at least one metric is external or object. It still needs something to serve that metric. KEDA remains the usual way, and it works on clusters where the feature is absent.</p>
+</aside>
+<p>KEDA does <strong>not</strong> replace the HPA. It feeds it, and handles the step between zero and one itself.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 16" aria-labelledby="how-keda-is-built">
+<h2 id="how-keda-is-built">How KEDA is built <a class="anchor" href="#how-keda-is-built" aria-label="Link to this section">#</a></h2>
+<p>KEDA installs three programs and a few new object types. Look at who talks to whom.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  src[&quot;Event source&lt;br/&gt;queue, database, Prometheus&quot;]
+  op[&quot;KEDA operator&quot;] --&gt;|polls| src
+  ms[&quot;KEDA metrics API server&quot;] --&gt;|asks for values| op
+  hpa[&quot;HPA controller&quot;] --&gt;|external metrics API| ms
+  op --&gt;|&quot;creates and updates&quot;| hpaobj[&quot;HPA object&quot;]
+  op --&gt;|&quot;0 to 1 and back&quot;| dep[&quot;Deployment&quot;]
+  hpa --&gt;|&quot;1 to N&quot;| dep
+  wh[&quot;Admission webhooks&quot;] --&gt;|&quot;check new objects&quot;| api[&quot;API server&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Part</th>
+<th>Deployment name</th>
+<th>Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Operator</strong></td>
+<td><code>keda-operator</code></td>
+<td>reads your <code>ScaledObject</code>s, connects to the sources, creates the HPAs, scales between 0 and 1, creates Jobs</td>
+</tr>
+<tr>
+<td><strong>Metrics API server</strong></td>
+<td><code>keda-operator-metrics-apiserver</code></td>
+<td>answers the HPA's questions on the external metrics API</td>
+</tr>
+<tr>
+<td><strong>Admission webhooks</strong></td>
+<td><code>keda-admission-webhooks</code></td>
+<td>reject mistakes when you apply, for example two autoscalers on one workload</td>
+</tr>
+</tbody>
+</table></div>
+<p>An <strong>admission webhook</strong> is a check that the API server calls before it stores an object (see <a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a>).</p>
+<p>Only one server in a cluster can own the external metrics API. If another adapter already does, the two clash. The KEDA operator can run with two replicas, of which one is active; a second replica shortens a failover and adds no speed.</p>
+<h3 id="from-scaledobject-to-hpa">From ScaledObject to HPA</h3>
+<p>You write a <code>ScaledObject</code>: &quot;scale this workload, on these events, between these bounds&quot;. KEDA creates an HPA named <code>keda-hpa-&lt;name&gt;</code> and <strong>owns</strong> it: if you edit the HPA, KEDA puts it back.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant You
+  participant A as API server
+  participant K as KEDA operator
+  participant H as HPA controller
+  participant Q as Queue
+  You-&gt;&gt;A: apply ScaledObject
+  A-&gt;&gt;K: watch: new ScaledObject
+  K-&gt;&gt;A: create HPA keda-hpa-worker
+  loop every pollingInterval
+    K-&gt;&gt;Q: how many messages?
+  end
+  H-&gt;&gt;K: external metric value (through the metrics server)
+  H-&gt;&gt;A: set replicas on the Deployment</pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="3 / 16" aria-labelledby="two-phases-activation-and-scaling">
+<h2 id="two-phases-activation-and-scaling">Two phases: activation and scaling <a class="anchor" href="#two-phases-activation-and-scaling" aria-label="Link to this section">#</a></h2>
+<p>This is the idea to keep. KEDA splits autoscaling in two.</p>
+<ul>
+<li><strong>Activation</strong>: between 0 and 1 replica. The operator decides. It asks each source &quot;is there anything to do?&quot;</li>
+<li><strong>Scaling</strong>: between 1 and many. The HPA decides, with its usual formula, from the metric that KEDA serves.</li>
+</ul>
+<figure class="diagram"><pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Zero
+  Zero --&gt; Active: value above activation threshold&lt;br/&gt;(KEDA sets 1)
+  Active --&gt; Active: HPA moves between 1 and max
+  Active --&gt; Zero: inactive for cooldownPeriod&lt;br/&gt;(KEDA sets 0)</pre></figure>
+<p>Two different numbers belong to the two phases. The <strong>target</strong> (also called threshold) says how much work one replica should have. The <strong>activation threshold</strong> says above which value it is worth running anything at all. It defaults to 0, so a single message wakes the workload. Activation happens when the value is <strong>greater than</strong> the threshold, not equal to it.</p>
+<p>While the Deployment has 0 replicas, the HPA is inactive: Kubernetes switches an HPA off when its target has zero replicas. That is exactly what allows KEDA to hold a workload at zero with an HPA whose minimum is 1.</p>
+<p>For <code>AverageValue</code> metrics, the normal type, the HPA computes:</p>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>desired replicas = ceil( total value / target per replica )</code></pre></figure>
+<p>45 messages with a target of 10 per replica gives <code>ceil(45 / 10)</code> = 5.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 16" aria-labelledby="be-keda">
+<h2 id="be-keda">Be KEDA <a class="anchor" href="#be-keda" aria-label="Link to this section">#</a></h2>
+<p>The browser cluster cannot run KEDA itself, but it can run a real queue and a real worker. You will do KEDA's job by hand: read the queue, decide, scale.</p>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>The queue is a <strong>list</strong> in Valkey (the open store that speaks the Redis protocol). <code>LPUSH</code> adds to a list, <code>RPOP</code> takes from the other end, <code>LLEN</code> says how long it is. The worker takes one job, works 4 seconds, counts it in <code>done</code>, and takes the next.</p>
+<figure class="code file" data-file="queue.yaml"><figcaption><span class="where"><span class="fname">queue.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: queue
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: queue}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: queue}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: valkey
+        <span class="k">image</span>: valkey/valkey:9
+        <span class="k">ports</span>: [{containerPort: 6379}]
+        <span class="k">readinessProbe</span>:
+          <span class="k">exec</span>: {command: [&quot;valkey-cli&quot;, &quot;ping&quot;]}
+          <span class="k">periodSeconds</span>: 3
+        <span class="k">resources</span>: {limits: {memory: 96Mi}}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: queue
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: queue}
+  <span class="k">ports</span>: [{port: 6379}]
+---
+<span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: worker
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 0                   <span class="c"> # nothing to do yet</span>
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: worker}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: worker}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: worker
+        <span class="k">image</span>: valkey/valkey:9
+        <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;]
+        <span class="k">args</span>:
+        - |
+          trap 'stop=1' TERM
+          while [ -z &quot;$stop&quot; ]; do
+            job=$(valkey-cli -h queue RPOP jobs)
+            if [ -n &quot;$job&quot; ]; then
+              echo &quot;working on $job&quot;; sleep 4; valkey-cli -h queue INCR done &gt;/dev/null
+            else
+              sleep 1
+            fi
+          done
+        <span class="k">resources</span>: {limits: {memory: 64Mi}}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/queue <span class="f">--timeout</span>=120s
+<span class="k">kubectl</span> get deploy queue worker</code></pre></figure>
+<p>The worker has 0 replicas. Now send 45 jobs.</p>
+<details class="predict"><summary><span>Predict first</span> Nobody is consuming. After you push 45 jobs, how long is the list, and what would a CPU autoscaler do?</summary><p>The list stays at 45. There are no worker pods, so there is no CPU to measure. A CPU autoscaler has nothing to work with.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec deploy/queue -- sh <span class="f">-c</span> 'for i in $(seq 1 45); do valkey-cli LPUSH jobs job-$i &gt;/dev/null; done; <span class="k">valkey-cli</span> LLEN jobs'</code></pre></figure>
+<h3 id="phase-1-activation">Phase 1: activation</h3>
+<p>The operator's check is: is the length greater than the activation threshold (0 here)? It is 45, so set one replica.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy worker <span class="f">--replicas</span>=1
+<span class="k">kubectl</span> rollout status deploy/worker <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> logs deploy/worker <span class="f">--tail</span>=3</code></pre></figure>
+<h3 id="phase-2-scaling">Phase 2: scaling</h3>
+<p>Now the HPA's part. Read the length, divide by the target of 10 per replica, round up.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>LEN=$(<span class="k">kubectl</span> exec deploy/queue -- valkey-cli LLEN jobs); echo &quot;waiting=$LEN replicas=$(( (LEN + 9) / 10 ))&quot;
+<span class="k">kubectl</span> scale deploy worker <span class="f">--replicas</span>=5
+<span class="k">kubectl</span> rollout status deploy/worker <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods <span class="f">-l</span> app=worker <span class="f">-o</span> wide</code></pre></figure>
+<p>Your length may be a little below 45, because the first worker has already taken some. Watch the queue drain. The loop prints until it is empty:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>while [ &quot;$(<span class="k">kubectl</span> exec deploy/queue -- valkey-cli LLEN jobs)&quot; != &quot;0&quot; ]; do kubectl exec deploy/queue -- valkey-cli LLEN jobs; sleep 4; done; echo empty</code></pre></figure>
+<h3 id="back-to-zero">Back to zero</h3>
+<p>KEDA would wait for the <code>cooldownPeriod</code> (5 minutes by default) after the last time it saw work, then set 0.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy worker <span class="f">--replicas</span>=0
+<span class="k">kubectl</span> get deploy worker
+<span class="k">kubectl</span> exec deploy/queue -- valkey-cli GET done</code></pre></figure>
+<p><code>READY</code> may still show pods for a moment: each one finishes its current job first. <code>done</code> counts finished jobs. Note a trap: the list was empty <strong>before</strong> the last jobs were finished. <code>LLEN</code> counts waiting jobs, not jobs being worked on. More about that below.</p>
+<h3 id="the-hpa-that-keda-would-create">The HPA that KEDA would create</h3>
+<p>KEDA's HPA uses an <strong>External</strong> metric. Create one like it. The name of the metric is made by KEDA from the position of the trigger and its type, such as <code>s0-redis-jobs</code>.</p>
+<figure class="code file" data-file="hpa.yaml"><figcaption><span class="where"><span class="fname">hpa.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: autoscaling/v2
+<span class="k">kind</span>: HorizontalPodAutoscaler
+<span class="k">metadata</span>:
+  <span class="k">name</span>: keda-hpa-worker
+<span class="k">spec</span>:
+  <span class="k">scaleTargetRef</span>: {apiVersion: apps/v1, kind: Deployment, name: worker}
+  <span class="k">minReplicas</span>: 1
+  <span class="k">maxReplicas</span>: 5
+  <span class="k">metrics</span>:
+  - <span class="k">type</span>: External
+    <span class="k">external</span>:
+      <span class="k">metric</span>:
+        <span class="k">name</span>: s0-redis-jobs
+        <span class="k">selector</span>:
+          <span class="k">matchLabels</span>: {scaledobject.keda.sh/name: worker}
+      <span class="k">target</span>: {type: AverageValue, averageValue: &quot;10&quot;}</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The worker has 0 replicas and the HPA has a minimum of 1. Does the HPA start a pod?</summary><p>No. A target with 0 replicas switches the HPA off. Its condition <code>ScalingActive</code> says <code>ScalingDisabled</code>. Only something else, here KEDA's activation, can raise the number to 1.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> hpa.yaml
+sleep 20
+<span class="k">kubectl</span> get hpa
+<span class="k">kubectl</span> get hpa keda-hpa-worker <span class="f">-o</span> jsonpath='{range .status.conditions[*]}{.type}={.status} {.reason}{&quot;\n&quot;}{end}'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>AbleToScale=True SucceededGetScale
+ScalingActive=False ScalingDisabled</code></pre></figure>
+<p>Now activate by hand again. The HPA wakes, and then finds that nobody answers its question:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy worker <span class="f">--replicas</span>=1
+sleep 20
+<span class="k">kubectl</span> describe hpa keda-hpa-worker</code></pre></figure>
+<p>The events say <code>unable to fetch metrics from external metrics API</code>. This is what a real cluster shows when KEDA's metrics server is down or was never installed: <code>TARGETS</code> is <code>&lt;unknown&gt;</code> and the replica count stays where it is.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete hpa keda-hpa-worker
+<span class="k">kubectl</span> scale deploy worker <span class="f">--replicas</span>=0</code></pre></figure>
+<p>And the rule behind the table at the top: the API refuses a minimum of 0 when the only metric is CPU, because with no pods there is no CPU to measure.</p>
+<figure class="code file" data-file="hpa-cpu-zero.yaml"><figcaption><span class="where"><span class="fname">hpa-cpu-zero.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: autoscaling/v2
+<span class="k">kind</span>: HorizontalPodAutoscaler
+<span class="k">metadata</span>:
+  <span class="k">name</span>: cpu-zero
+<span class="k">spec</span>:
+  <span class="k">scaleTargetRef</span>: {apiVersion: apps/v1, kind: Deployment, name: worker}
+  <span class="k">minReplicas</span>: 0
+  <span class="k">maxReplicas</span>: 5
+  <span class="k">metrics</span>:
+  - <span class="k">type</span>: Resource
+    <span class="k">resource</span>:
+      <span class="k">name</span>: cpu
+      <span class="k">target</span>: {type: Utilization, averageUtilization: 70}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> hpa-cpu-zero.yaml</code></pre></figure>
+<h3 id="your-turn-a-second-queue">Your turn: a second queue</h3>
+<section class="task" data-task="kd-size" data-kind="normal" data-test="[ &quot;$(kubectl exec deploy/queue -- valkey-cli LLEN mails)&quot; = &quot;34&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy mailer -o jsonpath='{.spec.replicas} {.status.readyReplicas}')&quot; = &quot;4 4&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-kd-size">Size a mail worker from its queue</h3>
+<p>Create a Deployment <code>mailer</code> (image <code>busybox:1.37</code>, command <code>sleep 1000000</code>). It sends nothing, so the queue stays as it is. Push 34 messages into the list <code>mails</code> on the queue. The target is 10 messages per replica and the maximum is 5: give <code>mailer</code> the number of replicas KEDA's HPA would choose, all ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>ceil(34 / 10)</code>. Push with a <code>for</code> loop inside <code>kubectl exec deploy/queue -- sh -c '...'</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment mailer <span class="f">--image</span>=busybox:1.37 -- sleep 1000000
+<span class="k">kubectl</span> exec deploy/queue -- sh <span class="f">-c</span> 'for i in $(seq 1 34); do valkey-cli LPUSH mails m-$i &gt;/dev/null; done'
+<span class="k">kubectl</span> scale deploy mailer <span class="f">--replicas</span>=4
+<span class="k">kubectl</span> rollout status deploy/mailer <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="kd-zero" data-kind="normal" data-test="[ &quot;$(kubectl exec deploy/queue -- valkey-cli LLEN mails)&quot; = &quot;0&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy mailer -o jsonpath='{.spec.replicas}')&quot; = &quot;0&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-kd-zero">Deactivate the mailer</h3>
+<p>All mail has been sent. Empty the list <code>mails</code> (delete it), and do what KEDA would do after the cooldown.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>valkey-cli DEL mails</code>, then <code>kubectl scale</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec deploy/queue -- valkey-cli DEL mails
+<span class="k">kubectl</span> scale deploy mailer <span class="f">--replicas</span>=0</code></pre></figure>
+</details>
+</section>
+<h3 id="break-it-watch-the-wrong-list">Break it: watch the wrong list</h3>
+<p>The most common KEDA mistake gives no error at all.</p>
+<details class="predict"><summary><span>Predict first</span> The producer writes to <code>jobs</code>, but the scaler was configured with <code>job</code>. What does KEDA see?</summary><p>A list that does not exist has length 0. KEDA reports the source as healthy and inactive, and keeps the worker at zero while <code>jobs</code> grows.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec deploy/queue -- valkey-cli LPUSH jobs a b c
+<span class="k">kubectl</span> exec deploy/queue -- valkey-cli LLEN job
+<span class="k">kubectl</span> exec deploy/queue -- valkey-cli LLEN jobs
+<span class="k">kubectl</span> exec deploy/queue -- valkey-cli DEL jobs</code></pre></figure>
+<p>No error, only a 0. The same happens with a wrong database index, a wrong virtual host or a wrong consumer group name. Test a new scaler by putting work in the source and watching the workload wake.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 16" aria-labelledby="scaledobject-field-by-field">
+<h2 id="scaledobject-field-by-field">ScaledObject field by field <a class="anchor" href="#scaledobject-field-by-field" aria-label="Link to this section">#</a></h2>
+<p>As for Karpenter in <a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a>, teach the browser cluster the name with a small CRD. It checks nothing and nothing acts on it.</p>
+<figure class="code file" data-file="scaledobject-crd.yaml"><figcaption><span class="where"><span class="fname">scaledobject-crd.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apiextensions.k8s.io/v1
+<span class="k">kind</span>: CustomResourceDefinition
+<span class="k">metadata</span>:
+  <span class="k">name</span>: scaledobjects.keda.sh
+<span class="k">spec</span>:
+  <span class="k">group</span>: keda.sh
+  <span class="k">scope</span>: Namespaced
+  <span class="k">names</span>: {plural: scaledobjects, singular: scaledobject, kind: ScaledObject, shortNames: [so]}
+  <span class="k">versions</span>:
+  - <span class="k">name</span>: v1alpha1
+    <span class="k">served</span>: true
+    <span class="k">storage</span>: true
+    <span class="k">schema</span>:
+      <span class="k">openAPIV3Schema</span>:
+        <span class="k">type</span>: object
+        <span class="k">x-kubernetes-preserve-unknown-fields</span>: true
+    <span class="k">additionalPrinterColumns</span>:
+    - {name: Target, type: string, jsonPath: .spec.scaleTargetRef.name}
+    - {name: Min, type: integer, jsonPath: .spec.minReplicaCount}
+    - {name: Max, type: integer, jsonPath: .spec.maxReplicaCount}</code></pre></figure>
+<figure class="code file" data-file="worker-so.yaml"><figcaption><span class="where"><span class="fname">worker-so.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: keda.sh/v1alpha1
+<span class="k">kind</span>: ScaledObject
+<span class="k">metadata</span>:
+  <span class="k">name</span>: worker
+<span class="k">spec</span>:
+  <span class="k">scaleTargetRef</span>:
+    <span class="k">name</span>: worker                 <span class="c"> # a Deployment in the same namespace</span>
+  <span class="k">pollingInterval</span>: 15            <span class="c"> # seconds between checks while at zero</span>
+  <span class="k">cooldownPeriod</span>: 120            <span class="c"> # seconds without work before going to 0</span>
+  <span class="k">minReplicaCount</span>: 0
+  <span class="k">maxReplicaCount</span>: 20
+  <span class="k">fallback</span>:                      <span class="c"> # if the source cannot be read</span>
+    <span class="k">failureThreshold</span>: 3
+    <span class="k">replicas</span>: 4
+  <span class="k">advanced</span>:
+    <span class="k">horizontalPodAutoscalerConfig</span>:
+      <span class="k">behavior</span>:
+        <span class="k">scaleDown</span>:
+          <span class="k">stabilizationWindowSeconds</span>: 300
+  <span class="k">triggers</span>:
+  - <span class="k">type</span>: redis
+    <span class="k">metadata</span>:
+      <span class="k">address</span>: queue.default.svc.cluster.local:6379
+      <span class="k">listName</span>: jobs
+      <span class="k">listLength</span>: &quot;10&quot;           <span class="c"> # target per replica</span>
+      <span class="k">activationListLength</span>: &quot;0&quot;  <span class="c"> # wake above this</span></code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Established crd/scaledobjects.keda.sh <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> apply <span class="f">-f</span> worker-so.yaml
+<span class="k">kubectl</span> get scaledobjects</code></pre></figure>
+<p>Metadata values are always strings: write <code>&quot;10&quot;</code>, with quotes. The address uses the full DNS name, because the KEDA operator runs in another namespace (<code>keda</code>) and resolves names from there.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scaleTargetRef.name</code></td>
+<td>required</td>
+<td>the workload. Also <code>kind</code> and <code>apiVersion</code> for a StatefulSet or anything with a <code>/scale</code> subresource; <code>envSourceContainerName</code> for where to read <code>...FromEnv</code> values</td>
+</tr>
+<tr>
+<td><code>pollingInterval</code></td>
+<td>30</td>
+<td>seconds between checks. It decides how fast a workload at zero wakes. From 1 upward the HPA also asks on its own, about every 15 s</td>
+</tr>
+<tr>
+<td><code>cooldownPeriod</code></td>
+<td>300</td>
+<td>seconds after the last activity before going to 0. It does not affect scaling between 1 and N</td>
+</tr>
+<tr>
+<td><code>initialCooldownPeriod</code></td>
+<td>0</td>
+<td>grace time right after the object is created</td>
+</tr>
+<tr>
+<td><code>minReplicaCount</code></td>
+<td>0</td>
+<td>lowest count. The default is zero</td>
+</tr>
+<tr>
+<td><code>maxReplicaCount</code></td>
+<td>100</td>
+<td>highest count, passed to the HPA</td>
+</tr>
+<tr>
+<td><code>idleReplicaCount</code></td>
+<td>unset</td>
+<td>see below</td>
+</tr>
+<tr>
+<td><code>fallback</code></td>
+<td>unset</td>
+<td>replicas to use when a source keeps failing</td>
+</tr>
+<tr>
+<td><code>advanced</code></td>
+<td>unset</td>
+<td>HPA name and behaviour, formulas, restore on delete</td>
+</tr>
+<tr>
+<td><code>triggers</code></td>
+<td>required</td>
+<td>one or more sources</td>
+</tr>
+</tbody>
+</table></div>
+<p>With <strong>several triggers</strong>, the HPA takes the largest answer, and the workload is active if any one of them is.</p>
+<p><strong>idleReplicaCount.</strong> It gives a third level: idle at this number, and jump to <code>minReplicaCount</code> when work arrives. Only the value <code>0</code> works, because of a limit of the HPA. Example: <code>idleReplicaCount: 0</code> with <code>minReplicaCount: 4</code> means nothing when quiet and at least four as soon as anything happens.</p>
+<section class="task" data-task="kd-scaledobject" data-kind="normal" data-test="[ &quot;$(kubectl get scaledobject mailer -o jsonpath='{.spec.scaleTargetRef.name} {.spec.minReplicaCount} {.spec.maxReplicaCount} {.spec.cooldownPeriod} {.spec.triggers[0].type} {.spec.triggers[0].metadata.listName} {.spec.triggers[0].metadata.listLength}')&quot; = &quot;mailer 0 5 60 redis mails 10&quot; ] &amp;&amp; kubectl get scaledobject mailer -o jsonpath='{.spec.triggers[0].metadata.address}' | grep -q 'queue.default.svc'">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-kd-scaledobject">Write the ScaledObject for the mailer</h3>
+<p>Create a ScaledObject named <code>mailer</code> for the Deployment <code>mailer</code>: 0 to 5 replicas, a cooldown of 60 seconds, one <code>redis</code> trigger on the list <code>mails</code> with a target of 10 per replica. Use the full DNS name of the queue Service as the address.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Copy <code>worker-so.yaml</code> in <code>vi</code> and change the names and numbers.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: keda.sh/v1alpha1' 'kind: ScaledObject' 'metadata: {name: mailer}' 'spec:' '  scaleTargetRef: {name: mailer}' '  minReplicaCount: 0' '  maxReplicaCount: 5' '  cooldownPeriod: 60' '  triggers:' '  - type: redis' '    metadata: {address: &quot;queue.default.svc.cluster.local:6379&quot;, listName: mails, listLength: &quot;10&quot;}' &gt; mailer-so.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> mailer-so.yaml</code></pre></figure>
+</details>
+</section>
+<p>And the HPA that KEDA would build from it:</p>
+<section class="task" data-task="kd-hpa" data-kind="normal" data-test="[ &quot;$(kubectl get hpa keda-hpa-mailer -o jsonpath='{.spec.scaleTargetRef.name} {.spec.minReplicas} {.spec.maxReplicas} {.spec.metrics[0].type} {.spec.metrics[0].external.target.averageValue}')&quot; = &quot;mailer 1 5 External 10&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-kd-hpa">Create the HPA that KEDA would create</h3>
+<p>Create the HPA <code>keda-hpa-mailer</code> for the Deployment <code>mailer</code>: 1 to 5 replicas, one External metric with a target <code>AverageValue</code> of 10.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Adapt <code>hpa.yaml</code>. The metric name can be <code>s0-redis-mails</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf '%s\n' 'apiVersion: autoscaling/v2' 'kind: HorizontalPodAutoscaler' 'metadata: {name: keda-hpa-mailer}' 'spec:' '  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: mailer}' '  minReplicas: 1' '  maxReplicas: 5' '  metrics:' '  - type: External' '    external:' '      metric: {name: s0-redis-mails}' '      target: {type: AverageValue, averageValue: &quot;10&quot;}' &gt; mailer-hpa.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> mailer-hpa.yaml</code></pre></figure>
+</details>
+</section>
+<h3 id="behaviour-formulas-and-fallback">Behaviour, formulas and fallback</h3>
+<p><strong>HPA behaviour.</strong> <code>advanced.horizontalPodAutoscalerConfig.behavior</code> is copied into the HPA. It governs only 1 to N. The usual shape is fast up, slow down (see <a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a>). To slow the trip to zero, use <code>cooldownPeriod</code>.</p>
+<p><strong>Scaling modifiers</strong> combine several triggers into one number with a formula. Each trigger in the formula needs a <code>name</code>:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">advanced</span>:
+  <span class="k">scalingModifiers</span>:
+    <span class="k">formula</span>: &quot;backlog + 5 * retries&quot;
+    <span class="k">target</span>: &quot;10&quot;
+    <span class="k">activationTarget</span>: &quot;0&quot;
+<span class="k">triggers</span>:
+- <span class="k">type</span>: redis
+  <span class="k">name</span>: backlog
+  <span class="k">metadata</span>: {address: &quot;queue.default.svc:6379&quot;, listName: jobs, listLength: &quot;10&quot;}
+- <span class="k">type</span>: redis
+  <span class="k">name</span>: retries
+  <span class="k">metadata</span>: {address: &quot;queue.default.svc:6379&quot;, listName: retry, listLength: &quot;10&quot;}</code></pre></figure>
+<p><strong>Fallback.</strong> After <code>failureThreshold</code> failed checks in a row, KEDA serves a made-up value that makes the HPA go to <code>replicas</code>. Choose a number that can carry normal load: your source being unreachable does not mean there is no work. Fallback works only with <code>AverageValue</code> metrics and not with CPU or memory, and only for <code>ScaledObject</code>. <code>behavior: currentReplicasIfHigher</code> avoids scaling <em>down</em> during the failure. Without fallback the HPA simply holds its last size, and a workload at zero stays at zero.</p>
+<h3 id="pausing">Pausing</h3>
+<p>Annotations stop autoscaling without deleting anything, which is what you want during maintenance:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Annotation on the ScaledObject</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>autoscaling.keda.sh/paused: &quot;true&quot;</code></td>
+<td>stop, keep the current count</td>
+</tr>
+<tr>
+<td><code>autoscaling.keda.sh/paused-replicas: &quot;0&quot;</code></td>
+<td>scale to this number, then stop</td>
+</tr>
+<tr>
+<td><code>autoscaling.keda.sh/paused-scale-in: &quot;true&quot;</code></td>
+<td>may grow, never shrink</td>
+</tr>
+<tr>
+<td><code>autoscaling.keda.sh/paused-scale-out: &quot;true&quot;</code></td>
+<td>may shrink, never grow</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> annotate scaledobject worker autoscaling.keda.sh/paused-replicas=&quot;0&quot; <span class="f">--overwrite</span>
+<span class="k">kubectl</span> annotate scaledobject worker autoscaling.keda.sh/paused-replicas-     # resume</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="6 / 16" aria-labelledby="scaledjob-one-job-per-piece-of-work">
+<h2 id="scaledjob-one-job-per-piece-of-work">ScaledJob: one Job per piece of work <a class="anchor" href="#scaledjob-one-job-per-piece-of-work" aria-label="Link to this section">#</a></h2>
+<p>A Deployment is wrong for long work. When the HPA scales down, it cannot know which pod is three hours into a three hour message, and may kill that one. A <strong>ScaledJob</strong> creates a Kubernetes <strong>Job</strong> (see <a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a>) for work that is waiting. Each Job takes one item, finishes it, and exits. Nothing scales &quot;down&quot;: Jobs end by themselves.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  q[&quot;12 messages waiting&quot;] --&gt; k[&quot;KEDA: how many Jobs are&lt;br/&gt;already running?&quot;]
+  k --&gt; n[&quot;Create the missing Jobs,&lt;br/&gt;up to maxReplicaCount&quot;]
+  n --&gt; j[&quot;Each Job: take one,&lt;br/&gt;process, exit&quot;]
+  j --&gt; h[&quot;Keep a few finished Jobs,&lt;br/&gt;delete older ones&quot;]</pre></figure>
+<p>Try the pattern with a plain Job: four items, two at a time, each pod takes exactly one.</p>
+<figure class="code file" data-file="drain-job.yaml"><figcaption><span class="where"><span class="fname">drain-job.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: one-each
+<span class="k">spec</span>:
+  <span class="k">completions</span>: 4
+  <span class="k">parallelism</span>: 2
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: worker
+        <span class="k">image</span>: valkey/valkey:9
+        <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;]
+        <span class="k">args</span>: [&quot;job=$(valkey-cli -h queue RPOP jobs); echo \&quot;handled: $job\&quot;; sleep 2&quot;]
+        <span class="k">resources</span>: {limits: {memory: 64Mi}}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec deploy/queue -- valkey-cli LPUSH jobs a b c d
+<span class="k">kubectl</span> apply <span class="f">-f</span> drain-job.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Complete job/one-each <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> logs <span class="f">-l</span> job-name=one-each
+<span class="k">kubectl</span> delete job one-each</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>handled: b
+handled: d
+handled: c
+handled: a</code></pre></figure>
+<p>The ScaledJob does the same, but decides how many Jobs exist:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">scaledjob.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: keda.sh/v1alpha1
+<span class="k">kind</span>: ScaledJob
+<span class="k">metadata</span>:
+  <span class="k">name</span>: transcode
+<span class="k">spec</span>:
+  <span class="k">pollingInterval</span>: 10
+  <span class="k">maxReplicaCount</span>: 20              <span class="c"> # most Jobs at once</span>
+  <span class="k">successfulJobsHistoryLimit</span>: 3    <span class="c"> # default is 100 of each</span>
+  <span class="k">failedJobsHistoryLimit</span>: 5
+  <span class="k">rollout</span>:
+    <span class="k">strategy</span>: gradual              <span class="c"> # a changed template does not kill running Jobs</span>
+  <span class="k">jobTargetRef</span>:
+    <span class="k">backoffLimit</span>: 2
+    <span class="k">activeDeadlineSeconds</span>: 14400
+    <span class="k">template</span>:
+      <span class="k">spec</span>:
+        <span class="k">restartPolicy</span>: Never
+        <span class="k">containers</span>:
+        - <span class="k">name</span>: worker
+          <span class="k">image</span>: example.com/shop/transcode:1.0
+          <span class="k">resources</span>:
+            <span class="k">requests</span>: {cpu: &quot;1&quot;, memory: 1Gi}
+  <span class="k">triggers</span>:
+  - <span class="k">type</span>: rabbitmq
+    <span class="k">metadata</span>:
+      <span class="k">queueName</span>: videos
+      <span class="k">mode</span>: QueueLength
+      <span class="k">value</span>: &quot;1&quot;                   <span class="c"> # one Job per message</span>
+    <span class="k">authenticationRef</span>:
+      <span class="k">name</span>: rabbitmq</code></pre></figure>
+<p>The default rollout strategy <strong>terminates running Jobs</strong> when you change the ScaledJob. Set <code>gradual</code> for long work. The number of new Jobs is about <code>ceil(queue / value)</code>, limited by <code>maxReplicaCount</code>, minus Jobs already running; <code>scalingStrategy</code> changes that sum (<code>default</code>, <code>custom</code>, <code>accurate</code>, <code>eager</code>). If your broker's count excludes messages being processed, read the strategy documentation, or KEDA may create fewer Jobs than you expect.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th><code>ScaledObject</code> (Deployment)</th>
+<th><code>ScaledJob</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Suits</td>
+<td>many short messages</td>
+<td>few long messages</td>
+</tr>
+<tr>
+<td>Cost of starting a pod</td>
+<td>paid once</td>
+<td>paid for every item</td>
+</tr>
+<tr>
+<td>Scale-down</td>
+<td>pods may be killed mid-work</td>
+<td>a Job runs to the end</td>
+</tr>
+<tr>
+<td>Retries</td>
+<td>your code and the broker</td>
+<td>Job <code>backoffLimit</code> as well</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="7 / 16" aria-labelledby="credentials-triggerauthentication">
+<h2 id="credentials-triggerauthentication">Credentials: TriggerAuthentication <a class="anchor" href="#credentials-triggerauthentication" aria-label="Link to this section">#</a></h2>
+<p>KEDA must log in to the source. Do not write passwords into the <code>ScaledObject</code>. A <strong>TriggerAuthentication</strong> says where to find them, and a trigger points to it with <code>authenticationRef</code>. A <strong>ClusterTriggerAuthentication</strong> is the same for the whole cluster; its Secrets are read from KEDA's namespace.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  so[&quot;ScaledObject trigger&quot;] --&gt;|authenticationRef| ta[&quot;TriggerAuthentication&quot;]
+  ta --&gt;|secretTargetRef| sec[&quot;Secret&quot;]
+  ta --&gt;|podIdentity| iam[&quot;Cloud identity&lt;br/&gt;(no stored secret)&quot;]
+  so --&gt; src[&quot;Event source&quot;]</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">trigger-auth.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Secret
+<span class="k">metadata</span>:
+  <span class="k">name</span>: queue-auth
+<span class="k">type</span>: Opaque
+<span class="k">stringData</span>:
+  <span class="k">password</span>: change-me-in-the-lab
+---
+<span class="k">apiVersion</span>: keda.sh/v1alpha1
+<span class="k">kind</span>: TriggerAuthentication
+<span class="k">metadata</span>:
+  <span class="k">name</span>: queue-auth
+<span class="k">spec</span>:
+  <span class="k">secretTargetRef</span>:
+  - <span class="k">parameter</span>: password     <span class="c"> # the name the scaler expects</span>
+    <span class="k">name</span>: queue-auth        <span class="c"> # Secret</span>
+    <span class="k">key</span>: password           <span class="c"> # key inside the Secret</span></code></pre></figure>
+<p>Other sources for the values are environment variables of the target container (<code>env</code>), HashiCorp Vault, cloud secret managers, and workload identity of Azure, AWS and Google.</p>
+<p><strong>On AWS</strong>, use an IAM role instead of access keys. Install KEDA with IRSA (IAM Roles for Service Accounts, see <a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a>) and refer to it:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> upgrade keda kedacore/keda <span class="f">-n</span> keda <span class="f">--reuse-values</span> \
+  <span class="f">--set</span> podIdentity.aws.irsa.enabled=true \
+  <span class="f">--set</span> podIdentity.aws.irsa.roleArn=arn:aws:iam::123456789012:role/keda-operator</code></pre></figure>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: keda.sh/v1alpha1
+<span class="k">kind</span>: TriggerAuthentication
+<span class="k">metadata</span>:
+  <span class="k">name</span>: aws-keda
+<span class="k">spec</span>:
+  <span class="k">podIdentity</span>:
+    <span class="k">provider</span>: aws           <span class="c"> # use KEDA's own role</span></code></pre></figure>
+<p>With <code>identityOwner: workload</code>, KEDA instead uses the role of the workload's ServiceAccount, and <code>roleArn</code> names a specific role to assume. Give the role only the right to read the queue's attributes. The older <code>aws-eks</code> provider is deprecated.</p>
+<aside class="callout warning" data-label="Warning">
+<p>Anyone who may create a <code>ScaledObject</code> or <code>TriggerAuthentication</code> can make the KEDA operator, which can read Secrets, connect to an address they choose. Limit who has that right with RBAC (<a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>), consider the Helm option that restricts which Secrets the operator may read, and keep KEDA updated: 2.21.2 is a security release.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="8 / 16" aria-labelledby="the-scalers-you-will-use">
+<h2 id="the-scalers-you-will-use">The scalers you will use <a class="anchor" href="#the-scalers-you-will-use" aria-label="Link to this section">#</a></h2>
+<p>A <strong>scaler</strong> is the part of KEDA that knows one kind of source. There are many dozens. Each takes <code>metadata</code> fields; all have a target and most an activation value. These are the common ones.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Scaler <code>type</code></th>
+<th>Measures</th>
+<th>Target field</th>
+<th>Activation field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>redis</code></td>
+<td>length of a list</td>
+<td><code>listLength</code> (5)</td>
+<td><code>activationListLength</code></td>
+</tr>
+<tr>
+<td><code>kafka</code></td>
+<td>consumer lag</td>
+<td><code>lagThreshold</code> (10)</td>
+<td><code>activationLagThreshold</code></td>
+</tr>
+<tr>
+<td><code>rabbitmq</code></td>
+<td>queue length or message rate</td>
+<td><code>value</code></td>
+<td><code>activationValue</code></td>
+</tr>
+<tr>
+<td><code>aws-sqs-queue</code></td>
+<td>messages in an SQS queue</td>
+<td><code>queueLength</code> (5)</td>
+<td><code>activationQueueLength</code></td>
+</tr>
+<tr>
+<td><code>prometheus</code></td>
+<td>result of a query</td>
+<td><code>threshold</code></td>
+<td><code>activationThreshold</code></td>
+</tr>
+<tr>
+<td><code>postgresql</code></td>
+<td>result of an SQL query</td>
+<td><code>targetQueryValue</code></td>
+<td><code>activationTargetQueryValue</code></td>
+</tr>
+<tr>
+<td><code>cron</code></td>
+<td>time of day</td>
+<td><code>desiredReplicas</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>cpu</code>, <code>memory</code></td>
+<td>pod resource use</td>
+<td><code>value</code></td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each example below is a <code>triggers</code> entry.</p>
+<h3 id="kafka-lag">Kafka lag</h3>
+<p><strong>Kafka</strong> stores messages in a <strong>topic</strong> split into <strong>partitions</strong>. A <strong>consumer group</strong> shares the partitions among its members, and the <strong>lag</strong> is how many messages the group has not processed yet. One partition is read by one consumer of the group, so <strong>more replicas than partitions do nothing</strong>, and KEDA caps the count at the number of partitions.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">kafka.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>- <span class="k">type</span>: kafka
+  <span class="k">metadata</span>:
+    <span class="k">bootstrapServers</span>: kafka.shop.svc.cluster.local:9092
+    <span class="k">consumerGroup</span>: order-workers    <span class="c"> # the same group your consumers use</span>
+    <span class="k">topic</span>: orders
+    <span class="k">lagThreshold</span>: &quot;50&quot;
+    <span class="k">activationLagThreshold</span>: &quot;5&quot;
+    <span class="k">offsetResetPolicy</span>: latest
+    <span class="k">excludePersistentLag</span>: &quot;true&quot;    <span class="c"> # ignore a partition stuck on one bad message</span>
+  <span class="k">authenticationRef</span>:
+    <span class="k">name</span>: kafka-auth                <span class="c"> # sasl, username, password, tls, ca</span></code></pre></figure>
+<p>With <code>latest</code> and a group that has never committed an offset, KEDA keeps one replica so that the consumer can commit. Scale-ups cause a <strong>rebalance</strong> (partitions are handed out again and consumption pauses), so use a slow scale-down.</p>
+<h3 id="rabbitmq">RabbitMQ</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rabbitmq.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>- <span class="k">type</span>: rabbitmq
+  <span class="k">metadata</span>:
+    <span class="k">protocol</span>: http                  <span class="c"> # counts unacknowledged messages too</span>
+    <span class="k">queueName</span>: emails
+    <span class="k">vhostName</span>: /
+    <span class="k">mode</span>: QueueLength               <span class="c"> # or MessageRate</span>
+    <span class="k">value</span>: &quot;20&quot;
+  <span class="k">authenticationRef</span>:
+    <span class="k">name</span>: rabbitmq                  <span class="c"> # host: http://user:password@rabbitmq:15672/</span></code></pre></figure>
+<p><code>QueueLength</code> keeps the backlog near the target. <code>MessageRate</code> follows the rate of incoming messages and needs the HTTP (management) API. With <code>amqp</code>, messages that consumers hold but have not acknowledged are not counted.</p>
+<h3 id="aws-sqs">AWS SQS</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">aws-sqs.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>- <span class="k">type</span>: aws-sqs-queue
+  <span class="k">authenticationRef</span>:
+    <span class="k">name</span>: aws-keda
+  <span class="k">metadata</span>:
+    <span class="k">queueURL</span>: https://sqs.eu-west-1.amazonaws.com/123456789012/orders
+    <span class="k">awsRegion</span>: eu-west-1
+    <span class="k">queueLength</span>: &quot;10&quot;
+    <span class="k">scaleOnInFlight</span>: &quot;true&quot;         <span class="c"> # default: count messages being processed</span></code></pre></figure>
+<p>By default the count includes messages in flight, so a busy worker is not scaled to zero.</p>
+<h3 id="prometheus">Prometheus</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">prometheus.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>- <span class="k">type</span>: prometheus
+  <span class="k">metadata</span>:
+    <span class="k">serverAddress</span>: http://prometheus.monitoring.svc.cluster.local:9090
+    <span class="k">query</span>: sum(rate(http_requests_total{app=&quot;api&quot;}[2m]))
+    <span class="k">threshold</span>: &quot;100&quot;                <span class="c"> # requests per second for each replica</span>
+    <span class="k">activationThreshold</span>: &quot;1&quot;
+    <span class="k">ignoreNullValues</span>: &quot;false&quot;       <span class="c"> # an empty answer is an error, not zero</span></code></pre></figure>
+<p>The query must return <strong>one</strong> number. By default an empty result counts as &quot;nothing&quot;, which scales to the minimum when your monitoring breaks. Setting <code>ignoreNullValues: &quot;false&quot;</code> turns that into an error, so that fallback applies. Never scale on a metric that only exists while pods run if you want zero replicas: with no pods there are no requests counted, and nothing wakes. Measure at the load balancer or the proxy instead.</p>
+<h3 id="cron">Cron</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">cron.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>- <span class="k">type</span>: cron
+  <span class="k">metadata</span>:
+    <span class="k">timezone</span>: Europe/London
+    <span class="k">start</span>: 0 8 * * mon-fri
+    <span class="k">end</span>: 0 19 * * mon-fri
+    <span class="k">desiredReplicas</span>: &quot;4&quot;</code></pre></figure>
+<p>Inside the window the trigger asks for at least that many. Outside, it says nothing. With <code>minReplicaCount: 0</code> this gives a test environment that sleeps at night. It is not a job scheduler: for &quot;run this at 02:00&quot; use a CronJob. Combine it with another trigger to warm up before the morning rush.</p>
+<h3 id="postgresql">PostgreSQL</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">postgresql.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>- <span class="k">type</span>: postgresql
+  <span class="k">authenticationRef</span>:
+    <span class="k">name</span>: pg-reporting              <span class="c"> # parameter: connection</span>
+  <span class="k">metadata</span>:
+    <span class="k">query</span>: &quot;SELECT count(*) FROM outbox WHERE sent_at IS NULL&quot;
+    <span class="k">targetQueryValue</span>: &quot;100&quot;
+    <span class="k">activationTargetQueryValue</span>: &quot;0&quot;</code></pre></figure>
+<p>The query runs every polling interval, so it must be cheap: put an index on the condition. Use a login that can only read that table. Remember that every new replica opens database connections (<a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a>).</p>
+<h3 id="cpu-and-memory">CPU and memory</h3>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">cpu-memory.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>- <span class="k">type</span>: cpu
+  <span class="k">metricType</span>: Utilization
+  <span class="k">metadata</span>:
+    <span class="k">value</span>: &quot;70&quot;</code></pre></figure>
+<p>These become ordinary resource metrics in the HPA, so you need metrics-server and requests on the pods. Alone they cannot go to zero, because with no pods there is nothing to measure. They are useful as a second trigger beside an event source. Memory is a poor signal, since many programs do not give memory back.</p>
+<h3 id="http-traffic-the-http-add-on">HTTP traffic: the HTTP add-on</h3>
+<p>HTTP has no queue to read: a request arrives and someone must answer it. The <strong>KEDA HTTP add-on</strong> (a separate install, in beta) puts a proxy called the <strong>interceptor</strong> in front of your Service. It counts requests, and when the app is at zero, it <strong>holds</strong> the request while KEDA starts a pod.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant U as Client
+  participant I as Interceptor
+  participant K as KEDA
+  participant P as App pod
+  U-&gt;&gt;I: request (app has 0 pods)
+  I-&gt;&gt;K: one request is waiting
+  K-&gt;&gt;P: scale to 1
+  Note over I: request held until a pod is Ready
+  I-&gt;&gt;P: forward
+  P--&gt;&gt;U: response</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">http.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: http.keda.sh/v1beta1
+<span class="k">kind</span>: InterceptorRoute
+<span class="k">metadata</span>:
+  <span class="k">name</span>: preview
+<span class="k">spec</span>:
+  <span class="k">target</span>: {service: preview, port: 80}
+  <span class="k">rules</span>:
+  - <span class="k">hosts</span>: [preview.example.com]
+  <span class="k">scalingMetric</span>:
+    <span class="k">concurrency</span>: {targetValue: 50}
+---
+<span class="k">apiVersion</span>: keda.sh/v1alpha1
+<span class="k">kind</span>: ScaledObject
+<span class="k">metadata</span>:
+  <span class="k">name</span>: preview
+<span class="k">spec</span>:
+  <span class="k">scaleTargetRef</span>: {name: preview}
+  <span class="k">minReplicaCount</span>: 0
+  <span class="k">maxReplicaCount</span>: 10
+  <span class="k">triggers</span>:
+  - <span class="k">type</span>: external-push
+    <span class="k">metadata</span>:
+      <span class="k">scalerAddress</span>: keda-add-ons-http-external-scaler.keda:9090
+      <span class="k">interceptorRoute</span>: preview</code></pre></figure>
+<p>Install it with <code>helm install http-add-on kedacore/keda-add-ons-http --namespace keda</code>. Create the <code>InterceptorRoute</code> before the <code>ScaledObject</code>. Traffic must go to the Service <code>keda-add-ons-http-interceptor-proxy</code> in the <code>keda</code> namespace (from your Ingress or Gateway), not straight to the app. The older <code>HTTPScaledObject</code> is deprecated.</p>
+<p>The price is the <strong>cold start</strong>: the first request waits for scheduling, image pull, start-up and readiness, plus a node if none has room. That can be seconds or minutes. You may return a placeholder page or a fallback service meanwhile. The interceptor is now on the path of every request, so run several replicas and watch it.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 16" aria-labelledby="choosing-the-numbers">
+<h2 id="choosing-the-numbers">Choosing the numbers <a class="anchor" href="#choosing-the-numbers" aria-label="Link to this section">#</a></h2>
+<p>The target is <strong>work per replica</strong> that still meets your deadline.</p>
+<ol>
+<li>Measure how long one message takes, say 0.5 s, so one replica handles 2 per second.</li>
+<li>Decide how long a backlog may take to clear, say 60 s.</li>
+<li>One replica clears 120 messages in that time: <code>listLength: &quot;120&quot;</code>.</li>
+</ol>
+<p>Then check the bounds. <code>maxReplicaCount</code> must respect what the next system can take: database connections, partner rate limits, partitions. A queue of a million messages must not create a thousand pods.</p>
+<p>Set the <strong>activation threshold</strong> above 0 when a few stray messages are not worth starting a pod, but only if they may wait.</p>
+<p><strong>Flapping</strong> is the count jumping up and down. Causes and cures:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Cause</th>
+<th>Cure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bursty queue that empties between bursts</td>
+<td>longer <code>cooldownPeriod</code></td>
+</tr>
+<tr>
+<td>metric noisy between 1 and N</td>
+<td>scale-down <code>stabilizationWindowSeconds</code></td>
+</tr>
+<tr>
+<td>target so small that one message changes the count</td>
+<td>raise the target</td>
+</tr>
+<tr>
+<td>rate query over a very short window</td>
+<td>a longer window such as <code>[5m]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Never let the target of scaling down to zero kill work: use a processing list or acknowledgements (the message returns if the worker dies), handle <code>SIGTERM</code> (see <a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a>), set <code>terminationGracePeriodSeconds</code> longer than one job, or use a ScaledJob.</p>
+</section>
+<section class="band" data-tone="a" data-n="10 / 16" aria-labelledby="keda-on-your-machine">
+<h2 id="keda-on-your-machine">KEDA on your machine <a class="anchor" href="#keda-on-your-machine" aria-label="Link to this section">#</a></h2>
+<p>This runs the whole thing with the real KEDA on a <strong>kind</strong> cluster inside Docker Desktop. The files are in <code>lab/keda/</code> of the course repository.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>export KUBECONFIG=&quot;$HOME/.kube/keda-lab.conf&quot;     # keep your other clusters out of reach
+<span class="k">kind</span> create cluster <span class="f">--name</span> keda-lab \
+  <span class="f">--image</span> kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+
+<span class="k">helm</span> repo add kedacore https://kedacore.github.io/charts
+<span class="k">helm</span> repo update
+<span class="k">helm</span> install keda kedacore/keda <span class="f">--namespace</span> keda <span class="f">--create-namespace</span> \
+  <span class="f">--version</span> 2.21.2 <span class="f">-f</span> values.yaml <span class="f">--wait</span>
+<span class="k">kubectl</span> get pods <span class="f">-n</span> keda</code></pre></figure>
+<p>The node image is pinned to 1.36, the newest version KEDA 2.21 is tested with. Then the queue (with a password), the worker, and the <code>ScaledObject</code>:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">scaledobject.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: keda.sh/v1alpha1
+<span class="k">kind</span>: ScaledObject
+<span class="k">metadata</span>:
+  <span class="k">name</span>: worker
+  <span class="k">namespace</span>: keda-demo
+<span class="k">spec</span>:
+  <span class="k">scaleTargetRef</span>:
+    <span class="k">name</span>: worker
+  <span class="k">pollingInterval</span>: 5
+  <span class="k">cooldownPeriod</span>: 30
+  <span class="k">minReplicaCount</span>: 0
+  <span class="k">maxReplicaCount</span>: 8
+  <span class="k">triggers</span>:
+  - <span class="k">type</span>: redis
+    <span class="k">metadata</span>:
+      <span class="k">address</span>: queue.keda-demo.svc.cluster.local:6379
+      <span class="k">listName</span>: jobs
+      <span class="k">listLength</span>: &quot;10&quot;
+    <span class="k">authenticationRef</span>:
+      <span class="k">name</span>: queue-auth</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> queue.yaml <span class="f">-f</span> worker.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> scaledobject.yaml
+<span class="k">kubectl</span> <span class="f">-n</span> keda-demo get scaledobject,hpa
+./push.sh 100                      # put 100 jobs in the list
+<span class="k">kubectl</span> <span class="f">-n</span> keda-demo get deploy worker <span class="f">-w</span>     # Ctrl-C to leave</code></pre></figure>
+<p>You should see the Deployment go from 0 to 1 within a few seconds, then up to 8, and back to 0 about 30 seconds after the list is empty.</p>
+<h3 id="observing-it">Observing it</h3>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> keda-demo get scaledobject</code></pre></figure>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>NAME     SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED
+worker   apps/v1.Deployment   worker            0     8     True    True     False      False</code></pre></figure>
+<p><code>READY</code> says KEDA could build the scalers. <code>ACTIVE</code> says there is work now. The output of your version may have more columns.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> keda-demo describe scaledobject worker        # conditions and events
+<span class="k">kubectl</span> <span class="f">-n</span> keda-demo get hpa keda-hpa-worker             # the generated HPA
+<span class="k">kubectl</span> <span class="f">-n</span> keda-demo get events <span class="f">--sort-by</span>=.lastTimestamp
+<span class="k">kubectl</span> get <span class="f">--raw</span> &quot;/apis/external.metrics.k8s.io/v1beta1/namespaces/keda-demo/s0-redis-jobs?labelSelector=scaledobject.keda.sh%2Fname%3Dworker&quot;
+<span class="k">kubectl</span> <span class="f">-n</span> keda logs deploy/keda-operator <span class="f">--tail</span>=50
+<span class="k">kind</span> delete cluster <span class="f">--name</span> keda-lab                       # when you finish</code></pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Event</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ScaledObjectReady</code></td>
+<td>the object is accepted and working</td>
+</tr>
+<tr>
+<td><code>KEDAScaleTargetActivated</code> / <code>Deactivated</code></td>
+<td>0 to 1, and back to 0</td>
+</tr>
+<tr>
+<td><code>KEDAScalerFailed</code></td>
+<td>the source cannot be reached or queried</td>
+</tr>
+<tr>
+<td><code>ScaledObjectFallbackActivated</code></td>
+<td>fallback is in use</td>
+</tr>
+<tr>
+<td><code>ScaledObjectCheckFailed</code></td>
+<td>something in the object is wrong</td>
+</tr>
+</tbody>
+</table></div>
+<p>With <code>prometheus.operator.enabled: true</code>, KEDA serves metrics about itself. Alert on <code>keda_scaler_detail_errors_total</code> and <code>keda_scaled_object_errors_total</code> rising, and graph <code>keda_scaler_metrics_value</code> beside the replica count.</p>
+</section>
+<section class="band" data-tone="b" data-n="11 / 16" aria-labelledby="with-the-rest-of-the-platform">
+<h2 id="with-the-rest-of-the-platform">With the rest of the platform <a class="anchor" href="#with-the-rest-of-the-platform" aria-label="Link to this section">#</a></h2>
+<h3 id="karpenter">Karpenter</h3>
+<p>KEDA decides how many pods; <a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a> finds them machines. Together they can take a quiet system down to very little and grow it again.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  q[&quot;Queue grows&quot;] --&gt; keda[&quot;KEDA and HPA&lt;br/&gt;add worker pods&quot;]
+  keda --&gt; pend[&quot;Pods Pending&quot;]
+  pend --&gt; kp[&quot;Karpenter adds&lt;br/&gt;a Spot node&quot;]
+  kp --&gt; drain[&quot;Queue drains,&lt;br/&gt;pods go to zero&quot;]
+  drain --&gt; cons[&quot;Karpenter removes&lt;br/&gt;the empty node&quot;]</pre></figure>
+<p>Queue workers are good Spot candidates if a message returns to the queue when a worker disappears. Scale-from-zero now includes node start-up, so the first message can wait minutes. Give workers accurate requests, and limit the NodePool so that a flood of messages cannot buy unlimited machines.</p>
+<h3 id="argo-cd-and-replica-counts">Argo CD and replica counts</h3>
+<p>With <a href="/kubernetes-bootcamp/gitops/">GitOps</a> and <a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a>, Git holds the desired state. If your Deployment in Git says <code>replicas: 3</code>, Argo CD keeps putting 3 back while KEDA wants 0 or 12. <strong>Leave <code>replicas</code> out</strong> of the manifest. If you cannot (a chart you do not own), tell Argo CD to ignore the field:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">spec</span>:
+  <span class="k">ignoreDifferences</span>:
+  - <span class="k">group</span>: apps
+    <span class="k">kind</span>: Deployment
+    <span class="k">jsonPointers</span>: [/spec/replicas]
+  <span class="k">syncPolicy</span>:
+    <span class="k">syncOptions</span>: [RespectIgnoreDifferences=true]</code></pre></figure>
+<p>Put the <code>ScaledObject</code> itself in Git. Do not commit the generated <code>keda-hpa-*</code>.</p>
+<h3 id="argo-rollouts">Argo Rollouts</h3>
+<p>A <a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a> <code>Rollout</code> has a <code>/scale</code> subresource, so KEDA can target it:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">scaleTargetRef</span>:
+  <span class="k">apiVersion</span>: argoproj.io/v1alpha1
+  <span class="k">kind</span>: Rollout
+  <span class="k">name</span>: api</code></pre></figure>
+<p>The HPA changes the total, and the Rollout splits it between stable and canary by its weights.</p>
+</section>
+<section class="band" data-tone="b" data-n="12 / 16" aria-labelledby="operating-keda">
+<h2 id="operating-keda">Operating KEDA <a class="anchor" href="#operating-keda" aria-label="Link to this section">#</a></h2>
+<p><strong>When the source is down.</strong> The operator cannot read the queue. A running workload keeps its size, or goes to the fallback count. A workload at zero stays at zero: work waits. Alert on the errors.</p>
+<p><strong>When KEDA is down.</strong> Nothing wakes from zero. Existing HPAs cannot read external metrics and hold their size. So monitor KEDA like any critical controller, and do not use zero for a workload that must respond even when an add-on fails.</p>
+<p><strong>One autoscaler per workload.</strong> Two HPAs on one Deployment fight, and the webhook rejects a second <code>ScaledObject</code> or a <code>ScaledObject</code> beside a hand-made HPA. To move an existing HPA under KEDA, add the annotation <code>scaledobject.keda.sh/transfer-hpa-ownership: &quot;true&quot;</code> and give its name under <code>advanced.horizontalPodAutoscalerConfig.name</code>.</p>
+<p><strong>Names.</strong> A <code>ScaledObject</code> name may be at most 54 characters, so that <code>keda-hpa-</code> plus the name fits.</p>
+<p><strong>Upgrades.</strong> Read the migration notes for each minor version: scalers gain and lose fields. Check the supported Kubernetes versions before you upgrade the cluster. Helm manages KEDA's CRDs. Deleting a CRD deletes all its objects, so never uninstall casually. If you remove KEDA while <code>ScaledObject</code>s exist, their finalizers can leave them stuck in deletion; delete them first.</p>
+<p><strong>Deleting a ScaledObject</strong> leaves the workload at its current count, which may be 0. Set <code>advanced.restoreToOriginalReplicaCount: true</code> if it should return to what it was.</p>
+<h3 id="keda-or-knative">KEDA or Knative</h3>
+<p><strong>Knative</strong> is another project that can scale to zero.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>KEDA</th>
+<th>Knative Serving</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What you give it</td>
+<td>your existing Deployment or Job</td>
+<td>a Knative <code>Service</code>, its own model</td>
+</tr>
+<tr>
+<td>Signal</td>
+<td>many event sources</td>
+<td>HTTP requests and concurrency</td>
+</tr>
+<tr>
+<td>Extras</td>
+<td>jobs, schedules</td>
+<td>revisions, traffic splitting, request routing</td>
+</tr>
+<tr>
+<td>Cost to adopt</td>
+<td>low</td>
+<td>a platform with its own networking layer</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use KEDA to scale queue consumers and existing apps. Consider Knative when you want a serverless style platform for HTTP services.</p>
+</section>
+<section class="band" data-tone="r" data-n="13 / 16" aria-labelledby="what-goes-wrong">
+<h2 id="what-goes-wrong">What goes wrong <a class="anchor" href="#what-goes-wrong" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>How to confirm</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Never leaves zero</td>
+<td>wrong list, topic, group or database index; value not above activation</td>
+<td>read the source yourself, <code>ACTIVE</code> column</td>
+<td>correct the name or threshold</td>
+</tr>
+<tr>
+<td><code>READY False</code></td>
+<td>cannot connect or authenticate; address without namespace</td>
+<td><code>describe scaledobject</code>, <code>KEDAScalerFailed</code>, operator log</td>
+<td>full DNS name, Secret key, NetworkPolicy</td>
+</tr>
+<tr>
+<td>HPA shows <code>&lt;unknown&gt;</code></td>
+<td>metrics server down, or another adapter owns the API</td>
+<td><code>kubectl get apiservice v1beta1.external.metrics.k8s.io</code></td>
+<td>restore it, remove the clash</td>
+</tr>
+<tr>
+<td>Apply is rejected</td>
+<td>a second autoscaler on the same workload, or CPU trigger without requests</td>
+<td>the webhook's message</td>
+<td>remove one, add requests</td>
+</tr>
+<tr>
+<td>Scales to zero while working</td>
+<td>the source counts only waiting items</td>
+<td>compare the count with work in progress</td>
+<td>count in-flight, longer cooldown, ScaledJob</td>
+</tr>
+<tr>
+<td>Stops at a number below max</td>
+<td>Kafka partitions, or the HPA behaviour</td>
+<td><code>describe hpa</code></td>
+<td>add partitions, change the policy</td>
+</tr>
+<tr>
+<td>Jumps up and down</td>
+<td>short cooldown or window, small target</td>
+<td>events over time</td>
+<td>see &quot;Choosing the numbers&quot;</td>
+</tr>
+<tr>
+<td>Argo CD shows drift forever</td>
+<td><code>replicas</code> in Git</td>
+<td>the diff in Argo CD</td>
+<td>remove it or ignore it</td>
+</tr>
+<tr>
+<td>First request times out</td>
+<td>cold start longer than the client waits</td>
+<td>time from request to Ready</td>
+<td>smaller image, keep 1 replica</td>
+</tr>
+<tr>
+<td>Too many Jobs</td>
+<td>the count includes running work</td>
+<td>number of Jobs against queue</td>
+<td>read <code>scalingStrategy</code></td>
+</tr>
+<tr>
+<td>Scaled down when monitoring broke</td>
+<td>empty Prometheus result counted as 0</td>
+<td>scaler value metric</td>
+<td><code>ignoreNullValues: &quot;false&quot;</code> and fallback</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="g" data-n="14 / 16" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="kd-review-maintenance" data-kind="review" data-test="[ &quot;$(kubectl get pdb portal -o jsonpath='{.spec.minAvailable}')&quot; = &quot;2&quot; ] &amp;&amp; [ &quot;$(kubectl get node tab-2 -o jsonpath='{.spec.unschedulable}')&quot; = &quot;true&quot; ] &amp;&amp; [ &quot;$(kubectl get pods -l app=portal -o jsonpath='{range .items[*]}{.spec.nodeName}{&quot;\n&quot;}{end}' | grep -c tab-2)&quot; = &quot;0&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy portal -o jsonpath='{.status.readyReplicas}')&quot; = &quot;3&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-kd-review-maintenance">Take a node out of service safely</h3>
+<p>The node <code>tab-2</code> needs a kernel update. First create a Deployment <code>portal</code> (image <code>bootcamp/app:v1</code>, 3 replicas) and a PodDisruptionBudget <code>portal</code> that keeps at least 2 of its pods available. Then take <code>tab-2</code> out of service without breaking the budget: no <code>portal</code> pod may remain on it, it must not accept new pods, and all 3 replicas must be ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Cordon and drain are one command. Delete or scale down other pods first if <code>tab-1</code> has no room.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete deploy mailer
+<span class="k">kubectl</span> create deployment portal <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=3
+<span class="k">kubectl</span> set resources deploy/portal <span class="f">--limits</span>=memory=48Mi
+<span class="k">kubectl</span> rollout status deploy/portal <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> create poddisruptionbudget portal <span class="f">--selector</span>=app=portal <span class="f">--min-available</span>=2
+<span class="k">kubectl</span> drain tab-2 <span class="f">--ignore-daemonsets</span> <span class="f">--delete-emptydir-data</span> <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> rollout status deploy/portal <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="15 / 16" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>KEDA serves event numbers to an HPA that it creates and owns; it moves between 0 and 1 itself.</li>
+<li>Activation decides whether anything runs; the target decides how many.</li>
+<li><code>pollingInterval</code> sets how fast you wake, <code>cooldownPeriod</code> how soon you sleep. HPA behaviour governs only 1 to N.</li>
+<li>A wrong queue name reads as &quot;empty&quot;. Test by putting work in.</li>
+<li>Count work in progress, or use a ScaledJob, so scale-down does not kill it.</li>
+<li>Keep credentials in a <code>TriggerAuthentication</code>, prefer cloud identity, and restrict who may create these objects.</li>
+<li>Leave <code>replicas</code> out of Git, and use one autoscaler per workload.</li>
+<li>Zero saves money and costs a cold start, plus a dependency on KEDA to wake up.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="16 / 16" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://keda.sh/docs/2.21/concepts/" rel="noopener">KEDA concepts</a>: the project's explanation of scaling, activation, authentication and Jobs.</li>
+<li><a href="https://keda.sh/docs/2.21/reference/scaledobject-spec/" rel="noopener">ScaledObject specification</a>: every field with its default. Keep it open while you write one.</li>
+<li><a href="https://keda.sh/docs/2.21/scalers/" rel="noopener">Scalers</a>: the full catalogue, one page per source with its parameters.</li>
+<li><a href="https://keda.sh/http-add-on/latest/" rel="noopener">KEDA HTTP add-on</a>: install, architecture, routing and cold start behaviour.</li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/" rel="noopener">HorizontalPodAutoscaler</a>: the Kubernetes reference for the part KEDA builds on, including scale to zero.</li>
+<li><a href="https://github.com/kedacore/samples" rel="noopener">KEDA samples</a>: the project's collection of runnable examples.</li>
+<li><a href="https://www.eksworkshop.com/docs/fundamentals/workloads/keda/" rel="noopener">EKS Workshop: KEDA</a>: AWS's hands-on lab. It needs an AWS account and costs money.</li>
+<li><a href="https://knative.dev/docs/serving/autoscaling/" rel="noopener">Knative autoscaling</a>: the other way to scale to zero, to compare the design.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/karpenter/"><span>Previous</span>Karpenter: nodes on demand</a><a rel="next" href="/kubernetes-bootcamp/policy-as-code/"><span>Next</span>Policy as code: Kyverno, Gatekeeper and admission policies</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

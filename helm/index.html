@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helm · Kubernetes Bootcamp</title>
+<meta name="description" content="Package an application as a chart, install, upgrade and roll it back, and run one chart in many environments.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm" aria-current="page"><span class="n">27</span><span class="t">Helm</span></a><ol class="sub"><li><a href="#the-model">The model</a></li><li><a href="#the-layout-of-a-chart">The layout of a chart</a></li><li><a href="#a-complete-chart-for-shop">A complete chart for shop</a></li><li><a href="#the-template-language">The template language</a></li><li><a href="#values-and-their-precedence">Values and their precedence</a></li><li><a href="#one-chart-many-environments">One chart, many environments</a></li><li><a href="#look-before-you-apply">Look before you apply</a></li><li><a href="#releases-install-upgrade-roll-back">Releases: install, upgrade, roll back</a></li><li><a href="#dependencies-and-subcharts">Dependencies and subcharts</a></li><li><a href="#hooks">Hooks</a></li><li><a href="#when-it-goes-wrong">When it goes wrong</a></li><li><a href="#when-not-to-use-helm">When not to use Helm</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="helm" data-lab="no">
+<header class="title"><p class="crumb">Delivery and automation</p><h1>Helm</h1><p class="lede">Package an application as a chart, install, upgrade and roll it back, and run one chart in many environments.</p><ul class="facts"><li><b>about 75 min</b></li><li><b>3</b> tasks</li><li><b>4</b> diagrams</li><li><b>15</b> sections</li></ul></header>
+<div class="intro">
+<p>An application on Kubernetes is several objects: a Deployment, a Service, a ConfigMap, maybe an autoscaler. You need nearly the same set in dev, staging and production, with a few values changed. Copying YAML files and editing each copy goes wrong quickly. <strong>Helm</strong> turns the set into one package with settings.</p>
+<p>After this chapter you can write a chart, predict what it renders, release it, undo a bad release and repair the common failures.</p>
+<p>The browser terminal has no <code>helm</code> command, so the commands here are for your own machine. You need a cluster there (<code>kind create cluster</code>) and Helm installed. This chapter uses Helm 4 and notes where Helm 3 differs. Check the current version before you start.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model" data-tone="b">The model</a></li><li><a href="#the-layout-of-a-chart" data-tone="b">The layout of a chart</a></li><li><a href="#a-complete-chart-for-shop" data-tone="b">A complete chart for shop</a></li><li><a href="#the-template-language" data-tone="b">The template language</a></li><li><a href="#values-and-their-precedence" data-tone="b">Values and their precedence</a></li><li><a href="#one-chart-many-environments" data-tone="b">One chart, many environments</a></li><li><a href="#look-before-you-apply" data-tone="b">Look before you apply</a></li><li><a href="#releases-install-upgrade-roll-back" data-tone="b">Releases: install, upgrade, roll back</a></li><li><a href="#dependencies-and-subcharts" data-tone="b">Dependencies and subcharts</a></li><li><a href="#hooks" data-tone="b">Hooks</a></li><li><a href="#when-it-goes-wrong" data-tone="r">When it goes wrong</a></li><li><a href="#when-not-to-use-helm" data-tone="b">When not to use Helm</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 15" aria-labelledby="the-model">
+<h2 id="the-model">The model <a class="anchor" href="#the-model" aria-label="Link to this section">#</a></h2>
+<p>Helm does three jobs:</p>
+<ol>
+<li><strong>Templating</strong>: YAML files with blanks, filled from a settings file.</li>
+<li><strong>Releases</strong>: every install is recorded, with a history you can return to.</li>
+<li><strong>Packaging</strong>: a chart has a name and a version and can be published and reused.</li>
+</ol>
+<p>Look at how a chart and values become objects. Helm does the rendering on your machine, then talks to the API server like <code>kubectl</code> does.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  chart[&quot;Chart&lt;br/&gt;templates&quot;] --&gt; helm[&quot;helm&lt;br/&gt;(on your machine)&quot;]
+  values[&quot;Values&lt;br/&gt;settings&quot;] --&gt; helm
+  helm --&gt;|&quot;rendered YAML&quot;| api[&quot;API server&quot;]
+  helm --&gt;|&quot;release record&quot;| secret[&quot;Secret in the namespace&quot;]
+  api --&gt; objects[&quot;Deployment, Service,&lt;br/&gt;ConfigMap&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>chart</strong></td>
+<td>a folder (or <code>.tgz</code> archive) of templates and default settings</td>
+</tr>
+<tr>
+<td><strong>values</strong></td>
+<td>the settings that fill the templates</td>
+</tr>
+<tr>
+<td><strong>release</strong></td>
+<td>one installation of a chart, with a name, in a namespace</td>
+</tr>
+<tr>
+<td><strong>revision</strong></td>
+<td>one numbered state of a release: install is 1, each upgrade or rollback adds one</td>
+</tr>
+<tr>
+<td><strong>repository</strong> or <strong>OCI registry</strong></td>
+<td>a place charts are published to and pulled from</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no Helm server in the cluster. What Helm knows about a release, it reads from Secrets in the release's namespace.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 15" aria-labelledby="the-layout-of-a-chart">
+<h2 id="the-layout-of-a-chart">The layout of a chart <a class="anchor" href="#the-layout-of-a-chart" aria-label="Link to this section">#</a></h2>
+<figure class="code plain"><figcaption><span class="where">Text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>shop-chart/
+  Chart.yaml            name, version, dependencies
+  values.yaml           default settings
+  values.schema.json    optional: rules the values must follow
+  templates/
+    _helpers.tpl        small reusable snippets (files starting with _ make no object)
+    deployment.yaml
+    service.yaml
+    configmap.yaml
+    hpa.yaml
+    NOTES.txt           message printed after install
+  charts/               downloaded dependencies
+  .helmignore           files to leave out of the package</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="3 / 15" aria-labelledby="a-complete-chart-for-shop">
+<h2 id="a-complete-chart-for-shop">A complete chart for shop <a class="anchor" href="#a-complete-chart-for-shop" aria-label="Link to this section">#</a></h2>
+<p>Below is a whole chart for one <code>shop</code> service. Copy the files into the folders shown. The default image is a public non-root web server that stands in for your own service.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-chart/Chart.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v2
+<span class="k">name</span>: shop-service
+<span class="k">description</span>: One chart for a shop web service
+<span class="k">type</span>: application
+<span class="k">version</span>: 0.1.0       <span class="c"> # version of the chart: change it when the templates change</span>
+<span class="k">appVersion</span>: &quot;1.0.0&quot;  <span class="c"> # version of the application, for people</span></code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-chart/values.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">replicaCount</span>: 1
+
+<span class="k">image</span>:
+  <span class="k">repository</span>: nginxinc/nginx-unprivileged  <span class="c"> # stand-in: use your own image</span>
+  <span class="k">tag</span>: &quot;1.27-alpine&quot;                       <span class="c"> # an example: check the current tag</span>
+  <span class="k">pullPolicy</span>: IfNotPresent
+
+<span class="k">containerPort</span>: 8080
+<span class="k">servicePort</span>: 80
+
+<span class="k">config</span>:                 <span class="c"> # becomes a ConfigMap, then environment variables</span>
+  <span class="k">LOG_LEVEL</span>: info
+
+<span class="k">existingSecret</span>: &quot;&quot;      <span class="c"> # name of a Secret made by someone else; never put values here</span>
+
+<span class="k">probes</span>:
+  <span class="k">readiness</span>: /
+  <span class="k">liveness</span>: /
+
+<span class="k">resources</span>:
+  <span class="k">requests</span>: {cpu: 50m, memory: 64Mi}
+  <span class="k">limits</span>: {memory: 128Mi}
+
+<span class="k">autoscaling</span>:
+  <span class="k">enabled</span>: false
+  <span class="k">minReplicas</span>: 2
+  <span class="k">maxReplicas</span>: 5
+  <span class="k">targetCPU</span>: 70</code></pre></figure>
+<p>The <strong>helpers</strong> file holds text used in more than one place. <code>define</code> names a snippet and <code>include</code> uses it.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-chart/templates/_helpers.tpl</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{{/* The name of every object: the release name. Names are limited to 63 characters. */}}
+{{- define &quot;shop.name&quot; -}}
+{{- .Release.Name | trunc 63 | trimSuffix &quot;-&quot; -}}
+{{- end }}
+
+{{/* Labels that select pods. These must never change after the first install. */}}
+{{- define &quot;shop.selectorLabels&quot; -}}
+<span class="k">app.kubernetes.io/name</span>: {{ include &quot;shop.name&quot; . }}
+<span class="k">app.kubernetes.io/instance</span>: {{ .Release.Name }}
+{{- end }}
+
+{{/* Labels for every object. These may change between versions. */}}
+{{- define &quot;shop.labels&quot; -}}
+{{ include &quot;shop.selectorLabels&quot; . }}
+<span class="k">app.kubernetes.io/managed-by</span>: {{ .Release.Service }}
+<span class="k">helm.sh/chart</span>: {{ .Chart.Name }}-{{ .Chart.Version }}
+{{- end }}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-chart/templates/deployment.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: {{ include &quot;shop.name&quot; . }}
+  <span class="k">labels</span>:
+    {{- include &quot;shop.labels&quot; . | nindent 4 }}
+<span class="k">spec</span>:
+  {{- if not .Values.autoscaling.enabled }}
+  <span class="k">replicas</span>: {{ .Values.replicaCount }}
+  {{- end }}
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      {{- include &quot;shop.selectorLabels&quot; . | nindent 6 }}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        {{- include &quot;shop.labels&quot; . | nindent 8 }}
+      <span class="k">annotations</span>:
+        <span class="k">checksum/config</span>: {{ .Values.config | toJson | sha256sum }}
+    <span class="k">spec</span>:
+      <span class="k">securityContext</span>:
+        <span class="k">runAsNonRoot</span>: true
+        <span class="k">runAsUser</span>: 101
+        <span class="k">seccompProfile</span>: {type: RuntimeDefault}
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: app
+          <span class="k">image</span>: &quot;{{ .Values.image.repository }}:{{ required &quot;image.tag is required&quot; .Values.image.tag }}&quot;
+          <span class="k">imagePullPolicy</span>: {{ .Values.image.pullPolicy | default &quot;IfNotPresent&quot; }}
+          <span class="k">ports</span>:
+            - {name: http, containerPort: {{ .Values.containerPort }}}
+          {{- if or .Values.config .Values.existingSecret }}
+          <span class="k">envFrom</span>:
+            {{- if .Values.config }}
+            - <span class="k">configMapRef</span>: {name: {{ include &quot;shop.name&quot; . }}}
+            {{- end }}
+            {{- with .Values.existingSecret }}
+            - <span class="k">secretRef</span>: {name: {{ . }}}
+            {{- end }}
+          {{- end }}
+          <span class="k">readinessProbe</span>:
+            <span class="k">httpGet</span>: {path: {{ .Values.probes.readiness }}, port: http}
+          <span class="k">livenessProbe</span>:
+            <span class="k">httpGet</span>: {path: {{ .Values.probes.liveness }}, port: http}
+          <span class="k">resources</span>:
+            {{- toYaml .Values.resources | nindent 12 }}
+          <span class="k">securityContext</span>:
+            <span class="k">allowPrivilegeEscalation</span>: false
+            <span class="k">capabilities</span>: {drop: [&quot;ALL&quot;]}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-chart/templates/service.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: {{ include &quot;shop.name&quot; . }}
+  <span class="k">labels</span>:
+    {{- include &quot;shop.labels&quot; . | nindent 4 }}
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    {{- include &quot;shop.selectorLabels&quot; . | nindent 4 }}
+  <span class="k">ports</span>:
+    - <span class="k">name</span>: http
+      <span class="k">port</span>: {{ .Values.servicePort }}
+      <span class="k">targetPort</span>: http</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-chart/templates/configmap.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{{- if .Values.config }}
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: {{ include &quot;shop.name&quot; . }}
+  <span class="k">labels</span>:
+    {{- include &quot;shop.labels&quot; . | nindent 4 }}
+<span class="k">data</span>:
+  {{- range $key, $value := .Values.config }}
+  {{ $key }}: {{ $value | toString | quote }}
+  {{- end }}
+{{- end }}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-chart/templates/hpa.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{{- if .Values.autoscaling.enabled }}
+<span class="k">apiVersion</span>: autoscaling/v2
+<span class="k">kind</span>: HorizontalPodAutoscaler
+<span class="k">metadata</span>:
+  <span class="k">name</span>: {{ include &quot;shop.name&quot; . }}
+  <span class="k">labels</span>:
+    {{- include &quot;shop.labels&quot; . | nindent 4 }}
+<span class="k">spec</span>:
+  <span class="k">scaleTargetRef</span>:
+    <span class="k">apiVersion</span>: apps/v1
+    <span class="k">kind</span>: Deployment
+    <span class="k">name</span>: {{ include &quot;shop.name&quot; . }}
+  <span class="k">minReplicas</span>: {{ .Values.autoscaling.minReplicas }}
+  <span class="k">maxReplicas</span>: {{ .Values.autoscaling.maxReplicas }}
+  <span class="k">metrics</span>:
+    - <span class="k">type</span>: Resource
+      <span class="k">resource</span>:
+        <span class="k">name</span>: cpu
+        <span class="k">target</span>:
+          <span class="k">type</span>: Utilization
+          <span class="k">averageUtilization</span>: {{ .Values.autoscaling.targetCPU }}
+{{- end }}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-chart/templates/NOTES.txt</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{{ .Release.Name }} revision {{ .Release.Revision }} is in namespace {{ .Release.Namespace }}.
+
+Try it:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include &quot;shop.name&quot; . }} 8080:{{ .Values.servicePort }}</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="4 / 15" aria-labelledby="the-template-language">
+<h2 id="the-template-language">The template language <a class="anchor" href="#the-template-language" aria-label="Link to this section">#</a></h2>
+<p>Everything between <code>{{ }}</code> is evaluated by Helm. The language is Go templates plus a library of functions. YAML around it is plain text to Helm, which is why indentation is your job.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Construct</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.Values.x</code></td>
+<td>a setting from the values</td>
+</tr>
+<tr>
+<td><code>.Release.Name</code>, <code>.Release.Namespace</code>, <code>.Release.Revision</code></td>
+<td>facts about this release</td>
+</tr>
+<tr>
+<td><code>.Chart.Name</code>, <code>.Chart.Version</code></td>
+<td>facts from <code>Chart.yaml</code></td>
+</tr>
+<tr>
+<td><code>a | b</code></td>
+<td>a <strong>pipeline</strong>: the output of <code>a</code> becomes the last argument of <code>b</code></td>
+</tr>
+<tr>
+<td><code>quote</code></td>
+<td>wrap in quotes, so <code>true</code> or <code>8080</code> stays a string</td>
+</tr>
+<tr>
+<td><code>default &quot;x&quot; .Values.y</code></td>
+<td>use <code>x</code> when <code>y</code> is empty</td>
+</tr>
+<tr>
+<td><code>required &quot;message&quot; .Values.y</code></td>
+<td>stop with the message when <code>y</code> is empty</td>
+</tr>
+<tr>
+<td><code>include &quot;name&quot; .</code></td>
+<td>render a named snippet and return it as text</td>
+</tr>
+<tr>
+<td><code>toYaml</code></td>
+<td>turn a value back into YAML</td>
+</tr>
+<tr>
+<td><code>nindent 8</code></td>
+<td>start a new line and indent every line by 8 spaces</td>
+</tr>
+<tr>
+<td><code>if</code>, <code>range</code>, <code>with</code></td>
+<td>condition, loop, and &quot;change what <code>.</code> means&quot;</td>
+</tr>
+<tr>
+<td><code>{{-</code> and <code>-}}</code></td>
+<td>eat the whitespace and newline before or after</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three details cause most mistakes:</p>
+<ul>
+<li><strong>Inside <code>range</code> and <code>with</code>, <code>.</code> is no longer the root.</strong> It is the current item. Write <code>$.Release.Name</code> to reach the root.</li>
+<li><strong><code>include</code>, not <code>template</code></strong>, because only <code>include</code> can be piped into <code>nindent</code>.</li>
+<li><strong><code>toYaml</code> needs <code>nindent</code></strong>: it returns text with no leading indentation. The number is the column where the block starts.</li>
+</ul>
+<p><code>with</code> also skips its body when the value is empty, which is why the Secret reference above disappears when <code>existingSecret</code> is <code>&quot;&quot;</code>.</p>
+<p>The <code>checksum/config</code> annotation is a useful trick. A changed ConfigMap alone does not restart pods. The hash of the settings is part of the pod template, so changing a setting changes the template and triggers a rolling update.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 15" aria-labelledby="values-and-their-precedence">
+<h2 id="values-and-their-precedence">Values and their precedence <a class="anchor" href="#values-and-their-precedence" aria-label="Link to this section">#</a></h2>
+<p>The same setting can be given in several places. The later one wins.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  a[&quot;chart values.yaml&quot;] --&gt; b[&quot;-f values-prod.yaml&quot;]
+  b --&gt; c[&quot;-f secondfile.yaml&quot;]
+  c --&gt; d[&quot;--set key=value&quot;]
+  d --&gt; final[&quot;values used to render&quot;]</pre></figure>
+<ul>
+<li>Maps are <strong>merged</strong> key by key. An override of <code>resources.limits.memory</code> keeps <code>resources.requests</code>.</li>
+<li>Lists are <strong>replaced</strong> whole. You cannot change one item of a list from another file.</li>
+<li><code>--set</code> guesses types. <code>--set image.tag=1.10</code> may become a number. Use <code>--set-string</code>.</li>
+<li>On <code>upgrade</code>, pass the same <code>-f</code> files every time. Do not rely on <code>--reuse-values</code>: it keeps the old computed values and silently ignores new defaults of the chart. Keeping every setting in files in Git is safer.</li>
+</ul>
+<p>A <code>values.schema.json</code> file rejects wrong or misspelled settings before anything is applied:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-chart/values.schema.json</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft-07/schema#&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [&quot;image&quot;],
+  &quot;properties&quot;: {
+    &quot;replicaCount&quot;: {&quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 1},
+    &quot;image&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;required&quot;: [&quot;repository&quot;, &quot;tag&quot;],
+      &quot;properties&quot;: {&quot;tag&quot;: {&quot;type&quot;: &quot;string&quot;}}
+    },
+    &quot;autoscaling&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {&quot;enabled&quot;: {&quot;type&quot;: &quot;boolean&quot;}}
+    }
+  }
+}</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="6 / 15" aria-labelledby="one-chart-many-environments">
+<h2 id="one-chart-many-environments">One chart, many environments <a class="anchor" href="#one-chart-many-environments" aria-label="Link to this section">#</a></h2>
+<p>Keep one chart and one small values file per environment. Only the differences go in those files.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-chart/values-dev.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">config</span>:
+  <span class="k">LOG_LEVEL</span>: debug
+<span class="k">resources</span>:
+  <span class="k">requests</span>: {cpu: 10m, memory: 32Mi}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-chart/values-prod.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">replicaCount</span>: 3
+<span class="k">config</span>:
+  <span class="k">LOG_LEVEL</span>: warn
+<span class="k">existingSecret</span>: shop-api-secret
+<span class="k">autoscaling</span>:
+  <span class="k">enabled</span>: true
+  <span class="k">minReplicas</span>: 3
+  <span class="k">maxReplicas</span>: 10
+<span class="k">resources</span>:
+  <span class="k">requests</span>: {cpu: 200m, memory: 128Mi}
+  <span class="k">limits</span>: {memory: 256Mi}</code></pre></figure>
+<p><code>existingSecret</code> names a Secret that something else creates, for example one of the tools in <a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a>. Passwords never go into values files or <code>--set</code>: both are stored in the release record.</p>
+<p>The same chart can also serve <code>edge</code> and <code>worker</code>: one release per service, each with its own values file. That gives each service its own history and rollback.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 15" aria-labelledby="look-before-you-apply">
+<h2 id="look-before-you-apply">Look before you apply <a class="anchor" href="#look-before-you-apply" aria-label="Link to this section">#</a></h2>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> lint shop-chart <span class="f">-f</span> shop-chart/values-prod.yaml
+<span class="k">helm</span> template shop-api shop-chart <span class="f">-n</span> shop <span class="f">-f</span> shop-chart/values-prod.yaml
+<span class="k">helm</span> template shop-api shop-chart <span class="f">-f</span> shop-chart/values-prod.yaml <span class="f">--show-only</span> templates/deployment.yaml
+<span class="k">helm</span> template shop-api shop-chart <span class="f">--set</span> autoscaling.enabled=true | <span class="k">kubectl</span> apply <span class="f">--dry-run</span>=server <span class="f">-f</span> -</code></pre></figure>
+<ul>
+<li><code>helm lint</code> finds mistakes in the chart's structure and templates.</li>
+<li><code>helm template</code> prints the final YAML without a cluster. Read it. This is what you review.</li>
+<li><code>--dry-run=server</code> asks the real API server to validate it. The namespace must exist.</li>
+</ul>
+<p>To see what an upgrade <strong>would change</strong>, use the <a href="https://github.com/databus23/helm-diff" rel="noopener">helm-diff</a> plugin: <code>helm diff upgrade shop-api shop-chart -f ...</code>. In a pipeline, post this diff on the pull request, so reviewers see the effect and not only the template change.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 15" aria-labelledby="releases-install-upgrade-roll-back">
+<h2 id="releases-install-upgrade-roll-back">Releases: install, upgrade, roll back <a class="anchor" href="#releases-install-upgrade-roll-back" aria-label="Link to this section">#</a></h2>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> upgrade <span class="f">--install</span> shop-api shop-chart \
+  <span class="f">-n</span> shop <span class="f">--create-namespace</span> \
+  <span class="f">-f</span> shop-chart/values-dev.yaml \
+  <span class="f">--wait</span> <span class="f">--timeout</span> 3m <span class="f">--rollback-on-failure</span>
+
+<span class="k">helm</span> list <span class="f">-n</span> shop
+<span class="k">helm</span> status shop-api <span class="f">-n</span> shop
+<span class="k">helm</span> history shop-api <span class="f">-n</span> shop
+<span class="k">helm</span> get values shop-api <span class="f">-n</span> shop          # what you overrode
+<span class="k">helm</span> get manifest shop-api <span class="f">-n</span> shop        # what is applied
+<span class="k">helm</span> rollback shop-api 1 <span class="f">-n</span> shop <span class="f">--wait</span>   # back to revision 1
+<span class="k">helm</span> uninstall shop-api <span class="f">-n</span> shop</code></pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Flag</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>upgrade --install</code></td>
+<td>install if the release is new, else upgrade. Safe to run again, so use it in automation</td>
+</tr>
+<tr>
+<td><code>--wait</code></td>
+<td>return only when the objects are ready, not merely accepted</td>
+</tr>
+<tr>
+<td><code>--rollback-on-failure</code></td>
+<td>if the upgrade fails, go back automatically. Helm 3 calls this <code>--atomic</code></td>
+</tr>
+<tr>
+<td><code>--timeout</code></td>
+<td>how long to wait. Set it longer than your slowest rollout</td>
+</tr>
+<tr>
+<td><code>--history-max</code></td>
+<td>how many revisions to keep</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without <code>--wait</code>, a green pipeline only means the YAML was accepted. The pods may still be crashing.</p>
+<p>A rollback <strong>adds</strong> a revision that copies an old one. It does not erase history. It also does not undo database migrations or changes to Secrets that live outside the chart (<a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a>).</p>
+<figure class="diagram"><pre class="mermaid">stateDiagram-v2
+  [*] --&gt; pending_install: install
+  pending_install --&gt; deployed: success
+  pending_install --&gt; failed: error
+  deployed --&gt; pending_upgrade: upgrade
+  pending_upgrade --&gt; deployed: success
+  pending_upgrade --&gt; failed: error
+  failed --&gt; pending_upgrade: upgrade again
+  deployed --&gt; superseded: newer revision</pre></figure>
+<p>Each revision is a Secret named like <code>sh.helm.release.v1.shop-api.v2</code>, holding the chart, the values and the rendered manifest, compressed. So anyone who can read Secrets in the namespace can read the values.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> shop get secrets <span class="f">-l</span> owner=helm</code></pre></figure>
+<p>Helm 4 applies new releases with <strong>server-side apply</strong>: the API server records which tool owns each field. If someone changed a field with <code>kubectl edit</code>, or a controller owns it, the next upgrade can stop with a conflict instead of silently overwriting. Releases first installed with Helm 3 keep the old method until you change it.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 15" aria-labelledby="dependencies-and-subcharts">
+<h2 id="dependencies-and-subcharts">Dependencies and subcharts <a class="anchor" href="#dependencies-and-subcharts" aria-label="Link to this section">#</a></h2>
+<p>A chart can include other charts, called <strong>subcharts</strong>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">umbrella/Chart.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v2
+<span class="k">name</span>: shop
+<span class="k">type</span>: application
+<span class="k">version</span>: 0.1.0
+<span class="k">dependencies</span>:
+  - <span class="k">name</span>: valkey                    <span class="c"> # example: check the chart's current home and version</span>
+    <span class="k">version</span>: &quot;1.x.x&quot;
+    <span class="k">repository</span>: oci://registry.example.com/charts
+    <span class="k">condition</span>: valkey.enabled</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> dependency update umbrella      # downloads into charts/ and writes Chart.lock</code></pre></figure>
+<p>The parent sets a subchart's values under its name (<code>valkey.replicas</code>), and <code>global:</code> values are visible to all. Commit <code>Chart.lock</code> so everyone builds the same versions. Think twice before one &quot;umbrella&quot; chart for a whole system: every service is then upgraded and rolled back together.</p>
+<p>A <strong>library chart</strong> (<code>type: library</code>) contains only helpers and makes no objects. Several application charts depend on it, so your standard labels and security settings are written once.</p>
+</section>
+<section class="band" data-tone="b" data-n="10 / 15" aria-labelledby="hooks">
+<h2 id="hooks">Hooks <a class="anchor" href="#hooks" aria-label="Link to this section">#</a></h2>
+<p>A <strong>hook</strong> is an object Helm runs at a certain moment instead of as part of the release. The usual one is a database migration before the new version starts.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">shop-chart/templates/migrate-job.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: {{ include &quot;shop.name&quot; . }}-migrate
+  <span class="k">annotations</span>:
+    <span class="k">helm.sh/hook</span>: pre-upgrade
+    <span class="k">helm.sh/hook-weight</span>: &quot;0&quot;
+    <span class="k">helm.sh/hook-delete-policy</span>: before-hook-creation,hook-succeeded
+<span class="k">spec</span>:
+  <span class="k">backoffLimit</span>: 1
+  <span class="k">activeDeadlineSeconds</span>: 300
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: migrate
+          <span class="k">image</span>: &quot;{{ .Values.image.repository }}:{{ .Values.image.tag }}&quot;
+          <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;, &quot;echo replace me with your migration command&quot;]</code></pre></figure>
+<p>What to know about hooks:</p>
+<ul>
+<li>The upgrade <strong>waits</strong> for the Job. If it fails, the upgrade fails and the old pods keep running.</li>
+<li>A <code>pre-install</code> hook runs before the chart's ConfigMap and Secret exist, so it cannot use them.</li>
+<li>Hook objects are not part of the release: <code>uninstall</code> does not remove leftovers.</li>
+<li><code>before-hook-creation</code> removes last time's Job, otherwise its name blocks the next one.</li>
+</ul>
+</section>
+<section class="band" data-tone="r" data-n="11 / 15" aria-labelledby="when-it-goes-wrong">
+<h2 id="when-it-goes-wrong">When it goes wrong <a class="anchor" href="#when-it-goes-wrong" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  start[&quot;upgrade failed&quot;] --&gt; read[&quot;read the message and&lt;br/&gt;helm history&quot;]
+  read --&gt; a{&quot;which kind?&quot;}
+  a --&gt;|&quot;field is immutable&quot;| b[&quot;change it back, or&lt;br/&gt;recreate the object&quot;]
+  a --&gt;|&quot;another operation&lt;br/&gt;in progress&quot;| c[&quot;rollback to the last&lt;br/&gt;deployed revision&quot;]
+  a --&gt;|&quot;YAML parse error&quot;| d[&quot;helm template --debug&quot;]
+  a --&gt;|&quot;timed out&quot;| e[&quot;kubectl describe,&lt;br/&gt;logs, events&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spec.selector: Invalid value ... field is immutable</code></td>
+<td>a chart change altered selector labels (or a Job template, or a StatefulSet's volume templates)</td>
+<td>keep selectors stable. If you must change one, delete the object (<code>kubectl delete deploy X --cascade=orphan</code> keeps pods running) and upgrade again. Delete the orphaned pods once the new ones are ready</td>
+</tr>
+<tr>
+<td><code>another operation (install/upgrade/rollback) is in progress</code></td>
+<td>a run was killed, the release stays <code>pending-upgrade</code></td>
+<td>make sure nothing is still running, then <code>helm rollback &lt;release&gt; &lt;last good revision&gt;</code>. For a first install stuck in <code>pending-install</code>, <code>helm uninstall</code></td>
+</tr>
+<tr>
+<td><code>error converting YAML to JSON: ... line 23</code></td>
+<td>wrong <code>nindent</code> number, or a missing <code>{{-</code></td>
+<td><code>helm template --debug</code> prints the broken output. Count the columns</td>
+</tr>
+<tr>
+<td><code>nil pointer evaluating interface {}</code></td>
+<td><code>.Values.a.b</code> where <code>a</code> does not exist</td>
+<td>give <code>a: {}</code> a default, or use <code>with</code></td>
+</tr>
+<tr>
+<td><code>has no deployed releases</code></td>
+<td>the first install failed</td>
+<td><code>helm uninstall</code> and install again</td>
+</tr>
+<tr>
+<td>conflict with a field manager</td>
+<td>someone edited the object by hand, or an autoscaler owns <code>replicas</code></td>
+<td>remove the field from the chart, or take it over deliberately with <code>--force-conflicts</code></td>
+</tr>
+<tr>
+<td>upgrade &quot;succeeds&quot; but nothing changes</td>
+<td>the image tag was reused, so the pod template is identical</td>
+<td>use a new tag for every build</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout trap" data-label="Common mistake">
+<p>Setting <code>replicas</code> in the chart while an autoscaler manages the Deployment makes every upgrade reset the count. That is why the template above leaves <code>replicas</code> out when <code>autoscaling.enabled</code> is true.</p>
+</aside>
+<aside class="callout tip" data-label="Tip">
+<p>Third-party charts: read them with <code>helm show values</code> and <code>helm template</code> before installing, and pin the chart version. CustomResourceDefinitions in a chart's <code>crds/</code> folder are installed once and never upgraded or deleted by Helm (<a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a>).</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="12 / 15" aria-labelledby="when-not-to-use-helm">
+<h2 id="when-not-to-use-helm">When not to use Helm <a class="anchor" href="#when-not-to-use-helm" aria-label="Link to this section">#</a></h2>
+<p>If you only change a few fields between environments, <a href="/kubernetes-bootcamp/kustomize/">Kustomize</a> does it with plain YAML and no template language. Many teams use both: Helm for third-party software, Kustomize for their own services.</p>
+</section>
+<section class="band" data-tone="g" data-n="13 / 15" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="helm-render" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-helm-render">Render the chart and read the output</h3>
+<p>Copy the chart files into a folder <code>shop-chart</code> on your machine. Run <code>helm lint shop-chart</code> and <code>helm template shop-api shop-chart -f shop-chart/values-prod.yaml</code>. Check that the output has a HorizontalPodAutoscaler and that the Deployment has no <code>replicas</code> field. Then render with the dev file and check both are reversed.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="helm-release-cycle" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-helm-release-cycle">Install, break, roll back</h3>
+<p>On a kind cluster, install the chart with <code>values-dev.yaml</code>. Upgrade with <code>--set-string image.tag=missing --wait --timeout 90s</code> and watch it fail. Read <code>helm history</code> and <code>kubectl describe pod</code>. Roll back to revision 1 and confirm the status is <code>deployed</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="helm-template-change" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-helm-template-change">Add a feature to the chart</h3>
+<p>Add a setting <code>pdb.enabled</code> (default false) and a template that renders a PodDisruptionBudget with <code>minAvailable: 1</code> when it is true. Use the selector helper. Enable it in <code>values-prod.yaml</code> and check with <code>helm template</code> that dev does not get one.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="14 / 15" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Helm is templating, a release history and packaging. It runs on your side; releases are stored as Secrets in the namespace.</li>
+<li>Precedence: chart defaults, then <code>-f</code> files in order, then <code>--set</code>. Maps merge, lists are replaced.</li>
+<li>Read <code>helm template</code> (and a diff) before you apply.</li>
+<li>In automation use <code>upgrade --install --wait --rollback-on-failure</code> (<code>--atomic</code> in Helm 3).</li>
+<li>Keep selector labels stable, leave <code>replicas</code> out when an autoscaler is used, and use a new image tag for every build.</li>
+<li>Never put secret values in values files.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="15 / 15" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://helm.sh/docs/intro/using_helm/" rel="noopener">Using Helm</a>: the Helm documentation. The everyday commands, with the options for install, upgrade and rollback.</li>
+<li><a href="https://helm.sh/docs/chart_template_guide/getting_started/" rel="noopener">Chart Template Guide</a>: the Helm documentation. Builds a chart from an empty template and teaches the template language page by page.</li>
+<li><a href="https://helm.sh/docs/chart_best_practices/" rel="noopener">Chart Best Practices Guide</a>: the Helm maintainers' conventions for values, labels, dependencies, CRDs and RBAC. Read it before you share a chart.</li>
+<li><a href="https://helm.sh/docs/topics/charts_hooks/" rel="noopener">Chart hooks</a>: the Helm documentation. The full hook lifecycle and deletion policies.</li>
+<li><a href="https://helm.sh/docs/topics/registries/" rel="noopener">Use OCI-based registries</a>: the Helm documentation. How to push charts to a container registry and install them by digest.</li>
+<li><a href="https://kodekloud.com/courses/helm-for-beginners" rel="noopener">Helm for Beginners</a>: a KodeKloud course with practice labs; paid.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/secrets-supply-chain/"><span>Previous</span>Secrets management and the supply chain</a><a rel="next" href="/kubernetes-bootcamp/kustomize/"><span>Next</span>Kustomize</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

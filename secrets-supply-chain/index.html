@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secrets management and the supply chain · Kubernetes Bootcamp</title>
+<meta name="description" content="Keep secrets out of Git, know which images you run and prove where they came from.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain" aria-current="page"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a><ol class="sub"><li><a href="#part-one-the-model-for-secrets">Part one: the model for secrets</a></li><li><a href="#predict-then-look">Predict, then look</a></li><li><a href="#break-it-read-a-secret-without-permission-to-read-secrets">Break it: read a secret without permission to read secrets</a></li><li><a href="#part-two-the-supply-chain">Part two: the supply chain</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="secrets-supply-chain" data-lab="yes">
+<header class="title"><p class="crumb">Security</p><h1>Secrets management and the supply chain</h1><p class="lede">Keep secrets out of Git, know which images you run and prove where they came from.</p><ul class="facts"><li><b>about 70 min</b></li><li><b>3</b> tasks</li><li><b>10</b> command blocks to run</li><li><b>5</b> diagrams</li><li><b>8</b> sections</li></ul></header>
+<div class="intro">
+<p>A running application depends on two things that attackers want: the <strong>secrets</strong> it holds (passwords, API keys) and the <strong>software</strong> it is made of (your code, its libraries, the base image). This chapter shows where each one can leak or be swapped, and which tool closes which gap.</p>
+<p>After it you can explain why base64 protects nothing, choose a way to keep secrets in Git or out of it, pin and scan images, sign them, and make the cluster refuse what it should not run.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#part-one-the-model-for-secrets" data-tone="b">Part one: the model for secrets</a></li><li><a href="#predict-then-look" data-tone="b">Predict, then look</a></li><li><a href="#break-it-read-a-secret-without-permission-to-read-secrets" data-tone="b">Break it: read a secret without permission to read secrets</a></li><li><a href="#part-two-the-supply-chain" data-tone="b">Part two: the supply chain</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 8" aria-labelledby="part-one-the-model-for-secrets">
+<h2 id="part-one-the-model-for-secrets">Part one: the model for secrets <a class="anchor" href="#part-one-the-model-for-secrets" aria-label="Link to this section">#</a></h2>
+<p>A Kubernetes <strong>Secret</strong> is an object that holds small sensitive values. <a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a> showed how pods read it. What it does not do is encrypt anything by itself. Look at where a value travels, and at who can see it at each stop.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  dev[&quot;Developer laptop&quot;] --&gt;|&quot;git push&quot;| git[&quot;Git repository&quot;]
+  git --&gt;|&quot;pipeline or GitOps&quot;| api[&quot;API server&quot;]
+  api --&gt;|&quot;stores&quot;| etcd[(&quot;etcd&quot;)]
+  api --&gt;|&quot;sends to the node&quot;| pod[&quot;Pod: env or file&quot;]
+  pod --&gt;|&quot;may print it&quot;| logs[&quot;Logs&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Stop</th>
+<th>Who can read the value there</th>
+<th>What protects it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Git</td>
+<td>everyone who has ever cloned the repository</td>
+<td>encrypt it, or do not put it there</td>
+</tr>
+<tr>
+<td>API server</td>
+<td>anyone RBAC lets <code>get</code> or <code>list</code> Secrets</td>
+<td>RBAC</td>
+</tr>
+<tr>
+<td>etcd</td>
+<td>anyone with the disk or a backup</td>
+<td>encryption at rest</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>root on a node that runs the pod</td>
+<td>node hardening, few people with node access</td>
+</tr>
+<tr>
+<td>Pod and logs</td>
+<td>anyone who can exec into the pod or read its logs</td>
+<td>RBAC, careful code</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="why-a-secret-in-git-is-a-leak">Why a Secret in Git is a leak</h3>
+<p>A Secret manifest stores values as <strong>base64</strong>. Base64 is a way to write bytes as text. It has no key, so anyone can reverse it. Committing a Secret manifest is the same as committing the password in plain text.</p>
+<p>Git also never forgets. Deleting the file in a new commit leaves it in the history, in every clone and in every fork.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>If a secret reached Git, <strong>replace the secret first</strong> (change the password, revoke the key). Then remove it and set up a safe place for the new one. Rewriting history is optional cleanup. It cannot recall the copies other people already have.</p>
+</aside>
+<h3 id="the-options">The options</h3>
+<aside class="callout note" data-label="Note">
+<p>The External Secrets Operator, Sealed Secrets and the other tools named here are installed and operated in <a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a>.</p>
+</aside>
+<p>You still want Git to describe your whole system (<a href="/kubernetes-bootcamp/gitops/">GitOps</a>). There are two families of answers: put an <strong>encrypted</strong> secret in Git, or put only a <strong>reference</strong> in Git and keep the value in a secret store.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  q{&quot;Where does the value live?&quot;}
+  q --&gt;|&quot;in Git, encrypted&quot;| enc[&quot;Sealed Secrets&lt;br/&gt;SOPS with age&quot;]
+  q --&gt;|&quot;in an external store&quot;| ext[&quot;External Secrets Operator&lt;br/&gt;CSI secrets store driver&lt;br/&gt;Vault tools&quot;]
+  enc --&gt; k8s[&quot;Kubernetes Secret&lt;br/&gt;in the cluster&quot;]
+  ext --&gt; k8s
+  ext --&gt;|&quot;CSI and agents can skip the Secret&quot;| file[&quot;File inside the pod&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>How it works</th>
+<th>Good when</th>
+<th>The price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sealed Secrets</strong></td>
+<td>You encrypt with the cluster's public key into a <code>SealedSecret</code> object. A controller in the cluster decrypts it into a Secret.</td>
+<td>One or a few clusters, simple needs</td>
+<td>If the controller's private key is lost and not backed up, every sealed file must be made again. By default a sealed value only works for one name and namespace.</td>
+</tr>
+<tr>
+<td><strong>SOPS with age</strong></td>
+<td>SOPS encrypts the values in a YAML file and leaves the keys readable. <code>age</code> provides the key pairs. The pipeline or a GitOps tool decrypts.</td>
+<td>You like &quot;edit a file, open a pull request&quot; and have no secret store</td>
+<td>You must hand out and rotate private keys. Removing a person does not take back what they already decrypted.</td>
+</tr>
+<tr>
+<td><strong>External Secrets Operator</strong> (ESO)</td>
+<td>A controller reads a cloud secret store (AWS Secrets Manager, Google Secret Manager, Azure Key Vault and others) and creates Kubernetes Secrets. Git holds only the <em>name</em> of the secret.</td>
+<td>You run in a cloud and want central audit and rotation</td>
+<td>One more controller, and a store that costs money. The cluster needs an identity that may read the store.</td>
+</tr>
+<tr>
+<td><strong>Secrets Store CSI driver</strong></td>
+<td>A storage driver mounts secrets from the store directly into the pod as files when the pod starts.</td>
+<td>You do not want the value kept as a Secret in etcd</td>
+<td>Pods fail to start when the store is unreachable. Environment variables need an extra sync to a Secret.</td>
+</tr>
+<tr>
+<td><strong>Vault</strong></td>
+<td>A secret server with its own access rules. It can also issue <strong>dynamic</strong> credentials: a new database user that expires after an hour.</td>
+<td>Many teams, strict audit, short-lived credentials</td>
+<td>It is a serious system to run: unsealing, backups, high availability.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Here is what each one looks like. A SOPS setup says which files are encrypted and for whom:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">.sops.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">creation_rules</span>:
+  - <span class="k">path_regex</span>: environments/prod/.*\.enc\.yaml$
+    <span class="k">encrypted_regex</span>: ^(data|stringData)$
+    <span class="k">age</span>: age1replace-with-the-prod-public-key
+  - <span class="k">path_regex</span>: environments/dev/.*\.enc\.yaml$
+    <span class="k">encrypted_regex</span>: ^(data|stringData)$
+    <span class="k">age</span>: age1replace-with-the-dev-public-key</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>age-keygen <span class="f">-o</span> key.txt            # prints the public key (age1...); keep key.txt out of Git
+<span class="k">sops</span> <span class="f">--encrypt</span> secret.yaml &gt; environments/dev/db.enc.yaml
+export SOPS_AGE_KEY_FILE=$PWD/key.txt
+<span class="k">sops</span> <span class="f">--decrypt</span> environments/dev/db.enc.yaml | <span class="k">kubectl</span> apply <span class="f">-f</span> -</code></pre></figure>
+<p>Separate keys per environment are the point: a developer's laptop can decrypt dev, and only the production cluster and a few people can decrypt prod.</p>
+<p>With the External Secrets Operator, the file in Git contains no value at all. Check the <code>apiVersion</code> against the version you install.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">external-secret.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: external-secrets.io/v1
+<span class="k">kind</span>: ExternalSecret
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-db
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">refreshInterval</span>: 1h             <span class="c"> # how often to read the store again</span>
+  <span class="k">secretStoreRef</span>:
+    <span class="k">kind</span>: ClusterSecretStore
+    <span class="k">name</span>: cloud-secrets           <span class="c"> # says which store and which identity to use</span>
+  <span class="k">target</span>:
+    <span class="k">name</span>: shop-db                 <span class="c"> # the Kubernetes Secret to create</span>
+  <span class="k">data</span>:
+    - <span class="k">secretKey</span>: password         <span class="c"> # key inside that Secret</span>
+      <span class="k">remoteRef</span>:
+        <span class="k">key</span>: prod/shop/db         <span class="c"> # name of the entry in the store</span>
+        <span class="k">property</span>: password</code></pre></figure>
+<h3 id="encryption-at-rest">Encryption at rest</h3>
+<p>By default the API server writes Secrets into <strong>etcd</strong> (the cluster's database, see <a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a>) as they are. Anyone who copies the disk or a backup reads them. <strong>Encryption at rest</strong> makes the API server encrypt before writing.</p>
+<p>On a cluster you run yourself, you give the API server an encryption configuration:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">encryption-config.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apiserver.config.k8s.io/v1
+<span class="k">kind</span>: EncryptionConfiguration
+<span class="k">resources</span>:
+  - <span class="k">resources</span>: [&quot;secrets&quot;]
+    <span class="k">providers</span>:
+      - <span class="k">kms</span>:                      <span class="c"> # first provider: used for new writes</span>
+          <span class="k">apiVersion</span>: v2
+          <span class="k">name</span>: cloud-kms
+          <span class="k">endpoint</span>: unix:///var/run/kms/plugin.sock
+      - <span class="k">identity</span>: {}              <span class="c"> # lets the server still read old, unencrypted entries</span></code></pre></figure>
+<p>Three things to remember:</p>
+<ul>
+<li>A <strong>KMS</strong> (key management service) is best, because the key that protects the data never sits on the same disk as the data. A static key written in this file is better than nothing, but whoever steals the machine gets both.</li>
+<li>Only <strong>new writes</strong> are encrypted. Rewrite existing Secrets once: <code>kubectl get secrets -A -o json | kubectl replace -f -</code>.</li>
+<li>It does nothing against someone who asks the API server. The API server decrypts for anyone RBAC allows.</li>
+</ul>
+<p>Managed clusters differ: some encrypt Secrets with a key of yours only if you switch it on. Check your provider's documentation for what is on by default.</p>
+<h3 id="rotation">Rotation</h3>
+<p><strong>Rotation</strong> means replacing a secret with a new one. Design for it before you need it, because after a leak you will do it under pressure.</p>
+<p>The safe order never has a moment without a working credential:</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant O as You
+  participant D as Database
+  participant S as Secret
+  participant P as Pods
+  O-&gt;&gt;D: add a second user (or second password)
+  O-&gt;&gt;S: write the new credential
+  O-&gt;&gt;P: restart pods (kubectl rollout restart)
+  P-&gt;&gt;D: connect with the new credential
+  O-&gt;&gt;D: check nobody uses the old one, then delete it</pre></figure>
+<p>Remember that environment variables are read once, at start. A changed Secret reaches them only after a restart. Mounted files update after a short delay, but your program must read the file again.</p>
+<h3 id="rbac-on-secrets">RBAC on secrets</h3>
+<p><a href="/kubernetes-bootcamp/rbac/">RBAC</a> decides who may read a Secret. Three facts surprise people:</p>
+<ul>
+<li><code>list</code> and <code>watch</code> return the full objects, values included. Allowing <code>list</code> but not <code>get</code> protects nothing.</li>
+<li>Anyone who may <strong>create a pod</strong> in a namespace can read any Secret there, by mounting it into their pod. You will see this below.</li>
+<li>Give the right to read specific Secrets with <code>resourceNames</code>, and only to what needs it. A ServiceAccount that does not call the API should have <code>automountServiceAccountToken: false</code>.</li>
+</ul>
+<h3 id="what-never-to-log">What never to log</h3>
+<p>Logs are copied to other systems, kept for months and read by many people. Never write to them:</p>
+<ul>
+<li>passwords, tokens, API keys, private keys, session cookies, <code>Authorization</code> headers</li>
+<li>connection strings, which often contain the password (<code>postgres://user:password@host/db</code>)</li>
+<li>the whole environment (<code>env</code>), a whole request, or a whole configuration object &quot;for debugging&quot;</li>
+<li>in CI scripts, anything printed by <code>set -x</code> while a secret is in a variable</li>
+</ul>
+</section>
+<section class="band" data-tone="b" data-n="2 / 8" aria-labelledby="predict-then-look">
+<h2 id="predict-then-look">Predict, then look <a class="anchor" href="#predict-then-look" aria-label="Link to this section">#</a></h2>
+<p>The cluster below is real, so you can check the claims above yourself.</p>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<h3 id="a-secret-is-only-encoded">A Secret is only encoded</h3>
+<p>Make a namespace and a Secret:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace vault
+<span class="k">kubectl</span> <span class="f">-n</span> vault create secret generic db <span class="f">--from-literal</span>=password=s3cr3t-pass</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> You print the Secret as YAML. Will you see the password, stars, or something unreadable?</summary><p>Something that looks unreadable and is not. It is base64, and the next command reverses it without any key.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> vault get secret db <span class="f">-o</span> yaml
+<span class="k">kubectl</span> <span class="f">-n</span> vault get secret db <span class="f">-o</span> jsonpath='{.data.password}' | base64 <span class="f">-d</span>; echo</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>data:
+  password: czNjcjN0LXBhc3M=
+...
+s3cr3t-pass</code></pre></figure>
+<h3 id="credentials-for-a-private-registry">Credentials for a private registry</h3>
+<p>A <strong>registry</strong> is the server that stores images. A private one needs a login. Kubernetes keeps it in a Secret of type <code>kubernetes.io/dockerconfigjson</code>, and a pod points to it with <code>imagePullSecrets</code>. The login below is fake.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> vault create secret docker-registry regcred <span class="f">--docker-server</span>=registry.example.com <span class="f">--docker-username</span>=ci-puller <span class="f">--docker-password</span>=not-a-real-token
+<span class="k">kubectl</span> <span class="f">-n</span> vault get secret regcred <span class="f">-o</span> jsonpath='{.type}'; echo
+<span class="k">kubectl</span> <span class="f">-n</span> vault get secret regcred <span class="f">-o</span> jsonpath='{.data.\.dockerconfigjson}' | base64 <span class="f">-d</span>; echo</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>kubernetes.io/dockerconfigjson
+{&quot;auths&quot;:{&quot;registry.example.com&quot;:{&quot;username&quot;:&quot;ci-puller&quot;,&quot;password&quot;:&quot;not-a-real-token&quot;,&quot;auth&quot;:&quot;Y2ktcHVsbGVyOm5vdC1hLXJlYWwtdG9rZW4=&quot;}}}</code></pre></figure>
+<p>The same story: readable by anyone who may read Secrets. Give a registry login that can only <strong>pull</strong>.</p>
+<p>Writing <code>imagePullSecrets</code> into every pod is tedious. Attach it to a ServiceAccount instead, and every new pod of that account gets it.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> vault create serviceaccount web
+<span class="k">kubectl</span> <span class="f">-n</span> vault patch serviceaccount web <span class="f">-p</span> '{&quot;imagePullSecrets&quot;:[{&quot;name&quot;:&quot;regcred&quot;}]}'
+<span class="k">kubectl</span> <span class="f">-n</span> vault run p1 <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;serviceAccountName&quot;:&quot;web&quot;}}'
+<span class="k">kubectl</span> <span class="f">-n</span> vault get pod p1 <span class="f">-o</span> jsonpath='{.spec.imagePullSecrets}'; echo</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>[{&quot;name&quot;:&quot;regcred&quot;}]</code></pre></figure>
+<p>You never wrote that field on the pod. An <strong>admission</strong> step (a check that runs inside the API server before an object is saved) added it.</p>
+<h3 id="rbac-that-says-no-to-secrets">RBAC that says no to secrets</h3>
+<p>Create an account that may look at pods and ConfigMaps only.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> vault create serviceaccount viewer
+<span class="k">kubectl</span> <span class="f">-n</span> vault create role app-reader <span class="f">--verb</span>=get,list,watch <span class="f">--resource</span>=pods,configmaps
+<span class="k">kubectl</span> <span class="f">-n</span> vault create rolebinding viewer-reads <span class="f">--role</span>=app-reader <span class="f">--serviceaccount</span>=vault:viewer</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> <code>viewer</code> lists the pods and then asks for the Secret <code>db</code>. What happens to each request?</summary><p>The list works. The Secret request is refused with <code>Forbidden</code>, because RBAC only adds permissions and nothing added this one.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> vault get pods <span class="f">--as</span>=system:serviceaccount:vault:viewer
+<span class="k">kubectl</span> <span class="f">-n</span> vault get secret db <span class="f">--as</span>=system:serviceaccount:vault:viewer</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Error from server (Forbidden): secrets &quot;db&quot; is forbidden: User &quot;system:serviceaccount:vault:viewer&quot; cannot get resource &quot;secrets&quot; in API group &quot;&quot; in the namespace &quot;vault&quot;</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="3 / 8" aria-labelledby="break-it-read-a-secret-without-permission-to-read-secrets">
+<h2 id="break-it-read-a-secret-without-permission-to-read-secrets">Break it: read a secret without permission to read secrets <a class="anchor" href="#break-it-read-a-secret-without-permission-to-read-secrets" aria-label="Link to this section">#</a></h2>
+<p>Now an account that deploys applications. It may create pods and read their logs. It may <strong>not</strong> read Secrets.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> vault create serviceaccount deployer
+<span class="k">kubectl</span> <span class="f">-n</span> vault create role pod-runner <span class="f">--verb</span>=get,list,create,patch <span class="f">--resource</span>=pods,pods/log
+<span class="k">kubectl</span> <span class="f">-n</span> vault create rolebinding deployer-runs <span class="f">--role</span>=pod-runner <span class="f">--serviceaccount</span>=vault:deployer</code></pre></figure>
+<figure class="code file" data-file="peek.yaml"><figcaption><span class="where"><span class="fname">peek.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: peek
+  <span class="k">namespace</span>: vault
+<span class="k">spec</span>:
+  <span class="k">restartPolicy</span>: Never
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: peek
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;, &quot;cat /secret/password; echo&quot;]
+    <span class="k">volumeMounts</span>:
+    - {name: db, mountPath: /secret, readOnly: true}
+    <span class="k">resources</span>:
+      <span class="k">limits</span>: {memory: 48Mi}
+  <span class="k">volumes</span>:
+  - <span class="k">name</span>: db
+    <span class="k">secret</span>: {secretName: db}</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> <code>deployer</code> cannot <code>get</code> Secrets. It creates this pod that mounts the Secret <code>db</code> and prints it. Is the pod refused?</summary><p>No. RBAC checks the request &quot;create a pod&quot;. It does not check what the pod mounts. The kubelet fetches the Secret for the pod, and the log shows the password.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> peek.yaml <span class="f">--as</span>=system:serviceaccount:vault:deployer
+<span class="k">kubectl</span> <span class="f">-n</span> vault wait <span class="f">--for</span>=jsonpath='{.status.phase}'=Succeeded pod/peek <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> <span class="f">-n</span> vault logs peek <span class="f">--as</span>=system:serviceaccount:vault:deployer</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>pod/peek created
+pod/peek condition met
+s3cr3t-pass</code></pre></figure>
+<aside class="callout why" data-label="Why it is built this way">
+<p>This is why &quot;may create pods&quot; means &quot;may use everything in this namespace&quot;. Separate what must not mix into <strong>different namespaces</strong>, and use an admission policy if some pods must not mount some Secrets.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="4 / 8" aria-labelledby="part-two-the-supply-chain">
+<h2 id="part-two-the-supply-chain">Part two: the supply chain <a class="anchor" href="#part-two-the-supply-chain" aria-label="Link to this section">#</a></h2>
+<p>The <strong>software supply chain</strong> is everything between a line of source code and a running container. Each link can be broken or swapped.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  src[&quot;Source code&quot;] --&gt; deps[&quot;Libraries&quot;]
+  deps --&gt; build[&quot;CI build&quot;]
+  base[&quot;Base image&quot;] --&gt; build
+  build --&gt; reg[&quot;Registry&quot;]
+  reg --&gt;|&quot;admission check&quot;| cluster[&quot;Cluster&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Link</th>
+<th>The question</th>
+<th>The answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>Who can merge? Are there secrets in it?</td>
+<td>branch protection, review, a secret scanner</td>
+</tr>
+<tr>
+<td>Libraries</td>
+<td>Which versions, with which known holes?</td>
+<td>lock files, scanning, updates</td>
+</tr>
+<tr>
+<td>Base image</td>
+<td>Who made it and can it change under you?</td>
+<td>a trusted source, pinned by digest</td>
+</tr>
+<tr>
+<td>Build</td>
+<td>Could someone change it on the way?</td>
+<td>a clean CI runner, no long-lived keys</td>
+</tr>
+<tr>
+<td>Registry</td>
+<td>Who may push?</td>
+<td>narrow push rights, immutable tags</td>
+</tr>
+<tr>
+<td>Cluster</td>
+<td>Is this really the image we built?</td>
+<td>signatures checked at admission</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="choose-a-small-base-image">Choose a small base image</h3>
+<p>Every program in an image is something that can have a flaw and something an attacker can use. A smaller image has fewer of both.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Base</th>
+<th>Contains</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a full distribution (<code>debian</code>, <code>ubuntu</code>)</td>
+<td>a shell, a package manager, many tools</td>
+<td>builds, or when you really need them</td>
+</tr>
+<tr>
+<td><code>-slim</code> or <code>alpine</code> variants</td>
+<td>a much smaller system with a shell</td>
+<td>most interpreted languages. Alpine uses a different C library (musl), so test</td>
+</tr>
+<tr>
+<td><strong>distroless</strong></td>
+<td>your program and the few files it needs, no shell</td>
+<td>compiled programs and runtimes in production</td>
+</tr>
+<tr>
+<td><code>scratch</code></td>
+<td>nothing at all</td>
+<td>a single static binary</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>multi-stage build</strong> (<a href="/kubernetes-bootcamp/containers/">Containers and images</a>) compiles in a big image and copies only the result into a small one. Run as a numeric non-root user, so the <code>restricted</code> <a href="/kubernetes-bootcamp/pod-security/">Pod Security</a> level can check it.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">Dockerfile</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># Versions are examples: check the current ones.</span>
+<span class="k">FROM</span> golang:1.24 AS build
+<span class="k">WORKDIR</span> /src
+<span class="k">COPY</span> go.mod go.sum ./
+<span class="k">RUN</span> go mod download
+<span class="k">COPY</span> . .
+<span class="k">RUN</span> CGO_ENABLED=0 go build -o /out/api ./cmd/api
+
+<span class="k">FROM</span> gcr.io/distroless/static-debian12:nonroot
+<span class="k">COPY</span> --from=build /out/api /api
+<span class="k">USER</span> 65532
+<span class="k">ENTRYPOINT</span> [&quot;/api&quot;]</code></pre></figure>
+<p>Without a shell you cannot <code>kubectl exec</code> into it. Use <code>kubectl debug</code> on a real cluster, which adds a temporary tool container next to it.</p>
+<h3 id="pin-by-digest">Pin by digest</h3>
+<p>A <strong>tag</strong> (<code>nginx:1.31</code>) is a label that can be moved to a different image at any time. A <strong>digest</strong> (<code>nginx@sha256:...</code>) is a hash of the image's content, so it can only ever mean one thing.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">docker</span> pull nginx:1.31
+<span class="k">docker</span> image inspect nginx:1.31 <span class="f">--format</span> '{{index .RepoDigests 0}}'</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">pinned-image.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># In a Deployment's pod template. The tag is for people; the digest decides.</span>
+<span class="k">containers</span>:
+  - <span class="k">name</span>: api
+    <span class="k">image</span>: registry.example.com/shop/api:1.4.2@sha256:&lt;64-hex-characters&gt;</code></pre></figure>
+<p>Pinning means you do not get security fixes by accident. A bot updates the digest in a pull request (see below), so you get them on purpose.</p>
+<h3 id="scan-images">Scan images</h3>
+<p>A <strong>scanner</strong> compares the packages in an image with a database of known vulnerabilities (each has a <strong>CVE</strong> number). <a href="https://trivy.dev/" rel="noopener">Trivy</a> is a common one.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">trivy</span> image <span class="f">--severity</span> HIGH,CRITICAL <span class="f">--ignore-unfixed</span> registry.example.com/shop/api:1.4.2
+<span class="k">trivy</span> image <span class="f">--exit-code</span> 1 <span class="f">--severity</span> CRITICAL <span class="f">--ignore-unfixed</span> registry.example.com/shop/api:1.4.2
+<span class="k">trivy</span> config ./k8s          # mistakes in manifests and Dockerfiles
+<span class="k">trivy</span> fs <span class="f">--scanners</span> secret .   # secrets left in the source tree</code></pre></figure>
+<p><code>--exit-code 1</code> makes the command fail, which stops a pipeline (<a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a>). When a scan shows a hundred findings, ask two questions first: <strong>is a fixed version available</strong>, and <strong>is the vulnerable code used</strong> by your program? Changing to a smaller base image often removes more findings than a month of patching.</p>
+<p>Also scan images that are already running, on a schedule. An image that was clean on Monday can be vulnerable on Friday.</p>
+<aside class="callout note" data-label="Note">
+<p>Scanners and their release pipelines are part of your supply chain too. Pin their versions, and in CI pin third-party actions and tools to a full commit id or digest.</p>
+</aside>
+<h3 id="sbom-the-ingredient-list">SBOM: the ingredient list</h3>
+<p>A <strong>software bill of materials</strong> (SBOM) is a machine-readable list of every package in an image. When the next famous library flaw appears, you search your SBOMs and know in minutes which images contain it.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">trivy</span> image <span class="f">--format</span> cyclonedx <span class="f">--output</span> sbom.cdx.json registry.example.com/shop/api:1.4.2
+<span class="k">trivy</span> sbom sbom.cdx.json       # scan the list again later, without the image</code></pre></figure>
+<p>The common formats are CycloneDX and SPDX. <strong>Provenance</strong> is a related record: a signed statement of which source, commit and build system made the image. The <a href="https://slsa.dev/" rel="noopener">SLSA</a> levels describe how trustworthy that record is.</p>
+<h3 id="sign-and-verify-with-cosign">Sign and verify with cosign</h3>
+<p>A signature answers one question: did <em>our pipeline</em> make this image? <a href="https://docs.sigstore.dev/" rel="noopener">cosign</a>, from the Sigstore project, signs a digest and stores the signature in the registry next to the image.</p>
+<p>With <strong>keyless</strong> signing there is no private key to store. The CI job proves who it is with a short-lived identity token (OIDC, explained in <a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a>), and the signature records that identity.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant CI as CI job
+  participant S as Sigstore
+  participant R as Registry
+  participant K as Cluster admission
+  CI-&gt;&gt;S: here is my identity token
+  S--&gt;&gt;CI: short-lived certificate
+  CI-&gt;&gt;R: push image and signature
+  K-&gt;&gt;R: fetch signature for the digest
+  K-&gt;&gt;K: signed by our workflow on main?
+  K--&gt;&gt;CI: admit or deny</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># in CI, after the push: sign the digest, not the tag</span>
+<span class="k">cosign</span> sign <span class="f">--yes</span> registry.example.com/shop/api@sha256:&lt;digest&gt;
+<span class="k">cosign</span> attest <span class="f">--yes</span> <span class="f">--type</span> cyclonedx <span class="f">--predicate</span> sbom.cdx.json registry.example.com/shop/api@sha256:&lt;digest&gt;
+
+<span class="c"># anyone can verify: say WHO must have signed, or the check means little</span>
+<span class="k">cosign</span> verify \
+  <span class="f">--certificate-identity</span> https://github.com/example-org/shop/.github/workflows/release.yml@refs/heads/main \
+  <span class="f">--certificate-oidc-issuer</span> https://token.actions.githubusercontent.com \
+  registry.example.com/shop/api@sha256:&lt;digest&gt;</code></pre></figure>
+<p>With a key pair instead: <code>cosign generate-key-pair</code>, then <code>cosign sign --key cosign.key</code> and <code>cosign verify --key cosign.pub</code>. Now you must protect and rotate <code>cosign.key</code>.</p>
+<h3 id="admission-make-the-cluster-refuse">Admission: make the cluster refuse</h3>
+<aside class="callout note" data-label="Note">
+<p><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a> covers these policies in depth, including image signature checks with Kyverno and how to roll a policy out without breaking deployments.</p>
+</aside>
+<p>Signing is useless until something checks. <strong>Admission control</strong> is the step where the API server may reject an object before saving it.</p>
+<ul>
+<li><a href="/kubernetes-bootcamp/pod-security/">Pod Security Admission</a> checks how a pod is allowed to run.</li>
+<li>A <strong>ValidatingAdmissionPolicy</strong> is built into Kubernetes. You write rules as short expressions (CEL). It can check fields, but it cannot contact a registry, so it cannot verify signatures.</li>
+<li>A policy engine such as <a href="https://kyverno.io/" rel="noopener">Kyverno</a> or the Sigstore policy-controller runs as a webhook and <strong>can</strong> verify signatures.</li>
+</ul>
+<p>Try the built-in one. It demands that images in marked namespaces are written with a digest.</p>
+<figure class="code file" data-file="require-digest.yaml"><figcaption><span class="where"><span class="fname">require-digest.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: ValidatingAdmissionPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: require-digest
+<span class="k">spec</span>:
+  <span class="k">failurePolicy</span>: Fail
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+    - <span class="k">apiGroups</span>: [&quot;&quot;]
+      <span class="k">apiVersions</span>: [&quot;v1&quot;]
+      <span class="k">operations</span>: [&quot;CREATE&quot;, &quot;UPDATE&quot;]
+      <span class="k">resources</span>: [&quot;pods&quot;]
+  <span class="k">validations</span>:
+  - <span class="k">expression</span>: object.spec.containers.all(c, c.image.contains('@sha256:'))
+    <span class="k">message</span>: images must be pinned by digest
+---
+<span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: ValidatingAdmissionPolicyBinding
+<span class="k">metadata</span>:
+  <span class="k">name</span>: require-digest
+<span class="k">spec</span>:
+  <span class="k">policyName</span>: require-digest
+  <span class="k">validationActions</span>: [&quot;Deny&quot;]
+  <span class="k">matchResources</span>:
+    <span class="k">namespaceSelector</span>:
+      <span class="k">matchLabels</span>:
+        <span class="k">digest-only</span>: &quot;true&quot;</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace pinned
+<span class="k">kubectl</span> label namespace pinned digest-only=true
+sleep 5</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> pinned run web <span class="f">--image</span>=bootcamp/app:v1</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>The pods &quot;web&quot; is invalid: : ValidatingAdmissionPolicy 'require-digest' with binding 'require-digest' denied request: images must be pinned by digest</code></pre></figure>
+<p>A real policy also covers <code>initContainers</code>, and starts with <code>validationActions: [&quot;Warn&quot;]</code> so you see who would be blocked before you block them.</p>
+<p>A signature policy with Kyverno looks like this in its older policy kind, <code>ClusterPolicy</code>, which many clusters and articles still use. Kyverno deprecated that kind in version 1.19, and its migration guide names version 1.20 for the removal. For a current cluster, write the same rule as an <code>ImageValidatingPolicy</code>: <a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a> shows it in full, next to the other new policy kinds.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">verify-signature.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kyverno.io/v1
+<span class="k">kind</span>: ClusterPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: verify-shop-images
+<span class="k">spec</span>:
+  <span class="k">validationFailureAction</span>: Enforce
+  <span class="k">webhookTimeoutSeconds</span>: 15
+  <span class="k">rules</span>:
+    - <span class="k">name</span>: signed-by-our-pipeline
+      <span class="k">match</span>:
+        <span class="k">any</span>:
+          - <span class="k">resources</span>:
+              <span class="k">kinds</span>: [&quot;Pod&quot;]
+              <span class="k">namespaces</span>: [&quot;shop&quot;]
+      <span class="k">verifyImages</span>:
+        - <span class="k">imageReferences</span>: [&quot;registry.example.com/shop/*&quot;]
+          <span class="k">mutateDigest</span>: true         <span class="c"> # replaces the tag with the digest that was verified</span>
+          <span class="k">attestors</span>:
+            - <span class="k">entries</span>:
+                - <span class="k">keyless</span>:
+                    <span class="k">subject</span>: https://github.com/example-org/shop/.github/workflows/release.yml@refs/heads/main
+                    <span class="k">issuer</span>: https://token.actions.githubusercontent.com</code></pre></figure>
+<aside class="callout warning" data-label="Warning">
+<p>A webhook sits in the path of every matching request. If it is down and set to fail closed, no new pods start, including the ones needed to repair it. Run it with several replicas and leave system namespaces out.</p>
+</aside>
+<h3 id="private-registries-in-production">Private registries in production</h3>
+<p>On managed clouds, nodes usually pull from the cloud's own registry with the node's identity, so you need no pull Secret. For other registries use a pull-only token in an <code>imagePullSecrets</code> Secret, delivered by one of the secret tools above. Turn on <strong>immutable tags</strong> so a pushed tag cannot be overwritten, and add clean-up rules that never delete images still in use.</p>
+<h3 id="dependency-updates">Dependency updates</h3>
+<p>Old dependencies are the largest source of known holes. A bot such as <strong>Dependabot</strong> or <strong>Renovate</strong> opens a pull request when a library, a base image digest or a CI action has a new version. Your tests decide whether it is safe to merge.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">.github/dependabot.yml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">version</span>: 2
+<span class="k">updates</span>:
+  - <span class="k">package-ecosystem</span>: gomod
+    <span class="k">directory</span>: /
+    <span class="k">schedule</span>: {interval: weekly}
+  - <span class="k">package-ecosystem</span>: docker
+    <span class="k">directory</span>: /
+    <span class="k">schedule</span>: {interval: weekly}
+  - <span class="k">package-ecosystem</span>: github-actions
+    <span class="k">directory</span>: /
+    <span class="k">schedule</span>: {interval: weekly}</code></pre></figure>
+</section>
+<section class="band" data-tone="g" data-n="5 / 8" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="supply-pull-secret" data-kind="normal" data-test="[ &quot;$(kubectl -n vault get secret mirror-cred -o jsonpath='{.type}')&quot; = &quot;kubernetes.io/dockerconfigjson&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n vault get serviceaccount builder -o jsonpath='{.imagePullSecrets[0].name}')&quot; = &quot;mirror-cred&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-supply-pull-secret">Give the account <code>builder</code> its own pull secret</h3>
+<p>In the namespace <code>vault</code> (create it if you reset the cluster), make a registry Secret named <code>mirror-cred</code> for <code>mirror.example.com</code> with any fake user and password. Make a ServiceAccount <code>builder</code> whose pods pull with it.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create secret docker-registry</code>, then <code>kubectl patch serviceaccount</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> vault create secret docker-registry mirror-cred <span class="f">--docker-server</span>=mirror.example.com <span class="f">--docker-username</span>=pull <span class="f">--docker-password</span>=fake
+<span class="k">kubectl</span> <span class="f">-n</span> vault create serviceaccount builder
+<span class="k">kubectl</span> <span class="f">-n</span> vault patch serviceaccount builder <span class="f">-p</span> '{&quot;imagePullSecrets&quot;:[{&quot;name&quot;:&quot;mirror-cred&quot;}]}'</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="supply-rbac" data-kind="normal" data-test="kubectl -n vault get pods --as=system:serviceaccount:vault:dashboard &gt;/dev/null 2&gt;&amp;1 &amp;&amp;
+! kubectl -n vault get secrets --as=system:serviceaccount:vault:dashboard &gt;/dev/null 2&gt;&amp;1">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-supply-rbac">An account that sees pods but no secrets</h3>
+<p>In <code>vault</code>, create a ServiceAccount <code>dashboard</code>. It must be able to list pods there and must not be able to read Secrets.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>You need a ServiceAccount, a Role for <code>pods</code> only, and a RoleBinding.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> vault create serviceaccount dashboard
+<span class="k">kubectl</span> <span class="f">-n</span> vault create role pods-only <span class="f">--verb</span>=get,list <span class="f">--resource</span>=pods
+<span class="k">kubectl</span> <span class="f">-n</span> vault create rolebinding dashboard-pods <span class="f">--role</span>=pods-only <span class="f">--serviceaccount</span>=vault:dashboard</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="g" data-n="6 / 8" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="supply-review-podsec" data-kind="review" data-test="[ &quot;$(kubectl get namespace fort -o jsonpath='{.metadata.labels.pod-security\.kubernetes\.io/enforce}')&quot; = &quot;restricted&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n fort get pod guard -o jsonpath='{.status.containerStatuses[0].ready}')&quot; = &quot;true&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-supply-review-podsec">Run a pod that a restricted namespace accepts</h3>
+<p>Create the namespace <code>fort</code> so that it enforces the <code>restricted</code> Pod Security Standard. Then run a pod named <code>guard</code> in it from <code>bootcamp/app:v1</code>, and get it Ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Restricted wants four things: run as non-root, a seccomp profile, no privilege escalation, and all capabilities dropped. The error message names each one that is missing.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace fort
+<span class="k">kubectl</span> label namespace fort pod-security.kubernetes.io/enforce=restricted
+<span class="k">kubectl</span> <span class="f">-n</span> fort run guard <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;securityContext&quot;:{&quot;runAsNonRoot&quot;:true,&quot;seccompProfile&quot;:{&quot;type&quot;:&quot;RuntimeDefault&quot;}},&quot;containers&quot;:[{&quot;name&quot;:&quot;guard&quot;,&quot;image&quot;:&quot;bootcamp/app:v1&quot;,&quot;securityContext&quot;:{&quot;allowPrivilegeEscalation&quot;:false,&quot;capabilities&quot;:{&quot;drop&quot;:[&quot;ALL&quot;]}},&quot;resources&quot;:{&quot;limits&quot;:{&quot;memory&quot;:&quot;64Mi&quot;}}}]}}'
+<span class="k">kubectl</span> <span class="f">-n</span> fort wait <span class="f">--for</span>=condition=Ready pod/guard <span class="f">--timeout</span>=60s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="7 / 8" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Base64 is not encryption. A Secret in Git is a leaked secret: replace it first.</li>
+<li>Keep secrets in Git encrypted (Sealed Secrets, SOPS) or keep only a reference (External Secrets, CSI driver, Vault).</li>
+<li>Turn on encryption at rest, and remember it does not stop anyone who may ask the API.</li>
+<li><code>list</code> on Secrets reveals values, and the right to create pods reveals every Secret in the namespace.</li>
+<li>Use small base images, pin them by digest, scan them, and let a bot propose updates.</li>
+<li>A signature matters only when admission verifies it, and says who must have signed.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="8 / 8" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/security/secrets-good-practices/" rel="noopener">Good practices for Kubernetes Secrets</a>: the Kubernetes documentation. A short checklist split between cluster administrators and developers.</li>
+<li><a href="https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/" rel="noopener">Encrypting confidential data at rest</a>: the Kubernetes documentation. The full procedure behind encryption at rest, including how to verify it and rotate the key.</li>
+<li><a href="https://external-secrets.io/latest/introduction/overview/" rel="noopener">External Secrets Operator: API overview</a>: the project's own guide. Explains <code>SecretStore</code> and <code>ExternalSecret</code>, and who should be allowed to edit each.</li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" rel="noopener">Secrets Management Cheat Sheet</a>: OWASP. Best practice beyond Kubernetes: the life of a secret, auditing, CI/CD and emergency access.</li>
+<li><a href="https://docs.sigstore.dev/cosign/verifying/verify/" rel="noopener">Verifying signatures</a>: the Sigstore documentation. Every form of <code>cosign verify</code>, including attestations and keyless identity checks.</li>
+<li><a href="https://slsa.dev/spec/v1.2/build-track-basics" rel="noopener">SLSA build track</a>: the SLSA specification. What each build level asks of your build system, in one page.</li>
+<li><a href="https://training.linuxfoundation.org/training/securing-your-software-supply-chain-with-sigstore-lfs182/" rel="noopener">Securing Your Software Supply Chain with Sigstore (LFS182)</a>: a free online course from the Linux Foundation with hands-on labs; needs an account.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/pod-security/"><span>Previous</span>Pod security</a><a rel="next" href="/kubernetes-bootcamp/helm/"><span>Next</span>Helm</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

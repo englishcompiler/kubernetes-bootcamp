@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetworkPolicy · Kubernetes Bootcamp</title>
+<meta name="description" content="Decide which pods may talk to which, without cutting off DNS by accident.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy" aria-current="page"><span class="n">22</span><span class="t">NetworkPolicy</span></a><ol class="sub"><li><a href="#the-model">The model</a></li><li><a href="#predict-then-do">Predict, then do</a></li><li><a href="#close-the-doors-default-deny">Close the doors: default deny</a></li><li><a href="#allow-by-pod-label">Allow by pod label</a></li><li><a href="#allow-by-namespace">Allow by namespace</a></li><li><a href="#egress-and-the-rule-everyone-forgets">Egress, and the rule everyone forgets</a></li><li><a href="#a-typical-set-for-a-real-system">A typical set for a real system</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="network-policy" data-lab="yes">
+<header class="title"><p class="crumb">Networking</p><h1>NetworkPolicy</h1><p class="lede">Decide which pods may talk to which, without cutting off DNS by accident.</p><ul class="facts"><li><b>about 55 min</b></li><li><b>4</b> tasks</li><li><b>11</b> command blocks to run</li><li><b>3</b> diagrams</li><li><b>10</b> sections</li></ul></header>
+<div class="intro">
+<p>By default, every pod in a cluster can reach every other pod, in any namespace. If an attacker takes over one small web pod, it can open a connection straight to your database. <strong>NetworkPolicy</strong> is the object that closes those doors.</p>
+<p>After this chapter you can write a set of policies that allows exactly the traffic a system needs, and test it.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model" data-tone="b">The model</a></li><li><a href="#predict-then-do" data-tone="b">Predict, then do</a></li><li><a href="#close-the-doors-default-deny" data-tone="b">Close the doors: default deny</a></li><li><a href="#allow-by-pod-label" data-tone="b">Allow by pod label</a></li><li><a href="#allow-by-namespace" data-tone="b">Allow by namespace</a></li><li><a href="#egress-and-the-rule-everyone-forgets" data-tone="b">Egress, and the rule everyone forgets</a></li><li><a href="#a-typical-set-for-a-real-system" data-tone="b">A typical set for a real system</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 10" aria-labelledby="the-model">
+<h2 id="the-model">The model <a class="anchor" href="#the-model" aria-label="Link to this section">#</a></h2>
+<p>A NetworkPolicy is a <strong>list of allowed connections</strong> for a group of pods. It has these parts:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>podSelector</code></td>
+<td>the pods this policy protects (<code>{}</code> means every pod in the namespace)</td>
+</tr>
+<tr>
+<td><code>policyTypes</code></td>
+<td><code>Ingress</code> (traffic coming in), <code>Egress</code> (traffic going out), or both</td>
+</tr>
+<tr>
+<td><code>ingress</code></td>
+<td>who may connect to these pods, and on which ports</td>
+</tr>
+<tr>
+<td><code>egress</code></td>
+<td>where these pods may connect, and on which ports</td>
+</tr>
+</tbody>
+</table></div>
+<p>Here, &quot;ingress&quot; means incoming traffic. It has nothing to do with the Ingress object of <a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a>.</p>
+<p>Four rules explain all the behaviour:</p>
+<ol>
+<li>A pod that no policy selects is <strong>open</strong>.</li>
+<li>As soon as one policy selects a pod for a direction, that direction is <strong>closed</strong>, except for what policies allow.</li>
+<li>Policies only <strong>add</strong> permissions. There is no &quot;deny&quot; rule, and order does not matter. The result is the union of all of them.</li>
+<li>Replies are allowed automatically. You write rules for who <strong>starts</strong> a connection.</li>
+</ol>
+<p>The diagram shows a connection passing two checks: one as it leaves the caller, one as it arrives.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  a[&quot;Pod A&quot;] --&gt; eg{&quot;Egress policies on A:&lt;br/&gt;is B allowed?&quot;}
+  eg --&gt;|yes or no policy| ing{&quot;Ingress policies on B:&lt;br/&gt;is A allowed?&quot;}
+  ing --&gt;|yes or no policy| b[&quot;Pod B&quot;]
+  eg --&gt;|no| drop[&quot;Packet dropped&quot;]
+  ing --&gt;|no| drop</pre></figure>
+<p>Both ends must agree.</p>
+<aside class="callout warning" data-label="Warning">
+<p>Policies are enforced by the <strong>network plugin</strong> (CNI), not by the API server. With a plugin that does not support them, the objects are accepted and do nothing. Test that a blocked connection really is blocked.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="2 / 10" aria-labelledby="predict-then-do">
+<h2 id="predict-then-do">Predict, then do <a class="anchor" href="#predict-then-do" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>You will build a small system with three tiers. <code>web</code> calls <code>api</code>, and <code>api</code> calls <code>db</code>. There is also a pod called <code>probe</code> in a <code>monitoring</code> namespace, and two pods that have no business anywhere: <code>other</code> and <code>intruder</code>. (<code>db</code> is the demo app standing in for a database.)</p>
+<figure class="code file" data-file="apps.yaml"><figcaption><span class="where"><span class="fname">apps.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>:
+          <span class="k">limits</span>: {memory: 48Mi}
+---
+<span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: db
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: db}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: db}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>:
+          <span class="k">limits</span>: {memory: 48Mi}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>: {name: api}
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: api}
+  <span class="k">ports</span>:
+  - {port: 80, targetPort: 8080}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>: {name: db}
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: db}
+  <span class="k">ports</span>:
+  - {port: 80, targetPort: 8080}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+  <span class="k">labels</span>: {role: web}
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: client
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [&quot;sleep&quot;, &quot;3600&quot;]
+    <span class="k">resources</span>:
+      <span class="k">limits</span>: {memory: 48Mi}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: other
+  <span class="k">labels</span>: {role: other}
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: client
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [&quot;sleep&quot;, &quot;3600&quot;]
+    <span class="k">resources</span>:
+      <span class="k">limits</span>: {memory: 48Mi}</code></pre></figure>
+<figure class="code file" data-file="monitoring.yaml"><figcaption><span class="where"><span class="fname">monitoring.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Namespace
+<span class="k">metadata</span>:
+  <span class="k">name</span>: monitoring
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: probe
+  <span class="k">namespace</span>: monitoring
+  <span class="k">labels</span>: {role: probe}
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: client
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [&quot;sleep&quot;, &quot;3600&quot;]
+    <span class="k">resources</span>:
+      <span class="k">limits</span>: {memory: 48Mi}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: intruder
+  <span class="k">namespace</span>: monitoring
+  <span class="k">labels</span>: {role: intruder}
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: client
+    <span class="k">image</span>: busybox:1.37
+    <span class="k">command</span>: [&quot;sleep&quot;, &quot;3600&quot;]
+    <span class="k">resources</span>:
+      <span class="k">limits</span>: {memory: 48Mi}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/web pod/other <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> wait <span class="f">-n</span> monitoring <span class="f">--for</span>=condition=Ready pod/probe pod/intruder <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> rollout status deploy/db <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> exec other -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://db</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Hello from db-6b9c7d8f5-k2mzp | version v1 | color blue</code></pre></figure>
+<p>A random pod reaches the database. That is the default.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 10" aria-labelledby="close-the-doors-default-deny">
+<h2 id="close-the-doors-default-deny">Close the doors: default deny <a class="anchor" href="#close-the-doors-default-deny" aria-label="Link to this section">#</a></h2>
+<p>The first policy to write selects <strong>every</strong> pod and allows nothing.</p>
+<figure class="code file" data-file="deny-ingress.yaml"><figcaption><span class="where"><span class="fname">deny-ingress.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: networking.k8s.io/v1
+<span class="k">kind</span>: NetworkPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: deny-ingress
+<span class="k">spec</span>:
+  <span class="k">podSelector</span>: {}
+  <span class="k">policyTypes</span>: [Ingress]</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> After this is applied, <code>web</code> calls <code>api</code>. Will it get &quot;connection refused&quot; or something else?</summary><p>It times out. A policy silently drops packets. &quot;Refused&quot; would mean something answered and said no.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> deny-ingress.yaml
+sleep 3</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec web -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://api</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>wget: download timed out</code></pre></figure>
+<p>This difference is your main debugging clue:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you see</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Connection refused</code></td>
+<td>the packet arrived; nothing listens on that port, or a Service has no endpoints</td>
+</tr>
+<tr>
+<td>timeout</td>
+<td>the packet was dropped: a policy, a firewall, or no route</td>
+</tr>
+<tr>
+<td><code>bad address</code></td>
+<td>the name did not resolve: DNS is wrong or blocked</td>
+</tr>
+</tbody>
+</table></div>
+<p>Always test with a time limit, such as <code>wget -T 3</code>.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 10" aria-labelledby="allow-by-pod-label">
+<h2 id="allow-by-pod-label">Allow by pod label <a class="anchor" href="#allow-by-pod-label" aria-label="Link to this section">#</a></h2>
+<p>Now open one door: pods labelled <code>role=web</code> may call the <code>api</code> pods.</p>
+<figure class="code file" data-file="allow-web.yaml"><figcaption><span class="where"><span class="fname">allow-web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: networking.k8s.io/v1
+<span class="k">kind</span>: NetworkPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: allow-web-to-api
+<span class="k">spec</span>:
+  <span class="k">podSelector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">ingress</span>:
+  - <span class="k">from</span>:
+    - <span class="k">podSelector</span>:
+        <span class="k">matchLabels</span>: {role: web}
+    <span class="k">ports</span>:
+    - {protocol: TCP, port: 8080}</code></pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p>The port in a policy is the <strong>pod's</strong> port (8080), not the Service's port (80). The rule is checked after the Service has already been translated to a pod address.</p>
+</aside>
+<details class="predict"><summary><span>Predict first</span> Which of these two can call <code>api</code> now: <code>web</code>, <code>other</code>?</summary><p>Only <code>web</code>. <code>other</code> does not carry <code>role=web</code>, so no rule allows it.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> allow-web.yaml
+sleep 3
+<span class="k">kubectl</span> exec web -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://api</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec other -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://api</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get networkpolicy
+<span class="k">kubectl</span> describe networkpolicy allow-web-to-api</code></pre></figure>
+<p><code>describe</code> turns the YAML into words. Read it to check that you wrote what you meant. The <strong>Visualize</strong> tab shows each policy as it is created.</p>
+<section class="task" data-task="np-db" data-kind="normal" data-test="kubectl exec deploy/api -- wget -T 3 -qO- http://db | grep -q 'Hello from db' &amp;&amp; ! kubectl exec web -- wget -T 3 -qO- http://db">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-np-db">Let <code>api</code> reach <code>db</code></h3>
+<p>Write a policy so that the <code>api</code> pods can call the <code>db</code> pods. Nothing else (for example <code>web</code>) may reach <code>db</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The policy protects <code>app: db</code>. Its <code>from</code> selects <code>app: api</code>. The port is the pod's port. Copy <code>allow-web.yaml</code> and change it, for example with <code>vi</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf 'apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: {name: allow-api-to-db}\nspec:\n  podSelector: {matchLabels: {app: db}}\n  ingress:\n  - from:\n    - podSelector: {matchLabels: {app: api}}\n    ports:\n    - {port: 8080}\n' &gt; allow-db.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> allow-db.yaml
+sleep 3</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="5 / 10" aria-labelledby="allow-by-namespace">
+<h2 id="allow-by-namespace">Allow by namespace <a class="anchor" href="#allow-by-namespace" aria-label="Link to this section">#</a></h2>
+<p>A <code>podSelector</code> inside <code>from</code> only matches pods in the <strong>policy's own namespace</strong>. To let another namespace in, use a <code>namespaceSelector</code>. Every namespace has the label <code>kubernetes.io/metadata.name</code> set to its name.</p>
+<figure class="code file" data-file="allow-monitoring.yaml"><figcaption><span class="where"><span class="fname">allow-monitoring.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: networking.k8s.io/v1
+<span class="k">kind</span>: NetworkPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: allow-monitoring-to-api
+<span class="k">spec</span>:
+  <span class="k">podSelector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">ingress</span>:
+  - <span class="k">from</span>:
+    - <span class="k">namespaceSelector</span>:
+        <span class="k">matchLabels</span>: {kubernetes.io/metadata.name: monitoring}
+    <span class="k">ports</span>:
+    - {port: 8080}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> allow-monitoring.yaml
+sleep 3
+<span class="k">kubectl</span> exec <span class="f">-n</span> monitoring probe -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://api.default</code></pre></figure>
+<p>This allows <strong>every</strong> pod in <code>monitoring</code>, including <code>intruder</code>. To be narrower, put both selectors in the <strong>same</strong> list item. A single dash changes the meaning completely.</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># AND: pods labelled role=probe that are also in &quot;monitoring&quot;</span>
+- <span class="k">from</span>:
+  - <span class="k">namespaceSelector</span>: {matchLabels: {kubernetes.io/metadata.name: monitoring}}
+    <span class="k">podSelector</span>: {matchLabels: {role: probe}}
+
+<span class="c"># OR: any pod in &quot;monitoring&quot;, plus pods labelled role=probe in this namespace</span>
+- <span class="k">from</span>:
+  - <span class="k">namespaceSelector</span>: {matchLabels: {kubernetes.io/metadata.name: monitoring}}
+  - <span class="k">podSelector</span>: {matchLabels: {role: probe}}</code></pre></figure>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  both[&quot;One list item with two selectors&quot;] --&gt; and[&quot;AND: namespace and label&lt;br/&gt;must both match&quot;]
+  two[&quot;Two list items&quot;] --&gt; or[&quot;OR: either one is enough&quot;]</pre></figure>
+<section class="task" data-task="np-probe" data-kind="normal" data-test="kubectl exec -n monitoring probe -- wget -T 3 -qO- http://db.default | grep -q 'Hello from db' &amp;&amp; ! kubectl exec -n monitoring intruder -- wget -T 3 -qO- http://db.default">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-np-probe">Only the probe may check the database</h3>
+<p>Let the <code>probe</code> pod in <code>monitoring</code> reach <code>db</code>. Other pods in <code>monitoring</code>, such as <code>intruder</code>, must stay blocked.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>One <code>from</code> item with both <code>namespaceSelector</code> and <code>podSelector</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf 'apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: {name: allow-probe-to-db}\nspec:\n  podSelector: {matchLabels: {app: db}}\n  ingress:\n  - from:\n    - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: monitoring}}\n      podSelector: {matchLabels: {role: probe}}\n    ports:\n    - {port: 8080}\n' &gt; allow-probe.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> allow-probe.yaml
+sleep 3</code></pre></figure>
+</details>
+</section>
+<h3 id="addresses-outside-the-cluster-ipblock">Addresses outside the cluster: ipBlock</h3>
+<p>For destinations that are not pods, such as a database server elsewhere, use an address range:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">egress</span>:
+- <span class="k">to</span>:
+  - <span class="k">ipBlock</span>:
+      <span class="k">cidr</span>: 192.0.2.0/24
+      <span class="k">except</span>: [192.0.2.10/32]
+  <span class="k">ports</span>:
+  - {port: 5432}</code></pre></figure>
+<p>Use <code>ipBlock</code> for outside addresses only. Pod addresses change, and some network plugins do not match pods or nodes with <code>ipBlock</code> at all.</p>
+</section>
+<section class="band" data-tone="b" data-n="6 / 10" aria-labelledby="egress-and-the-rule-everyone-forgets">
+<h2 id="egress-and-the-rule-everyone-forgets">Egress, and the rule everyone forgets <a class="anchor" href="#egress-and-the-rule-everyone-forgets" aria-label="Link to this section">#</a></h2>
+<p>So far only incoming traffic is restricted. Restricting outgoing traffic is just as valuable: a taken-over pod cannot send your data away.</p>
+<figure class="code file" data-file="deny-egress.yaml"><figcaption><span class="where"><span class="fname">deny-egress.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: networking.k8s.io/v1
+<span class="k">kind</span>: NetworkPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: deny-egress
+<span class="k">spec</span>:
+  <span class="k">podSelector</span>: {}
+  <span class="k">policyTypes</span>: [Egress]</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> <code>web</code> is allowed into <code>api</code> by an ingress rule. You now block all egress. What error does <code>wget http://api</code> show?</summary><p><code>bad address</code>. Before connecting, <code>web</code> has to ask DNS for the address of <code>api</code>, and that question is outgoing traffic too.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> deny-egress.yaml
+sleep 3</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec web -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://api</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>wget: bad address 'api'</code></pre></figure>
+<p>The error says nothing about a policy. It looks like a DNS failure. Always allow DNS when you restrict egress: <strong>UDP and TCP port 53</strong> to the DNS pods, which run in <code>kube-system</code>.</p>
+<figure class="code file" data-file="allow-dns.yaml"><figcaption><span class="where"><span class="fname">allow-dns.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: networking.k8s.io/v1
+<span class="k">kind</span>: NetworkPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: allow-dns
+<span class="k">spec</span>:
+  <span class="k">podSelector</span>: {}
+  <span class="k">policyTypes</span>: [Egress]
+  <span class="k">egress</span>:
+  - <span class="k">to</span>:
+    - <span class="k">namespaceSelector</span>:
+        <span class="k">matchLabels</span>: {kubernetes.io/metadata.name: kube-system}
+    <span class="k">ports</span>:
+    - {protocol: UDP, port: 53}
+    - {protocol: TCP, port: 53}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> allow-dns.yaml
+sleep 3
+<span class="k">kubectl</span> exec web -- nslookup api.default.svc.cluster.local</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec web -- wget <span class="f">-T</span> 3 <span class="f">-qO-</span> http://api</code></pre></figure>
+<p>The name now resolves, and the connection times out: <code>web</code> still has no permission to leave towards <code>api</code>. That is your job.</p>
+<section class="task" data-task="np-egress" data-kind="normal" data-test="kubectl get networkpolicy deny-egress &amp;&amp; kubectl exec web -- wget -T 3 -qO- http://api | grep -q 'Hello from api' &amp;&amp; kubectl exec deploy/api -- wget -T 3 -qO- http://db | grep -q 'Hello from db' &amp;&amp; ! kubectl exec web -- wget -T 3 -qO- http://db">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-np-egress">Finish the three-tier set</h3>
+<p>Keep the default deny for egress. Add egress rules so that <code>web</code> can call <code>api</code> again and <code>api</code> can call <code>db</code> again. <code>web</code> must still not reach <code>db</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Two policies with <code>policyTypes: [Egress]</code>: one selects <code>role: web</code> and allows <code>to</code> pods with <code>app: api</code>; one selects <code>app: api</code> and allows <code>to</code> pods with <code>app: db</code>. Port 8080.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>printf 'apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: {name: web-egress}\nspec:\n  podSelector: {matchLabels: {role: web}}\n  policyTypes: [Egress]\n  egress:\n  - to:\n    - podSelector: {matchLabels: {app: api}}\n    ports:\n    - {port: 8080}\n' &gt; web-egress.yaml
+printf 'apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: {name: api-egress}\nspec:\n  podSelector: {matchLabels: {app: api}}\n  policyTypes: [Egress]\n  egress:\n  - to:\n    - podSelector: {matchLabels: {app: db}}\n    ports:\n    - {port: 8080}\n' &gt; api-egress.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> web-egress.yaml <span class="f">-f</span> api-egress.yaml
+sleep 3</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="7 / 10" aria-labelledby="a-typical-set-for-a-real-system">
+<h2 id="a-typical-set-for-a-real-system">A typical set for a real system <a class="anchor" href="#a-typical-set-for-a-real-system" aria-label="Link to this section">#</a></h2>
+<p>Here is what you end up with. Arrows are the only connections that work.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  proxy[&quot;Front proxy&lt;br/&gt;(ingress namespace)&quot;] --&gt; web[&quot;web&quot;]
+  web --&gt; api[&quot;api&quot;]
+  api --&gt; db[(&quot;db&quot;)]
+  mon[&quot;monitoring&quot;] -.-&gt;|metrics| api
+  web -.-&gt;|port 53| dns[&quot;cluster DNS&quot;]
+  api -.-&gt;|port 53| dns</pre></figure>
+<ol>
+<li><strong>Default deny</strong> for ingress and egress in each namespace.</li>
+<li><strong>Allow DNS</strong> for every pod.</li>
+<li><strong>One rule per arrow</strong>: an egress allow at the caller and an ingress allow at the callee.</li>
+<li><strong>Traffic from outside</strong>: allow the ingress or gateway namespace into the front tier only.</li>
+<li><strong>Monitoring</strong>: allow the metrics collector to reach the metrics ports.</li>
+</ol>
+<p>Some gaps to know about. NetworkPolicy works on addresses and ports, not on HTTP paths or host names. It has no deny rule and no logging. Some plugins (Cilium, Calico) add their own richer policy types for these.</p>
+<h3 id="testing-and-debugging">Testing and debugging</h3>
+<ul>
+<li>Test <strong>both</strong> ways: what must work works, and what must not work times out.</li>
+<li>On a timeout, list the policies of <strong>both</strong> namespaces and check the egress side and the ingress side.</li>
+<li><code>kubectl port-forward</code> is not filtered by policies, so it is not a test of them.</li>
+<li>To tell policy from application trouble, call the pod IP from an allowed pod.</li>
+</ul>
+<aside class="callout local" data-label="On your machine">
+<p>Check that your own cluster's network plugin enforces policies before you rely on them. <code>kind</code>'s default plugin does in recent versions; managed cloud clusters often need the feature switched on.</p>
+</aside>
+</section>
+<section class="band" data-tone="g" data-n="8 / 10" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="np-review-ingress" data-kind="review" data-test="[ &quot;$(kubectl get ingress public -o jsonpath='{.spec.ingressClassName} {.spec.rules[0].host} {.spec.rules[0].http.paths[0].pathType} {.spec.rules[0].http.paths[0].backend.service.name} {.spec.rules[0].http.paths[0].backend.service.port.number}')&quot; = &quot;traefik api.example.com Prefix api 80&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-np-review-ingress">A route to the API</h3>
+<p>Create an Ingress named <code>public</code>, class <code>traefik</code>, that sends every path of <code>api.example.com</code> to the Service <code>api</code> on port 80.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create ingress</code> with a <code>--rule</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create ingress public <span class="f">--class</span>=traefik <span class="f">--rule</span>=&quot;api.example.com/*=api:80&quot;</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="9 / 10" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Pods are open until a policy selects them. Then only the listed traffic passes.</li>
+<li>Policies only add. There is no deny rule and no order.</li>
+<li>A connection needs an egress allow at the caller and an ingress allow at the callee, where either side has policies.</li>
+<li>Allow DNS (UDP and TCP 53) whenever you restrict egress.</li>
+<li>Two selectors in one item mean AND. Two items mean OR.</li>
+<li>A dropped packet times out. Test with a time limit, for both allowed and forbidden paths.</li>
+<li>The network plugin must support policies, or nothing happens.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="10 / 10" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/services-networking/network-policies/" rel="noopener">Network Policies</a>: the Kubernetes documentation. Read &quot;Behavior of to and from selectors&quot; and &quot;What you can't do with network policies (at least, not yet)&quot;.</li>
+<li><a href="https://github.com/ahmetb/kubernetes-network-policy-recipes" rel="noopener">Kubernetes Network Policy Recipes</a>: by Ahmet Alp Balkan and contributors. Ready YAML for common cases such as deny all, one namespace only, and limiting egress, each with a way to test it.</li>
+<li><a href="https://editor.networkpolicy.io/" rel="noopener">Network Policy Editor</a>: a free visual editor in the browser. Draw the allowed paths and read the YAML, or paste a policy to see what it allows.</li>
+<li><a href="https://docs.tigera.io/calico/latest/network-policy/get-started/kubernetes-policy/kubernetes-network-policy" rel="noopener">Get started with Kubernetes network policy</a>: the Calico documentation. A second explanation of the same object, with default deny as the recommended starting point.</li>
+<li><a href="https://docs.cilium.io/en/stable/security/policy/" rel="noopener">Overview of Network Policy</a>: the Cilium documentation. The entry to Cilium's richer policies, which can match HTTP requests and DNS names.</li>
+<li><a href="https://network-policy-api.sigs.k8s.io/" rel="noopener">Network Policy API</a>: the Kubernetes working group for the next step: cluster-wide rules set by administrators, which can also deny.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/network-security.html" rel="noopener">Network security</a>: the Amazon EKS Best Practices Guide. Default deny in practice, monitoring enforcement, and when to use a security group instead of a policy.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/ingress-gateway/"><span>Previous</span>Ingress and the Gateway API</a><a rel="next" href="/kubernetes-bootcamp/tls-certificates/"><span>Next</span>TLS and certificates</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

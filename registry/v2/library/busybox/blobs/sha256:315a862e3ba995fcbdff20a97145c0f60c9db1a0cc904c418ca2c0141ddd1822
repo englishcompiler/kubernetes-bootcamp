@@ -1,0 +1,26 @@
+{
+	"config": {
+		"Cmd": [
+			"sh"
+		],
+		"Env": [
+			"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+		]
+	},
+	"created": "2026-05-13T02:21:49Z",
+	"history": [
+		{
+			"created": "2026-05-13T02:21:49Z",
+			"created_by": "BusyBox 1.38.0 (glibc), Debian 13"
+		}
+	],
+	"rootfs": {
+		"type": "layers",
+		"diff_ids": [
+			"sha256:1b6ebca49226b8845b161595f4c5876f56d22e9a2408b4567ffb9fd948adf0ad"
+		]
+	},
+	"architecture": "arm64",
+	"os": "linux",
+	"variant": "v8"
+}

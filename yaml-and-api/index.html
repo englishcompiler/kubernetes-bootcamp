@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YAML and the Kubernetes API · Kubernetes Bootcamp</title>
+<meta name="description" content="Write Kubernetes objects in YAML by hand, understand every part of an object, and read the errors the API server gives.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api" aria-current="page"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a><ol class="sub"><li><a href="#yaml-in-five-minutes">YAML in five minutes</a></li><li><a href="#the-shape-of-every-object">The shape of every object</a></li><li><a href="#api-groups-and-versions">API groups and versions</a></li><li><a href="#write-a-pod-then-a-deployment">Write a Pod, then a Deployment</a></li><li><a href="#imperative-and-declarative">Imperative and declarative</a></li><li><a href="#finalizers-seen">Finalizers, seen</a></li><li><a href="#break-the-yaml">Break the YAML</a></li><li><a href="#labels-and-selectors-the-glue">Labels and selectors: the glue</a></li><li><a href="#in-a-real-cluster">In a real cluster</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="yaml-and-api" data-lab="yes">
+<header class="title"><p class="crumb">Foundations</p><h1>YAML and the Kubernetes API</h1><p class="lede">Write Kubernetes objects in YAML by hand, understand every part of an object, and read the errors the API server gives.</p><ul class="facts"><li><b>about 55 min</b></li><li><b>3</b> tasks</li><li><b>19</b> command blocks to run</li><li><b>5</b> diagrams</li><li><b>12</b> sections</li></ul></header>
+<div class="intro">
+<p>Everything you tell Kubernetes is an <strong>object</strong> sent to its API, usually written as YAML. Small mistakes in that text cause a large share of beginners' failures. This chapter teaches the syntax, the shape of an object, and how to read the error when something is wrong.</p>
+<p>By the end you can write a Pod and a Deployment from memory and connect objects with labels.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#yaml-in-five-minutes" data-tone="b">YAML in five minutes</a></li><li><a href="#the-shape-of-every-object" data-tone="b">The shape of every object</a></li><li><a href="#api-groups-and-versions" data-tone="b">API groups and versions</a></li><li><a href="#write-a-pod-then-a-deployment" data-tone="b">Write a Pod, then a Deployment</a></li><li><a href="#imperative-and-declarative" data-tone="b">Imperative and declarative</a></li><li><a href="#finalizers-seen" data-tone="b">Finalizers, seen</a></li><li><a href="#break-the-yaml" data-tone="b">Break the YAML</a></li><li><a href="#labels-and-selectors-the-glue" data-tone="b">Labels and selectors: the glue</a></li><li><a href="#in-a-real-cluster" data-tone="a">In a real cluster</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 12" aria-labelledby="yaml-in-five-minutes">
+<h2 id="yaml-in-five-minutes">YAML in five minutes <a class="anchor" href="#yaml-in-five-minutes" aria-label="Link to this section">#</a></h2>
+<p><strong>YAML</strong> is a way to write structured data as indented text. It has three building blocks.</p>
+<p>A <strong>map</strong> is a set of <code>key: value</code> pairs. The space after the colon is required.</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">name</span>: web
+<span class="k">replicas</span>: 2</code></pre></figure>
+<p>A <strong>list</strong> is a sequence of items, each starting with <code>- </code>.</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">ports</span>:
+  - 80
+  - 443</code></pre></figure>
+<p><strong>Indentation</strong> shows what belongs to what. Use two spaces per level. <strong>Never tabs.</strong></p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">containers</span>:
+  - <span class="k">name</span>: web         <span class="c"> # first item of the list</span>
+    <span class="k">image</span>: nginx:1.31 <span class="c"> # same item: aligned under &quot;name&quot;</span>
+    <span class="k">ports</span>:
+      - <span class="k">containerPort</span>: 80
+  - <span class="k">name</span>: helper      <span class="c"> # a second item</span>
+    <span class="k">image</span>: busybox:1.37</code></pre></figure>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  root[&quot;map&quot;] --&gt; c[&quot;containers: a list&quot;]
+  c --&gt; i1[&quot;item 1: map (name, image, ports)&quot;]
+  c --&gt; i2[&quot;item 2: map (name, image)&quot;]
+  i1 --&gt; p[&quot;ports: a list&quot;]
+  p --&gt; p1[&quot;item: map (containerPort)&quot;]</pre></figure>
+<h3 id="strings-that-do-not-look-like-strings">Strings that do not look like strings</h3>
+<p>YAML guesses types. Without quotes:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>You write</th>
+<th>YAML reads it as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>8080</code></td>
+<td>a number</td>
+</tr>
+<tr>
+<td><code>1.10</code></td>
+<td>the number 1.1</td>
+</tr>
+<tr>
+<td><code>true</code>, <code>yes</code>, <code>no</code>, <code>on</code>, <code>off</code></td>
+<td>booleans</td>
+</tr>
+<tr>
+<td><code>NO</code> (the country code)</td>
+<td>the boolean false</td>
+</tr>
+<tr>
+<td><code>null</code>, <code>~</code>, or nothing</td>
+<td>empty</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kubernetes requires strings in many places, such as environment variable values, labels and ConfigMap data. <strong>Quote anything that could be read as another type</strong>: <code>&quot;8080&quot;</code>, <code>&quot;1.10&quot;</code>, <code>&quot;no&quot;</code>.</p>
+<h3 id="other-things-you-will-meet">Other things you will meet</h3>
+<ul>
+<li><code>#</code> starts a comment.</li>
+<li><code>|</code> keeps line breaks in a block of text. <code>&gt;</code> joins lines with spaces.</li>
+<li><code>{a: 1}</code> and <code>[1, 2]</code> are the one-line forms of a map and a list.</li>
+<li><code>---</code> separates several documents in one file.</li>
+</ul>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">script</span>: |
+  echo one
+  echo two
+<span class="k">summary</span>: &gt;
+  one long sentence
+  written on two lines</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="2 / 12" aria-labelledby="the-shape-of-every-object">
+<h2 id="the-shape-of-every-object">The shape of every object <a class="anchor" href="#the-shape-of-every-object" aria-label="Link to this section">#</a></h2>
+<p>All objects have the same top-level parts.</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+  <span class="k">namespace</span>: default
+  <span class="k">labels</span>:
+    <span class="k">app</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+<span class="k">status</span>:
+  <span class="k">readyReplicas</span>: 2</code></pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apiVersion</code></td>
+<td>which API group and version defines this kind</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>what type of object</td>
+</tr>
+<tr>
+<td><code>metadata</code></td>
+<td>identity: name, namespace, labels and so on</td>
+</tr>
+<tr>
+<td><code>spec</code></td>
+<td>what <strong>you want</strong></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>what <strong>is</strong>, written by the system. You do not write it</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  you[&quot;You write&quot;] --&gt; spec[&quot;spec: desired&quot;]
+  ctl[&quot;Controllers&quot;] --&gt; status[&quot;status: actual&quot;]
+  spec --&gt; ctl
+  status --&gt;|&quot;you read&quot;| you</pre></figure>
+<p>Some objects, such as ConfigMaps, have <code>data</code> instead of <code>spec</code>.</p>
+<h3 id="metadata-field-by-field">Metadata, field by field</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>unique within the namespace for this kind. Lowercase letters, digits, <code>-</code>, <code>.</code></td>
+</tr>
+<tr>
+<td><code>namespace</code></td>
+<td>a folder for objects. <code>default</code> if you say nothing</td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td>short key-value pairs used to <strong>select</strong> objects</td>
+</tr>
+<tr>
+<td><code>annotations</code></td>
+<td>free-form notes for tools and people; not used to select</td>
+</tr>
+<tr>
+<td><code>uid</code></td>
+<td>a unique ID given at creation. A deleted and recreated object has a new one</td>
+</tr>
+<tr>
+<td><code>resourceVersion</code></td>
+<td>changes on every write; used to detect conflicting edits</td>
+</tr>
+<tr>
+<td><code>generation</code></td>
+<td>counts changes to <code>spec</code>; <code>status.observedGeneration</code> says which one a controller has seen</td>
+</tr>
+<tr>
+<td><code>ownerReferences</code></td>
+<td>the object that created this one. Deleting the owner deletes its children</td>
+</tr>
+<tr>
+<td><code>finalizers</code></td>
+<td>names of cleanup steps that must finish before the object is really removed</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="3 / 12" aria-labelledby="api-groups-and-versions">
+<h2 id="api-groups-and-versions">API groups and versions <a class="anchor" href="#api-groups-and-versions" aria-label="Link to this section">#</a></h2>
+<p>The API is divided into <strong>groups</strong>, so new kinds can be added without clashing. The first and oldest group has no name and is written as just <code>v1</code> (Pod, Service, ConfigMap). The others look like <code>apps/v1</code>.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>apiVersion</th>
+<th>Some kinds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v1</code></td>
+<td>Pod, Service, ConfigMap, Secret, Namespace</td>
+</tr>
+<tr>
+<td><code>apps/v1</code></td>
+<td>Deployment, ReplicaSet, StatefulSet, DaemonSet</td>
+</tr>
+<tr>
+<td><code>batch/v1</code></td>
+<td>Job, CronJob</td>
+</tr>
+<tr>
+<td><code>networking.k8s.io/v1</code></td>
+<td>NetworkPolicy, Ingress</td>
+</tr>
+<tr>
+<td><code>rbac.authorization.k8s.io/v1</code></td>
+<td>Role, RoleBinding</td>
+</tr>
+</tbody>
+</table></div>
+<p>The version tells you how stable it is: <code>v1alpha1</code> may change or vanish, <code>v1beta1</code> is nearly there, <code>v1</code> is stable.</p>
+<p>You never need to memorise field names. The cluster describes itself:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> api-resources
+<span class="k">kubectl</span> explain deployment.spec.strategy</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="4 / 12" aria-labelledby="write-a-pod-then-a-deployment">
+<h2 id="write-a-pod-then-a-deployment">Write a Pod, then a Deployment <a class="anchor" href="#write-a-pod-then-a-deployment" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>First, ask the cluster what kinds exist and what a field means.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> api-resources <span class="f">--api-group</span>=apps
+<span class="k">kubectl</span> explain pod.spec.containers.image</code></pre></figure>
+<p><code>api-resources</code> shows each kind, its short name (<code>deploy</code>, <code>rs</code>) and whether it lives in a namespace. <code>explain</code> prints the documentation of a field. Add <code>--recursive</code> to see the whole tree.</p>
+<p>Here is a Pod. Read it line by line.</p>
+<figure class="code file" data-file="pod.yaml"><figcaption><span class="where"><span class="fname">pod.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: hello
+  <span class="k">labels</span>:
+    <span class="k">app</span>: hello
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+    - <span class="k">name</span>: web                <span class="c"> # name of the container inside the pod</span>
+      <span class="k">image</span>: bootcamp/app:v1   <span class="c"> # which image to run</span>
+      <span class="k">ports</span>:
+        - <span class="k">containerPort</span>: 8080  <span class="c"> # documentation: where it listens</span>
+      <span class="k">env</span>:
+        - <span class="k">name</span>: MESSAGE        <span class="c"> # an environment variable</span>
+          <span class="k">value</span>: &quot;from YAML&quot;
+      <span class="k">resources</span>:
+        <span class="k">limits</span>:
+          <span class="k">memory</span>: 64Mi         <span class="c"> # Mi = mebibytes</span></code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> pod.yaml
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/hello <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> get pod hello</code></pre></figure>
+<p>Now read what the cluster stored:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pod hello <span class="f">-o</span> yaml | head <span class="f">-n</span> 30</code></pre></figure>
+<p>It has far more than you wrote. The API server added defaults, a <code>uid</code>, a <code>resourceVersion</code> and a <code>status</code>. Your fields are only the part you care about.</p>
+<p>A Deployment wraps a <strong>template</strong> of a pod and adds how many copies to run.</p>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>:
+      <span class="k">app</span>: web            <span class="c"> # which pods this Deployment owns...</span>
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>:
+        <span class="k">app</span>: web          <span class="c"> # ...must match these labels</span>
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: web
+          <span class="k">image</span>: bootcamp/app:v1
+          <span class="k">resources</span>:
+            <span class="k">limits</span>:
+              <span class="k">memory</span>: 64Mi</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> web.yaml
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get deploy,pods <span class="f">-l</span> app=web</code></pre></figure>
+<p>Note that <code>template</code> has its own <code>metadata</code> and <code>spec</code>: it is a pod inside a Deployment.</p>
+<h3 id="generate-instead-of-typing">Generate instead of typing</h3>
+<p>You do not have to start from an empty file. Ask <code>kubectl</code> to print the YAML <strong>without creating anything</strong>:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment demo <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--dry-run</span>=client <span class="f">-o</span> yaml</code></pre></figure>
+<p><code>--dry-run=client</code> builds the object on your machine only. Save the output to a file, delete the parts you do not need, and edit. <code>--dry-run=server</code> is different: it sends the object to the API server, which checks it fully and then discards it.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 12" aria-labelledby="imperative-and-declarative">
+<h2 id="imperative-and-declarative">Imperative and declarative <a class="anchor" href="#imperative-and-declarative" aria-label="Link to this section">#</a></h2>
+<p><strong>Imperative</strong> means giving orders: <code>kubectl create</code>, <code>kubectl scale</code>, <code>kubectl set image</code>. <strong>Declarative</strong> means giving a file that describes the result and letting <code>kubectl apply</code> work out the changes.</p>
+<p>Orders are quick for experiments. Files are what you use for real systems: they can be reviewed, kept in version control and applied again.</p>
+<details class="predict"><summary><span>Predict first</span> You apply <code>web.yaml</code> again without changing it. What happens?</summary><p>Nothing changes. <code>apply</code> compares the file with what exists and reports <code>unchanged</code>.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> web.yaml</code></pre></figure>
+<h3 id="how-apply-knows-what-to-change">How <code>apply</code> knows what to change</h3>
+<p><code>apply</code> records the file it applied in an annotation on the object, <code>kubectl.kubernetes.io/last-applied-configuration</code>. Next time it compares three things: the new file, that record and the live object.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  file[&quot;New file&quot;] --&gt; merge[&quot;apply&quot;]
+  last[&quot;Last applied (annotation)&quot;] --&gt; merge
+  live[&quot;Live object&quot;] --&gt; merge
+  merge --&gt; patch[&quot;Change only what differs&quot;]</pre></figure>
+<p>The record lets <code>apply</code> tell &quot;I removed this field from my file, so remove it&quot; apart from &quot;someone else added this field, leave it&quot;.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get deploy web <span class="f">-o</span> jsonpath='{.metadata.annotations}'</code></pre></figure>
+<p><strong>Server-side apply</strong> (<code>kubectl apply --server-side</code>) moves this work to the API server, which records <strong>which manager owns each field</strong>. If two tools set the same field, you get a <strong>conflict</strong> instead of one silently overwriting the other.</p>
+<figure class="code file" data-file="settings.yaml"><figcaption><span class="where"><span class="fname">settings.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: settings
+<span class="k">data</span>:
+  <span class="k">level</span>: &quot;info&quot;</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">--server-side</span> <span class="f">-f</span> settings.yaml
+<span class="k">kubectl</span> patch configmap settings <span class="f">--field-manager</span>=other-tool <span class="f">-p</span> '{&quot;data&quot;:{&quot;level&quot;:&quot;debug&quot;}}'</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The file still says <code>info</code>, and another manager changed the value to <code>debug</code>. What does a second server-side apply do?</summary><p>It stops with a conflict naming the other manager and the field. You decide: take the field back with <code>--force-conflicts</code>, or drop it from your file.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">--server-side</span> <span class="f">-f</span> settings.yaml</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>error: Apply failed with 1 conflict: conflict with &quot;other-tool&quot; using v1: .data.level</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="6 / 12" aria-labelledby="finalizers-seen">
+<h2 id="finalizers-seen">Finalizers, seen <a class="anchor" href="#finalizers-seen" aria-label="Link to this section">#</a></h2>
+<p>A finalizer makes deletion wait until something removes it. Normally a controller does that after cleaning up (for example, deleting a cloud disk).</p>
+<figure class="code file" data-file="sticky.yaml"><figcaption><span class="where"><span class="fname">sticky.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: sticky
+  <span class="k">finalizers</span>:
+    - example.com/keep
+<span class="k">data</span>:
+  <span class="k">a</span>: &quot;1&quot;</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete configmap sticky <span class="f">--wait</span>=false
+<span class="k">kubectl</span> get configmap sticky <span class="f">-o</span> jsonpath='{.metadata.deletionTimestamp}'</code></pre></figure>
+<p>The object still exists, now with a <code>deletionTimestamp</code>. No controller here handles <code>example.com/keep</code>, so you remove it yourself:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch configmap sticky <span class="f">--type</span>=merge <span class="f">-p</span> '{&quot;metadata&quot;:{&quot;finalizers&quot;:null}}'
+<span class="k">kubectl</span> get configmaps</code></pre></figure>
+<aside class="callout trap" data-label="Common mistake">
+<p>An object or namespace stuck in <code>Terminating</code> usually has a finalizer whose controller is gone or broken. Fix the controller if you can. Removing a finalizer by hand skips the cleanup it protected.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="7 / 12" aria-labelledby="break-the-yaml">
+<h2 id="break-the-yaml">Break the YAML <a class="anchor" href="#break-the-yaml" aria-label="Link to this section">#</a></h2>
+<p>Each of the following files has one mistake. Apply it, read the message, then look at the explanation. This is the skill that saves the most time.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  f[&quot;your file&quot;] --&gt; y{&quot;Is it valid YAML?&quot;}
+  y --&gt;|&quot;no&quot;| e1[&quot;error parsing ... line N&quot;]
+  y --&gt;|&quot;yes&quot;| s{&quot;Do fields and types fit the schema?&quot;}
+  s --&gt;|&quot;no&quot;| e2[&quot;unknown field, cannot unmarshal&quot;]
+  s --&gt;|&quot;yes&quot;| v{&quot;Do the values pass the rules?&quot;}
+  v --&gt;|&quot;no&quot;| e3[&quot;is invalid: ...&quot;]
+  v --&gt;|&quot;yes&quot;| ok[&quot;created&quot;]</pre></figure>
+<h3 id="1-a-tab-or-a-bad-indent">1. A tab or a bad indent</h3>
+<figure class="code file" data-file="bad-indent.yaml"><figcaption><span class="where"><span class="fname">bad-indent.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: a
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+    - <span class="k">name</span>: a
+     <span class="k">image</span>: busybox:1.37</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> bad-indent.yaml</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>error: error parsing bad-indent.yaml: error converting YAML to JSON: yaml: line 7: did not find expected '-' indicator</code></pre></figure>
+<p>The line number is where the parser gave up, which is often the line <strong>before</strong> or <strong>after</strong> your mistake. Here <code>image</code> must align under <code>name</code>.</p>
+<h3 id="2-a-misspelled-field">2. A misspelled field</h3>
+<figure class="code file" data-file="bad-field.yaml"><figcaption><span class="where"><span class="fname">bad-field.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: a
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+    - <span class="k">name</span>: a
+      <span class="k">image</span>: busybox:1.37
+      <span class="k">comand</span>: [sleep, &quot;3600&quot;]</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> bad-field.yaml</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>... strict decoding error: unknown field &quot;spec.containers[0].comand&quot;</code></pre></figure>
+<p>The path <code>spec.containers[0].comand</code> points at it: list items are numbered from 0.</p>
+<h3 id="3-a-number-where-a-string-belongs">3. A number where a string belongs</h3>
+<figure class="code file" data-file="bad-type.yaml"><figcaption><span class="where"><span class="fname">bad-type.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: a
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+    - <span class="k">name</span>: a
+      <span class="k">image</span>: busybox:1.37
+      <span class="k">env</span>:
+        - <span class="k">name</span>: PORT
+          <span class="k">value</span>: 8080</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> bad-type.yaml</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>... cannot unmarshal number into Go struct field EnvVar.spec.containers.env.value of type string</code></pre></figure>
+<p>Quote it: <code>&quot;8080&quot;</code>. The words <code>cannot unmarshal X into ... of type Y</code> mean: you gave an X where a Y is needed.</p>
+<h3 id="4-a-map-where-a-list-belongs-and-a-wrong-group">4. A map where a list belongs, and a wrong group</h3>
+<figure class="code file" data-file="bad-list.yaml"><figcaption><span class="where"><span class="fname">bad-list.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: a
+<span class="k">spec</span>:
+  <span class="k">containers</span>:
+    <span class="k">name</span>: a
+    <span class="k">image</span>: busybox:1.37</code></pre></figure>
+<figure class="code file" data-file="bad-version.yaml"><figcaption><span class="where"><span class="fname">bad-version.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: a</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> bad-list.yaml
+<span class="k">kubectl</span> apply <span class="f">-f</span> bad-version.yaml</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>... cannot unmarshal object into Go struct field PodSpec.spec.containers of type []v1.Container
+error: resource mapping not found for name: &quot;a&quot; ... no matches for kind &quot;Deployment&quot; in version &quot;v1&quot;</code></pre></figure>
+<p><code>[]</code> in a type means a list. A missing dash turned the list into a map. The second file asks for a Deployment in the core group; it lives in <code>apps/v1</code>.</p>
+<h3 id="5-values-the-rules-reject">5. Values the rules reject</h3>
+<figure class="code file" data-file="bad-selector.yaml"><figcaption><span class="where"><span class="fname">bad-selector.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: a
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: a}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: b}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: a
+          <span class="k">image</span>: busybox:1.37</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> bad-selector.yaml</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>The Deployment &quot;a&quot; is invalid: spec.template.metadata.labels: ... `selector` does not match template `labels`</code></pre></figure>
+<p>This file is well formed but breaks a rule. You will see the same form for a bad name such as <code>My_Pod</code>, or a missing required field (<code>spec.containers[0].name: Required value</code>).</p>
+<aside class="callout tip" data-label="Tip">
+<p>Before applying an important file, run <code>kubectl apply --dry-run=server -f file.yaml</code>. It catches schema and rule errors, and runs the cluster's admission checks, without changing anything.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="8 / 12" aria-labelledby="labels-and-selectors-the-glue">
+<h2 id="labels-and-selectors-the-glue">Labels and selectors: the glue <a class="anchor" href="#labels-and-selectors-the-glue" aria-label="Link to this section">#</a></h2>
+<p>Objects do not point at each other by name in most places. They find each other by <strong>labels</strong>. A <strong>selector</strong> is a query such as <code>app=web</code>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  dep[&quot;Deployment (selector app=web)&quot;] --&gt; rs[&quot;ReplicaSet&quot;]
+  rs --&gt; p1[&quot;Pod app=web&quot;]
+  rs --&gt; p2[&quot;Pod app=web&quot;]
+  svc[&quot;Service (selector app=web)&quot;] --&gt; p1
+  svc --&gt; p2</pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pods <span class="f">--show-labels</span>
+<span class="k">kubectl</span> get pods <span class="f">-l</span> app=web</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> You change the label of one of the Deployment's pods to <code>app=quarantine</code>. What happens?</summary><p>The pod no longer matches the selector, so the ReplicaSet sees only one pod and creates another. The relabelled pod keeps running, owned by nobody. This is a useful trick to take a misbehaving pod out of service and examine it.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>P=$(<span class="k">kubectl</span> get pods <span class="f">-l</span> app=web <span class="f">-o</span> name | head <span class="f">-n</span> 1)
+<span class="k">kubectl</span> label $P app=quarantine <span class="f">--overwrite</span>
+<span class="k">kubectl</span> get pods <span class="f">--show-labels</span></code></pre></figure>
+<p>You should now see two <code>app=web</code> pods and one <code>app=quarantine</code> pod. Watch <strong>Visualize</strong>: the ReplicaSet creates the replacement.</p>
+<p>A Service with a selector that matches nothing is valid but useless, and nothing warns you:</p>
+<figure class="code file" data-file="shop.yaml"><figcaption><span class="where"><span class="fname">shop.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">app</span>: webb
+  <span class="k">ports</span>:
+    - <span class="k">port</span>: 80
+      <span class="k">targetPort</span>: 8080</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get endpointslices <span class="f">-l</span> kubernetes.io/service-name=shop</code></pre></figure>
+<p>An <strong>EndpointSlice</strong> lists the addresses of the pods behind a Service. Here it is empty (<code>&lt;unset&gt;</code>). You will fix it in the last task.</p>
+</section>
+<section class="band" data-tone="a" data-n="9 / 12" aria-labelledby="in-a-real-cluster">
+<h2 id="in-a-real-cluster">In a real cluster <a class="anchor" href="#in-a-real-cluster" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Keep the files in version control and apply them by a pipeline or a GitOps tool (<a href="/kubernetes-bootcamp/gitops/">GitOps</a>).</li>
+<li><code>kubectl diff -f file.yaml</code> shows what <code>apply</code> would change. It does not work in the browser cluster.</li>
+<li>A tool such as <strong>Helm</strong> or <strong>Kustomize</strong> generates YAML from templates (<a href="/kubernetes-bootcamp/helm/">Helm</a>, <a href="/kubernetes-bootcamp/kustomize/">Kustomize</a>).</li>
+</ul>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> diff <span class="f">-f</span> web.yaml
+<span class="k">kubectl</span> apply <span class="f">--dry-run</span>=server <span class="f">-f</span> web.yaml</code></pre></figure>
+</section>
+<section class="band" data-tone="g" data-n="10 / 12" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="yaml-config" data-kind="normal" data-test="[ &quot;$(kubectl get cm locale -o jsonpath='{.data.country}')&quot; = &quot;NO&quot; ] &amp;&amp; [ &quot;$(kubectl get cm locale -o jsonpath='{.data.version}')&quot; = &quot;1.10&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-yaml-config">Store awkward strings correctly</h3>
+<p>Create a ConfigMap named <code>locale</code> with two entries: <code>country</code> = <code>NO</code> and <code>version</code> = <code>1.10</code>, both kept exactly as written.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>In a file, quote both values. <code>kubectl create configmap --from-literal</code> is another way.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create configmap locale <span class="f">--from-literal</span>=country=NO <span class="f">--from-literal</span>=version=1.10</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="yaml-deploy" data-kind="normal" data-test="[ &quot;$(kubectl get deploy api -o jsonpath='{.status.readyReplicas}')&quot; = &quot;3&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy api -o jsonpath='{.spec.template.metadata.labels.tier}')&quot; = &quot;backend&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-yaml-deploy">A Deployment of your own</h3>
+<p>Create a Deployment named <code>api</code> with three ready pods from <code>bootcamp/app:v2</code>, with the label <code>tier: backend</code> on the <strong>pods</strong>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Generate a skeleton with <code>--dry-run=client -o yaml</code>, then add the label under <code>spec.template.metadata.labels</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment api <span class="f">--image</span>=bootcamp/app:v2 <span class="f">--replicas</span>=3
+<span class="k">kubectl</span> patch deploy api <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;metadata&quot;:{&quot;labels&quot;:{&quot;tier&quot;:&quot;backend&quot;}}}}}'
+<span class="k">kubectl</span> rollout status deploy/api <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="yaml-selector" data-kind="normal" data-test="kubectl get endpointslices -l kubernetes.io/service-name=shop -o jsonpath='{.items[0].endpoints[0].addresses[0]}' | grep -q 10">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-yaml-selector">Connect the Service <code>shop</code> to the <code>web</code> pods</h3>
+<p>The Service <code>shop</code> has no pods behind it. Change it so that its EndpointSlice lists the <code>web</code> pods.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Compare <code>spec.selector</code> of the Service with the labels on the pods.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch service shop <span class="f">-p</span> '{&quot;spec&quot;:{&quot;selector&quot;:{&quot;app&quot;:&quot;web&quot;}}}'</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="11 / 12" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Indent with two spaces, never tabs; quote strings that look like numbers or booleans.</li>
+<li>Every object has <code>apiVersion</code>, <code>kind</code>, <code>metadata</code>, and usually <code>spec</code> (your wish) and <code>status</code> (reality).</li>
+<li><code>kubectl explain</code> and <code>api-resources</code> are the reference; <code>--dry-run=client -o yaml</code> writes a skeleton.</li>
+<li><code>apply</code> with files is declarative; server-side apply tracks who owns each field.</li>
+<li>Errors tell you the stage: parsing, schema (<code>unknown field</code>, <code>cannot unmarshal</code>), or rules (<code>is invalid</code>).</li>
+<li>Labels and selectors connect objects; a selector that matches nothing fails silently.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="12 / 12" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/" rel="noopener">Objects in Kubernetes</a>: the official description of the object model: <code>spec</code>, <code>status</code>, required fields and server-side field validation. The pages around it cover names, labels and namespaces.</li>
+<li><a href="https://kubernetes.io/docs/reference/using-api/server-side-apply/" rel="noopener">Server-Side Apply</a>: the reference for field ownership and conflicts. Read &quot;Field management&quot; and &quot;Conflicts&quot; when two tools change the same object.</li>
+<li><a href="https://kubernetes.io/docs/reference/using-api/deprecation-guide/" rel="noopener">Deprecated API Migration Guide</a>: which API versions were removed in which release, and what replaces them. Check it before a cluster upgrade.</li>
+<li><a href="https://kubernetes.io/blog/2025/11/25/configuration-good-practices/" rel="noopener">Kubernetes Configuration Good Practices</a>: an article on the project's blog about writing manifests that last: version control, labels, annotations and YAML traps.</li>
+<li><a href="https://learnxinyminutes.com/yaml/" rel="noopener">Learn X in Y minutes: YAML</a>: a community cheat sheet that shows the whole syntax, including anchors and multi-line strings, in one commented file.</li>
+<li><a href="https://yaml.org/spec/1.2.2/" rel="noopener">YAML 1.2.2 specification</a>: the standard itself, for settling an argument about how a value is read. Note that tools may still follow the older 1.1 rules for words like <code>yes</code> and <code>on</code>.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/networking-basics/"><span>Previous</span>Networking basics</a><a rel="next" href="/kubernetes-bootcamp/architecture/"><span>Next</span>Cluster architecture</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

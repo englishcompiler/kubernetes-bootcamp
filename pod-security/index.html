@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pod security · Kubernetes Bootcamp</title>
+<meta name="description" content="Write a pod that runs with as little power as possible, and make the cluster refuse pods that do not.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security" aria-current="page"><span class="n">25</span><span class="t">Pod security</span></a><ol class="sub"><li><a href="#what-a-container-can-do-by-default">What a container can do by default</a></li><li><a href="#the-securitycontext">The securityContext</a></li><li><a href="#predict-then-do">Predict, then do</a></li><li><a href="#pod-security-standards">Pod Security Standards</a></li><li><a href="#a-hardened-pod-to-copy">A hardened pod to copy</a></li><li><a href="#read-only-root-filesystem">Read-only root filesystem</a></li><li><a href="#rolling-it-out-without-breaking-things">Rolling it out without breaking things</a></li><li><a href="#admission-control-in-general">Admission control in general</a></li><li><a href="#in-production">In production</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="pod-security" data-lab="yes">
+<header class="title"><p class="crumb">Security</p><h1>Pod security</h1><p class="lede">Write a pod that runs with as little power as possible, and make the cluster refuse pods that do not.</p><ul class="facts"><li><b>about 50 min</b></li><li><b>4</b> tasks</li><li><b>6</b> command blocks to run</li><li><b>3</b> diagrams</li><li><b>12</b> sections</li></ul></header>
+<div class="intro">
+<p>A container is not a sealed box. It is a process on a shared machine (see <a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a> and <a href="/kubernetes-bootcamp/containers/">Containers and images</a>). If an attacker finds a bug in your application, what the container is allowed to do decides how far they get.</p>
+<p>After this chapter you can harden a pod, enforce that across a namespace, and read the message when a pod is refused.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#what-a-container-can-do-by-default" data-tone="b">What a container can do by default</a></li><li><a href="#the-securitycontext" data-tone="b">The securityContext</a></li><li><a href="#predict-then-do" data-tone="b">Predict, then do</a></li><li><a href="#pod-security-standards" data-tone="b">Pod Security Standards</a></li><li><a href="#a-hardened-pod-to-copy" data-tone="b">A hardened pod to copy</a></li><li><a href="#read-only-root-filesystem" data-tone="b">Read-only root filesystem</a></li><li><a href="#rolling-it-out-without-breaking-things" data-tone="b">Rolling it out without breaking things</a></li><li><a href="#admission-control-in-general" data-tone="b">Admission control in general</a></li><li><a href="#in-production" data-tone="b">In production</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 12" aria-labelledby="what-a-container-can-do-by-default">
+<h2 id="what-a-container-can-do-by-default">What a container can do by default <a class="anchor" href="#what-a-container-can-do-by-default" aria-label="Link to this section">#</a></h2>
+<p>Unless you say otherwise:</p>
+<ul>
+<li>the process usually runs as <strong>root</strong> (user id 0), if the image does not choose another user;</li>
+<li>it can <strong>write</strong> to its own filesystem, so an attacker can drop tools there;</li>
+<li>it has a set of <strong>Linux capabilities</strong>: slices of root's power, such as changing file owners or opening raw network sockets;</li>
+<li>it may gain <strong>more</strong> privileges, for example through a setuid program;</li>
+<li>an <strong>API token</strong> for its ServiceAccount is mounted into it (see <a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>).</li>
+</ul>
+<p>All containers on a node share one kernel. A root process that escapes its container is root on the node, next to every other application there.</p>
+<p>The diagram shows the chain an attacker tries to walk, and each arrow is a place to stop them.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  bug[&quot;Bug in the app&quot;] --&gt; shell[&quot;Shell in the container&quot;]
+  shell --&gt; root[&quot;Root and extra powers&quot;]
+  root --&gt; node[&quot;Escape to the node&quot;]
+  shell --&gt; token[&quot;Use the API token&quot;]
+  node --&gt; all[&quot;Every pod on the node&quot;]</pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="2 / 12" aria-labelledby="the-securitycontext">
+<h2 id="the-securitycontext">The securityContext <a class="anchor" href="#the-securitycontext" aria-label="Link to this section">#</a></h2>
+<p><code>securityContext</code> is where you take powers away. Some fields go on the pod, some on each container.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>What it does</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>runAsNonRoot: true</code></td>
+<td>refuse to start a container that would run as root</td>
+<td>pod or container</td>
+</tr>
+<tr>
+<td><code>runAsUser</code>, <code>runAsGroup</code></td>
+<td>the user and group ids to run as</td>
+<td>pod or container</td>
+</tr>
+<tr>
+<td><code>fsGroup</code></td>
+<td>the group that owns mounted volumes, so a non-root user can write</td>
+<td>pod</td>
+</tr>
+<tr>
+<td><code>allowPrivilegeEscalation: false</code></td>
+<td>the process cannot gain more rights than it started with</td>
+<td>container</td>
+</tr>
+<tr>
+<td><code>readOnlyRootFilesystem: true</code></td>
+<td>the container's filesystem cannot be written</td>
+<td>container</td>
+</tr>
+<tr>
+<td><code>capabilities.drop: [&quot;ALL&quot;]</code></td>
+<td>remove every Linux capability</td>
+<td>container</td>
+</tr>
+<tr>
+<td><code>seccompProfile: RuntimeDefault</code></td>
+<td>block rarely needed system calls</td>
+<td>pod or container</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>system call</strong> is a request from a program to the kernel. <strong>seccomp</strong> is the kernel filter that limits which ones a process may make.</p>
+<p>And the settings that give power away. Avoid them for ordinary applications:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Field</th>
+<th>Gives the pod</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>privileged: true</code></td>
+<td>practically full control of the node</td>
+</tr>
+<tr>
+<td><code>hostNetwork</code></td>
+<td>the node's network, including local services</td>
+</tr>
+<tr>
+<td><code>hostPID</code></td>
+<td>sight of every process on the node</td>
+</tr>
+<tr>
+<td><code>hostIPC</code></td>
+<td>the node's shared memory</td>
+</tr>
+<tr>
+<td><code>hostPath</code> volume</td>
+<td>files of the node's filesystem</td>
+</tr>
+</tbody>
+</table></div>
+<p>Node agents (log collectors, network plugins) sometimes need them. Your web application does not.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 12" aria-labelledby="predict-then-do">
+<h2 id="predict-then-do">Predict, then do <a class="anchor" href="#predict-then-do" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>First, a pod with no settings at all.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run plain <span class="f">--image</span>=busybox:1.37 -- sleep 3600
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/plain <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> exec plain -- id
+<span class="k">kubectl</span> exec plain -- sh <span class="f">-c</span> 'echo evil &gt; /bin/evil; ls /bin/evil'
+<span class="k">kubectl</span> exec plain -- ls /var/run/secrets/kubernetes.io/serviceaccount
+<span class="k">kubectl</span> exec plain -- grep CapEff /proc/1/status</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>uid=0(root) gid=0(root)
+/bin/evil
+ca.crt
+namespace
+token
+CapEff:	000001ffffffffff</code></pre></figure>
+<p>Root, a writable filesystem, a token, and capabilities (<code>CapEff</code> is a bit mask: each 1 is a power).</p>
+<aside class="callout lab" data-label="In the browser cluster">
+<p>Each pod here is its own small virtual machine, and it starts with <strong>all</strong> capabilities. A normal runtime gives a shorter default list. The browser cluster also differs in what it enforces: <code>runAsUser</code> and dropped capabilities work, and Pod Security Admission works. But <code>runAsNonRoot</code>, <code>readOnlyRootFilesystem</code>, <code>allowPrivilegeEscalation</code> and seccomp are accepted and <strong>not enforced</strong> by the node here. On a real cluster they are.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="4 / 12" aria-labelledby="pod-security-standards">
+<h2 id="pod-security-standards">Pod Security Standards <a class="anchor" href="#pod-security-standards" aria-label="Link to this section">#</a></h2>
+<p>You cannot review every pod by hand. Kubernetes defines three levels, the <strong>Pod Security Standards</strong>:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Level</th>
+<th>Allows</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>privileged</code></td>
+<td>everything</td>
+<td>system components</td>
+</tr>
+<tr>
+<td><code>baseline</code></td>
+<td>ordinary pods, but blocks the obvious dangers: privileged, host namespaces, <code>hostPath</code></td>
+<td>a sensible minimum</td>
+</tr>
+<tr>
+<td><code>restricted</code></td>
+<td>only hardened pods: non-root, no escalation, all capabilities dropped, seccomp set</td>
+<td>applications</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pod Security Admission</strong> is the built-in check that applies a level to a namespace. You switch it on with labels. Each mode can have its own level:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Label</th>
+<th>Effect on a violating pod</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pod-security.kubernetes.io/enforce</code></td>
+<td>refused</td>
+</tr>
+<tr>
+<td><code>pod-security.kubernetes.io/warn</code></td>
+<td>allowed, with a warning to you</td>
+</tr>
+<tr>
+<td><code>pod-security.kubernetes.io/audit</code></td>
+<td>allowed, noted in the audit log</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code file" data-file="secure.yaml"><figcaption><span class="where"><span class="fname">secure.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Namespace
+<span class="k">metadata</span>:
+  <span class="k">name</span>: secure
+  <span class="k">labels</span>:
+    <span class="k">pod-security.kubernetes.io/enforce</span>: restricted</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> You run a plain pod in <code>secure</code>. What happens?</summary><p>The API server refuses it at once, and the message lists every rule it breaks. Nothing is stored.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run web <span class="f">--image</span>=bootcamp/app:v1 <span class="f">-n</span> secure</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Error from server (Forbidden): pods &quot;web&quot; is forbidden: violates PodSecurity &quot;restricted:latest&quot;: allowPrivilegeEscalation != false (container &quot;web&quot; must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container &quot;web&quot; must set securityContext.capabilities.drop=[&quot;ALL&quot;]), runAsNonRoot != true (pod or container &quot;web&quot; must set securityContext.runAsNonRoot=true), seccompProfile (pod or container &quot;web&quot; must set securityContext.seccompProfile.type to &quot;RuntimeDefault&quot; or &quot;Localhost&quot;)</code></pre></figure>
+<p>The message is a to-do list: four problems, each with the field to set.</p>
+<h3 id="break-it-the-deployment-with-no-pods">Break it: the Deployment with no pods</h3>
+<details class="predict"><summary><span>Predict first</span> You create a Deployment in the same namespace instead. Is it refused too?</summary><p>No. The rules apply to pods. The Deployment is accepted (with a warning), and then its ReplicaSet fails to create every pod.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment web <span class="f">--image</span>=bootcamp/app:v1 <span class="f">-n</span> secure
+sleep 5
+<span class="k">kubectl</span> get deploy,replicaset,pods <span class="f">-n</span> secure
+<span class="k">kubectl</span> get events <span class="f">-n</span> secure <span class="f">--field-selector</span> reason=FailedCreate | tail <span class="f">-n</span> 1</code></pre></figure>
+<p>The Deployment shows <code>0/1</code> and there is no pod to describe. The reason is on the ReplicaSet, in its events. The <strong>Visualize</strong> tab shows the chain: Deployment, ReplicaSet, and no pod.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>&quot;My Deployment was created but there are no pods&quot; is almost always something that refuses pods: admission or a quota. Run <code>kubectl describe replicaset</code>.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="5 / 12" aria-labelledby="a-hardened-pod-to-copy">
+<h2 id="a-hardened-pod-to-copy">A hardened pod to copy <a class="anchor" href="#a-hardened-pod-to-copy" aria-label="Link to this section">#</a></h2>
+<figure class="code file" data-file="hardened.yaml"><figcaption><span class="where"><span class="fname">hardened.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: hardened
+  <span class="k">namespace</span>: secure
+<span class="k">spec</span>:
+  <span class="k">automountServiceAccountToken</span>: false
+  <span class="k">securityContext</span>:
+    <span class="k">runAsNonRoot</span>: true
+    <span class="k">runAsUser</span>: 65534
+    <span class="k">runAsGroup</span>: 65534
+    <span class="k">seccompProfile</span>:
+      <span class="k">type</span>: RuntimeDefault
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: app
+    <span class="k">image</span>: bootcamp/app:v1
+    <span class="k">resources</span>:
+      <span class="k">requests</span>: {cpu: 50m, memory: 48Mi}
+      <span class="k">limits</span>: {memory: 48Mi}
+    <span class="k">securityContext</span>:
+      <span class="k">allowPrivilegeEscalation</span>: false
+      <span class="k">readOnlyRootFilesystem</span>: true
+      <span class="k">capabilities</span>:
+        <span class="k">drop</span>: [&quot;ALL&quot;]
+    <span class="k">volumeMounts</span>:
+    - {name: tmp, mountPath: /tmp}
+  <span class="k">volumes</span>:
+  - <span class="k">name</span>: tmp
+    <span class="k">emptyDir</span>: {}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> hardened.yaml
+<span class="k">kubectl</span> wait <span class="f">-n</span> secure <span class="f">--for</span>=condition=Ready pod/hardened <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> exec <span class="f">-n</span> secure hardened -- id
+<span class="k">kubectl</span> exec <span class="f">-n</span> secure hardened -- grep CapEff /proc/1/status
+<span class="k">kubectl</span> exec <span class="f">-n</span> secure hardened -- sh <span class="f">-c</span> 'touch /tmp/ok; ls /tmp'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>uid=65534(nobody) gid=65534(nobody)
+CapEff:	0000000000000000
+ok</code></pre></figure>
+<p>It runs as <code>nobody</code>, with no capabilities, and it can write in <code>/tmp</code>.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec <span class="f">-n</span> secure hardened -- ls /var/run/secrets/kubernetes.io/serviceaccount</code></pre></figure>
+<p>The token is gone because of <code>automountServiceAccountToken: false</code>. Set it on every pod that does not call the API.</p>
+<section class="task" data-task="podsec-fix" data-kind="normal" data-test="[ &quot;$(kubectl get deploy web -n secure -o jsonpath='{.status.readyReplicas}')&quot; = &quot;1&quot; ] &amp;&amp; [ &quot;$(kubectl get namespace secure -o jsonpath='{.metadata.labels.pod-security\.kubernetes\.io/enforce}')&quot; = &quot;restricted&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-podsec-fix">Make the refused Deployment run</h3>
+<p>Fix the Deployment <code>web</code> in namespace <code>secure</code> so that its pod is admitted and becomes ready. Do not weaken the namespace.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The error message names four fields. Put them into the pod template, with <code>kubectl patch</code> or by writing the Deployment in a file. The container is called <code>app</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch deploy web <span class="f">-n</span> secure <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;spec&quot;:{&quot;securityContext&quot;:{&quot;runAsNonRoot&quot;:true,&quot;seccompProfile&quot;:{&quot;type&quot;:&quot;RuntimeDefault&quot;}},&quot;containers&quot;:[{&quot;name&quot;:&quot;app&quot;,&quot;securityContext&quot;:{&quot;allowPrivilegeEscalation&quot;:false,&quot;capabilities&quot;:{&quot;drop&quot;:[&quot;ALL&quot;]}}}]}}}}'
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">-n</span> secure <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="6 / 12" aria-labelledby="read-only-root-filesystem">
+<h2 id="read-only-root-filesystem">Read-only root filesystem <a class="anchor" href="#read-only-root-filesystem" aria-label="Link to this section">#</a></h2>
+<p>With <code>readOnlyRootFilesystem: true</code>, an attacker cannot change programs or save tools in the container. Many applications still need to write somewhere: temporary files, a cache, a socket. Give them exactly those places as volumes. An <code>emptyDir</code> is an empty folder that lives as long as the pod (see <a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a>).</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  c[&quot;Container&quot;] --&gt; root[&quot;/ from the image:&lt;br/&gt;read-only&quot;]
+  c --&gt; tmp[&quot;/tmp: emptyDir,&lt;br/&gt;writable&quot;]</pre></figure>
+<p>Forget a folder and the app fails with <code>Read-only file system</code> in its logs. The fix is another <code>emptyDir</code> for that path, not turning the protection off.</p>
+<p><code>restricted</code> does <strong>not</strong> require this setting. Add it yourself.</p>
+<section class="task" data-task="podsec-readonly" data-kind="normal" data-test="[ &quot;$(kubectl get deploy web -n secure -o jsonpath='{.spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem} {.spec.template.spec.containers[0].volumeMounts[?(@.mountPath==&quot;/tmp&quot;)].name} {.status.readyReplicas} {.status.unavailableReplicas}')&quot; = &quot;true tmp 1 &quot; ] &amp;&amp; [ -n &quot;$(kubectl get deploy web -n secure -o jsonpath='{.spec.template.spec.volumes[?(@.name==&quot;tmp&quot;)].emptyDir}')&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-podsec-readonly">Lock the filesystem of <code>web</code></h3>
+<p>Give the container of <code>web</code> (namespace <code>secure</code>) a read-only root filesystem, with a writable <code>/tmp</code> from an <code>emptyDir</code>. The pod must be ready.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Three additions to the pod template: the field on the container, a <code>volumeMounts</code> entry, and a <code>volumes</code> entry. Name the volume <code>tmp</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch deploy web <span class="f">-n</span> secure <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;spec&quot;:{&quot;volumes&quot;:[{&quot;name&quot;:&quot;tmp&quot;,&quot;emptyDir&quot;:{}}],&quot;containers&quot;:[{&quot;name&quot;:&quot;app&quot;,&quot;securityContext&quot;:{&quot;readOnlyRootFilesystem&quot;:true},&quot;volumeMounts&quot;:[{&quot;name&quot;:&quot;tmp&quot;,&quot;mountPath&quot;:&quot;/tmp&quot;}]}]}}}}'
+<span class="k">kubectl</span> rollout status deploy/web <span class="f">-n</span> secure <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="7 / 12" aria-labelledby="rolling-it-out-without-breaking-things">
+<h2 id="rolling-it-out-without-breaking-things">Rolling it out without breaking things <a class="anchor" href="#rolling-it-out-without-breaking-things" aria-label="Link to this section">#</a></h2>
+<p>Turning <code>enforce: restricted</code> on a namespace that already runs pods does not stop them. It bites at the next restart, which may be during an incident. So go in steps:</p>
+<ol>
+<li>Set <code>warn</code> and <code>audit</code> to <code>restricted</code>, keep <code>enforce</code> lower.</li>
+<li>Ask what would fail: <code>kubectl label --dry-run=server --overwrite namespace NAME pod-security.kubernetes.io/enforce=restricted</code>.</li>
+<li>Fix the workloads.</li>
+<li>Raise <code>enforce</code>.</li>
+</ol>
+<section class="task" data-task="podsec-stages" data-kind="normal" data-test="[ &quot;$(kubectl get namespace staging -o jsonpath='{.metadata.labels.pod-security\.kubernetes\.io/enforce} {.metadata.labels.pod-security\.kubernetes\.io/warn}')&quot; = &quot;baseline restricted&quot; ] &amp;&amp; [ &quot;$(kubectl get pod probe -n staging -o jsonpath='{.status.phase}')&quot; = &quot;Running&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-podsec-stages">Prepare a namespace in stages</h3>
+<p>Create a namespace <code>staging</code> that <strong>refuses</strong> pods below <code>baseline</code> and <strong>warns</strong> about pods below <code>restricted</code>. Then run a plain pod named <code>probe</code> (image <code>busybox:1.37</code>, command <code>sleep 3600</code>) in it.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl label namespace</code> accepts several labels at once.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace staging
+<span class="k">kubectl</span> label namespace staging pod-security.kubernetes.io/enforce=baseline pod-security.kubernetes.io/warn=restricted
+<span class="k">kubectl</span> run probe <span class="f">-n</span> staging <span class="f">--image</span>=busybox:1.37 -- sleep 3600
+<span class="k">kubectl</span> wait <span class="f">-n</span> staging <span class="f">--for</span>=condition=Ready pod/probe <span class="f">--timeout</span>=60s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="8 / 12" aria-labelledby="admission-control-in-general">
+<h2 id="admission-control-in-general">Admission control in general <a class="anchor" href="#admission-control-in-general" aria-label="Link to this section">#</a></h2>
+<aside class="callout note" data-label="Note">
+<p>The rules beyond Pod Security Admission have a chapter of their own: <a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a> covers admission policies, Kyverno and Gatekeeper in depth, with a starter set of policies.</p>
+</aside>
+<p>Pod Security Admission is one example of <strong>admission control</strong>: checks that run after you are authenticated and authorized, before the object is stored.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  req[&quot;Create request&quot;] --&gt; auth[&quot;Who, and allowed?&quot;]
+  auth --&gt; mut[&quot;Mutating admission:&lt;br/&gt;may change the object&quot;]
+  mut --&gt; val[&quot;Validating admission:&lt;br/&gt;may refuse it&quot;]
+  val --&gt; etcd[(&quot;stored&quot;)]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Admission webhooks</td>
+<td>your own server that the API server asks to change or refuse objects</td>
+</tr>
+<tr>
+<td><code>ValidatingAdmissionPolicy</code></td>
+<td>rules written in CEL (a small expression language), checked inside the API server, no server to run</td>
+</tr>
+<tr>
+<td>Kyverno, OPA Gatekeeper</td>
+<td>add-ons with richer policies: required labels, allowed registries, signed images</td>
+</tr>
+</tbody>
+</table></div>
+<p>A webhook sits in the path of every write it matches. If it is down and set to fail closed, nobody can create anything, so run it with care.</p>
+<p>Here is a built-in policy that demands a <code>team</code> label on every Deployment in the namespace <code>labels-demo</code>.</p>
+<figure class="code file" data-file="policy.yaml"><figcaption><span class="where"><span class="fname">policy.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Namespace
+<span class="k">metadata</span>:
+  <span class="k">name</span>: labels-demo
+---
+<span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: ValidatingAdmissionPolicy
+<span class="k">metadata</span>:
+  <span class="k">name</span>: need-team
+<span class="k">spec</span>:
+  <span class="k">failurePolicy</span>: Fail
+  <span class="k">matchConstraints</span>:
+    <span class="k">resourceRules</span>:
+    - <span class="k">apiGroups</span>: [&quot;apps&quot;]
+      <span class="k">apiVersions</span>: [&quot;v1&quot;]
+      <span class="k">operations</span>: [&quot;CREATE&quot;, &quot;UPDATE&quot;]
+      <span class="k">resources</span>: [&quot;deployments&quot;]
+  <span class="k">validations</span>:
+  - <span class="k">expression</span>: &quot;has(object.metadata.labels) &amp;&amp; 'team' in object.metadata.labels&quot;
+    <span class="k">message</span>: every Deployment needs a team label
+---
+<span class="k">apiVersion</span>: admissionregistration.k8s.io/v1
+<span class="k">kind</span>: ValidatingAdmissionPolicyBinding
+<span class="k">metadata</span>:
+  <span class="k">name</span>: need-team
+<span class="k">spec</span>:
+  <span class="k">policyName</span>: need-team
+  <span class="k">validationActions</span>: [Deny]
+  <span class="k">matchResources</span>:
+    <span class="k">namespaceSelector</span>:
+      <span class="k">matchLabels</span>: {kubernetes.io/metadata.name: labels-demo}</code></pre></figure>
+<p>The policy holds the rule. The <strong>binding</strong> says where it applies. It takes a few seconds to take effect.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 10
+<span class="k">kubectl</span> create deployment unlabelled <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=0 <span class="f">-n</span> labels-demo</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>error: failed to create deployment: deployments.apps &quot;unlabelled&quot; is forbidden: ValidatingAdmissionPolicy 'need-team' with binding 'need-team' denied request: every Deployment needs a team label</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="9 / 12" aria-labelledby="in-production">
+<h2 id="in-production">In production <a class="anchor" href="#in-production" aria-label="Link to this section">#</a></h2>
+<aside class="callout local" data-label="On your machine">
+<p>On a real cluster the node does enforce every field. A pod with <code>runAsNonRoot: true</code> whose image runs as root stays in <code>CreateContainerConfigError</code>. A write to a read-only filesystem fails with <code>Read-only file system</code>.</p>
+</aside>
+<p>See it on <code>kind</code>:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span> create cluster <span class="f">--name</span> sec
+<span class="k">kubectl</span> run ro <span class="f">--image</span>=busybox:1.37 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;containers&quot;:[{&quot;name&quot;:&quot;ro&quot;,&quot;image&quot;:&quot;busybox:1.37&quot;,&quot;command&quot;:[&quot;sleep&quot;,&quot;3600&quot;],&quot;securityContext&quot;:{&quot;readOnlyRootFilesystem&quot;:true}}]}}'
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/ro <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> exec ro -- touch /x        # touch: /x: Read-only file system
+<span class="k">kubectl</span> run nr <span class="f">--image</span>=busybox:1.37 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;securityContext&quot;:{&quot;runAsNonRoot&quot;:true}}}' -- sleep 3600
+<span class="k">kubectl</span> get pod nr                 # CreateContainerConfigError
+<span class="k">kind</span> delete cluster <span class="f">--name</span> sec</code></pre></figure>
+<p>Harden the <strong>image</strong> too: a numeric non-root <code>USER</code>, a port above 1024 (no special capability needed), and as few tools inside as possible. Combine this chapter with <a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a> and narrow <a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a>: each limits a different next step of an attacker.</p>
+</section>
+<section class="band" data-tone="g" data-n="10 / 12" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="podsec-review-rbac" data-kind="review" data-test="kubectl get pods -n secure --as=system:serviceaccount:secure:inspector &amp;&amp; ! kubectl get secrets -n secure --as=system:serviceaccount:secure:inspector">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-podsec-review-rbac">An account that may only look at pods</h3>
+<p>In the namespace <code>secure</code>, create a ServiceAccount <code>inspector</code> that can list the pods there and cannot read Secrets.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>A ServiceAccount, a Role and a RoleBinding.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create serviceaccount inspector <span class="f">-n</span> secure
+<span class="k">kubectl</span> create role inspect-pods <span class="f">-n</span> secure <span class="f">--verb</span>=get,list <span class="f">--resource</span>=pods
+<span class="k">kubectl</span> create rolebinding inspector-pods <span class="f">-n</span> secure <span class="f">--role</span>=inspect-pods <span class="f">--serviceaccount</span>=secure:inspector</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="11 / 12" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>By default a container may be root, can write its filesystem and holds an API token.</li>
+<li>Harden with <code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>capabilities.drop: [&quot;ALL&quot;]</code>, <code>seccompProfile: RuntimeDefault</code> and a read-only root filesystem.</li>
+<li><code>privileged</code>, host namespaces and <code>hostPath</code> hand the node to the pod.</li>
+<li>Pod Security Admission applies <code>privileged</code>, <code>baseline</code> or <code>restricted</code> per namespace, in <code>enforce</code>, <code>audit</code> or <code>warn</code> mode.</li>
+<li>A Deployment with no pods: read the ReplicaSet's events.</li>
+<li>Introduce <code>restricted</code> with <code>warn</code> first.</li>
+<li>Turn off the ServiceAccount token where it is not used.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="12 / 12" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/" rel="noopener">Pod Security Standards</a>: the Kubernetes documentation. The exact fields and allowed values of <code>baseline</code> and <code>restricted</code>. Keep it open when a pod is refused.</li>
+<li><a href="https://kubernetes.io/docs/tutorials/security/seccomp/" rel="noopener">Restrict a Container's Syscalls with seccomp</a>: a Kubernetes tutorial on <code>kind</code>: audit the system calls, block them, then write a profile that allows only what is needed.</li>
+<li><a href="https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/" rel="noopener">Validating Admission Policy</a>: the Kubernetes reference. Parameters, match conditions, messages and failure policy for your own CEL rules.</li>
+<li><a href="https://kyverno.io/docs/introduction/" rel="noopener">Kyverno introduction</a>: the Kyverno project. What a policy engine adds beyond the built-in levels.</li>
+<li><a href="https://www.cisa.gov/news-events/alerts/2022/03/15/updated-kubernetes-hardening-guide" rel="noopener">NSA and CISA Kubernetes Hardening Guide</a>: CISA's announcement, with a link to the guide (PDF). It covers pods, network, authentication and logging together. The page is archived and the 2022 text predates newer features.</li>
+<li><a href="https://www.cisecurity.org/benchmark/kubernetes" rel="noopener">CIS Kubernetes Benchmark</a>: the Center for Internet Security. A free PDF for non-commercial use with checks you can audit a cluster against, including a separate edition for Amazon EKS.</li>
+<li><a href="https://github.com/aquasecurity/kube-bench" rel="noopener">kube-bench</a>: an open-source tool from Aqua Security that runs the CIS checks for you.</li>
+<li><a href="https://kodekloud.com/courses/certified-kubernetes-security-specialist-cks" rel="noopener">Certified Kubernetes Security Specialist (CKS) course</a>: KodeKloud (paid), with labs and mock exams. &quot;System Hardening&quot; and &quot;Minimize Microservice Vulnerabilities&quot; continue from here.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/rbac/"><span>Previous</span>Identity, ServiceAccounts and RBAC</a><a rel="next" href="/kubernetes-bootcamp/secrets-supply-chain/"><span>Next</span>Secrets management and the supply chain</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

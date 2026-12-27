@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your cluster in the browser · Kubernetes Bootcamp</title>
+<meta name="description" content="Use the cluster in this page with confidence: the terminal, the Run buttons, the Visualize tab, and the limits of a cluster that lives in a browser.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour" aria-current="page"><span class="n">2</span><span class="t">Your cluster in the browser</span></a><ol class="sub"><li><a href="#what-runs-where">What runs where</a></li><li><a href="#start-it">Start it</a></li><li><a href="#the-terminal">The terminal</a></li><li><a href="#your-first-application">Your first application</a></li><li><a href="#the-visualize-tab">The Visualize tab</a></li><li><a href="#kill-a-pod-and-watch">Kill a pod and watch</a></li><li><a href="#reach-the-application">Reach the application</a></li><li><a href="#change-the-version">Change the version</a></li><li><a href="#the-images-you-can-use">The images you can use</a></li><li><a href="#what-is-different-from-a-real-cluster">What is different from a real cluster</a></li><li><a href="#when-something-goes-wrong">When something goes wrong</a></li><li><a href="#your-own-machine">Your own machine</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="lab-tour" data-lab="yes">
+<header class="title"><p class="crumb">Start</p><h1>Your cluster in the browser</h1><p class="lede">Use the cluster in this page with confidence: the terminal, the Run buttons, the Visualize tab, and the limits of a cluster that lives in a browser.</p><ul class="facts"><li><b>about 30 min</b></li><li><b>2</b> tasks</li><li><b>6</b> command blocks to run</li><li><b>2</b> diagrams</li><li><b>14</b> sections</li></ul></header>
+<div class="intro">
+<p>The whole course is practised on a Kubernetes cluster that runs inside this browser tab. This chapter shows what it is made of and how to work with it. You will start an application, kill it, reach it over the network and update it, and watch each step in the Visualize tab. You do not need to understand every word yet: every command here gets its own chapter later. The goal now is to know the tools.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#what-runs-where" data-tone="b">What runs where</a></li><li><a href="#start-it" data-tone="b">Start it</a></li><li><a href="#the-terminal" data-tone="b">The terminal</a></li><li><a href="#your-first-application" data-tone="b">Your first application</a></li><li><a href="#the-visualize-tab" data-tone="b">The Visualize tab</a></li><li><a href="#kill-a-pod-and-watch" data-tone="b">Kill a pod and watch</a></li><li><a href="#reach-the-application" data-tone="b">Reach the application</a></li><li><a href="#change-the-version" data-tone="b">Change the version</a></li><li><a href="#the-images-you-can-use" data-tone="b">The images you can use</a></li><li><a href="#what-is-different-from-a-real-cluster" data-tone="a">What is different from a real cluster</a></li><li><a href="#when-something-goes-wrong" data-tone="r">When something goes wrong</a></li><li><a href="#your-own-machine" data-tone="a">Your own machine</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 14" aria-labelledby="what-runs-where">
+<h2 id="what-runs-where">What runs where <a class="anchor" href="#what-runs-where" aria-label="Link to this section">#</a></h2>
+<p>Kubernetes is a set of programs. Normally they run on several servers. Here they are compiled to WebAssembly, a format that browsers can run at close to normal speed, and they run inside your tab. Look at the three groups in the picture: the control plane that decides, the nodes that run pods, and the files this site serves.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  subgraph tab[&quot;Your browser&quot;]
+    term[&quot;Terminal&lt;br/&gt;kubectl&quot;] --&gt; api
+    subgraph cp[&quot;Control plane (a background worker of the page)&quot;]
+      api[&quot;API server&quot;] --&gt; store[(&quot;etcd&lt;br/&gt;the cluster's memory&quot;)]
+      ctrl[&quot;Controllers&quot;] --&gt; api
+      sched[&quot;Scheduler&quot;] --&gt; api
+    end
+    subgraph n1[&quot;Node tab-1 (this page)&quot;]
+      k1[&quot;Kubelet&quot;] --&gt; p1[&quot;Pods&quot;]
+    end
+    subgraph n2[&quot;Node tab-2 (a hidden session)&quot;]
+      k2[&quot;Kubelet&quot;] --&gt; p2[&quot;Pods&quot;]
+    end
+    k1 --&gt; api
+    k2 --&gt; api
+  end
+  site[&quot;This website&lt;br/&gt;static files&quot;] --&gt;|&quot;container images&quot;| k1
+  site --&gt;|&quot;container images&quot;| k2</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Part</th>
+<th>What it is here</th>
+<th>What it is on a real cluster</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API server, etcd, controllers, scheduler</td>
+<td>The real Kubernetes programs (version 1.38), compiled to WebAssembly, running in a background worker of the page</td>
+<td>The same programs on control plane servers</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>A session of the page. <code>tab-1</code> is the terminal you see. <code>tab-2</code> is a hidden second session.</td>
+<td>A server or virtual machine</td>
+</tr>
+<tr>
+<td>Pod</td>
+<td>An unchanged Linux container image, running on a Linux kernel that is itself compiled to WebAssembly</td>
+<td>The same image, on the server's kernel</td>
+</tr>
+<tr>
+<td>Image registry</td>
+<td>A folder of files on this website</td>
+<td>A registry such as Docker Hub or a cloud registry</td>
+</tr>
+<tr>
+<td><code>kubectl</code></td>
+<td>The real <code>kubectl</code>, in the terminal of the page</td>
+<td>The same, on your laptop</td>
+</tr>
+</tbody>
+</table></div>
+<p>The engine is an open-source project called <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a>. What matters for you: the API, the objects and the behaviour of the controllers are those of real Kubernetes, because they <em>are</em> real Kubernetes. What differs is listed at the end of this chapter.</p>
+<aside class="callout why" data-label="Why it is built this way">
+<p>A simulator that only imitates <code>kubectl</code> output would teach you its author's idea of Kubernetes. Here a rollout takes the steps it really takes, an error message is the real error message, and a mistake in your YAML is rejected by the real validation.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="2 / 14" aria-labelledby="start-it">
+<h2 id="start-it">Start it <a class="anchor" href="#start-it" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster, so the commands below behave as shown.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>The panel on the right has three views: <strong>Terminal</strong>, <strong>Visualize</strong> and <strong>Both</strong>. Choose <strong>Both</strong> if your screen is tall enough. <strong>Wider</strong> gives the panel more room, and you can drag its left edge.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get nodes
+<span class="k">kubectl</span> version
+<span class="k">kubectl</span> get namespaces</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME    STATUS   ROLES     AGE   VERSION
+tab-1   Ready    browser   0s    v1.38.0
+tab-2   Ready    browser   0s    v1.38.0
+Client Version: v1.38.0
+Kustomize Version: v5.8.3
+Server Version: v1.38.0
+NAME              STATUS   AGE
+default           Active   1s
+kube-flannel      Active   1s
+kube-node-lease   Active   1s
+kube-public       Active   1s
+kube-system       Active   1s</code></pre></figure>
+<p>Two nodes, and five namespaces. A namespace is a named area inside the cluster that keeps objects apart. Yours go into <code>default</code> unless you say otherwise. The other four belong to the cluster itself, and the Visualize tab hides them until you ask for them.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 14" aria-labelledby="the-terminal">
+<h2 id="the-terminal">The terminal <a class="anchor" href="#the-terminal" aria-label="Link to this section">#</a></h2>
+<p>The terminal is small on purpose. It has <code>kubectl</code> and a handful of text tools, and nothing else.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>You can use</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubectl</code>, or <code>k</code> for short</td>
+<td>Everything the real one does, with the exceptions listed at the end.</td>
+</tr>
+<tr>
+<td><code>wget -qO- URL</code></td>
+<td>Fetches a URL and prints the answer. This replaces <code>curl</code>, which does not exist here. It reaches pod addresses and Service addresses.</td>
+</tr>
+<tr>
+<td><code>grep</code>, <code>head -n</code>, <code>tail -n</code>, <code>cut -d -f</code>, <code>sort</code>, <code>uniq</code>, <code>wc</code>, <code>tr</code>, <code>base64</code></td>
+<td>For filtering output.</td>
+</tr>
+<tr>
+<td><code>cat</code>, <code>ls</code>, <code>mkdir -p</code>, <code>rm</code>, <code>tee</code>, <code>touch</code>, <code>vi</code></td>
+<td>Files in the terminal's home folder.</td>
+</tr>
+<tr>
+<td><code>echo</code>, <code>printf</code>, <code>seq</code>, <code>sleep</code>, <code>xargs</code>, <code>test</code></td>
+<td>Small helpers.</td>
+</tr>
+<tr>
+<td>Variables, <code>$(...)</code>, pipes, <code>for</code> and <code>while</code> loops</td>
+<td>Normal shell behaviour.</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no <code>curl</code>, <code>jq</code>, <code>sed</code>, <code>awk</code>, <code>helm</code> or <code>docker</code>. Where a chapter needs one of them, the commands are marked <em>Your machine</em>.</p>
+<p>Four buttons belong to the panel:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Button</th>
+<th>What it does</th>
+<th>When to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Run</strong> (on a block)</td>
+<td>Types the block into the terminal, one command after the other, and waits for each.</td>
+<td>Any time. You can also type the commands yourself: the page notices both.</td>
+</tr>
+<tr>
+<td><strong>Apply</strong> (on a file)</td>
+<td>Runs <code>kubectl apply -f</code> for that file. The file is already in the terminal: the page saves every file of a chapter for you.</td>
+<td>When the text says so.</td>
+</tr>
+<tr>
+<td><strong>Stop</strong></td>
+<td>Sends Ctrl-C to the terminal.</td>
+<td>A command does not come back.</td>
+</tr>
+<tr>
+<td><strong>Reset</strong></td>
+<td>Deletes everything in the cluster and every file in the terminal. It takes about one second.</td>
+<td>You want a clean start, or the cluster is in a state you cannot explain.</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout tip" data-label="Tip">
+<p>Typing commands by hand is slower and better. Use <strong>Run</strong> when you want to see an effect quickly, and type when you want to remember the command. Tasks never have a Run button until you open their solution.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="4 / 14" aria-labelledby="your-first-application">
+<h2 id="your-first-application">Your first application <a class="anchor" href="#your-first-application" aria-label="Link to this section">#</a></h2>
+<p>A Deployment is the object that says &quot;keep this many copies of this program running&quot;. Each copy runs in a pod. The image <code>bootcamp/app:v1</code> is a small web server made for this course.</p>
+<details class="predict"><summary><span>Predict first</span> You are about to ask for two copies. The cluster has two nodes. Where do you expect the two pods to run?</summary><p>One on each node. The scheduler spreads the pods of one Deployment over the nodes when it can, so that losing a node does not take down every copy.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment hello <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=2
+<span class="k">kubectl</span> rollout status deploy/hello <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods <span class="f">-o</span> wide</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>deployment.apps/hello created
+Waiting for deployment &quot;hello&quot; rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment &quot;hello&quot; rollout to finish: 1 of 2 updated replicas are available...
+deployment &quot;hello&quot; successfully rolled out
+NAME                    READY   STATUS    RESTARTS   AGE   IP           NODE    NOMINATED NODE   READINESS GATES
+hello-8d7b8d559-rqwmx   1/1     Running   0          1s    10.244.0.2   tab-1   &lt;none&gt;           &lt;none&gt;
+hello-8d7b8d559-zp8ng   1/1     Running   0          1s    10.244.1.2   tab-2   &lt;none&gt;           &lt;none&gt;</code></pre></figure>
+<p>The random endings of the pod names will be different for you. <code>kubectl rollout status</code> waits until the Deployment has what it asked for, which is why the course uses it in place of &quot;wait a few seconds&quot;.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 14" aria-labelledby="the-visualize-tab">
+<h2 id="the-visualize-tab">The Visualize tab <a class="anchor" href="#the-visualize-tab" aria-label="Link to this section">#</a></h2>
+<p>You typed one line. Five programs then did the work, and none of that showed in the terminal. Open <strong>Visualize</strong> (or <strong>Both</strong>).</p>
+<h3 id="what-changed">What changed</h3>
+<p>The top card belongs to the last command that changed something. For <code>kubectl create deployment hello</code> it shows:</p>
+<ul>
+<li><strong>Who acted.</strong> A row of five stations, lit when they took part: <em>You</em> sent the request, the <em>API server</em> checked and stored it, <em>Controllers</em> (here the deployment and the replicaset controller) made the objects that were missing, the <em>Scheduler</em> chose a node for each pod, and the <em>Kubelet</em> on that node pulled the image and started the container.</li>
+<li><strong>A list of objects</strong>, each with a sign: <code>+</code> created, <code>~</code> changed, <code>−</code> deleted. You asked for one object and got four kinds: a Deployment, a ReplicaSet (the object that counts the copies) and two Pods.</li>
+<li><strong>A trail for each pod</strong>, for example <code>Pending → ContainerCreating → Running on tab-1</code>. That is the pod's life so far.</li>
+<li><strong>Events</strong>: the cluster's own log of who did what, in order.</li>
+</ul>
+<p>This is the same chain as a picture. Read it from left to right: each program only talks to the API server, and each reacts to what the one before it stored.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant you as You (kubectl)
+  participant api as API server
+  participant ctrl as Controllers
+  participant sched as Scheduler
+  participant kubelet as Kubelet on a node
+  you-&gt;&gt;api: create Deployment hello, 2 copies
+  api--&gt;&gt;ctrl: a new Deployment exists
+  ctrl-&gt;&gt;api: create ReplicaSet, then 2 Pods
+  api--&gt;&gt;sched: 2 Pods have no node
+  sched-&gt;&gt;api: pod 1 to tab-1, pod 2 to tab-2
+  api--&gt;&gt;kubelet: a Pod is assigned to you
+  kubelet-&gt;&gt;api: image pulled, container started, Ready</pre></figure>
+<p>Commands that only read, such as <code>kubectl get</code> and <code>kubectl describe</code>, change nothing. The tab says so in one grey line and keeps showing the last command that did change something, because the cluster may still be working on it.</p>
+<p>A list at the top of the card lets you go back to earlier commands.</p>
+<h3 id="the-cluster-now">The cluster now</h3>
+<p>Below that is a map of the current state. It refreshes about once a second.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Section</th>
+<th>What it shows</th>
+<th>What to look for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nodes</td>
+<td>One card per node with its pods as chips, and a bar for how full it is (eight pods fit on a node here).</td>
+<td>Where pods landed. Pods that found no node appear in their own red-edged card.</td>
+</tr>
+<tr>
+<td>Workloads</td>
+<td>Each Deployment with its ReplicaSets and their pods, and the same for StatefulSets, DaemonSets, Jobs and CronJobs.</td>
+<td>During an update you see two ReplicaSets: the old one emptying while the new one fills.</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Each Service with the pods it sends traffic to.</td>
+<td>A Service without pods says why: no pod has the labels, the pods are not ready, or the port is wrong.</td>
+</tr>
+<tr>
+<td>Configuration and storage</td>
+<td>ConfigMaps, Secrets (keys only, never values) and volume claims, with the pods that use them.</td>
+<td>A claim that stays <code>Pending</code>.</td>
+</tr>
+<tr>
+<td>Rules, access and extensions</td>
+<td>Quotas, limits, autoscalers, roles and bindings, your own resource types.</td>
+<td>Appears only when such objects exist.</td>
+</tr>
+<tr>
+<td>Latest events</td>
+<td>The newest events of your namespaces.</td>
+<td>Lines in red are warnings.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pod chips use four colours: green is running and ready, amber and pulsing is on its way, red is failing (the reason is written on the chip), and a dashed outline is being deleted. A small <code>↻3</code> on a chip counts restarts.</p>
+<p>Three more things the tab does:</p>
+<ul>
+<li><strong>Click any object</strong> to see its <code>kubectl describe</code>, with a button that runs the same command in the terminal.</li>
+<li><strong>Hover</strong> over an object to highlight it everywhere it appears, for example a pod on its node and under its ReplicaSet.</li>
+<li><strong>The namespace list</strong> at the top right of the map switches between your namespaces, a single one, and everything including the cluster's own.</li>
+</ul>
+</section>
+<section class="band" data-tone="b" data-n="6 / 14" aria-labelledby="kill-a-pod-and-watch">
+<h2 id="kill-a-pod-and-watch">Kill a pod and watch <a class="anchor" href="#kill-a-pod-and-watch" aria-label="Link to this section">#</a></h2>
+<details class="predict"><summary><span>Predict first</span> You delete both pods of <code>hello</code>. Ten seconds later, how many pods are there, and are they the same pods?</summary><p>Two, and they are new ones with new names and new IP addresses. The ReplicaSet controller compares &quot;wanted: 2&quot; with &quot;found: 0&quot; and creates two pods. Nobody restarted anything: the old pods are gone for good. This is the central idea of Kubernetes. You state what you want, and controllers keep making the cluster match.</p>
+</details>
+<p>Keep the Visualize tab open and run this.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod <span class="f">-l</span> app=hello <span class="f">--wait</span>=false
+<span class="k">kubectl</span> rollout status deploy/hello <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> get pods</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>pod &quot;hello-8d7b8d559-rqwmx&quot; deleted from default namespace
+pod &quot;hello-8d7b8d559-zp8ng&quot; deleted from default namespace
+deployment &quot;hello&quot; successfully rolled out
+NAME                    READY   STATUS    RESTARTS   AGE
+hello-8d7b8d559-6cvwf   1/1     Running   0          0s
+hello-8d7b8d559-6p4gk   1/1     Running   0          0s</code></pre></figure>
+<p>In <strong>What changed</strong> you see two pods with <code>−</code> and two with <code>+</code>, and the <em>Controllers</em> station names the replicaset controller. You deleted; it created.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 14" aria-labelledby="reach-the-application">
+<h2 id="reach-the-application">Reach the application <a class="anchor" href="#reach-the-application" aria-label="Link to this section">#</a></h2>
+<p>Pods come and go, and each new one has a new address. A Service is a fixed address in front of them.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> expose deployment hello <span class="f">--port</span>=80 <span class="f">--target-port</span>=8080
+<span class="k">kubectl</span> get service hello
+IP=$(<span class="k">kubectl</span> get service hello <span class="f">-o</span> jsonpath={.spec.clusterIP})
+<span class="k">wget</span> <span class="f">-qO-</span> $IP</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>service/hello exposed
+NAME    TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+hello   ClusterIP   10.96.120.235   &lt;none&gt;        80/TCP    0s
+Hello from hello-8d7b8d559-6cvwf | version v1 | color blue</code></pre></figure>
+<p>The application answered through the Service's address. In the <strong>Network</strong> section of the map the Service <code>hello</code> now lists the two pods it sends traffic to.</p>
+<p>The third line stored the address in a shell variable, <code>IP</code>. The variable lives in the terminal until you reset it. Two more things the application can tell you:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">wget</span> <span class="f">-qO-</span> $IP/env | head <span class="f">-n</span> 6
+<span class="k">kubectl</span> logs deploy/hello | tail <span class="f">-n</span> 3</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>COLOR=blue
+HOME=/home
+HOSTNAME=hello-8d7b8d559-6cvwf
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+VERSION=v1
+19:54:34 starting app v1 (blue) on hello-8d7b8d559-6cvwf, pid 1, uid 65534
+19:54:34 listening on :8080</code></pre></figure>
+<aside class="callout lab" data-label="In the browser cluster">
+<p>From this terminal, a Service address always reaches the same pod. To see a Service spread requests over its pods, call it from inside another pod. The <a href="/kubernetes-bootcamp/services/">Services and DNS</a> chapter does that. Names such as <code>hello.default.svc</code> also only work from inside pods, so the terminal uses addresses.</p>
+</aside>
+<section class="task" data-task="tour-scale" data-kind="normal" data-test="[ &quot;$(kubectl get deploy hello -o jsonpath='{.status.readyReplicas}')&quot; = &quot;4&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-tour-scale">Run four copies of <code>hello</code></h3>
+<p>Change the Deployment <code>hello</code> so that four pods run and are ready. Watch the node cards fill while it happens.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl scale</code> changes the number of copies a Deployment asks for.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deployment hello <span class="f">--replicas</span>=4
+<span class="k">kubectl</span> rollout status deploy/hello <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="8 / 14" aria-labelledby="change-the-version">
+<h2 id="change-the-version">Change the version <a class="anchor" href="#change-the-version" aria-label="Link to this section">#</a></h2>
+<p><code>bootcamp/app:v2</code> is the same application in green. Replacing the image starts a rolling update: new pods are started and old ones removed a few at a time, so the Service always has pods to send traffic to.</p>
+<details class="predict"><summary><span>Predict first</span> While the update runs, how many ReplicaSets does the Deployment have?</summary><p>Two. The old one, for version 1, is scaled down step by step while a new one, for version 2, is scaled up. Afterwards the old one stays with zero pods, which is what makes a rollback possible.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> set image deployment/hello app=bootcamp/app:v2
+<span class="k">kubectl</span> rollout status deploy/hello <span class="f">--timeout</span>=90s
+<span class="k">wget</span> <span class="f">-qO-</span> $IP</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>deployment.apps/hello image updated
+Waiting for deployment &quot;hello&quot; rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment &quot;hello&quot; rollout to finish: 1 old replicas are pending termination...
+deployment &quot;hello&quot; successfully rolled out
+Hello from hello-84687594c8-s97hh | version v2 | color green</code></pre></figure>
+<p>In <strong>Workloads</strong>, the Deployment <code>hello</code> now shows one ReplicaSet with pods and a line &quot;kept for rollback: revision 1&quot;. The <a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a> chapter explains every step of this.</p>
+<section class="task" data-task="tour-second-app" data-kind="normal" data-test="[ &quot;$(kubectl get deploy second -o jsonpath='{.status.readyReplicas}')&quot; = &quot;2&quot; ] &amp;&amp; [ &quot;$(kubectl get endpointslices -l kubernetes.io/service-name=second -o jsonpath='{.items[*].endpoints[*].addresses[0]}' | wc -w)&quot; = &quot;2&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-tour-second-app">A second application behind its own Service</h3>
+<p>Run a Deployment named <code>second</code> with two ready pods of the image <code>bootcamp/app:v2</code>, and a Service named <code>second</code> on port 80 that sends traffic to them (the application listens on port 8080).</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The same two commands as for <code>hello</code>: <code>kubectl create deployment</code> and <code>kubectl expose</code>. The Visualize tab tells you when a Service has no pods, and why.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment second <span class="f">--image</span>=bootcamp/app:v2 <span class="f">--replicas</span>=2
+<span class="k">kubectl</span> rollout status deploy/second <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> expose deployment second <span class="f">--port</span>=80 <span class="f">--target-port</span>=8080</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="9 / 14" aria-labelledby="the-images-you-can-use">
+<h2 id="the-images-you-can-use">The images you can use <a class="anchor" href="#the-images-you-can-use" aria-label="Link to this section">#</a></h2>
+<p>Pods here cannot reach the internet, so they can only run images that this site serves. An image name that is not in this list ends in <code>ErrImagePull</code>, which some chapters use on purpose.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Image</th>
+<th>What it is</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bootcamp/app:v1</code>, <code>:v2</code></td>
+<td>The course's demo web server, blue and green</td>
+<td>Almost everything</td>
+</tr>
+<tr>
+<td><code>bootcamp/app:v3</code></td>
+<td>The same, but it exits right after starting</td>
+<td>Showing a failed release</td>
+</tr>
+<tr>
+<td><code>busybox:1.37</code></td>
+<td>A tiny Linux with a shell and basic tools</td>
+<td>Helper pods, init containers, Jobs</td>
+</tr>
+<tr>
+<td><code>alpine:3.25</code></td>
+<td>A small Linux distribution</td>
+<td>Helper pods that need more tools</td>
+</tr>
+<tr>
+<td><code>nginx:1.30</code>, <code>nginx:1.31</code></td>
+<td>The nginx web server</td>
+<td>A second kind of workload, version updates</td>
+</tr>
+<tr>
+<td><code>valkey/valkey:9</code></td>
+<td>Valkey, an in-memory data store that speaks the Redis protocol</td>
+<td>Storage, StatefulSets, a real backing service</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-demo-application">The demo application</h3>
+<p><code>bootcamp/app</code> listens on port 8080 and can be told to misbehave, which is what makes it useful for learning.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Address</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>Says hello with the pod name, the version and the colour</td>
+</tr>
+<tr>
+<td><code>/healthz</code>, <code>/readyz</code></td>
+<td>Answer &quot;ok&quot; while the application is healthy and ready</td>
+</tr>
+<tr>
+<td><code>/env</code></td>
+<td>Prints its environment variables (values of passwords and tokens are hidden)</td>
+</tr>
+<tr>
+<td><code>/headers</code></td>
+<td>Prints the request headers it received</td>
+</tr>
+<tr>
+<td><code>/work?ms=200</code></td>
+<td>Uses the CPU for that long</td>
+</tr>
+<tr>
+<td><code>/slow?ms=2000</code></td>
+<td>Waits that long before answering</td>
+</tr>
+<tr>
+<td><code>/call?url=...</code></td>
+<td>Calls another address and returns the answer, to test connections between pods</td>
+</tr>
+<tr>
+<td><code>/visits</code></td>
+<td>Counts visits in a Valkey or Redis store, if one is configured</td>
+</tr>
+<tr>
+<td><code>/metrics</code></td>
+<td>Counters in the format that Prometheus reads</td>
+</tr>
+<tr>
+<td><code>/admin/crash</code></td>
+<td>Exits with an error</td>
+</tr>
+<tr>
+<td><code>/admin/hang</code></td>
+<td>Stops answering without exiting</td>
+</tr>
+<tr>
+<td><code>/admin/ready?on=false</code></td>
+<td>Reports &quot;not ready&quot; until switched back</td>
+</tr>
+<tr>
+<td><code>/admin/hog?mb=100</code></td>
+<td>Takes that much memory</td>
+</tr>
+</tbody>
+</table></div>
+<p>Settings are environment variables: <code>MESSAGE</code>, <code>STARTUP_DELAY</code>, <code>READY_AFTER</code>, <code>CRASH_ON_START</code>, <code>CRASH_AFTER</code>, <code>REQUIRE_ENV</code>, <code>BACKEND_URL</code>, <code>REDIS_ADDR</code> and a few more. Each chapter introduces the ones it uses.</p>
+</section>
+<section class="band" data-tone="a" data-n="10 / 14" aria-labelledby="what-is-different-from-a-real-cluster">
+<h2 id="what-is-different-from-a-real-cluster">What is different from a real cluster <a class="anchor" href="#what-is-different-from-a-real-cluster" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Here</th>
+<th>On a real cluster</th>
+<th>How the course deals with it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two to four nodes, eight pods each</td>
+<td>Many nodes, about 110 pods each</td>
+<td>Exercises are sized for it. The small limit makes &quot;the node is full&quot; easy to show.</td>
+</tr>
+<tr>
+<td>Pods cannot reach the internet</td>
+<td>They usually can</td>
+<td>Only the images above are used.</td>
+</tr>
+<tr>
+<td>No metrics</td>
+<td><code>kubectl top</code> works and autoscalers act on it</td>
+<td>Autoscaling objects are created here, and their behaviour is practised on your machine.</td>
+</tr>
+<tr>
+<td><code>kubectl logs --previous</code> does not work</td>
+<td>It shows the logs of the container that crashed</td>
+<td>The chapters say where you would use it.</td>
+</tr>
+<tr>
+<td><code>kubectl auth can-i VERB RESOURCE</code> never returns when the answer is &quot;no&quot;</td>
+<td>It prints <code>no</code></td>
+<td>Use <code>kubectl auth can-i --list</code>. If you typed the other form, press <strong>Stop</strong>.</td>
+</tr>
+<tr>
+<td>A deleted pod is gone at once</td>
+<td>The container gets a signal and time to finish its work</td>
+<td>Graceful shutdown is explained with diagrams and practised on your machine.</td>
+</tr>
+<tr>
+<td>CPU limits are not enforced. Memory limits are.</td>
+<td>Both are enforced</td>
+<td>Memory is used for the experiments.</td>
+</tr>
+<tr>
+<td>Services of type NodePort and LoadBalancer get no outside address</td>
+<td>The node or the cloud provides one</td>
+<td>Port-forwarding is used here, and the real thing on your machine.</td>
+</tr>
+<tr>
+<td>Ingress objects exist but nothing serves them</td>
+<td>An ingress controller does</td>
+<td>The same.</td>
+</tr>
+<tr>
+<td>The terminal cannot resolve names like <code>hello.default.svc</code></td>
+<td>Your laptop cannot either. Pods can, here too.</td>
+<td>Names are tested from inside pods.</td>
+</tr>
+<tr>
+<td>Security settings of a container (read-only root file system, &quot;must not run as root&quot;, dropped capabilities) are stored and checked on admission, but not enforced inside the pod</td>
+<td>The container runtime enforces them</td>
+<td>The <a href="/kubernetes-bootcamp/pod-security/">Pod security</a> chapter shows the admission part here and the enforcement on your machine.</td>
+</tr>
+<tr>
+<td>A Service's session affinity is ignored</td>
+<td>Requests of one client stick to one pod</td>
+<td>Explained, not shown.</td>
+</tr>
+<tr>
+<td>No <code>kubectl debug</code>, <code>cp</code>, <code>diff</code>, <code>top</code></td>
+<td>They exist</td>
+<td>Shown as <em>Your machine</em> commands.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="r" data-n="11 / 14" aria-labelledby="when-something-goes-wrong">
+<h2 id="when-something-goes-wrong">When something goes wrong <a class="anchor" href="#when-something-goes-wrong" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A command does not come back</td>
+<td>Press <strong>Stop</strong>. If the prompt still does not return, press <strong>Reset</strong>.</td>
+</tr>
+<tr>
+<td>&quot;Start the cluster&quot; shows a warning about pods</td>
+<td>The browser is too old to run pods. Update it, or use a current Chrome, Firefox or Safari.</td>
+</tr>
+<tr>
+<td>The cluster does not start at all</td>
+<td>Reload the page. In a private window some browsers block the storage the cluster needs: use a normal window.</td>
+</tr>
+<tr>
+<td>Pods stay <code>Pending</code> with &quot;Too many pods&quot;</td>
+<td>Each node takes eight pods. Delete what you do not need, or press <strong>Reset</strong>.</td>
+</tr>
+<tr>
+<td><code>ErrImagePull</code></td>
+<td>The image is not in the list above, or its name has a typing mistake.</td>
+</tr>
+<tr>
+<td>The page says &quot;Not yet&quot; for a task you think is done</td>
+<td>Open the Visualize tab and compare it with the task text: the name, the namespace and the number of ready pods must match exactly.</td>
+</tr>
+<tr>
+<td>Everything is strange</td>
+<td><strong>Reset</strong>, then the &quot;Start with a clean cluster&quot; button of the chapter. Nothing of value is lost: every file is in the page.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Closing the tab ends the cluster. Your progress is kept, the cluster's contents are not. That is intended: every chapter starts from an empty cluster.</p>
+</section>
+<section class="band" data-tone="a" data-n="12 / 14" aria-labelledby="your-own-machine">
+<h2 id="your-own-machine">Your own machine <a class="anchor" href="#your-own-machine" aria-label="Link to this section">#</a></h2>
+<p>Some chapters have blocks marked <em>Your machine</em>. They need a real container runtime and a local cluster. This is the whole set-up, and you only need it when you reach such a block.</p>
+<ol>
+<li>Install <strong>Docker Desktop</strong> from <a href="https://docs.docker.com/get-started/get-docker/" rel="noopener">docker.com</a> and start it. On Linux, install Docker Engine.</li>
+<li>Install three command-line tools: <code>kind</code> (it runs a Kubernetes cluster inside Docker containers), <code>kubectl</code> and <code>helm</code>.</li>
+</ol>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># macOS, with Homebrew</span>
+brew install kind kubectl helm
+
+<span class="c"># check</span>
+<span class="k">docker</span> version
+<span class="k">kind</span> version
+<span class="k">kubectl</span> version <span class="f">--client</span>
+<span class="k">helm</span> version</code></pre></figure>
+<p>For Windows and Linux, the install pages of <a href="https://kind.sigs.k8s.io/docs/user/quick-start/#installation" rel="noopener">kind</a>, <a href="https://kubernetes.io/docs/tasks/tools/" rel="noopener">kubectl</a> and <a href="https://helm.sh/docs/intro/install/" rel="noopener">Helm</a> have one command each.</p>
+<ol start="3">
+<li>Create a cluster with one control plane node and two workers.</li>
+</ol>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">kind.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span>: Cluster
+<span class="k">apiVersion</span>: kind.x-k8s.io/v1alpha4
+<span class="k">nodes</span>:
+  - <span class="k">role</span>: control-plane
+  - <span class="k">role</span>: worker
+  - <span class="k">role</span>: worker</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span> create cluster <span class="f">--name</span> bootcamp <span class="f">--config</span> kind.yaml
+<span class="k">kubectl</span> cluster-info <span class="f">--context</span> kind-bootcamp
+<span class="k">kubectl</span> get nodes</code></pre></figure>
+<ol start="4">
+<li>To use the course's demo application there, build it from the site's repository and load it into the cluster. A kind cluster cannot see the images on your machine until you load them.</li>
+</ol>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">git</span> clone https://github.com/englishcompiler/kubernetes-bootcamp
+cd kubernetes-bootcamp
+<span class="k">docker</span> build <span class="f">-t</span> bootcamp/app:v1 images/app
+<span class="k">kind</span> load docker-image bootcamp/app:v1 <span class="f">--name</span> bootcamp
+<span class="k">kubectl</span> create deployment hello <span class="f">--image</span>=bootcamp/app:v1</code></pre></figure>
+<p>When you are done for the day, <code>kind delete cluster --name bootcamp</code> removes it completely. Creating it again takes about a minute.</p>
+<aside class="callout warning" data-label="Warning">
+<p><code>kubectl</code> acts on whatever cluster its current context points at. Before any command that changes something on your machine, run <code>kubectl config current-context</code> and check that it says <code>kind-bootcamp</code>. The habit of checking protects real clusters later.</p>
+</aside>
+</section>
+<section class="band remember" data-tone="k" data-n="13 / 14" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>The cluster in the page is real Kubernetes: API server, controllers, scheduler and <code>kubectl</code>, with pods that run real images. Two nodes, eight pods each.</li>
+<li><strong>Run</strong> types a block for you. Typing it yourself counts the same and teaches more. <strong>Stop</strong> is Ctrl-C. <strong>Reset</strong> empties the cluster in a second.</li>
+<li><strong>Visualize</strong> answers two questions after every command: what changed and who did it, and what the cluster looks like now.</li>
+<li>You state what you want (two copies). Controllers make it so, and keep making it so when pods disappear.</li>
+<li>A Service is the fixed address in front of pods that come and go.</li>
+<li>Only the images this site serves can run here, and pods have no internet access.</li>
+<li>Parts marked <em>Your machine</em> need Docker Desktop and a <code>kind</code> cluster. Check the current context before you change anything.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="14 / 14" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/tutorials/kubernetes-basics/" rel="noopener">Learn Kubernetes Basics</a>: the official tutorial of the Kubernetes project. It goes through deploying, exposing, scaling and updating an app in short modules, a second pass over what you did here.</li>
+<li><a href="https://kubernetes.io/docs/reference/kubectl/quick-reference/" rel="noopener">kubectl Quick Reference</a>: the Kubernetes documentation's one-page list of everyday commands. Start with &quot;Viewing and finding resources&quot; and the autocomplete setup for your own shell.</li>
+<li><a href="https://kind.sigs.k8s.io/docs/user/quick-start/" rel="noopener">kind: Quick Start</a>: the kind project's guide to running a cluster on your own machine, for what the browser cluster cannot do. See &quot;Loading an Image Into Your Cluster&quot; and &quot;Settings for Docker Desktop&quot;.</li>
+<li><a href="https://training.linuxfoundation.org/training/introduction-to-kubernetes/" rel="noopener">Introduction to Kubernetes (LFS158)</a>: a free online course from the Linux Foundation (needs an account). It covers the same ground from the start, with more on the history and the parts of a cluster.</li>
+<li><a href="https://killercoda.com/kubernetes" rel="noopener">Killercoda: Kubernetes scenarios and playground</a>: free guided exercises and a throwaway cluster on real Linux machines in the browser (sign-in needed). Useful when you want to see a server cluster without installing one.</li>
+<li><a href="https://labs.iximiuz.com/playgrounds" rel="noopener">iximiuz Labs playgrounds</a>: remote Linux, Docker and multi-node Kubernetes machines by iximiuz Labs (needs an account; some content is paid). The &quot;Kubernetes Cluster&quot; playground is built with kubeadm, so you can look at the nodes themselves.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/"><span>Previous</span>Start here</a><a rel="next" href="/kubernetes-bootcamp/progress/"><span>Next</span>Your skill map</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

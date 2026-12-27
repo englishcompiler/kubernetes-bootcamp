@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingress and the Gateway API · Kubernetes Bootcamp</title>
+<meta name="description" content="Route HTTP traffic by host name and path to the right Service, and work out which hop produced an error page.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway" aria-current="page"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a><ol class="sub"><li><a href="#the-model">The model</a></li><li><a href="#ingress">Ingress</a></li><li><a href="#predict-then-do">Predict, then do</a></li><li><a href="#why-the-gateway-api-replaces-ingress">Why the Gateway API replaces Ingress</a></li><li><a href="#try-it-on-your-machine">Try it on your machine</a></li><li><a href="#which-hop-failed">Which hop failed?</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="ingress-gateway" data-lab="yes">
+<header class="title"><p class="crumb">Networking</p><h1>Ingress and the Gateway API</h1><p class="lede">Route HTTP traffic by host name and path to the right Service, and work out which hop produced an error page.</p><ul class="facts"><li><b>about 50 min</b></li><li><b>4</b> tasks</li><li><b>5</b> command blocks to run</li><li><b>3</b> diagrams</li><li><b>9</b> sections</li></ul></header>
+<div class="intro">
+<p>A Service of type <code>LoadBalancer</code> gives one application one address. A real system has many: a website, an API, a documentation site. You do not want a separate load balancer, certificate and address for each. You want <strong>one front door</strong> that reads each HTTP request and sends it to the right Service.</p>
+<p>After this chapter you can write routing rules with Ingress and the Gateway API, and read a 404, 502, 503 or 504 as a clue.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model" data-tone="b">The model</a></li><li><a href="#ingress" data-tone="b">Ingress</a></li><li><a href="#predict-then-do" data-tone="b">Predict, then do</a></li><li><a href="#why-the-gateway-api-replaces-ingress" data-tone="b">Why the Gateway API replaces Ingress</a></li><li><a href="#try-it-on-your-machine" data-tone="a">Try it on your machine</a></li><li><a href="#which-hop-failed" data-tone="r">Which hop failed?</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 9" aria-labelledby="the-model">
+<h2 id="the-model">The model <a class="anchor" href="#the-model" aria-label="Link to this section">#</a></h2>
+<p>A Service works at <strong>layer 4</strong>: it forwards connections and knows only addresses and ports. A front door works at <strong>layer 7</strong>, the level of HTTP. It can see the host name, the path and the headers, and decide on them. (See <a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a> for the layers.)</p>
+<p>The front door is a <strong>reverse proxy</strong>: a program that receives requests and passes them on to another server. In Kubernetes it runs as ordinary pods. You do not edit its configuration file. You create Kubernetes objects that describe the routing, and a <strong>controller</strong> turns them into proxy configuration.</p>
+<p>The diagram follows one request from a browser to a pod.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  user[&quot;Browser&quot;] --&gt;|1 DNS lookup| dns[&quot;DNS: shop.example.com&quot;]
+  user --&gt;|2 HTTPS| lb[&quot;Cloud load balancer&quot;]
+  lb --&gt;|3| proxy[&quot;Proxy pods&lt;br/&gt;(controller or gateway)&quot;]
+  proxy --&gt;|4 pick by host and path| svc[&quot;Service&quot;]
+  svc --&gt; pod[&quot;Pod&quot;]
+  rules[&quot;Ingress or HTTPRoute objects&quot;] -.-&gt;|configure| proxy</pre></figure>
+<p>In most setups the proxy does not send traffic to the Service's virtual IP. It reads the Service's EndpointSlices and talks to the pods directly. The Service still decides <strong>which</strong> pods those are.</p>
+<h3 id="tls-termination">TLS termination</h3>
+<p>The front door usually <strong>terminates TLS</strong>: it holds the certificate, decrypts HTTPS, and forwards to the pods. That puts certificates in one place. <a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a> explains certificates, and when to encrypt the second hop too.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 9" aria-labelledby="ingress">
+<h2 id="ingress">Ingress <a class="anchor" href="#ingress" aria-label="Link to this section">#</a></h2>
+<p>An <strong>Ingress</strong> is an object with routing rules. It has an <code>ingressClassName</code>, which says which controller should act on it. An <strong>IngressClass</strong> object registers that controller.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>An Ingress does <strong>nothing</strong> on its own. Without an ingress controller installed, the API server stores it, no error appears, and no traffic moves. The <code>ADDRESS</code> column stays empty.</p>
+</aside>
+<p>Common controllers are Traefik, the NGINX Ingress Controller from F5, HAProxy, and cloud controllers that create a cloud load balancer for each Ingress (such as the AWS Load Balancer Controller). The widely used community project <code>ingress-nginx</code> was retired in 2026, so do not choose it for new work.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 9" aria-labelledby="predict-then-do">
+<h2 id="predict-then-do">Predict, then do <a class="anchor" href="#predict-then-do" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<aside class="callout lab" data-label="In the browser cluster">
+<p>The browser cluster has <strong>no ingress controller</strong>. You can create Ingress objects, inspect them and check that they say what you mean. No traffic flows through them here. The working flow is further down, for your own machine.</p>
+</aside>
+<p>Start with two small applications, <code>web</code> and <code>api</code>.</p>
+<figure class="code file" data-file="apps.yaml"><figcaption><span class="where"><span class="fname">apps.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>:
+          <span class="k">limits</span>: {memory: 48Mi}
+---
+<span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: api}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v2
+        <span class="k">resources</span>:
+          <span class="k">limits</span>: {memory: 48Mi}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: web}
+  <span class="k">ports</span>:
+  - {port: 80, targetPort: 8080}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: api}
+  <span class="k">ports</span>:
+  - {port: 80, targetPort: 8080}</code></pre></figure>
+<p>Now an Ingress that routes by <strong>path</strong> on one host name:</p>
+<figure class="code file" data-file="ingress.yaml"><figcaption><span class="where"><span class="fname">ingress.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: networking.k8s.io/v1
+<span class="k">kind</span>: Ingress
+<span class="k">metadata</span>:
+  <span class="k">name</span>: docs
+<span class="k">spec</span>:
+  <span class="k">ingressClassName</span>: traefik
+  <span class="k">rules</span>:
+  - <span class="k">host</span>: docs.example.com
+    <span class="k">http</span>:
+      <span class="k">paths</span>:
+      - <span class="k">path</span>: /api
+        <span class="k">pathType</span>: Prefix
+        <span class="k">backend</span>:
+          <span class="k">service</span>:
+            <span class="k">name</span>: api
+            <span class="k">port</span>: {number: 80}
+      - <span class="k">path</span>: /
+        <span class="k">pathType</span>: Prefix
+        <span class="k">backend</span>:
+          <span class="k">service</span>:
+            <span class="k">name</span>: web
+            <span class="k">port</span>: {number: 80}</code></pre></figure>
+<p>Read it as a table: for host <code>docs.example.com</code>, paths starting with <code>/api</code> go to Service <code>api</code>, everything else to Service <code>web</code>. When two rules match, the <strong>longest path</strong> wins.</p>
+<details class="predict"><summary><span>Predict first</span> No controller is installed. You apply this file. Does the API server reject it, and does it get an address?</summary><p>It is accepted, because it is a valid object. It gets no address, because nothing acts on it.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> ingress.yaml
+<span class="k">kubectl</span> get ingress
+<span class="k">kubectl</span> get ingressclass
+<span class="k">kubectl</span> describe ingress docs</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME   CLASS     HOSTS              ADDRESS   PORTS   AGE
+docs   traefik   docs.example.com             80      0s</code></pre></figure>
+<p><code>ADDRESS</code> is empty and there is no IngressClass. <code>describe</code> still helps: it resolves each backend to the pods behind it.</p>
+<h3 id="pathtype">pathType</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th><code>pathType</code></th>
+<th><code>/api</code> matches</th>
+<th>Does not match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Exact</code></td>
+<td><code>/api</code></td>
+<td><code>/api/</code>, <code>/api/users</code></td>
+</tr>
+<tr>
+<td><code>Prefix</code></td>
+<td><code>/api</code>, <code>/api/</code>, <code>/api/users</code></td>
+<td><code>/apiv2</code> (whole path segments only)</td>
+</tr>
+<tr>
+<td><code>ImplementationSpecific</code></td>
+<td>whatever the controller decides</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="break-it-a-backend-that-does-not-exist">Break it: a backend that does not exist</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create ingress broken <span class="f">--class</span>=traefik <span class="f">--rule</span>=&quot;x.example.com/*=paymnts:80&quot;</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> The Service <code>paymnts</code> does not exist (a typo). Will you get an error when creating the Ingress?</summary><p>No. Ingress does not check that the backend exists. You find out in <code>describe</code>, or when users get an error.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> describe ingress broken</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>  x.example.com
+                 /   paymnts:80 (&lt;error: services &quot;paymnts&quot; not found&gt;)</code></pre></figure>
+<p>With a running controller, users of this host would see a 503 or a 404, depending on the controller.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete ingress broken</code></pre></figure>
+<p><code>kubectl create ingress</code> is a quick way to write rules. In its <code>--rule</code>, a <code>*</code> after the path means <code>Prefix</code>, and no <code>*</code> means <code>Exact</code>. Add <code>--dry-run=client -o yaml</code> to get a file to keep.</p>
+<section class="task" data-task="ing-hosts" data-kind="normal" data-test="[ &quot;$(kubectl get ingress shop -o jsonpath='{.spec.ingressClassName}')&quot; = &quot;traefik&quot; ] &amp;&amp; [ &quot;$(kubectl get ingress shop -o jsonpath='{.spec.rules[?(@.host==&quot;shop.example.com&quot;)].http.paths[0].backend.service.name}{&quot; &quot;}{.spec.rules[?(@.host==&quot;api.example.com&quot;)].http.paths[0].backend.service.name}')&quot; = &quot;web api&quot; ] &amp;&amp; [ &quot;$(kubectl get ingress shop -o jsonpath='{.spec.rules[*].http.paths[*].pathType}')&quot; = &quot;Prefix Prefix&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-ing-hosts">Route by host name</h3>
+<p>Create an Ingress named <code>shop</code> with class <code>traefik</code>. Requests for <code>shop.example.com</code> go to Service <code>web</code>, and requests for <code>api.example.com</code> go to Service <code>api</code>. Both on port 80, every path.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Two <code>--rule</code> flags, each like <code>host/*=service:port</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create ingress shop <span class="f">--class</span>=traefik <span class="f">--rule</span>=&quot;shop.example.com/*=web:80&quot; <span class="f">--rule</span>=&quot;api.example.com/*=api:80&quot;</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="ing-paths" data-kind="normal" data-test="[ &quot;$(kubectl get ingress status -o jsonpath='{.spec.rules[0].host} {.spec.rules[0].http.paths[?(@.path==&quot;/healthz&quot;)].pathType} {.spec.rules[0].http.paths[?(@.path==&quot;/healthz&quot;)].backend.service.name} {.spec.rules[0].http.paths[?(@.path==&quot;/&quot;)].pathType} {.spec.rules[0].http.paths[?(@.path==&quot;/&quot;)].backend.service.name}')&quot; = &quot;status.example.com Exact api Prefix web&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-ing-paths">Add an exact path</h3>
+<p>Create an Ingress named <code>status</code> (class <code>traefik</code>) for host <code>status.example.com</code>: exactly the path <code>/healthz</code> goes to Service <code>api</code>, and all other paths go to Service <code>web</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>A rule without <code>*</code> is <code>Exact</code>. A rule with <code>/*</code> is <code>Prefix</code> on <code>/</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create ingress status <span class="f">--class</span>=traefik <span class="f">--rule</span>=&quot;status.example.com/healthz=api:80&quot; <span class="f">--rule</span>=&quot;status.example.com/*=web:80&quot;</code></pre></figure>
+</details>
+</section>
+<h3 id="tls-on-an-ingress">TLS on an Ingress</h3>
+<p>The certificate and key live in a Secret of type <code>kubernetes.io/tls</code>. The Ingress names it:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">spec</span>:
+  <span class="k">tls</span>:
+  - <span class="k">hosts</span>: [shop.example.com]
+    <span class="k">secretName</span>: shop-tls</code></pre></figure>
+<p>The Secret must be in the <strong>same namespace</strong> as the Ingress.</p>
+<section class="task" data-task="ing-tls" data-kind="normal" data-test="[ &quot;$(kubectl get ingress shop -o jsonpath='{.spec.tls[0].secretName} {.spec.tls[0].hosts[0]}')&quot; = &quot;shop-tls shop.example.com&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-ing-tls">Turn on TLS for the shop</h3>
+<p>Make the Ingress <code>shop</code> use the TLS Secret <code>shop-tls</code> for the host <code>shop.example.com</code>. (The Secret does not need to exist yet: here nothing reads it.)</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Add a <code>tls</code> list under <code>spec</code> with <code>kubectl patch</code>, or export the YAML, edit it and apply.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch ingress shop <span class="f">-p</span> '{&quot;spec&quot;:{&quot;tls&quot;:[{&quot;hosts&quot;:[&quot;shop.example.com&quot;],&quot;secretName&quot;:&quot;shop-tls&quot;}]}}'</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="4 / 9" aria-labelledby="why-the-gateway-api-replaces-ingress">
+<h2 id="why-the-gateway-api-replaces-ingress">Why the Gateway API replaces Ingress <a class="anchor" href="#why-the-gateway-api-replaces-ingress" aria-label="Link to this section">#</a></h2>
+<p>Ingress can only say host, path and backend. Everything else (redirects, header matching, traffic splitting, timeouts) went into <strong>annotations</strong>: free-text settings that differ for every controller. Moving to another controller meant rewriting them.</p>
+<p>The <strong>Gateway API</strong> is the newer standard. It puts those features into real fields, and it splits the work among three roles.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Object</th>
+<th>Owned by</th>
+<th>Says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GatewayClass</code></td>
+<td>the platform provider</td>
+<td>which controller implements gateways</td>
+</tr>
+<tr>
+<td><code>Gateway</code></td>
+<td>the cluster operator</td>
+<td>where to listen: ports, host names, certificates, and who may attach</td>
+</tr>
+<tr>
+<td><code>HTTPRoute</code></td>
+<td>the application team</td>
+<td>which requests go to which Service</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the diagram, a route attaches <strong>upwards</strong> to a Gateway.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  gc[&quot;GatewayClass&lt;br/&gt;which controller&quot;] --&gt; gw[&quot;Gateway&lt;br/&gt;listeners: port 443, certificate&quot;]
+  r1[&quot;HTTPRoute shop&lt;br/&gt;namespace shop&quot;] --&gt;|parentRefs| gw
+  r2[&quot;HTTPRoute docs&lt;br/&gt;namespace docs&quot;] --&gt;|parentRefs| gw
+  r1 --&gt; s1[&quot;Service web&quot;]
+  r2 --&gt; s2[&quot;Service docs&quot;]</pre></figure>
+<p>New features arrive in the Gateway API. Ingress is stable but frozen: it still works and will not be removed soon.</p>
+<p>A Gateway and a route look like this:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: gateway.networking.k8s.io/v1
+<span class="k">kind</span>: Gateway
+<span class="k">metadata</span>:
+  <span class="k">name</span>: front
+  <span class="k">namespace</span>: infra
+<span class="k">spec</span>:
+  <span class="k">gatewayClassName</span>: example
+  <span class="k">listeners</span>:
+  - <span class="k">name</span>: http
+    <span class="k">port</span>: 80
+    <span class="k">protocol</span>: HTTP
+    <span class="k">allowedRoutes</span>:
+      <span class="k">namespaces</span>: {from: All}
+---
+<span class="k">apiVersion</span>: gateway.networking.k8s.io/v1
+<span class="k">kind</span>: HTTPRoute
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">parentRefs</span>:
+  - {name: front, namespace: infra}
+  <span class="k">hostnames</span>: [shop.example.com]
+  <span class="k">rules</span>:
+  - <span class="k">matches</span>:
+    - <span class="k">path</span>: {type: PathPrefix, value: /api}
+    <span class="k">backendRefs</span>:
+    - {name: api, port: 80}</code></pre></figure>
+<p><code>allowedRoutes</code> is the Gateway owner's lock: it decides which namespaces may attach routes.</p>
+<h3 id="traffic-splitting">Traffic splitting</h3>
+<p><code>backendRefs</code> accepts weights. That gives you a <strong>canary release</strong> (send a small share to the new version first, see <a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a>) without extra tools:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>    <span class="k">backendRefs</span>:
+    - {name: web-v1, port: 80, weight: 90}
+    - {name: web-v2, port: 80, weight: 10}</code></pre></figure>
+<h3 id="referencegrant">ReferenceGrant</h3>
+<p>A route may not point at a Service in <strong>another</strong> namespace just by naming it. The owner of the target namespace must allow it with a <code>ReferenceGrant</code> there:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: gateway.networking.k8s.io/v1
+<span class="k">kind</span>: ReferenceGrant
+<span class="k">metadata</span>:
+  <span class="k">name</span>: allow-shop-routes
+  <span class="k">namespace</span>: billing       <span class="c"> # where the Service is</span>
+<span class="k">spec</span>:
+  <span class="k">from</span>:
+  - {group: gateway.networking.k8s.io, kind: HTTPRoute, namespace: shop}
+  <span class="k">to</span>:
+  - {group: &quot;&quot;, kind: Service}</code></pre></figure>
+<p>Older clusters use <code>apiVersion: gateway.networking.k8s.io/v1beta1</code> for this object. Without the grant, one team could send its users into another team's service.</p>
+<h3 id="the-gateway-api-is-an-add-on">The Gateway API is an add-on</h3>
+<p>Its object types are <strong>CustomResourceDefinitions</strong> (new types added to the API, see <a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a>) that you install. See what this cluster has:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> api-resources <span class="f">--api-group</span>=gateway.networking.k8s.io</code></pre></figure>
+<p>The list is empty: the browser cluster does not have them.</p>
+</section>
+<section class="band" data-tone="a" data-n="5 / 9" aria-labelledby="try-it-on-your-machine">
+<h2 id="try-it-on-your-machine">Try it on your machine <a class="anchor" href="#try-it-on-your-machine" aria-label="Link to this section">#</a></h2>
+<p>These steps need Docker Desktop, <code>kind</code> and Helm (see <a href="/kubernetes-bootcamp/helm/">Helm</a>). <code>traefik/whoami</code> is a tiny web server that prints which pod answered.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span> create cluster <span class="f">--name</span> front
+<span class="k">kubectl</span> create deployment web <span class="f">--image</span>=traefik/whoami
+<span class="k">kubectl</span> expose deployment web <span class="f">--port</span>=80
+<span class="k">helm</span> repo add traefik https://traefik.github.io/charts
+<span class="k">helm</span> install traefik traefik/traefik <span class="f">-n</span> traefik <span class="f">--create-namespace</span> <span class="f">--wait</span>
+<span class="k">kubectl</span> create ingress shop <span class="f">--class</span>=traefik <span class="f">--rule</span>=&quot;shop.example.com/*=web:80&quot;
+<span class="k">kubectl</span> <span class="f">-n</span> traefik port-forward svc/traefik 8000:80</code></pre></figure>
+<p>In a second terminal. <code>-H</code> sets the host name, so you need no real DNS:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">curl</span> <span class="f">-i</span> <span class="f">-H</span> &quot;Host: shop.example.com&quot; http://localhost:8000/    # 200 from a web pod
+<span class="k">curl</span> <span class="f">-i</span> <span class="f">-H</span> &quot;Host: other.example.com&quot; http://localhost:8000/   # 404: no rule for this host
+<span class="k">kubectl</span> scale deployment web <span class="f">--replicas</span>=0
+<span class="k">curl</span> <span class="f">-i</span> <span class="f">-H</span> &quot;Host: shop.example.com&quot; http://localhost:8000/    # an error: no pods behind the Service</code></pre></figure>
+<p>And the Gateway API, with Envoy Gateway as the implementation:</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span> create cluster <span class="f">--name</span> gw
+<span class="k">helm</span> install eg oci://docker.io/envoyproxy/gateway-helm <span class="f">-n</span> envoy-gateway-system <span class="f">--create-namespace</span> <span class="f">--wait</span>
+<span class="k">kubectl</span> create deployment web <span class="f">--image</span>=traefik/whoami
+<span class="k">kubectl</span> expose deployment web <span class="f">--port</span>=80</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">gateway.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: gateway.networking.k8s.io/v1
+<span class="k">kind</span>: GatewayClass
+<span class="k">metadata</span>:
+  <span class="k">name</span>: eg
+<span class="k">spec</span>:
+  <span class="k">controllerName</span>: gateway.envoyproxy.io/gatewayclass-controller
+---
+<span class="k">apiVersion</span>: gateway.networking.k8s.io/v1
+<span class="k">kind</span>: Gateway
+<span class="k">metadata</span>:
+  <span class="k">name</span>: front
+<span class="k">spec</span>:
+  <span class="k">gatewayClassName</span>: eg
+  <span class="k">listeners</span>:
+  - {name: http, port: 80, protocol: HTTP}
+---
+<span class="k">apiVersion</span>: gateway.networking.k8s.io/v1
+<span class="k">kind</span>: HTTPRoute
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+<span class="k">spec</span>:
+  <span class="k">parentRefs</span>:
+  - {name: front}
+  <span class="k">hostnames</span>: [shop.example.com]
+  <span class="k">rules</span>:
+  - <span class="k">backendRefs</span>:
+    - {name: web, port: 80}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> gateway.yaml
+<span class="k">kubectl</span> get gateway front
+<span class="k">kubectl</span> get httproute shop <span class="f">-o</span> yaml        # look at status.parents[].conditions
+SVC=$(<span class="k">kubectl</span> <span class="f">-n</span> envoy-gateway-system get svc <span class="f">-l</span> gateway.envoyproxy.io/owning-gateway-name=front <span class="f">-o</span> name)
+<span class="k">kubectl</span> <span class="f">-n</span> envoy-gateway-system port-forward $SVC 8000:80
+<span class="c"># second terminal:</span>
+<span class="k">curl</span> <span class="f">-i</span> <span class="f">-H</span> &quot;Host: shop.example.com&quot; http://localhost:8000/
+<span class="c"># afterwards</span>
+<span class="k">kind</span> delete cluster <span class="f">--name</span> front
+<span class="k">kind</span> delete cluster <span class="f">--name</span> gw</code></pre></figure>
+<p>A route reports its own health in <code>status</code>: <code>Accepted</code> (the Gateway took it) and <code>ResolvedRefs</code> (the backends exist and are allowed). A Gateway may stay without an address on <code>kind</code>, because there is no load balancer. The port-forward still works.</p>
+</section>
+<section class="band" data-tone="r" data-n="6 / 9" aria-labelledby="which-hop-failed">
+<h2 id="which-hop-failed">Which hop failed? <a class="anchor" href="#which-hop-failed" aria-label="Link to this section">#</a></h2>
+<p>An error page is a message from one of the hops. Find out which one spoke.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;Name does not resolve&quot;] --&gt; a2[&quot;DNS record&quot;]
+  b[&quot;Cannot connect or timeout&quot;] --&gt; b2[&quot;Load balancer, firewall,&lt;br/&gt;proxy not running&quot;]
+  c[&quot;404&quot;] --&gt; c2[&quot;Proxy: no rule for this host or path&quot;]
+  d[&quot;502, 503, 504&quot;] --&gt; d2[&quot;Proxy found a rule,&lt;br/&gt;the backend failed&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Code</th>
+<th>Usually means</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>404</td>
+<td>no rule matches the host or path (or your application itself has no such page)</td>
+<td>host spelling, <code>pathType</code>, <code>ingressClassName</code>, the route's <code>status</code></td>
+</tr>
+<tr>
+<td>502 bad gateway</td>
+<td>the pod refused the connection or sent nonsense: wrong port, crash mid-request, HTTP sent to an HTTPS port</td>
+<td><code>kubectl logs</code>, <code>targetPort</code></td>
+</tr>
+<tr>
+<td>503 service unavailable</td>
+<td>no ready endpoint behind the Service</td>
+<td><code>kubectl get endpointslices</code>, readiness</td>
+</tr>
+<tr>
+<td>504 gateway timeout</td>
+<td>the pod was reached, or was being reached, but no answer came in time</td>
+<td>slow application, slow database, a NetworkPolicy dropping packets</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exact codes differ a little between proxies. Two habits help. Look at the proxy's access log: it records which backend it chose and how long it waited. And call each hop on its own, from the inside out: the pod IP, then the Service, then the proxy, then the public name.</p>
+</section>
+<section class="band" data-tone="g" data-n="7 / 9" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="ing-review-services" data-kind="review" data-test="[ &quot;$(kubectl get svc billing -o jsonpath='{.spec.ports[0].port}')&quot; = &quot;8000&quot; ] &amp;&amp; [ &quot;$(kubectl get endpointslices -l kubernetes.io/service-name=billing -o jsonpath='{.items[0].ports[0].port}')&quot; = &quot;8080&quot; ] &amp;&amp; [ &quot;$(kubectl get endpointslices -l kubernetes.io/service-name=billing -o jsonpath='{.items[0].endpoints[*].addresses[0]}' | wc -w)&quot; -eq 2 ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-ing-review-services">A Service on another port</h3>
+<p>Create a Deployment named <code>billing</code> with 2 replicas (image <code>bootcamp/app:v1</code>). Other pods must reach it at <code>http://billing:8000</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>port</code> is what clients use. <code>targetPort</code> is what the application listens on.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment billing <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=2
+<span class="k">kubectl</span> expose deployment billing <span class="f">--port</span>=8000 <span class="f">--target-port</span>=8080
+<span class="k">kubectl</span> rollout status deploy/billing <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="8 / 9" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Ingress and Gateway API route HTTP by host and path, in front of Services.</li>
+<li>The objects are only rules. A controller must be installed to carry them out.</li>
+<li>The Gateway API splits the work into GatewayClass, Gateway and HTTPRoute, and adds splitting and cross-namespace permission.</li>
+<li>Nothing checks a backend name when you create an Ingress. Read <code>describe</code> or the route's <code>status</code>.</li>
+<li>404: no rule. 502: the backend broke the connection. 503: no ready backend. 504: no answer in time.</li>
+<li>Debug from the pod outwards, one hop at a time.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="9 / 9" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/services-networking/ingress/" rel="noopener">Ingress</a>: the Kubernetes documentation. The reference for host wildcards, default backends and the default IngressClass.</li>
+<li><a href="https://gateway-api.sigs.k8s.io/guides/user-guides/http-routing/" rel="noopener">HTTP routing</a>: the Gateway API project. A worked example of matching on host, header and path.</li>
+<li><a href="https://gateway-api.sigs.k8s.io/guides/getting-started/migrating-from-ingress/" rel="noopener">Migrating from Ingress</a>: the Gateway API project. Maps each Ingress feature to its Gateway API counterpart. Read it if you have existing Ingress objects.</li>
+<li><a href="https://github.com/kubernetes-sigs/ingress2gateway" rel="noopener">ingress2gateway</a>: a Kubernetes SIG tool that converts Ingress resources, including some controller annotations, into Gateway API objects. Review what it produces before you apply it.</li>
+<li><a href="https://gateway.envoyproxy.io/docs/tasks/quickstart/" rel="noopener">Envoy Gateway quickstart</a>: the Envoy Gateway project, the implementation used in this chapter. Start here, then follow its task pages for TLS, timeouts and rate limits.</li>
+<li><a href="https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/" rel="noopener">Ingress NGINX retirement: what you need to know</a>: the Kubernetes blog. The official announcement behind the warning above, with the reasons and the advice for people who still run it.</li>
+<li><a href="https://learnkube.com/troubleshooting-deployments" rel="noopener">A visual guide on troubleshooting Kubernetes deployments</a>: LearnKube. Checks the chain pod, Service, Ingress in order, with the port names that must match at each step.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/services/"><span>Previous</span>Services and DNS</a><a rel="next" href="/kubernetes-bootcamp/network-policy/"><span>Next</span>NetworkPolicy</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,2623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · Kubernetes Bootcamp</title>
+<meta name="description" content="Look up any term used in the course, in plain words, and jump to the chapter that teaches it.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary" aria-current="page"><span class="n">60</span><span class="t">Glossary</span></a><ol class="sub"><li><a href="#a">A</a></li><li><a href="#b">B</a></li><li><a href="#c">C</a></li><li><a href="#d">D</a></li><li><a href="#e">E</a></li><li><a href="#f">F</a></li><li><a href="#g">G</a></li><li><a href="#h">H</a></li><li><a href="#i">I</a></li><li><a href="#j">J</a></li><li><a href="#k">K</a></li><li><a href="#l">L</a></li><li><a href="#m">M</a></li><li><a href="#n">N</a></li><li><a href="#o">O</a></li><li><a href="#p">P</a></li><li><a href="#q">Q</a></li><li><a href="#r">R</a></li><li><a href="#s">S</a></li><li><a href="#t">T</a></li><li><a href="#u">U</a></li><li><a href="#v">V</a></li><li><a href="#w">W</a></li><li><a href="#x">X</a></li><li><a href="#y">Y</a></li><li><a href="#z">Z</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="glossary" data-lab="no">
+<header class="title"><p class="crumb">Reference</p><h1>Glossary</h1><p class="lede">Look up any term used in the course, in plain words, and jump to the chapter that teaches it.</p><ul class="facts"><li><b>about 20 min</b></li><li><b>27</b> sections</li></ul></header>
+<div class="intro">
+<p>Short meanings of the words you meet in Kubernetes and around it, in alphabetical order. The last column links to the chapter that teaches the term. Use your browser's search to find a word.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#a" data-tone="b">A</a></li><li><a href="#b" data-tone="b">B</a></li><li><a href="#c" data-tone="b">C</a></li><li><a href="#d" data-tone="b">D</a></li><li><a href="#e" data-tone="b">E</a></li><li><a href="#f" data-tone="b">F</a></li><li><a href="#g" data-tone="b">G</a></li><li><a href="#h" data-tone="b">H</a></li><li><a href="#i" data-tone="b">I</a></li><li><a href="#j" data-tone="b">J</a></li><li><a href="#k" data-tone="b">K</a></li><li><a href="#l" data-tone="b">L</a></li><li><a href="#m" data-tone="b">M</a></li><li><a href="#n" data-tone="b">N</a></li><li><a href="#o" data-tone="b">O</a></li><li><a href="#p" data-tone="b">P</a></li><li><a href="#q" data-tone="b">Q</a></li><li><a href="#r" data-tone="b">R</a></li><li><a href="#s" data-tone="b">S</a></li><li><a href="#t" data-tone="b">T</a></li><li><a href="#u" data-tone="b">U</a></li><li><a href="#v" data-tone="b">V</a></li><li><a href="#w" data-tone="b">W</a></li><li><a href="#x" data-tone="b">X</a></li><li><a href="#y" data-tone="b">Y</a></li><li><a href="#z" data-tone="b">Z</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 27" aria-labelledby="a">
+<h2 id="a">A <a class="anchor" href="#a" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Abort (of a rollout)</td>
+<td>Stopping a release and sending all traffic back to the stable version.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>Access entry</td>
+<td>An EKS record that lets an AWS identity in to the cluster and says which user name and groups it gets.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>Access mode</td>
+<td>How many nodes or pods may mount a volume at once, such as ReadWriteOnce.</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>Access policy (EKS)</td>
+<td>A ready-made set of Kubernetes permissions that AWS lets you attach to an access entry.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>ACM</td>
+<td>AWS Certificate Manager: issues and renews TLS certificates for AWS load balancers and other services.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>ACME</td>
+<td>The protocol in which a certificate authority asks you to prove control of a name before it issues a certificate.</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>Activation</td>
+<td>KEDA's step from zero to one replica and back.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>Active-active</td>
+<td>Two or more full copies of a system that all serve users at the same time.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>Add-on</td>
+<td>A program you install into a cluster to give it an ability that Kubernetes does not have by itself.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>Add-on register</td>
+<td>A list of each add-on in a cluster with its owner, version and upgrade dates.</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>Admission control</td>
+<td>Checks that run on every write to the API server and can change or reject it.</td>
+<td><a href="/kubernetes-bootcamp/pod-security/">Pod security</a></td>
+</tr>
+<tr>
+<td>Admission webhook</td>
+<td>A check or change the API server asks another program to make before it stores an object.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>Affinity</td>
+<td>A rule that pulls pods towards nodes, or towards other pods, with certain labels.</td>
+<td><a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a></td>
+</tr>
+<tr>
+<td>ALB</td>
+<td>AWS Application Load Balancer: routes HTTP and HTTPS by host and path.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>Alert</td>
+<td>A message raised when a measured condition stays true, so that a person can act.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>Alertmanager</td>
+<td>The Prometheus component that groups, silences and routes alerts to people.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>Ambient mode</td>
+<td>Istio without sidecars: a proxy per node for encryption and optional waypoints for HTTP features.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>AMI</td>
+<td>The disk image an AWS machine boots from.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>AnalysisRun</td>
+<td>One execution of an AnalysisTemplate, which ends successful, failed, inconclusive or in error.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>AnalysisTemplate</td>
+<td>A description of what to measure during a release and which results count as good.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>Annotation</td>
+<td>A key and value on an object that holds extra information for tools; it is not used to select objects.</td>
+<td><a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a></td>
+</tr>
+<tr>
+<td>API group</td>
+<td>A family of related kinds, such as apps or batch, that forms part of an apiVersion.</td>
+<td><a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a></td>
+</tr>
+<tr>
+<td>API server</td>
+<td>The front door of the cluster: every read and change goes through it, and it stores state in etcd.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>apiVersion</td>
+<td>The group and version of an object's kind, such as apps/v1.</td>
+<td><a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a></td>
+</tr>
+<tr>
+<td>App of apps</td>
+<td>One Argo CD application whose folder holds other Application manifests.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Application (Argo CD)</td>
+<td>A custom object that tells Argo CD which Git content to keep applied to which cluster and namespace.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Application controller</td>
+<td>The Argo CD component that compares Git with the cluster and runs syncs.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>ApplicationSet</td>
+<td>A template plus a generator from which Argo CD creates and removes many applications.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>AppProject</td>
+<td>A custom object that limits which repositories, destinations and kinds a group of Argo CD applications may use.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Argo CD</td>
+<td>A GitOps tool that keeps a cluster equal to what a Git repository says.</td>
+<td><a href="/kubernetes-bootcamp/gitops/">GitOps</a></td>
+</tr>
+<tr>
+<td>Argo Rollouts</td>
+<td>A controller that replaces a Deployment's rolling update with blue-green or canary steps and automatic analysis.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>ARN</td>
+<td>Amazon Resource Name: the unique identifier of an AWS resource.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>Audit log</td>
+<td>A record of who did what to the API and when.</td>
+<td><a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a></td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>Proving who is calling.</td>
+<td><a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a></td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>Deciding what the caller may do.</td>
+<td><a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a></td>
+</tr>
+<tr>
+<td>Autoscaling</td>
+<td>Adding or removing pods, resources or nodes automatically as demand changes.</td>
+<td><a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a></td>
+</tr>
+<tr>
+<td>Availability zone</td>
+<td>A separate group of data centres inside a cloud region that can fail on its own.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>AZ rebalancing</td>
+<td>Moving capacity so that the zones hold similar numbers of nodes again.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="2 / 27" aria-labelledby="b">
+<h2 id="b">B <a class="anchor" href="#b" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Background scan</td>
+<td>A periodic check of objects that already exist, which reports but does not block.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Backoff</td>
+<td>Waiting longer after each failed try, so that retries do not hammer a failing system.</td>
+<td><a href="/kubernetes-bootcamp/troubleshooting/">Troubleshooting method</a></td>
+</tr>
+<tr>
+<td>Backstage</td>
+<td>A web portal with a catalogue of services, their owners, documentation and templates.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>Base image</td>
+<td>The image you start from in a Dockerfile, on top of which your layers are added.</td>
+<td><a href="/kubernetes-bootcamp/containers/">Containers and images</a></td>
+</tr>
+<tr>
+<td>Base64</td>
+<td>A way to write bytes as text; anyone can decode it, so it is not encryption.</td>
+<td><a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a></td>
+</tr>
+<tr>
+<td>Bin packing</td>
+<td>Placing pods so that nodes are well filled, using fewer of them.</td>
+<td><a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a></td>
+</tr>
+<tr>
+<td>Blast radius</td>
+<td>How much is affected when one thing fails or is broken into.</td>
+<td><a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a></td>
+</tr>
+<tr>
+<td>Blue-green</td>
+<td>Running the old and new versions side by side and switching all traffic in one step.</td>
+<td><a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a></td>
+</tr>
+<tr>
+<td>BuildKit</td>
+<td>The modern engine that Docker uses to build images.</td>
+<td><a href="/kubernetes-bootcamp/containers/">Containers and images</a></td>
+</tr>
+<tr>
+<td>Burstable</td>
+<td>The quality-of-service class of a pod that requests less than its limits, or sets only some of them.</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="3 / 27" aria-labelledby="c">
+<h2 id="c">C <a class="anchor" href="#c" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CA (certificate authority)</td>
+<td>A trusted party that signs certificates.</td>
+<td><a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a></td>
+</tr>
+<tr>
+<td>Canary</td>
+<td>Sending a small share of traffic to a new version to judge it before going further.</td>
+<td><a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a></td>
+</tr>
+<tr>
+<td>Capability (Linux)</td>
+<td>One slice of root's power, such as binding low ports, that can be given or dropped.</td>
+<td><a href="/kubernetes-bootcamp/pod-security/">Pod security</a></td>
+</tr>
+<tr>
+<td>Capacity planning</td>
+<td>Working out how much hardware a system needs, including room for growth and failures.</td>
+<td><a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a></td>
+</tr>
+<tr>
+<td>Cardinality</td>
+<td>The number of different time series a metric produces; high values are costly.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>CD (continuous delivery or deployment)</td>
+<td>Moving tested changes to environments automatically, with or without a manual approval.</td>
+<td><a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a></td>
+</tr>
+<tr>
+<td>CEL</td>
+<td>The Common Expression Language, a small language without loops used to write rules inside Kubernetes.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>cert-manager</td>
+<td>A controller that requests, stores and renews certificates described as Kubernetes objects.</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>cgroup</td>
+<td>A Linux feature that limits and measures the CPU and memory of a group of processes.</td>
+<td><a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a></td>
+</tr>
+<tr>
+<td>Chart</td>
+<td>A Helm package: templates and default values for a set of objects.</td>
+<td><a href="/kubernetes-bootcamp/helm/">Helm</a></td>
+</tr>
+<tr>
+<td>Checksum annotation</td>
+<td>A hash of the configuration put on the pod template so that a config change rolls the pods.</td>
+<td><a href="/kubernetes-bootcamp/helm/">Helm</a></td>
+</tr>
+<tr>
+<td>CI (continuous integration)</td>
+<td>Building and testing every change automatically.</td>
+<td><a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a></td>
+</tr>
+<tr>
+<td>CIDR</td>
+<td>A notation for a block of IP addresses, such as 10.40.0.0/16.</td>
+<td><a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a></td>
+</tr>
+<tr>
+<td>Circuit breaker</td>
+<td>A limit that makes extra calls to a service fail at once instead of queueing.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>CloudTrail</td>
+<td>The AWS record of calls made to AWS APIs.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>CloudWatch</td>
+<td>AWS's service for metrics, logs and alarms.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>Cluster</td>
+<td>A control plane plus the nodes it manages.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>Cluster API</td>
+<td>A project that creates and upgrades Kubernetes clusters from objects stored in a management cluster.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>Cluster autoscaler</td>
+<td>A component that adds nodes for pods that cannot be placed and removes nodes that are not needed.</td>
+<td><a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a></td>
+</tr>
+<tr>
+<td>ClusterIP</td>
+<td>The default Service type: one stable virtual address reachable inside the cluster.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>ClusterRole</td>
+<td>A set of permissions that is not tied to one namespace.</td>
+<td><a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a></td>
+</tr>
+<tr>
+<td>ClusterRoleBinding</td>
+<td>Gives a ClusterRole to a user, group or ServiceAccount across the whole cluster.</td>
+<td><a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a></td>
+</tr>
+<tr>
+<td>CNCF</td>
+<td>The Cloud Native Computing Foundation, a neutral home for open-source projects such as Kubernetes.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>CNCF maturity level</td>
+<td>Sandbox, incubating or graduated: how established a CNCF project is, not whether it fits you.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>CNI</td>
+<td>Container Network Interface: the plugin that gives pods their network.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>Cold start</td>
+<td>The wait for the first request or message while a pod is started from nothing.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>ConfigMap</td>
+<td>An object holding non-secret configuration as keys and values.</td>
+<td><a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a></td>
+</tr>
+<tr>
+<td>Conftest</td>
+<td>A tool that checks configuration files against Rego rules in a pipeline.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Conntrack</td>
+<td>The kernel table that tracks network connections; when it is full, new ones are dropped.</td>
+<td><a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a></td>
+</tr>
+<tr>
+<td>Consolidation</td>
+<td>Removing or replacing nodes so that the same pods run on cheaper capacity.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>Constraint</td>
+<td>A Gatekeeper object that applies one template to chosen resources with chosen parameters.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>ConstraintTemplate</td>
+<td>A Gatekeeper object that holds rule code and creates a new kind for using it.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Consumer lag</td>
+<td>The number of messages a Kafka consumer group has not processed yet.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>Container</td>
+<td>A process that runs with its own view of files, network and process list, started from an image.</td>
+<td><a href="/kubernetes-bootcamp/containers/">Containers and images</a></td>
+</tr>
+<tr>
+<td>Container runtime</td>
+<td>The software on a node that pulls images and runs containers, such as containerd.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>containerd</td>
+<td>A widely used container runtime.</td>
+<td><a href="/kubernetes-bootcamp/containers/">Containers and images</a></td>
+</tr>
+<tr>
+<td>Context</td>
+<td>A kubeconfig entry that combines a cluster, a user and a default namespace.</td>
+<td><a href="/kubernetes-bootcamp/kubectl/">kubectl in depth</a></td>
+</tr>
+<tr>
+<td>Control loop</td>
+<td>Code that repeatedly compares the wanted state with the real state and acts on the difference.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>Control plane</td>
+<td>The components that manage the cluster: API server, etcd, scheduler and controller manager.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>Controller</td>
+<td>A control loop that manages one kind of object.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>Controller manager</td>
+<td>The process that runs the built-in controllers.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>Cooldown period</td>
+<td>How long KEDA waits after the last activity before scaling to zero.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>Cordon</td>
+<td>Marking a node so that no new pods are scheduled on it.</td>
+<td><a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a></td>
+</tr>
+<tr>
+<td>CoreDNS</td>
+<td>The DNS server that answers name lookups inside the cluster.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>cosign</td>
+<td>A tool that signs container images and checks their signatures.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>CPU throttling</td>
+<td>Pausing a process because it has used up its CPU limit for the current time slice.</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a></td>
+</tr>
+<tr>
+<td>CrashLoopBackOff</td>
+<td>The state of a container that keeps exiting and is restarted after growing delays.</td>
+<td><a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a></td>
+</tr>
+<tr>
+<td>CRD</td>
+<td>CustomResourceDefinition: an object that adds a new kind to the Kubernetes API.</td>
+<td><a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a></td>
+</tr>
+<tr>
+<td>CreateContainerConfigError</td>
+<td>A pod cannot start because something it refers to, often a ConfigMap or Secret key, is missing.</td>
+<td><a href="/kubernetes-bootcamp/troubleshooting/">Troubleshooting method</a></td>
+</tr>
+<tr>
+<td>CRI</td>
+<td>Container Runtime Interface: how the kubelet talks to the container runtime.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>CronJob</td>
+<td>Creates a Job on a repeating schedule.</td>
+<td><a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a></td>
+</tr>
+<tr>
+<td>Crossplane</td>
+<td>A tool that manages cloud resources as Kubernetes objects and lets you define your own higher-level kinds.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>CSI</td>
+<td>Container Storage Interface: the plugin system for storage drivers.</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>CSI driver</td>
+<td>The add-on that creates and attaches storage volumes through the Container Storage Interface.</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>Custom resource</td>
+<td>An object of a kind added by a CRD.</td>
+<td><a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="4 / 27" aria-labelledby="d">
+<h2 id="d">D <a class="anchor" href="#d" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DaemonSet</td>
+<td>Runs one pod on every node, or on every matching node.</td>
+<td><a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a></td>
+</tr>
+<tr>
+<td>Data plane</td>
+<td>The proxies that carry the traffic of a service mesh.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Declarative</td>
+<td>Describing the state you want and letting the system reach it, instead of listing steps.</td>
+<td><a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a></td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>Manages a set of identical, replaceable pods and updates them gradually.</td>
+<td><a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a></td>
+</tr>
+<tr>
+<td>Descheduler</td>
+<td>A tool that evicts badly placed pods so that the scheduler can place them again.</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>Digest</td>
+<td>A fingerprint of an image's content; unlike a tag it cannot be moved.</td>
+<td><a href="/kubernetes-bootcamp/containers/">Containers and images</a></td>
+</tr>
+<tr>
+<td>Disaster recovery</td>
+<td>The plan and tools for bringing a system back after a large failure.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>Disruption</td>
+<td>Karpenter's removal or replacement of a node.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>Disruption budget (Karpenter)</td>
+<td>A NodePool rule that limits how many nodes may be disrupted at once, possibly by time of day.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>Distroless</td>
+<td>An image that holds only the application and what it needs, without a shell or package manager.</td>
+<td><a href="/kubernetes-bootcamp/pod-security/">Pod security</a></td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>The system that turns names into addresses.</td>
+<td><a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a></td>
+</tr>
+<tr>
+<td>Docker Desktop</td>
+<td>An application that runs containers on your computer.</td>
+<td><a href="/kubernetes-bootcamp/containers/">Containers and images</a></td>
+</tr>
+<tr>
+<td>Dockerfile</td>
+<td>The text file of steps that builds an image.</td>
+<td><a href="/kubernetes-bootcamp/containers/">Containers and images</a></td>
+</tr>
+<tr>
+<td>Downward API</td>
+<td>A way for a pod to read facts about itself, such as its name, as variables or files.</td>
+<td><a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a></td>
+</tr>
+<tr>
+<td>Drain</td>
+<td>Evicting the pods of a node, respecting disruption budgets, before maintenance.</td>
+<td><a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a></td>
+</tr>
+<tr>
+<td>Drift</td>
+<td>A difference between what is declared, in Git or in code, and what really exists.</td>
+<td><a href="/kubernetes-bootcamp/gitops/">GitOps</a></td>
+</tr>
+<tr>
+<td>Dry run</td>
+<td>Checking what a command would do without doing it.</td>
+<td><a href="/kubernetes-bootcamp/kubectl/">kubectl in depth</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="5 / 27" aria-labelledby="e">
+<h2 id="e">E <a class="anchor" href="#e" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>East-west traffic</td>
+<td>Traffic between services inside a cluster.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>eBPF</td>
+<td>A way to run small, checked programs inside the Linux kernel, used for networking and monitoring.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>EBS</td>
+<td>Elastic Block Store: AWS network disks that live in one availability zone.</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>EC2NodeClass</td>
+<td>A Karpenter object with the AWS details of a node, such as disk image, network and IAM role.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>ECR</td>
+<td>Elastic Container Registry: AWS's private image registry.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>EFS</td>
+<td>Elastic File System: AWS's shared network file system that many pods can mount.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>Egress</td>
+<td>Traffic leaving a pod or a network.</td>
+<td><a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a></td>
+</tr>
+<tr>
+<td>EKS</td>
+<td>Elastic Kubernetes Service: Kubernetes with a control plane that AWS runs.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>EKS add-on</td>
+<td>A cluster component, such as CoreDNS, that EKS can install and update for you.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>EKS Auto Mode</td>
+<td>An EKS option in which AWS runs node autoscaling and several add-ons for you.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>Elastic IP</td>
+<td>A fixed public IPv4 address in AWS.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>emptyDir</td>
+<td>A scratch volume that lives as long as its pod.</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>Encryption at rest</td>
+<td>Keeping stored data, such as Secrets in etcd, encrypted on disk.</td>
+<td><a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a></td>
+</tr>
+<tr>
+<td>EndpointSlice</td>
+<td>The list of ready pod addresses behind a Service.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>ENI</td>
+<td>Elastic Network Interface: a virtual network card in AWS.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>Envoy</td>
+<td>A widely used network proxy that many gateways and meshes are built on.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Ephemeral container</td>
+<td>A temporary container added to a running pod to debug it.</td>
+<td><a href="/kubernetes-bootcamp/troubleshooting/">Troubleshooting method</a></td>
+</tr>
+<tr>
+<td>Error budget</td>
+<td>The amount of failure an SLO allows before you must slow down changes.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>etcd</td>
+<td>The key-value database that holds all cluster state.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>Event</td>
+<td>A short-lived record of something that happened to an object, such as a failed pull.</td>
+<td><a href="/kubernetes-bootcamp/troubleshooting/">Troubleshooting method</a></td>
+</tr>
+<tr>
+<td>Event-driven autoscaling</td>
+<td>Changing the number of pods according to work that is waiting, not only CPU or memory use.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>Eviction</td>
+<td>Removing a pod from a node, for maintenance or because the node is short of resources.</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a></td>
+</tr>
+<tr>
+<td>Exec probe</td>
+<td>A probe that runs a command inside the container and checks its exit code.</td>
+<td><a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a></td>
+</tr>
+<tr>
+<td>Exit code</td>
+<td>The number a process returns when it ends; 0 means success.</td>
+<td><a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a></td>
+</tr>
+<tr>
+<td>Expand and contract</td>
+<td>Changing a schema or API in steps so that old and new code both keep working.</td>
+<td><a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a></td>
+</tr>
+<tr>
+<td>Experiment (Argo Rollouts)</td>
+<td>Short-lived ReplicaSets run side by side so that two versions can be compared.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>External metric</td>
+<td>A number about something outside the cluster that the HPA can scale on.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>External Secrets</td>
+<td>A controller that copies secrets from an external manager into Kubernetes Secrets.</td>
+<td><a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a></td>
+</tr>
+<tr>
+<td>External Secrets Operator</td>
+<td>A controller that copies entries from an external secret store into Kubernetes Secrets and keeps them fresh.</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>ExternalDNS</td>
+<td>A controller that writes DNS records from Services and Ingresses.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>ExternalName</td>
+<td>A Service that is only a DNS alias for a name outside the cluster.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>externalTrafficPolicy</td>
+<td>A Service setting that chooses whether outside traffic may hop between nodes; Local keeps the client address.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="6 / 27" aria-labelledby="f">
+<h2 id="f">F <a class="anchor" href="#f" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Failover</td>
+<td>Switching to a standby copy when the primary fails.</td>
+<td><a href="/kubernetes-bootcamp/data-services/">Databases and caches</a></td>
+</tr>
+<tr>
+<td>failurePolicy</td>
+<td>The setting that says whether a request is refused (<code>Fail</code>) or allowed (<code>Ignore</code>) when a rule or webhook cannot be evaluated.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Falco</td>
+<td>A tool that watches system calls and raises an alert when a container behaves unusually.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>Fargate</td>
+<td>AWS compute that runs each pod without you managing a node.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>Field manager</td>
+<td>The name the API server records for whoever last set a field, used by server-side apply to detect conflicts.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Field selector</td>
+<td>A server-side filter on object fields, such as status.phase.</td>
+<td><a href="/kubernetes-bootcamp/kubectl/">kubectl in depth</a></td>
+</tr>
+<tr>
+<td>Finalizer</td>
+<td>A marker that stops an object being removed until some cleanup is done.</td>
+<td><a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a></td>
+</tr>
+<tr>
+<td>Flagger</td>
+<td>A progressive delivery controller that keeps your Deployment and shifts traffic to a new version by rules.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>Flapping</td>
+<td>A replica count that keeps jumping up and down.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>Flow log</td>
+<td>An AWS record of network connections and whether they were accepted or rejected.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>Flux</td>
+<td>A GitOps tool that applies what is in Git to a cluster.</td>
+<td><a href="/kubernetes-bootcamp/gitops/">GitOps</a></td>
+</tr>
+<tr>
+<td>FQDN</td>
+<td>A fully qualified domain name, such as web.default.svc.cluster.local.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="7 / 27" aria-labelledby="g">
+<h2 id="g">G <a class="anchor" href="#g" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GAMMA</td>
+<td>The part of the Gateway API that attaches routes to Services to control traffic inside a mesh.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Gatekeeper</td>
+<td>The Kubernetes admission controller built on Open Policy Agent.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Gateway</td>
+<td>A Gateway API object that describes an entry point with its listeners.</td>
+<td><a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a></td>
+</tr>
+<tr>
+<td>Gateway API</td>
+<td>The newer set of objects for routing traffic into a cluster.</td>
+<td><a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a></td>
+</tr>
+<tr>
+<td>GatewayClass</td>
+<td>Says which implementation handles a Gateway.</td>
+<td><a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a></td>
+</tr>
+<tr>
+<td>gator</td>
+<td>Gatekeeper's command line tool for testing templates and constraints without a cluster.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>GitOps</td>
+<td>Running systems by keeping their wanted state in Git and letting an agent apply it.</td>
+<td><a href="/kubernetes-bootcamp/gitops/">GitOps</a></td>
+</tr>
+<tr>
+<td>Golden path</td>
+<td>One well-supported way to do a common task, with templates and monitoring included.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>Golden signals</td>
+<td>Latency, traffic, errors and saturation: four measures worth watching for any service.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>Graceful shutdown</td>
+<td>Finishing current work after SIGTERM before exiting.</td>
+<td><a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a></td>
+</tr>
+<tr>
+<td>Grafana</td>
+<td>A tool for dashboards and alerts over metrics and logs.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>Graviton</td>
+<td>AWS's arm64 processors.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>Guaranteed</td>
+<td>The quality-of-service class of a pod whose requests equal its limits.</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="8 / 27" aria-labelledby="h">
+<h2 id="h">H <a class="anchor" href="#h" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HBONE</td>
+<td>The encrypted tunnel used between Istio proxies: HTTP CONNECT over mutual TLS on port 15008.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Header-based routing</td>
+<td>Sending requests that carry a certain header to the new version while everyone else stays on the old one.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>Headless Service</td>
+<td>A Service without a virtual IP; DNS returns the pod addresses.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>Headroom</td>
+<td>Spare room kept in a cluster so that new pods start without waiting for a new node.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>Health check</td>
+<td>A test that a load balancer or kubelet uses to decide whether something is working.</td>
+<td><a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a></td>
+</tr>
+<tr>
+<td>Health status</td>
+<td>Whether the objects of an application work, such as Healthy, Progressing or Degraded.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Helm</td>
+<td>The package manager for Kubernetes.</td>
+<td><a href="/kubernetes-bootcamp/helm/">Helm</a></td>
+</tr>
+<tr>
+<td>Helm hook</td>
+<td>A Job or other object Helm runs at a certain moment, such as before an upgrade.</td>
+<td><a href="/kubernetes-bootcamp/helm/">Helm</a></td>
+</tr>
+<tr>
+<td>hostPath</td>
+<td>A volume that mounts a directory of the node; risky and tied to that node.</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>HPA</td>
+<td>HorizontalPodAutoscaler: changes the number of pods from measured load.</td>
+<td><a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a></td>
+</tr>
+<tr>
+<td>HTTPRoute</td>
+<td>A Gateway API object with the rules that send HTTP requests to Services.</td>
+<td><a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a></td>
+</tr>
+<tr>
+<td>Hubble</td>
+<td>Cilium's tool for seeing network flows between pods.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="9 / 27" aria-labelledby="i">
+<h2 id="i">I <a class="anchor" href="#i" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IAM</td>
+<td>AWS Identity and Access Management: who may do what in AWS.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>Idempotent</td>
+<td>Safe to run more than once with the same result.</td>
+<td><a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a></td>
+</tr>
+<tr>
+<td>Image</td>
+<td>A read-only package of files and settings from which containers start.</td>
+<td><a href="/kubernetes-bootcamp/containers/">Containers and images</a></td>
+</tr>
+<tr>
+<td>Image layer</td>
+<td>One step of an image; unchanged layers are cached and shared.</td>
+<td><a href="/kubernetes-bootcamp/containers/">Containers and images</a></td>
+</tr>
+<tr>
+<td>ImagePullBackOff</td>
+<td>A pod cannot download its image and waits longer between tries.</td>
+<td><a href="/kubernetes-bootcamp/troubleshooting/">Troubleshooting method</a></td>
+</tr>
+<tr>
+<td>IMDS</td>
+<td>Instance Metadata Service: a local address where an EC2 machine hands out information and credentials.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>Immutable tag</td>
+<td>An image tag that the registry does not allow to be overwritten.</td>
+<td><a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a></td>
+</tr>
+<tr>
+<td>Incident</td>
+<td>An unplanned event that hurts users or threatens to.</td>
+<td><a href="/kubernetes-bootcamp/incidents/">Incidents and postmortems</a></td>
+</tr>
+<tr>
+<td>Inconclusive analysis</td>
+<td>A measurement that is neither clearly good nor clearly bad, which pauses the release for a person.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>Infrastructure as code</td>
+<td>Describing servers, networks and services in files that a tool applies.</td>
+<td><a href="/kubernetes-bootcamp/infrastructure-as-code/">Infrastructure as code</a></td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>Traffic coming in; also the older object for HTTP routing into a cluster.</td>
+<td><a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a></td>
+</tr>
+<tr>
+<td>Ingress controller</td>
+<td>The program that reads Ingress objects and routes the traffic.</td>
+<td><a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a></td>
+</tr>
+<tr>
+<td>Init container</td>
+<td>A container that runs to completion before the main containers start.</td>
+<td><a href="/kubernetes-bootcamp/pods/">Pods</a></td>
+</tr>
+<tr>
+<td>Instance type</td>
+<td>A cloud provider's machine model, with a set amount of CPU, memory and other hardware.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td>The proxy of the KEDA HTTP add-on that counts requests and holds them while the app starts.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>Internal developer platform</td>
+<td>The APIs, templates and documentation through which developers get what they need without a ticket.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>Internet gateway</td>
+<td>The VPC component that connects public subnets to the internet.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>IP address</td>
+<td>The number that identifies a network interface.</td>
+<td><a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a></td>
+</tr>
+<tr>
+<td>IRSA</td>
+<td>IAM Roles for Service Accounts: pods get AWS roles through OIDC.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>istiod</td>
+<td>The control plane of Istio, which configures the proxies and signs their certificates.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="10 / 27" aria-labelledby="j">
+<h2 id="j">J <a class="anchor" href="#j" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Job</td>
+<td>Runs pods until a set number of them succeed.</td>
+<td><a href="/kubernetes-bootcamp/jobs-daemonsets/">Jobs, CronJobs and DaemonSets</a></td>
+</tr>
+<tr>
+<td>JSONPath</td>
+<td>A small language for picking fields from kubectl output.</td>
+<td><a href="/kubernetes-bootcamp/kubectl/">kubectl in depth</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="11 / 27" aria-labelledby="k">
+<h2 id="k">K <a class="anchor" href="#k" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Karpenter</td>
+<td>A controller that creates right-sized nodes for waiting pods.</td>
+<td><a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a></td>
+</tr>
+<tr>
+<td>KEDA</td>
+<td>A project that scales workloads from events such as queue length, down to zero if wanted.</td>
+<td><a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a></td>
+</tr>
+<tr>
+<td>Kernel</td>
+<td>The core of an operating system; containers on a node share it.</td>
+<td><a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>The type of an object, such as Pod or Service.</td>
+<td><a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a></td>
+</tr>
+<tr>
+<td>kind (tool)</td>
+<td>Kubernetes in Docker: a tool for local clusters.</td>
+<td></td>
+</tr>
+<tr>
+<td>kro</td>
+<td>A tool that groups several Kubernetes objects behind one new kind that you define in YAML.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>kube-proxy</td>
+<td>The node component that makes Service addresses work.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>kubeadm</td>
+<td>A tool that installs and upgrades Kubernetes on your own machines.</td>
+<td><a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a></td>
+</tr>
+<tr>
+<td>kubeconfig</td>
+<td>The file with cluster addresses, credentials and contexts that kubectl reads.</td>
+<td><a href="/kubernetes-bootcamp/kubectl/">kubectl in depth</a></td>
+</tr>
+<tr>
+<td>kubectl</td>
+<td>The command line tool for the Kubernetes API.</td>
+<td><a href="/kubernetes-bootcamp/kubectl/">kubectl in depth</a></td>
+</tr>
+<tr>
+<td>kubelet</td>
+<td>The agent on each node that starts containers and reports their state.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>Kueue</td>
+<td>A controller that queues batch jobs and admits them when there is quota for them.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>Kustomize</td>
+<td>A tool that changes plain YAML through overlays without templates.</td>
+<td><a href="/kubernetes-bootcamp/kustomize/">Kustomize</a></td>
+</tr>
+<tr>
+<td>Kyverno</td>
+<td>A policy engine for Kubernetes that validates, changes, generates, deletes and verifies images, with rules written as Kubernetes objects.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="12 / 27" aria-labelledby="l">
+<h2 id="l">L <a class="anchor" href="#l" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Label</td>
+<td>A key and value on an object that selectors use to find it.</td>
+<td><a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a></td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>The time a request takes.</td>
+<td><a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a></td>
+</tr>
+<tr>
+<td>Layer 4 and layer 7</td>
+<td>Network levels: layer 4 sees connections (TCP), layer 7 sees requests (HTTP).</td>
+<td><a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a></td>
+</tr>
+<tr>
+<td>Least privilege</td>
+<td>Giving each identity only what it needs.</td>
+<td><a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a></td>
+</tr>
+<tr>
+<td>Limit</td>
+<td>The most of a resource a container may use.</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a></td>
+</tr>
+<tr>
+<td>LimitRange</td>
+<td>Sets default, minimum and maximum resources for containers in a namespace.</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a></td>
+</tr>
+<tr>
+<td>Liveness probe</td>
+<td>A check whose failure makes the kubelet restart the container.</td>
+<td><a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a></td>
+</tr>
+<tr>
+<td>Load balancer</td>
+<td>Spreads connections or requests over several servers.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>Load test</td>
+<td>Putting planned traffic on a system to find its limits before users do.</td>
+<td><a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a></td>
+</tr>
+<tr>
+<td>Loki</td>
+<td>A log store that indexes labels rather than the full text.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="13 / 27" aria-labelledby="m">
+<h2 id="m">M <a class="anchor" href="#m" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Managed node group</td>
+<td>EC2 nodes that EKS creates, updates and replaces as a group.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>Manifest</td>
+<td>A YAML or JSON file that describes objects.</td>
+<td><a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a></td>
+</tr>
+<tr>
+<td>Metrics</td>
+<td>Numbers measured over time, such as requests per second.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>metrics-server</td>
+<td>Supplies current CPU and memory use to kubectl top and the autoscaler.</td>
+<td><a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a></td>
+</tr>
+<tr>
+<td>Mi (mebibyte)</td>
+<td>1,048,576 bytes; the usual unit for memory in manifests.</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a></td>
+</tr>
+<tr>
+<td>Microservices</td>
+<td>A system built from small services that are deployed separately.</td>
+<td><a href="/kubernetes-bootcamp/why-kubernetes/">The problem Kubernetes solves</a></td>
+</tr>
+<tr>
+<td>Migration</td>
+<td>A change to a database schema, run as part of a release.</td>
+<td><a href="/kubernetes-bootcamp/data-services/">Databases and caches</a></td>
+</tr>
+<tr>
+<td>Millicore</td>
+<td>A thousandth of a CPU core, written as 100m.</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a></td>
+</tr>
+<tr>
+<td>Multi-AZ</td>
+<td>Keeping copies in several availability zones.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>Mutating admission</td>
+<td>The admission step that may change an object before it is validated and stored.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>MutatingAdmissionPolicy</td>
+<td>A built-in object that changes incoming objects using CEL, without a webhook.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Mutual TLS</td>
+<td>TLS where both sides prove who they are with certificates.</td>
+<td><a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="14 / 27" aria-labelledby="n">
+<h2 id="n">N <a class="anchor" href="#n" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Namespace (Kubernetes)</td>
+<td>A named area of a cluster that groups objects and scopes names, rights and quotas.</td>
+<td><a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a></td>
+</tr>
+<tr>
+<td>Namespace (Linux)</td>
+<td>A kernel feature that gives a process its own view of something, such as the network.</td>
+<td><a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a></td>
+</tr>
+<tr>
+<td>NAT</td>
+<td>Network address translation: rewriting addresses as packets pass.</td>
+<td><a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a></td>
+</tr>
+<tr>
+<td>NAT gateway</td>
+<td>A managed AWS service that lets private machines call out to the internet.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>Native sidecar</td>
+<td>An init container with restartPolicy Always: it starts before the app, runs beside it and stops after it.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Network ACL</td>
+<td>A stateless allow and deny list on an AWS subnet.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>NetworkPolicy</td>
+<td>Rules that say which pods may talk to which.</td>
+<td><a href="/kubernetes-bootcamp/network-policy/">NetworkPolicy</a></td>
+</tr>
+<tr>
+<td>NLB</td>
+<td>AWS Network Load Balancer: balances TCP and UDP connections.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>Node</td>
+<td>A machine, real or virtual, that runs pods.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>Node autoscaler</td>
+<td>A program that adds nodes when pods cannot be scheduled and removes nodes that are not needed.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>Node group</td>
+<td>A set of identical machines kept at a chosen size.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>Node selector</td>
+<td>Restricts a pod to nodes with given labels.</td>
+<td><a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a></td>
+</tr>
+<tr>
+<td>NodeClaim</td>
+<td>Karpenter's record of one node it has asked the cloud for.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>NodePool</td>
+<td>A Karpenter object that says which nodes may be created and how they may be disrupted.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>NodePort</td>
+<td>A Service type that opens the same port on every node.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>North-south traffic</td>
+<td>Traffic that enters or leaves a cluster.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="15 / 27" aria-labelledby="o">
+<h2 id="o">O <a class="anchor" href="#o" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OCI</td>
+<td>Open Container Initiative: the standards for images and runtimes.</td>
+<td><a href="/kubernetes-bootcamp/containers/">Containers and images</a></td>
+</tr>
+<tr>
+<td>OIDC</td>
+<td>OpenID Connect: a standard for proving identity with signed tokens.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>OOMKilled</td>
+<td>A container stopped because it used more memory than its limit.</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a></td>
+</tr>
+<tr>
+<td>OPA</td>
+<td>Open Policy Agent, a general policy engine whose rules are written in Rego.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>OpenCost</td>
+<td>A tool that splits the cost of a cluster by namespace and workload.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>OpenTelemetry</td>
+<td>A standard and a collector for producing and moving metrics, logs and traces.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>OpenTelemetry Collector</td>
+<td>A program that receives, processes and forwards traces, metrics and logs.</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>OpenTofu</td>
+<td>An open-source fork of Terraform that creates cloud resources from files.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>Operator</td>
+<td>A controller that knows how to run a particular piece of software from custom resources.</td>
+<td><a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a></td>
+</tr>
+<tr>
+<td>Orchestrator</td>
+<td>Software that places and keeps containers running across machines.</td>
+<td><a href="/kubernetes-bootcamp/why-kubernetes/">The problem Kubernetes solves</a></td>
+</tr>
+<tr>
+<td>Outlier detection</td>
+<td>Temporarily removing a pod that keeps returning errors from the set that receives requests.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Overlay (Kustomize)</td>
+<td>A folder of changes applied on top of a base.</td>
+<td><a href="/kubernetes-bootcamp/kustomize/">Kustomize</a></td>
+</tr>
+<tr>
+<td>ownerReference</td>
+<td>A link from an object to its parent; deleting the parent removes the child.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="16 / 27" aria-labelledby="p">
+<h2 id="p">P <a class="anchor" href="#p" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parameter resource</td>
+<td>An object, such as a ConfigMap, that supplies the values a policy rule reads as <code>params</code>.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Paved road</td>
+<td>The promise that teams who follow the supported way get upgrades, security and support from the platform team.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>Pending</td>
+<td>A pod that has been accepted but is not running yet, often because no node fits it or an image is still downloading.</td>
+<td><a href="/kubernetes-bootcamp/troubleshooting/">Troubleshooting method</a></td>
+</tr>
+<tr>
+<td>Permissive mTLS</td>
+<td>A migration mode in which a proxy accepts both encrypted and plain-text connections.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>PID</td>
+<td>Process ID: the number of a running process; PID 1 is the first one.</td>
+<td><a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a></td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td>The automated chain from a commit to a running version.</td>
+<td><a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a></td>
+</tr>
+<tr>
+<td>Placeholder pod</td>
+<td>A low priority pod that only reserves room and is pushed out when a real pod needs it.</td>
+<td><a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a></td>
+</tr>
+<tr>
+<td>Platform engineering</td>
+<td>Building the shared tools and defaults of a company as a product for its own developers.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>Pod</td>
+<td>The smallest thing Kubernetes runs: one or more containers sharing network and storage.</td>
+<td><a href="/kubernetes-bootcamp/pods/">Pods</a></td>
+</tr>
+<tr>
+<td>Pod Identity</td>
+<td>An EKS feature that gives a pod's ServiceAccount an AWS role.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>Pod Security Standards</td>
+<td>Three levels, privileged, baseline and restricted, that limit what pods may do.</td>
+<td><a href="/kubernetes-bootcamp/pod-security/">Pod security</a></td>
+</tr>
+<tr>
+<td>PodDisruptionBudget</td>
+<td>Limits how many pods of a set may be evicted on purpose at once.</td>
+<td><a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a></td>
+</tr>
+<tr>
+<td>Point-in-time restore</td>
+<td>Creating a copy of a database as it was at a chosen moment.</td>
+<td><a href="/kubernetes-bootcamp/data-services/">Databases and caches</a></td>
+</tr>
+<tr>
+<td>Policy as code</td>
+<td>Rules written as files that are reviewed, tested and applied like any other code, and enforced by software.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Policy exception</td>
+<td>A declared, narrow exemption of certain resources from a policy.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Policy report</td>
+<td>An object that records which existing resources pass or fail policies.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Port</td>
+<td>A number that tells which program on a machine a connection is for.</td>
+<td><a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a></td>
+</tr>
+<tr>
+<td>Port forward</td>
+<td>A tunnel from your computer to a port in the cluster.</td>
+<td><a href="/kubernetes-bootcamp/kubectl/">kubectl in depth</a></td>
+</tr>
+<tr>
+<td>Postmortem</td>
+<td>A written, blame-free account of an incident and what will change.</td>
+<td><a href="/kubernetes-bootcamp/incidents/">Incidents and postmortems</a></td>
+</tr>
+<tr>
+<td>Preemption</td>
+<td>Removing lower-priority pods to make room for a higher-priority one.</td>
+<td><a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a></td>
+</tr>
+<tr>
+<td>preStop hook</td>
+<td>A command or pause that runs before a container is told to stop.</td>
+<td><a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a></td>
+</tr>
+<tr>
+<td>PriorityClass</td>
+<td>Gives pods a rank for scheduling and preemption.</td>
+<td><a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a></td>
+</tr>
+<tr>
+<td>Private subnet</td>
+<td>A subnet with no route from the internet.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>Probe</td>
+<td>A regular check of a container's health.</td>
+<td><a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a></td>
+</tr>
+<tr>
+<td>Process</td>
+<td>A running program.</td>
+<td><a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a></td>
+</tr>
+<tr>
+<td>Progressive delivery</td>
+<td>Releasing a new version to a growing share of users with an automatic check between the steps.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>Projected volume</td>
+<td>A volume that combines several sources, such as a token and a ConfigMap.</td>
+<td><a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a></td>
+</tr>
+<tr>
+<td>Prometheus</td>
+<td>A system that collects and queries metrics.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>Promotion (of a rollout)</td>
+<td>Moving a release on to its next step, or making the new version the stable one.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>PromQL</td>
+<td>The query language of Prometheus.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>Protocol detection</td>
+<td>A proxy reading the first bytes of a connection to guess whether it is HTTP.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Pruning</td>
+<td>Deleting cluster objects that are no longer declared in the source files.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Public subnet</td>
+<td>A subnet with a route to an internet gateway.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>PV</td>
+<td>PersistentVolume: a piece of storage in the cluster.</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>PVC</td>
+<td>PersistentVolumeClaim: a request for storage.</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="17 / 27" aria-labelledby="q">
+<h2 id="q">Q <a class="anchor" href="#q" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QoS class</td>
+<td>Guaranteed, Burstable or BestEffort; it affects which pods are evicted first.</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a></td>
+</tr>
+<tr>
+<td>Quorum</td>
+<td>The majority of members that must agree for a clustered store to work.</td>
+<td><a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="18 / 27" aria-labelledby="r">
+<h2 id="r">R <a class="anchor" href="#r" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RBAC</td>
+<td>Role-based access control: permissions granted through roles and bindings.</td>
+<td><a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a></td>
+</tr>
+<tr>
+<td>RDS</td>
+<td>AWS's managed relational database service.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>Readiness probe</td>
+<td>A check that decides whether a pod receives traffic.</td>
+<td><a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a></td>
+</tr>
+<tr>
+<td>Reconciliation</td>
+<td>Making the real state match the wanted state, again and again.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>Recreate strategy</td>
+<td>Stopping all old pods before starting new ones.</td>
+<td><a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a></td>
+</tr>
+<tr>
+<td>Region</td>
+<td>A geographic area of a cloud, made of several availability zones.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>Registry</td>
+<td>A server that stores and serves images.</td>
+<td><a href="/kubernetes-bootcamp/containers/">Containers and images</a></td>
+</tr>
+<tr>
+<td>Rego</td>
+<td>The query language of Open Policy Agent.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Release</td>
+<td>Making a deployed version available to users; also a Helm installation of a chart.</td>
+<td><a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a></td>
+</tr>
+<tr>
+<td>Reloader</td>
+<td>A controller that restarts workloads when their ConfigMaps or Secrets change.</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>Rendered manifests pattern</td>
+<td>Committing the final YAML produced by Helm or Kustomize, so that reviews and history show the real objects.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Replica</td>
+<td>One of several identical copies.</td>
+<td><a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a></td>
+</tr>
+<tr>
+<td>ReplicaSet</td>
+<td>Keeps a given number of identical pods running; Deployments manage them.</td>
+<td><a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a></td>
+</tr>
+<tr>
+<td>Repo server</td>
+<td>The Argo CD component that clones repositories and renders Helm or Kustomize into plain objects.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Request</td>
+<td>The amount of a resource reserved for a container and used by the scheduler.</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a></td>
+</tr>
+<tr>
+<td>Resource tracking</td>
+<td>The mark, by default an annotation, that tells Argo CD which application an object belongs to.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>ResourceQuota</td>
+<td>A cap on the total resources and objects in a namespace.</td>
+<td><a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a></td>
+</tr>
+<tr>
+<td>resourceVersion</td>
+<td>A marker of an object's version, used to prevent two writers overwriting each other.</td>
+<td><a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a></td>
+</tr>
+<tr>
+<td>Restart policy</td>
+<td>Whether a container is restarted after it ends: Always, OnFailure or Never.</td>
+<td><a href="/kubernetes-bootcamp/pods/">Pods</a></td>
+</tr>
+<tr>
+<td>Retry</td>
+<td>Trying a failed call again; safe only with limits and idempotent actions.</td>
+<td><a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a></td>
+</tr>
+<tr>
+<td>Retry budget</td>
+<td>A limit on retries as a share of normal traffic.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Retry storm</td>
+<td>A failure made worse because each layer retries and multiplies the load on a struggling service.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Reverse proxy</td>
+<td>A server that receives requests and passes them to other servers.</td>
+<td><a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a></td>
+</tr>
+<tr>
+<td>Role (AWS IAM)</td>
+<td>An identity that others assume to get temporary credentials.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>Role (Kubernetes)</td>
+<td>A set of permissions inside one namespace.</td>
+<td><a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a></td>
+</tr>
+<tr>
+<td>RoleBinding</td>
+<td>Gives a role to users, groups or ServiceAccounts in one namespace.</td>
+<td><a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a></td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>Returning to an earlier version.</td>
+<td><a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a></td>
+</tr>
+<tr>
+<td>Rollback window</td>
+<td>The number of recent revisions a Rollout may return to without running its steps again.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>Rolling update</td>
+<td>Replacing pods a few at a time.</td>
+<td><a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a></td>
+</tr>
+<tr>
+<td>Rollout</td>
+<td>The process of moving a Deployment to a new version.</td>
+<td><a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a></td>
+</tr>
+<tr>
+<td>Root</td>
+<td>The all-powerful user with ID 0.</td>
+<td><a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a></td>
+</tr>
+<tr>
+<td>Route 53</td>
+<td>AWS's DNS service.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>Route table</td>
+<td>The list of where packets go for each destination in a subnet.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>RPO</td>
+<td>Recovery point objective: how much data you may lose.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>RTO</td>
+<td>Recovery time objective: how long you may be down.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>RunAsNonRoot</td>
+<td>A setting that stops a container starting as the root user.</td>
+<td><a href="/kubernetes-bootcamp/pod-security/">Pod security</a></td>
+</tr>
+<tr>
+<td>Runbook</td>
+<td>Written first steps for handling an alert or task.</td>
+<td><a href="/kubernetes-bootcamp/incidents/">Incidents and postmortems</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="19 / 27" aria-labelledby="s">
+<h2 id="s">S <a class="anchor" href="#s" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S3</td>
+<td>AWS's object storage.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>SBOM</td>
+<td>Software bill of materials: a list of what is inside a piece of software.</td>
+<td><a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a></td>
+</tr>
+<tr>
+<td>Scale to zero</td>
+<td>Running no pods at all while there is no work.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>ScaledJob</td>
+<td>A KEDA object that creates a Kubernetes Job for work that is waiting.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>ScaledObject</td>
+<td>A KEDA object that says which workload to scale, on which events and between which limits.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>Scaler</td>
+<td>The part of KEDA that knows how to read one kind of event source.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>Scheduler</td>
+<td>The component that picks a node for each new pod.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>Sealed Secrets</td>
+<td>A tool that encrypts a Secret so that only the controller in one cluster can decrypt it.</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>seccomp</td>
+<td>A Linux filter on which system calls a process may use.</td>
+<td><a href="/kubernetes-bootcamp/pod-security/">Pod security</a></td>
+</tr>
+<tr>
+<td>Secret</td>
+<td>An object for sensitive values such as passwords and tokens.</td>
+<td><a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a></td>
+</tr>
+<tr>
+<td>Secrets Manager</td>
+<td>AWS's service that stores and rotates secrets.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>Secrets Store CSI Driver</td>
+<td>A storage driver that mounts values from a secret store into pods as files.</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>Security group</td>
+<td>A stateful allow list on an AWS network interface.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>securityContext</td>
+<td>Settings that limit what a pod or container may do on the node.</td>
+<td><a href="/kubernetes-bootcamp/pod-security/">Pod security</a></td>
+</tr>
+<tr>
+<td>Selector</td>
+<td>A query over labels that picks a set of objects.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>Self-heal</td>
+<td>Automatically applying Git again when someone changes the cluster by hand.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Server-side apply</td>
+<td>Applying in the API server, which records who owns each field.</td>
+<td><a href="/kubernetes-bootcamp/kubectl/">kubectl in depth</a></td>
+</tr>
+<tr>
+<td>Service</td>
+<td>A stable name and address for a set of pods.</td>
+<td><a href="/kubernetes-bootcamp/services/">Services and DNS</a></td>
+</tr>
+<tr>
+<td>Service mesh</td>
+<td>Proxies or agents that add encryption, retries and telemetry between services.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>ServiceAccount</td>
+<td>The identity a pod uses to talk to the API.</td>
+<td><a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a></td>
+</tr>
+<tr>
+<td>Sidecar</td>
+<td>A helper container that runs beside the main one in the same pod.</td>
+<td><a href="/kubernetes-bootcamp/pods/">Pods</a></td>
+</tr>
+<tr>
+<td>SIGKILL</td>
+<td>The signal that ends a process at once; it cannot be caught.</td>
+<td><a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a></td>
+</tr>
+<tr>
+<td>Signal</td>
+<td>A message the kernel delivers to a process, such as SIGTERM.</td>
+<td><a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a></td>
+</tr>
+<tr>
+<td>SIGTERM</td>
+<td>The polite signal asking a process to stop.</td>
+<td><a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a></td>
+</tr>
+<tr>
+<td>Single point of failure</td>
+<td>One part whose failure stops the whole system.</td>
+<td><a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a></td>
+</tr>
+<tr>
+<td>SLI and SLO</td>
+<td>A service level indicator is what you measure; the objective is the target for it.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>SOPS</td>
+<td>A tool that encrypts the values in YAML files so they can live in Git.</td>
+<td><a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a></td>
+</tr>
+<tr>
+<td>SPIFFE</td>
+<td>A standard way to name a workload's identity as a URI and prove it with a certificate.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Spot instance</td>
+<td>Cheap spare cloud capacity that can be taken back at short notice.</td>
+<td><a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a></td>
+</tr>
+<tr>
+<td>Stable version</td>
+<td>The version that was last released completely and receives traffic when a release is aborted.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>StartupProbe</td>
+<td>A check that holds off the other probes until a slow application has started.</td>
+<td><a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a></td>
+</tr>
+<tr>
+<td>StatefulSet</td>
+<td>Manages pods that need stable names and their own storage.</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>Static pod</td>
+<td>A pod the kubelet runs from a file on the node, without the API server creating it.</td>
+<td><a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a></td>
+</tr>
+<tr>
+<td>StorageClass</td>
+<td>Describes a kind of storage and how to create it.</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>Strict mTLS</td>
+<td>A mode in which a proxy refuses every connection that is not mutual TLS.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>STS</td>
+<td>AWS Security Token Service: issues temporary credentials.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>Subnet</td>
+<td>A slice of a network's address range, in one availability zone on AWS.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>Subresource</td>
+<td>A part of a resource with its own permission, such as pods/log.</td>
+<td><a href="/kubernetes-bootcamp/rbac/">Identity, ServiceAccounts and RBAC</a></td>
+</tr>
+<tr>
+<td>Supply chain</td>
+<td>Everything that goes into the software you run, from code to base images.</td>
+<td><a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a></td>
+</tr>
+<tr>
+<td>Sync hook</td>
+<td>An object, often a Job, that runs in a chosen phase of an Argo CD sync.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Sync status</td>
+<td>Whether the cluster matches Git, shown as Synced, OutOfSync or Unknown.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Sync wave</td>
+<td>A number that sets the order in which Argo CD applies objects within a phase.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+<tr>
+<td>Sync window</td>
+<td>A time range in which syncing is allowed or forbidden.</td>
+<td><a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="20 / 27" aria-labelledby="t">
+<h2 id="t">T <a class="anchor" href="#t" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Taint</td>
+<td>A mark on a node that keeps pods away unless they tolerate it.</td>
+<td><a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a></td>
+</tr>
+<tr>
+<td>Target group</td>
+<td>The set of addresses an AWS load balancer sends to, with health checks.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>The reliable, connection-based transport protocol.</td>
+<td><a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a></td>
+</tr>
+<tr>
+<td>terminationGracePeriodSeconds</td>
+<td>The time a pod has to stop before it is killed.</td>
+<td><a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a></td>
+</tr>
+<tr>
+<td>Terraform</td>
+<td>A tool that creates cloud resources from code and tracks them in a state file.</td>
+<td><a href="/kubernetes-bootcamp/infrastructure-as-code/">Infrastructure as code</a></td>
+</tr>
+<tr>
+<td>Terraform state</td>
+<td>The record of what Terraform manages; it can contain secrets.</td>
+<td><a href="/kubernetes-bootcamp/infrastructure-as-code/">Infrastructure as code</a></td>
+</tr>
+<tr>
+<td>Throughput</td>
+<td>The amount of work done per unit of time.</td>
+<td><a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a></td>
+</tr>
+<tr>
+<td>TLS</td>
+<td>The protocol that encrypts connections and checks who the server is.</td>
+<td><a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a></td>
+</tr>
+<tr>
+<td>Toleration</td>
+<td>A pod's permission to run on a node with a matching taint.</td>
+<td><a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a></td>
+</tr>
+<tr>
+<td>Topology spread constraint</td>
+<td>A rule that spreads pods evenly over zones or nodes.</td>
+<td><a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a></td>
+</tr>
+<tr>
+<td>Trace</td>
+<td>The path of one request through several services, with the time spent in each.</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>Traffic mirroring</td>
+<td>Sending a copy of live requests to a second service and ignoring its answers.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Traffic router</td>
+<td>A gateway, load balancer or mesh that splits requests between versions by exact percentages.</td>
+<td><a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a></td>
+</tr>
+<tr>
+<td>TriggerAuthentication</td>
+<td>A KEDA object that says where a scaler finds its credentials.</td>
+<td><a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a></td>
+</tr>
+<tr>
+<td>Trivy</td>
+<td>A scanner that finds known vulnerabilities and bad settings in images, files and clusters.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>Trust domain</td>
+<td>All the workloads whose certificates come from the same root of trust.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Trust policy</td>
+<td>The document on an AWS role that says who may assume it.</td>
+<td><a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a></td>
+</tr>
+<tr>
+<td>trust-manager</td>
+<td>A controller that distributes bundles of trusted CA certificates to namespaces.</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>TTL</td>
+<td>Time to live: how long a DNS answer or cached item stays valid.</td>
+<td><a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="21 / 27" aria-labelledby="u">
+<h2 id="u">U <a class="anchor" href="#u" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UDP</td>
+<td>A transport protocol without connections or delivery guarantees.</td>
+<td><a href="/kubernetes-bootcamp/networking-basics/">Networking basics</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="22 / 27" aria-labelledby="v">
+<h2 id="v">V <a class="anchor" href="#v" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Validating admission</td>
+<td>The admission step that may refuse an object but not change it.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>ValidatingAdmissionPolicy</td>
+<td>A built-in object holding rules in CEL that the API server evaluates itself.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>ValidatingAdmissionPolicyBinding</td>
+<td>The object that says where a validating policy applies and whether it denies, warns or audits.</td>
+<td><a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>vCluster</td>
+<td>A virtual Kubernetes cluster with its own API server, running inside a namespace of a real one.</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+<tr>
+<td>Velero</td>
+<td>A tool that backs up cluster objects and volumes.</td>
+<td><a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a></td>
+</tr>
+<tr>
+<td>Version skew</td>
+<td>The allowed difference between versions of cluster components.</td>
+<td><a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a></td>
+</tr>
+<tr>
+<td>Vertical Pod Autoscaler</td>
+<td>An add-on that recommends or sets the CPU and memory requests of pods from their real usage.</td>
+<td><a href="/kubernetes-bootcamp/platform-addons/">The add-ons every cluster needs</a></td>
+</tr>
+<tr>
+<td>Volume</td>
+<td>Storage that a container can mount.</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>volumeBindingMode</td>
+<td>Says whether a volume is created at once or when a pod first uses the claim.</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>VolumeSnapshot</td>
+<td>A point-in-time copy of a volume.</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>VPA</td>
+<td>VerticalPodAutoscaler: recommends or sets requests for pods.</td>
+<td><a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a></td>
+</tr>
+<tr>
+<td>VPC</td>
+<td>Virtual Private Cloud: your private network in a cloud region.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>VPC CNI</td>
+<td>AWS's pod network plugin, which gives pods VPC addresses.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+<tr>
+<td>VPC endpoint</td>
+<td>A private way from a VPC to an AWS service.</td>
+<td><a href="/kubernetes-bootcamp/eks-networking/">AWS networking for EKS</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="23 / 27" aria-labelledby="w">
+<h2 id="w">W <a class="anchor" href="#w" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Warm standby</td>
+<td>A small working copy of a system kept ready to take over.</td>
+<td><a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a></td>
+</tr>
+<tr>
+<td>Watch</td>
+<td>A long request that streams changes to objects as they happen.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>Waypoint</td>
+<td>An optional Envoy proxy that handles HTTP rules for a namespace or service in ambient mode.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Webhook (admission)</td>
+<td>A service the API server calls to check or change writes.</td>
+<td><a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a></td>
+</tr>
+<tr>
+<td>WireGuard</td>
+<td>A small VPN protocol in the Linux kernel, which Cilium can use to encrypt traffic between nodes.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+<tr>
+<td>Worker node</td>
+<td>A node that runs application pods.</td>
+<td><a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a></td>
+</tr>
+<tr>
+<td>Workload</td>
+<td>An application running on the cluster, or the object that manages it.</td>
+<td><a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="24 / 27" aria-labelledby="x">
+<h2 id="x">X <a class="anchor" href="#x" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X.509 certificate</td>
+<td>The standard certificate format used for TLS and cluster identity.</td>
+<td><a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="25 / 27" aria-labelledby="y">
+<h2 id="y">Y <a class="anchor" href="#y" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>YAML</td>
+<td>A text format for structured data, used for Kubernetes manifests.</td>
+<td><a href="/kubernetes-bootcamp/yaml-and-api/">YAML and the Kubernetes API</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="b" data-n="26 / 27" aria-labelledby="z">
+<h2 id="z">Z <a class="anchor" href="#z" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zombie process</td>
+<td>A finished process whose parent has not yet collected its exit status.</td>
+<td><a href="/kubernetes-bootcamp/linux-processes/">Linux: processes, signals, files and ports</a></td>
+</tr>
+<tr>
+<td>ztunnel</td>
+<td>The per-node layer 4 proxy of Istio ambient mode.</td>
+<td><a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band deeper" data-tone="a" data-n="27 / 27" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/reference/glossary/?all=true" rel="noopener">Kubernetes glossary</a>: the official definitions, filterable by topic.</li>
+<li><a href="https://glossary.cncf.io/" rel="noopener">Cloud Native Glossary</a>: plain-language definitions of the wider vocabulary, maintained by the Cloud Native Computing Foundation.</li>
+<li><a href="https://kubernetes.io/docs/reference/using-api/api-concepts/" rel="noopener">Kubernetes API concepts</a>: what resource, watch, resource version and the other API words mean exactly.</li>
+<li><a href="https://landscape.cncf.io/" rel="noopener">CNCF Landscape</a>: a map of the projects and products whose names you will meet, sorted by what they do.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/decisions/"><span>Previous</span>Decision guide</a><a rel="next" href="/kubernetes-bootcamp/further-learning/"><span>Next</span>Where to go deeper: guides, courses and practice</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

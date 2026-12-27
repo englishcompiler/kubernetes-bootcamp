@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The add-ons every cluster needs · Kubernetes Bootcamp</title>
+<meta name="description" content="Know what each common cluster add-on does, how to check that it works, what breaks, and how to keep them all installed and up to date.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons" aria-current="page"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a><ol class="sub"><li><a href="#a-cluster-is-more-than-your-applications">A cluster is more than your applications</a></li><li><a href="#predict-then-do-what-does-this-cluster-run">Predict, then do: what does this cluster run?</a></li><li><a href="#names-and-certificates">Names and certificates</a></li><li><a href="#secrets-from-a-store">Secrets from a store</a></li><li><a href="#reloading-when-config-changes">Reloading when config changes</a></li><li><a href="#traffic-entry">Traffic entry</a></li><li><a href="#metrics-and-traces">Metrics and traces</a></li><li><a href="#storage-and-backup">Storage and backup</a></li><li><a href="#right-sizing-placement-and-cost">Right-sizing, placement and cost</a></li><li><a href="#security-in-the-running-cluster">Security in the running cluster</a></li><li><a href="#keeping-versions-fresh">Keeping versions fresh</a></li><li><a href="#platform-building-blocks">Platform building blocks</a></li><li><a href="#running-add-ons-well">Running add-ons well</a></li><li><a href="#what-goes-wrong">What goes wrong</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="platform-addons" data-lab="yes">
+<header class="title"><p class="crumb">Platform tools</p><h1>The add-ons every cluster needs</h1><p class="lede">Know what each common cluster add-on does, how to check that it works, what breaks, and how to keep them all installed and up to date.</p><ul class="facts"><li><b>about 150 min</b></li><li><b>5</b> tasks</li><li><b>9</b> command blocks to run</li><li><b>11</b> diagrams</li><li><b>17</b> sections</li></ul></header>
+<div class="intro">
+<p>A new cluster can run your Deployments, and not much more. It does not create DNS records, renew certificates, fetch passwords from a vault, back anything up or tell you that a workload is wasting money. Other controllers do those jobs. You install them, and from then on you own them.</p>
+<p>This chapter is a map of those controllers, grouped by the job they do. For the main ones you see the problem, the mechanism, a manifest, a way to check it and the usual failures. In the browser you play the controller yourself, so that nothing about them stays magic.</p>
+<aside class="callout note" data-label="Note">
+<p>Checked in December 2026 against cert-manager v1.22.0, trust-manager v0.26.0, ExternalDNS v0.24.0, External Secrets Operator v3.0.0, Reloader v1.4.25, Velero v1.19.0, Kueue v0.21.2, kro v0.10.0 and Crossplane v2.5.0. These projects change quickly. Compare with the documentation of the version you install.</p>
+</aside>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#a-cluster-is-more-than-your-applications" data-tone="b">A cluster is more than your applications</a></li><li><a href="#predict-then-do-what-does-this-cluster-run" data-tone="b">Predict, then do: what does this cluster run?</a></li><li><a href="#names-and-certificates" data-tone="b">Names and certificates</a></li><li><a href="#secrets-from-a-store" data-tone="b">Secrets from a store</a></li><li><a href="#reloading-when-config-changes" data-tone="b">Reloading when config changes</a></li><li><a href="#traffic-entry" data-tone="b">Traffic entry</a></li><li><a href="#metrics-and-traces" data-tone="b">Metrics and traces</a></li><li><a href="#storage-and-backup" data-tone="b">Storage and backup</a></li><li><a href="#right-sizing-placement-and-cost" data-tone="b">Right-sizing, placement and cost</a></li><li><a href="#security-in-the-running-cluster" data-tone="b">Security in the running cluster</a></li><li><a href="#keeping-versions-fresh" data-tone="b">Keeping versions fresh</a></li><li><a href="#platform-building-blocks" data-tone="b">Platform building blocks</a></li><li><a href="#running-add-ons-well" data-tone="b">Running add-ons well</a></li><li><a href="#what-goes-wrong" data-tone="r">What goes wrong</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 17" aria-labelledby="a-cluster-is-more-than-your-applications">
+<h2 id="a-cluster-is-more-than-your-applications">A cluster is more than your applications <a class="anchor" href="#a-cluster-is-more-than-your-applications" aria-label="Link to this section">#</a></h2>
+<p>An <strong>add-on</strong> is software that extends the cluster itself. Most add-ons are the same pattern you met in <a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a>: some CustomResourceDefinitions that add new kinds, and a controller that watches those objects and acts. Look at where each group sits around your application.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  subgraph traffic[&quot;Traffic&quot;]
+    gw[&quot;Gateway or Ingress&lt;br/&gt;controller&quot;]
+    dns[&quot;ExternalDNS&quot;]
+    cm[&quot;cert-manager&quot;]
+  end
+  app[&quot;Your applications&quot;]
+  subgraph config[&quot;Config and secrets&quot;]
+    eso[&quot;External Secrets&quot;]
+    rel[&quot;Reloader&quot;]
+  end
+  subgraph ops[&quot;Run and protect&quot;]
+    obs[&quot;Metrics and traces&quot;]
+    bak[&quot;Velero&quot;]
+    sec[&quot;Trivy, Falco&quot;]
+  end
+  traffic --&gt; app
+  config --&gt; app
+  app --&gt; ops</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Job</th>
+<th>Common tools</th>
+<th>Also read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Names and certificates</td>
+<td>ExternalDNS, cert-manager, trust-manager</td>
+<td><a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a></td>
+</tr>
+<tr>
+<td>Secrets and config</td>
+<td>External Secrets, CSI driver, Sealed Secrets, SOPS, Reloader</td>
+<td><a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a></td>
+</tr>
+<tr>
+<td>Traffic entry</td>
+<td>Ingress controllers, Gateway API implementations</td>
+<td><a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a></td>
+</tr>
+<tr>
+<td>Metrics and traces</td>
+<td>metrics-server, kube-prometheus-stack, OpenTelemetry</td>
+<td><a href="/kubernetes-bootcamp/observability/">Observability</a></td>
+</tr>
+<tr>
+<td>Storage and backup</td>
+<td>CSI drivers, snapshots, Velero</td>
+<td><a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a></td>
+</tr>
+<tr>
+<td>Right-sizing and cost</td>
+<td>VPA, Goldilocks, Descheduler, OpenCost</td>
+<td><a href="/kubernetes-bootcamp/autoscaling/">Autoscaling</a></td>
+</tr>
+<tr>
+<td>Runtime security</td>
+<td>Trivy Operator, Falco, Tetragon</td>
+<td><a href="/kubernetes-bootcamp/pod-security/">Pod security</a></td>
+</tr>
+<tr>
+<td>Versions</td>
+<td>Renovate, Dependabot, API checks</td>
+<td><a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a></td>
+</tr>
+<tr>
+<td>Platform building blocks</td>
+<td>Crossplane, kro, vCluster, Backstage, Kueue</td>
+<td><a href="/kubernetes-bootcamp/platform-map/">The modern toolbox: what to add, and when</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Scaling add-ons (<a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a>, <a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a>), policy engines (<a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a>), delivery (<a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a>, <a href="/kubernetes-bootcamp/argo-rollouts/">Progressive delivery with Argo Rollouts</a>) and service meshes (<a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a>) have chapters of their own.</p>
+<p>Every row costs something. An add-on has permissions across the cluster, uses memory on your nodes, needs upgrades and can fail. Install one when you have the problem it solves.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 17" aria-labelledby="predict-then-do-what-does-this-cluster-run">
+<h2 id="predict-then-do-what-does-this-cluster-run">Predict, then do: what does this cluster run? <a class="anchor" href="#predict-then-do-what-does-this-cluster-run" aria-label="Link to this section">#</a></h2>
+<p>The first job on any cluster is to find out which add-ons it has. The button below builds a practice cluster with a few of them.</p>
+<section class="setup" data-nodes="2" data-run="for ns in cert-manager external-secrets reloader velero; do
+  kubectl create namespace &quot;$ns&quot;
+  kubectl label namespace &quot;$ns&quot; example.com/stand-in=true
+done
+for pair in certificates:Certificate:cert-manager.io issuers:Issuer:cert-manager.io externalsecrets:ExternalSecret:external-secrets.io secretstores:SecretStore:external-secrets.io backups:Backup:velero.io schedules:Schedule:velero.io; do
+  plural=$(echo &quot;$pair&quot; | cut -d: -f1)
+  kind=$(echo &quot;$pair&quot; | cut -d: -f2)
+  group=$(echo &quot;$pair&quot; | cut -d: -f3)
+  singular=$(echo &quot;$kind&quot; | tr A-Z a-z)
+  cat &gt; crd.yaml &lt;&lt;YAML
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: $plural.$group
+  labels:
+    example.com/stand-in: &quot;true&quot;
+spec:
+  group: $group
+  scope: Namespaced
+  names: {plural: $plural, singular: $singular, kind: $kind}
+  versions:
+  - name: v1
+    served: true
+    storage: true
+    schema: {openAPIV3Schema: {type: object, x-kubernetes-preserve-unknown-fields: true}}
+YAML
+  kubectl apply -f crd.yaml
+done
+for pair in cert-manager:v1.22.0 external-secrets:v3.0.0 reloader:v1.4.25 velero:v1.19.0; do
+  name=$(echo &quot;$pair&quot; | cut -d: -f1)
+  version=$(echo &quot;$pair&quot; | cut -d: -f2)
+  cat &gt; dep.yaml &lt;&lt;YAML
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: $name
+  namespace: $name
+  labels:
+    app.kubernetes.io/name: $name
+    app.kubernetes.io/version: $version
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 0
+  selector: {matchLabels: {app: $name}}
+  template:
+    metadata: {labels: {app: $name}}
+    spec:
+      containers:
+      - {name: app, image: &quot;bootcamp/app:v1&quot;}
+YAML
+  kubectl apply -f dep.yaml
+done
+rm -rf crd.yaml dep.yaml" data-reset>
+<p><strong>A cluster that already has add-ons</strong><br>This deletes everything in the browser cluster, then installs stand-ins. They are NOT the real tools. Each is only a namespace, a few custom resource definitions and a Deployment with zero pods, labelled like a Helm install.</p>
+<p class="acts"><button type="button" data-act="setup">Build it</button><span class="result" role="status"></span></p>
+</section>
+<details class="predict"><summary><span>Predict first</span> Which three places would tell you which add-ons are installed, without anyone's documentation?</summary><p>The namespaces, the CustomResourceDefinitions (their group names are usually the project's domain), and the workloads with their labels. On a real cluster, add the Helm releases and the GitOps applications.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get namespaces
+<span class="k">kubectl</span> get crd <span class="f">-o</span> custom-columns=NAME:.metadata.name,GROUP:.spec.group
+<span class="k">kubectl</span> get deployments <span class="f">-A</span> <span class="f">-L</span> app.kubernetes.io/version</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME                                  GROUP
+backups.velero.io                     velero.io
+certificates.cert-manager.io          cert-manager.io
+externalsecrets.external-secrets.io   external-secrets.io
+...</code></pre></figure>
+<p><code>kubectl api-resources</code> shows the same from the other side: which new kinds you can now create.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> api-resources <span class="f">--api-group</span>=cert-manager.io</code></pre></figure>
+<p>A CRD proves only that somebody installed a kind. The controller may be gone or broken. Check that pods exist and are ready. Here they do not: these stand-ins run zero pods, so a <code>Certificate</code> would be stored and nothing would ever happen to it.</p>
+<section class="task" data-task="addons-register" data-kind="normal" data-test="for a in cert-manager external-secrets reloader velero; do
+  want=$(kubectl -n $a get deployment $a -o jsonpath='{.metadata.labels.app\.kubernetes\.io/version}')
+  got=$(kubectl -n platform get configmap addon-register -o jsonpath=&quot;{.data.$a}&quot;)
+  [ -n &quot;$want&quot; ] &amp;&amp; [ &quot;$got&quot; = &quot;$want&quot; ] || exit 1
+done">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-addons-register">Write the add-on register</h3>
+<p>Create the namespace <code>platform</code> and in it a ConfigMap <code>addon-register</code> with one key per add-on in this cluster (<code>cert-manager</code>, <code>external-secrets</code>, <code>reloader</code>, <code>velero</code>), whose value is the installed version exactly as the cluster reports it.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The versions are in the label <code>app.kubernetes.io/version</code> of each Deployment. <code>--from-literal=name=value</code> can be repeated.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace platform
+<span class="k">kubectl</span> <span class="f">-n</span> platform create configmap addon-register <span class="f">--from-literal</span>=cert-manager=v1.22.0 <span class="f">--from-literal</span>=external-secrets=v3.0.0 <span class="f">--from-literal</span>=reloader=v1.4.25 <span class="f">--from-literal</span>=velero=v1.19.0</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="3 / 17" aria-labelledby="names-and-certificates">
+<h2 id="names-and-certificates">Names and certificates <a class="anchor" href="#names-and-certificates" aria-label="Link to this section">#</a></h2>
+<h3 id="externaldns">ExternalDNS</h3>
+<p><strong>The problem.</strong> A Gateway gets a public address from the cloud. Somebody still has to create the DNS record that points <code>shop.example.com</code> at it, and remove it later.</p>
+<p><strong>How it works.</strong> ExternalDNS watches Services, Ingresses and Gateway API routes, reads the host names from them, and writes records at your DNS provider (Route 53, Cloud DNS, Azure DNS, Cloudflare and many more). The <code>TXT</code> registry writes a second record beside each one that says &quot;cluster <code>cluster-prod-1</code> owns this&quot;. It only changes records it owns.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  route[&quot;HTTPRoute&lt;br/&gt;host shop.example.com&quot;] --&gt; ed[&quot;ExternalDNS&quot;]
+  gw[&quot;Gateway status&lt;br/&gt;address&quot;] --&gt; ed
+  ed --&gt;|&quot;A or CNAME record&quot;| zone[(&quot;DNS zone&quot;)]
+  ed --&gt;|&quot;TXT: owned by cluster-prod-1&quot;| zone
+  user[&quot;Browser&quot;] --&gt;|&quot;looks up&quot;| zone</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">external-dns.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">provider</span>:
+  <span class="k">name</span>: aws
+<span class="k">sources</span>: [service, ingress, gateway-httproute]
+<span class="k">domainFilters</span>: [shop.example.com]  <span class="c"> # it may only touch this zone</span>
+<span class="k">policy</span>: upsert-only                <span class="c"> # create and update, never delete</span>
+<span class="k">registry</span>: txt
+<span class="k">txtOwnerId</span>: cluster-prod-1         <span class="c"> # unique per cluster, and do not change it</span></code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> upgrade <span class="f">--install</span> external-dns external-dns <span class="f">--repo</span> https://kubernetes-sigs.github.io/external-dns <span class="f">--version</span> 1.24.0 <span class="f">-n</span> external-dns <span class="f">--create-namespace</span> <span class="f">-f</span> external-dns.yaml
+<span class="k">kubectl</span> <span class="f">-n</span> external-dns logs deploy/external-dns     # says which records it creates, and why not
+dig +short shop.example.com</code></pre></figure>
+<p>For a Service, the annotation <code>external-dns.kubernetes.io/hostname</code> names the host. Releases before v0.22 used the prefix <code>external-dns.alpha.kubernetes.io/</code>, so check existing manifests when you upgrade. On a cloud it needs an identity that may change only that DNS zone (<a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a>).</p>
+<p><strong>What breaks.</strong> Two clusters with the same owner ID fight over records. <code>policy: sync</code> deletes records when the object goes away, which is what you want only after you trust the filters. A record that already exists without the ownership <code>TXT</code> is left alone. DNS answers are cached, so a change is not instant.</p>
+<h3 id="cert-manager">cert-manager</h3>
+<p><strong>The problem.</strong> Certificates expire. A person who renews them by hand forgets once.</p>
+<p><strong>How it works.</strong> You describe the certificate you want as a <code>Certificate</code> object. An <code>Issuer</code> (one namespace) or <code>ClusterIssuer</code> (whole cluster) says where certificates come from: your own authority, Vault, or an <strong>ACME</strong> server such as Let's Encrypt. ACME is the protocol in which the authority asks you to prove that you control a name before it signs (<a href="/kubernetes-bootcamp/tls-certificates/">TLS and certificates</a>).</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant c as cert-manager
+  participant a as ACME server
+  participant d as DNS or web server
+  c-&gt;&gt;a: order a certificate for shop.example.com
+  a--&gt;&gt;c: challenge: put this token where only the owner can
+  c-&gt;&gt;d: HTTP-01: serve the token on port 80, or DNS-01: add a TXT record
+  a-&gt;&gt;d: read the token
+  a--&gt;&gt;c: signed certificate
+  Note over c: store key and certificate in a Secret</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Challenge</th>
+<th>Proves control by</th>
+<th>Needs</th>
+<th>Wildcards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP-01</td>
+<td>serving a file on <code>http://name/.well-known/acme-challenge/</code></td>
+<td>port 80 reachable from the internet</td>
+<td>no</td>
+</tr>
+<tr>
+<td>DNS-01</td>
+<td>creating a <code>_acme-challenge</code> TXT record</td>
+<td>API access to your DNS zone</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">acme-issuers.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: cert-manager.io/v1
+<span class="k">kind</span>: ClusterIssuer
+<span class="k">metadata</span>:
+  <span class="k">name</span>: letsencrypt-staging
+<span class="k">spec</span>:
+  <span class="k">acme</span>:
+    <span class="k">server</span>: https://acme-staging-v02.api.letsencrypt.org/directory
+    <span class="k">email</span>: &lt;your-address&gt;
+    <span class="k">privateKeySecretRef</span>:
+      <span class="k">name</span>: letsencrypt-staging-account  <span class="c"> # the key of your ACME account</span>
+    <span class="k">solvers</span>:
+      - <span class="k">http01</span>:                          <span class="c"> # default solver</span>
+          <span class="k">ingress</span>: {ingressClassName: traefik}
+      - <span class="k">dns01</span>:                           <span class="c"> # for this zone, use DNS</span>
+          <span class="k">route53</span>: {region: eu-west-1}
+        <span class="k">selector</span>:
+          <span class="k">dnsZones</span>: [shop.example.com]
+---
+<span class="k">apiVersion</span>: cert-manager.io/v1
+<span class="k">kind</span>: Certificate
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">secretName</span>: shop-tls                   <span class="c"> # where the key and certificate go</span>
+  <span class="k">dnsNames</span>: [shop.example.com]
+  <span class="k">duration</span>: 2160h                        <span class="c"> # asked for: 90 days</span>
+  <span class="k">renewBefore</span>: 720h                      <span class="c"> # start renewing 30 days before the end</span>
+  <span class="k">privateKey</span>:
+    <span class="k">algorithm</span>: ECDSA
+    <span class="k">size</span>: 256
+    <span class="k">rotationPolicy</span>: Always               <span class="c"> # new key at each renewal</span>
+  <span class="k">issuerRef</span>:
+    <span class="k">kind</span>: ClusterIssuer
+    <span class="k">name</span>: letsencrypt-staging</code></pre></figure>
+<p>The issuer decides the real lifetime, and public lifetimes are getting shorter. <code>renewBeforePercentage</code> can replace <code>renewBefore</code> so that the rule follows the actual length. From version 1.22 an ECDSA key without a <code>size</code> is P-384, so set the size you expect.</p>
+<p>Use the <strong>staging</strong> server while you set up. The production server has strict rate limits, and a loop of failures can lock your name out for a while.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> upgrade <span class="f">--install</span> cert-manager oci://quay.io/jetstack/charts/cert-manager <span class="f">--version</span> v1.22.0 <span class="f">-n</span> cert-manager <span class="f">--create-namespace</span> <span class="f">--set</span> crds.enabled=true <span class="f">--wait</span>
+<span class="k">kubectl</span> get certificate <span class="f">-A</span>                       # READY must be True
+<span class="k">kubectl</span> describe certificate shop <span class="f">-n</span> shop
+<span class="k">kubectl</span> get certificaterequest,order,challenge <span class="f">-A</span></code></pre></figure>
+<p><strong>What breaks.</strong> A certificate that is not ready has a chain of helper objects: <code>Certificate</code>, <code>CertificateRequest</code>, <code>Order</code>, <code>Challenge</code>. Read the events of the last one. Usual causes: port 80 closed, the DNS record not yet visible, missing DNS permissions, rate limits. Renewal can also succeed while the application keeps the <strong>old</strong> file in memory: the program must reload it (see Reloader below). Alert on the expiry date itself, not only on cert-manager errors.</p>
+<h3 id="trust-manager">trust-manager</h3>
+<p>The other half of TLS is <strong>trust</strong>: which authorities a client believes. <strong>trust-manager</strong> takes CA certificates from sources you list and copies the bundle into a ConfigMap in every namespace, so applications can mount it.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">bundle.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: trust.cert-manager.io/v1alpha1
+<span class="k">kind</span>: Bundle
+<span class="k">metadata</span>:
+  <span class="k">name</span>: company-trust
+<span class="k">spec</span>:
+  <span class="k">sources</span>:
+    - <span class="k">useDefaultCAs</span>: true           <span class="c"> # the public authorities</span>
+    - <span class="k">secret</span>: {name: internal-ca, key: ca.crt}  <span class="c"> # read from the trust-manager namespace</span>
+  <span class="k">target</span>:
+    <span class="k">configMap</span>: {key: ca-bundle.pem} <span class="c"> # a ConfigMap &quot;company-trust&quot; in each namespace</span></code></pre></figure>
+<p>When you replace a private CA, put the old and the new one in the bundle first, wait until every client has reloaded, and only then issue with the new one.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 17" aria-labelledby="secrets-from-a-store">
+<h2 id="secrets-from-a-store">Secrets from a store <a class="anchor" href="#secrets-from-a-store" aria-label="Link to this section">#</a></h2>
+<p><a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a> listed the options. Here is how they run.</p>
+<h3 id="external-secrets-operator">External Secrets Operator</h3>
+<p><strong>How it works.</strong> A <code>SecretStore</code> says which store to read and with which identity. An <code>ExternalSecret</code> says which entries to copy into which Kubernetes Secret. The controller reads the store again every <code>refreshInterval</code>.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  es[&quot;ExternalSecret&lt;br/&gt;in Git, no values&quot;] --&gt; ctl[&quot;ESO controller&quot;]
+  ss[&quot;SecretStore&lt;br/&gt;where and as whom&quot;] --&gt; ctl
+  ctl --&gt;|&quot;read every refreshInterval&quot;| vault[(&quot;Cloud secret store&quot;)]
+  ctl --&gt;|&quot;create and update&quot;| sec[&quot;Kubernetes Secret&quot;]
+  sec --&gt; pod[&quot;Pod&quot;]</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">external-secret.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: external-secrets.io/v1
+<span class="k">kind</span>: ClusterSecretStore         <span class="c"> # usable from every namespace; SecretStore is one namespace</span>
+<span class="k">metadata</span>:
+  <span class="k">name</span>: aws
+<span class="k">spec</span>:
+  <span class="k">provider</span>:
+    <span class="k">aws</span>:
+      <span class="k">service</span>: SecretsManager
+      <span class="k">region</span>: eu-west-1          <span class="c"> # no keys here: the controller uses its pod identity</span>
+---
+<span class="k">apiVersion</span>: external-secrets.io/v1
+<span class="k">kind</span>: ExternalSecret
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-db
+  <span class="k">namespace</span>: shop
+<span class="k">spec</span>:
+  <span class="k">refreshInterval</span>: 1h            <span class="c"> # how often to read the store</span>
+  <span class="k">secretStoreRef</span>:
+    <span class="k">kind</span>: ClusterSecretStore
+    <span class="k">name</span>: aws
+  <span class="k">target</span>:
+    <span class="k">name</span>: shop-db                <span class="c"> # the Secret to create</span>
+    <span class="k">creationPolicy</span>: Owner        <span class="c"> # deleted together with this object</span>
+  <span class="k">data</span>:
+    - <span class="k">secretKey</span>: password        <span class="c"> # key inside the Secret</span>
+      <span class="k">remoteRef</span>:
+        <span class="k">key</span>: prod/shop/db        <span class="c"> # entry in the store</span>
+        <span class="k">property</span>: password       <span class="c"> # field inside a JSON entry</span></code></pre></figure>
+<p><code>dataFrom</code> copies every field of an entry without listing them. A <strong>PushSecret</strong> goes the other way: it writes a Secret from the cluster into the store, for values that are born in the cluster, such as a generated certificate (API <code>external-secrets.io/v1alpha1</code>).</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get externalsecret <span class="f">-A</span>                 # STATUS SecretSynced, READY True
+<span class="k">kubectl</span> describe externalsecret shop-db <span class="f">-n</span> shop
+<span class="k">kubectl</span> annotate externalsecret shop-db <span class="f">-n</span> shop force-sync=&quot;$(date +%s)&quot; <span class="f">--overwrite</span></code></pre></figure>
+<aside class="callout warning" data-label="Warning">
+<p>A <code>ClusterSecretStore</code> with a wide cloud identity lets anyone who may create an <code>ExternalSecret</code> in any namespace read any entry that identity can read. Limit the identity, restrict the store with its <code>conditions</code> (which namespaces may use it), or use one <code>SecretStore</code> per namespace.</p>
+</aside>
+<p><strong>What breaks.</strong> Permission denied at the store; a renamed entry; an entry deleted in the store (the <code>deletionPolicy</code> of the target decides what happens to your Secret); rate limits and cost when hundreds of objects refresh every minute; and applications that keep the old value because nothing restarted them.</p>
+<p>To try it with no cloud account, ESO has a <code>fake</code> provider that returns fixed values. <code>lab/addons/secrets/fake-store.yaml</code> uses it.</p>
+<h3 id="the-other-three">The other three</h3>
+<p>The <strong>Secrets Store CSI Driver</strong> mounts values from the store straight into a pod as files. Nothing is kept in etcd unless you turn on syncing to a Secret.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">secretproviderclass.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: secrets-store.csi.x-k8s.io/v1
+<span class="k">kind</span>: SecretProviderClass
+<span class="k">metadata</span>: {name: shop-db, namespace: shop}
+<span class="k">spec</span>:
+  <span class="k">provider</span>: aws                   <span class="c"> # a provider plugin must be installed too</span>
+  <span class="k">parameters</span>:
+    <span class="k">objects</span>: |
+      - <span class="k">objectName</span>: &quot;prod/shop/db&quot;
+        <span class="k">objectType</span>: &quot;secretsmanager&quot;
+<span class="c"># In the pod:</span>
+<span class="c">#   volumes:</span>
+<span class="c">#     - name: db</span>
+<span class="c">#       csi:</span>
+<span class="c">#         driver: secrets-store.csi.k8s.io</span>
+<span class="c">#         readOnly: true</span>
+<span class="c">#         volumeAttributes: {secretProviderClass: shop-db}</span></code></pre></figure>
+<p><strong>Sealed Secrets</strong> encrypts a Secret with the cluster's public key, so the result (<code>SealedSecret</code>) is safe in Git. Only the controller in that cluster can open it.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create secret generic shop-db <span class="f">--from-literal</span>=password=&lt;your-password&gt; <span class="f">--dry-run</span>=client <span class="f">-o</span> yaml | kubeseal <span class="f">--format</span> yaml &gt; shop-db-sealed.yaml</code></pre></figure>
+<p>Back up the controller's private key (the Secrets labelled <code>sealedsecrets.bitnami.com/sealed-secrets-key</code>). Without it, a rebuilt cluster cannot open anything.</p>
+<p><strong>SOPS</strong> encrypts values inside a YAML file with a key from <code>age</code> or a cloud key service. Flux decrypts it natively; Argo CD needs a plugin or an operator (<a href="/kubernetes-bootcamp/gitops/">GitOps</a>).</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>External Secrets</th>
+<th>CSI driver</th>
+<th>Sealed Secrets</th>
+<th>SOPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source of truth</td>
+<td>a secret store</td>
+<td>a secret store</td>
+<td>Git</td>
+<td>Git</td>
+</tr>
+<tr>
+<td>Ends up as a Kubernetes Secret</td>
+<td>yes</td>
+<td>optional</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Rotation</td>
+<td>change the store</td>
+<td>change the store; pod must reread</td>
+<td>re-seal and commit</td>
+<td>re-encrypt and commit</td>
+</tr>
+<tr>
+<td>Store down</td>
+<td>existing Secrets stay</td>
+<td>new pods cannot start</td>
+<td>no effect</td>
+<td>no effect</td>
+</tr>
+<tr>
+<td>Extra cost</td>
+<td>store fees</td>
+<td>store fees</td>
+<td>key backup</td>
+<td>key handling</td>
+</tr>
+</tbody>
+</table></div>
+<p>Choose <strong>External Secrets</strong> if you already have a cloud secret store or Vault. Choose the <strong>CSI driver</strong> when the rule says secrets must not be stored in etcd. Choose <strong>Sealed Secrets</strong> or <strong>SOPS</strong> for a small setup with no store. Do not run all four.</p>
+<h3 id="be-the-controller">Be the controller</h3>
+<p>A sync controller is not mysterious: read the source, write the copy, remember what you copied, repeat. Here a namespace plays the external store.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace secret-store
+<span class="k">kubectl</span> create namespace reload
+<span class="k">kubectl</span> <span class="f">-n</span> secret-store create secret generic shop-db <span class="f">--from-literal</span>=password=first-password
+PASS=$(<span class="k">kubectl</span> <span class="f">-n</span> secret-store get secret shop-db <span class="f">-o</span> jsonpath='{.data.password}' | base64 <span class="f">-d</span>)
+<span class="k">kubectl</span> <span class="f">-n</span> reload create secret generic shop-db <span class="f">--from-literal</span>=password=$PASS <span class="f">--dry-run</span>=client <span class="f">-o</span> yaml | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+<span class="k">kubectl</span> <span class="f">-n</span> reload annotate secret shop-db synced-from=$(<span class="k">kubectl</span> <span class="f">-n</span> secret-store get secret shop-db <span class="f">-o</span> jsonpath='{.metadata.resourceVersion}') <span class="f">--overwrite</span>
+<span class="k">kubectl</span> <span class="f">-n</span> reload get secret shop-db <span class="f">-o</span> jsonpath='{.data.password}' | base64 <span class="f">-d</span></code></pre></figure>
+<p><code>resourceVersion</code> changes on every write of an object, so comparing it tells you whether the source moved. A real controller does these steps in a loop with a timer, which is exactly what <code>refreshInterval</code> is.</p>
+<details class="predict"><summary><span>Predict first</span> Someone now changes the password in the store. What is in the copy a minute later?</summary><p>The old password. Nothing watches, because you are the controller and you have not run again.</p>
+</details>
+<section class="task" data-task="addons-sync" data-kind="normal" data-test="[ &quot;$(kubectl -n secret-store get secret shop-db -o jsonpath='{.data.password}' | base64 -d)&quot; = &quot;second-password&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n reload get secret shop-db -o jsonpath='{.data.password}' | base64 -d)&quot; = &quot;second-password&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n reload get secret shop-db -o jsonpath='{.metadata.annotations.synced-from}')&quot; = &quot;$(kubectl -n secret-store get secret shop-db -o jsonpath='{.metadata.resourceVersion}')&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-addons-sync">Sync a rotated password</h3>
+<p>Change the password in the store (namespace <code>secret-store</code>) to <code>second-password</code>. Then bring the Secret in <code>reload</code> up to date, and set its annotation <code>synced-from</code> to the store's new <code>resourceVersion</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create secret ... --dry-run=client -o yaml | kubectl apply -f -</code> updates an existing Secret. Run it for the store first, then for the copy.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> secret-store create secret generic shop-db <span class="f">--from-literal</span>=password=second-password <span class="f">--dry-run</span>=client <span class="f">-o</span> yaml | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+<span class="k">kubectl</span> <span class="f">-n</span> reload create secret generic shop-db <span class="f">--from-literal</span>=password=second-password <span class="f">--dry-run</span>=client <span class="f">-o</span> yaml | <span class="k">kubectl</span> apply <span class="f">-f</span> -
+<span class="k">kubectl</span> <span class="f">-n</span> reload annotate secret shop-db synced-from=$(<span class="k">kubectl</span> <span class="f">-n</span> secret-store get secret shop-db <span class="f">-o</span> jsonpath='{.metadata.resourceVersion}') <span class="f">--overwrite</span></code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="5 / 17" aria-labelledby="reloading-when-config-changes">
+<h2 id="reloading-when-config-changes">Reloading when config changes <a class="anchor" href="#reloading-when-config-changes" aria-label="Link to this section">#</a></h2>
+<p>Kubernetes updates a ConfigMap or Secret mounted as a file after a short delay. It never updates environment variables, and it never restarts anything (<a href="/kubernetes-bootcamp/config/">ConfigMaps and Secrets</a>). See it.</p>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ConfigMap
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web-config
+  <span class="k">namespace</span>: reload
+<span class="k">data</span>:
+  <span class="k">MESSAGE</span>: release-1
+---
+<span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+  <span class="k">namespace</span>: reload
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">envFrom</span>:
+        - <span class="k">configMapRef</span>: {name: web-config}
+        <span class="k">resources</span>: {limits: {memory: 64Mi}}
+        <span class="k">readinessProbe</span>:
+          <span class="k">httpGet</span>: {path: /readyz, port: 8080}
+          <span class="k">periodSeconds</span>: 2
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Service
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+  <span class="k">namespace</span>: reload
+<span class="k">spec</span>:
+  <span class="k">selector</span>: {app: web}
+  <span class="k">ports</span>: [{port: 80, targetPort: 8080}]</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> reload rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> <span class="f">-n</span> reload patch configmap web-config <span class="f">-p</span> '{&quot;data&quot;:{&quot;MESSAGE&quot;:&quot;changed&quot;}}'
+IP=$(<span class="k">kubectl</span> <span class="f">-n</span> reload get svc web <span class="f">-o</span> jsonpath='{.spec.clusterIP}')
+sleep 3
+<span class="k">wget</span> <span class="f">-qO-</span> http://$IP/
+<span class="k">kubectl</span> <span class="f">-n</span> reload get pods</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Hello from web-7cfc5f95db-npsbm | version v1 | color blue
+message: release-1</code></pre></figure>
+<p>The ConfigMap says <code>changed</code>, the pods say <code>release-1</code>, and they are the same pods as before. A rollout starts only when the pod template changes (<a href="/kubernetes-bootcamp/deployments/">Deployments, rollouts and rollbacks</a>). So the trick is to put something into the template that changes whenever the config does.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  edit[&quot;ConfigMap changes&quot;] --&gt; seen[&quot;Controller or chart&lt;br/&gt;computes a new marker&quot;]
+  seen --&gt; ann[&quot;Marker written into&lt;br/&gt;the pod template&quot;]
+  ann --&gt; roll[&quot;Template differs:&lt;br/&gt;normal rolling update&quot;]
+  roll --&gt; new[&quot;New pods read&lt;br/&gt;the new config&quot;]</pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>VER=$(<span class="k">kubectl</span> <span class="f">-n</span> reload get configmap web-config <span class="f">-o</span> jsonpath='{.metadata.resourceVersion}')
+<span class="k">kubectl</span> <span class="f">-n</span> reload patch deploy web <span class="f">-p</span> &quot;{\&quot;spec\&quot;:{\&quot;template\&quot;:{\&quot;metadata\&quot;:{\&quot;annotations\&quot;:{\&quot;config-version\&quot;:\&quot;$VER\&quot;}}}}}&quot;
+<span class="k">kubectl</span> <span class="f">-n</span> reload rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">wget</span> <span class="f">-qO-</span> http://$IP/</code></pre></figure>
+<section class="task" data-task="addons-reload" data-kind="normal" data-test="[ &quot;$(kubectl -n reload get configmap web-config -o jsonpath='{.data.MESSAGE}')&quot; = &quot;release-2&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n reload get deploy web -o jsonpath='{.spec.template.metadata.annotations.config-version}')&quot; = &quot;$(kubectl -n reload get configmap web-config -o jsonpath='{.metadata.resourceVersion}')&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n reload get deploy web -o jsonpath='{.status.updatedReplicas}')&quot; = &quot;2&quot; ] &amp;&amp;
+[ &quot;$(kubectl -n reload get deploy web -o jsonpath='{.status.availableReplicas}')&quot; = &quot;2&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-addons-reload">Roll out the next config change</h3>
+<p>Set <code>MESSAGE</code> in <code>web-config</code> to <code>release-2</code>, and get both pods of <code>web</code> to use it through a rolling update. Record the ConfigMap's new <code>resourceVersion</code> in the pod template annotation <code>config-version</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Change the ConfigMap first, then read its <code>resourceVersion</code>, then patch the Deployment.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> reload patch configmap web-config <span class="f">-p</span> '{&quot;data&quot;:{&quot;MESSAGE&quot;:&quot;release-2&quot;}}'
+VER=$(<span class="k">kubectl</span> <span class="f">-n</span> reload get configmap web-config <span class="f">-o</span> jsonpath='{.metadata.resourceVersion}')
+<span class="k">kubectl</span> <span class="f">-n</span> reload patch deploy web <span class="f">-p</span> &quot;{\&quot;spec\&quot;:{\&quot;template\&quot;:{\&quot;metadata\&quot;:{\&quot;annotations\&quot;:{\&quot;config-version\&quot;:\&quot;$VER\&quot;}}}}}&quot;
+<span class="k">kubectl</span> <span class="f">-n</span> reload rollout status deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<p><strong>In a Helm chart</strong> the marker is a hash of the rendered file (<a href="/kubernetes-bootcamp/helm/">Helm</a>). It changes exactly when the content does:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">checksum.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">spec</span>:
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">annotations</span>:
+        <span class="k">checksum/config</span>: {{ include (print $.Template.BasePath &quot;/configmap.yaml&quot;) . | sha256sum }}</code></pre></figure>
+<p>Kustomize gets the same effect by putting a hash into the ConfigMap's <strong>name</strong> (<code>configMapGenerator</code>, <a href="/kubernetes-bootcamp/kustomize/">Kustomize</a>).</p>
+<p><strong>Reloader</strong> does it for changes that happen outside your deploy, such as a rotated secret or a renewed certificate. You opt a workload in with an annotation:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">reloader.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">metadata</span>:
+  <span class="k">annotations</span>:
+    <span class="k">reloader.stakater.com/auto</span>: &quot;true&quot;                     <span class="c"> # anything this workload references</span>
+   <span class="c"> # secret.reloader.stakater.com/reload: &quot;shop-db&quot;        # or only these</span></code></pre></figure>
+<p>Set the Helm value <code>reloader.reloadStrategy: annotations</code> when a GitOps tool watches the workload, so that the change is easy to ignore. <strong>What breaks:</strong> a bad config value now restarts every user of it at once. Keep readiness probes, so the rollout stalls instead of replacing every good pod.</p>
+</section>
+<section class="band" data-tone="b" data-n="6 / 17" aria-labelledby="traffic-entry">
+<h2 id="traffic-entry">Traffic entry <a class="anchor" href="#traffic-entry" aria-label="Link to this section">#</a></h2>
+<p>An Ingress or Gateway object does nothing until a controller implements it (<a href="/kubernetes-bootcamp/ingress-gateway/">Ingress and the Gateway API</a>). The widely used community controller <strong>ingress-nginx</strong> was retired: maintenance ended in March 2026 and the repository is archived. Existing installs keep running and get no more security fixes, so plan a migration.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Maintained choice</th>
+<th>API</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Traefik</td>
+<td>Ingress and Gateway API</td>
+<td>one small proxy, many features</td>
+</tr>
+<tr>
+<td>NGINX Gateway Fabric</td>
+<td>Gateway API</td>
+<td>NGINX as the data plane, from F5</td>
+</tr>
+<tr>
+<td>Envoy Gateway</td>
+<td>Gateway API</td>
+<td>Envoy, CNCF project</td>
+</tr>
+<tr>
+<td>Cilium</td>
+<td>Gateway API and Ingress</td>
+<td>if Cilium is already your network</td>
+</tr>
+<tr>
+<td>Istio</td>
+<td>Gateway API</td>
+<td>if you run a mesh (<a href="/kubernetes-bootcamp/service-mesh/">Service mesh and eBPF networking</a>)</td>
+</tr>
+<tr>
+<td>Cloud controllers (AWS Load Balancer Controller, GKE)</td>
+<td>Ingress and Gateway API</td>
+<td>creates cloud load balancers</td>
+</tr>
+</tbody>
+</table></div>
+<p>Note that the F5 &quot;NGINX Ingress Controller&quot; is a different, maintained product with a similar name. For new work, use the Gateway API. The tool <code>ingress2gateway</code> converts Ingress objects, but review its output: controller-specific annotations are where behaviour is lost. Check the <a href="https://gateway-api.sigs.k8s.io/implementations/" rel="noopener">implementation list</a> for which features each one passes.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get gatewayclass                       # which implementations are installed, ACCEPTED must be True
+<span class="k">kubectl</span> get gateway,httproute <span class="f">-A</span>
+<span class="k">kubectl</span> describe httproute shop <span class="f">-n</span> shop        # conditions Accepted and ResolvedRefs</code></pre></figure>
+<p>The entry controller is in the path of all traffic. Run at least two replicas on different nodes, with a PodDisruptionBudget, and upgrade it with more care than anything else.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 17" aria-labelledby="metrics-and-traces">
+<h2 id="metrics-and-traces">Metrics and traces <a class="anchor" href="#metrics-and-traces" aria-label="Link to this section">#</a></h2>
+<p>Three layers, three purposes. <a href="/kubernetes-bootcamp/observability/">Observability</a> covers how to use the data.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  kubelet[&quot;Kubelets&quot;] --&gt; ms[&quot;metrics-server&lt;br/&gt;current CPU and memory&quot;]
+  ms --&gt; hpa[&quot;HPA and kubectl top&quot;]
+  pods[&quot;Pods /metrics&quot;] --&gt; prom[&quot;Prometheus&lt;br/&gt;history and alerts&quot;]
+  kubelet --&gt; prom
+  apps[&quot;Apps with&lt;br/&gt;OpenTelemetry&quot;] --&gt; col[&quot;Collector&quot;]
+  col --&gt; back[(&quot;Trace and log&lt;br/&gt;backends&quot;)]</pre></figure>
+<p><strong>metrics-server</strong> keeps only the latest CPU and memory of nodes and pods. The HorizontalPodAutoscaler and <code>kubectl top</code> need it. It is not a monitoring system.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> upgrade <span class="f">--install</span> metrics-server metrics-server <span class="f">--repo</span> https://kubernetes-sigs.github.io/metrics-server <span class="f">--version</span> 3.14.0 <span class="f">-n</span> kube-system <span class="f">--set</span> args={--kubelet-insecure-tls}
+<span class="k">kubectl</span> top nodes
+<span class="k">kubectl</span> get apiservices v1beta1.metrics.k8s.io      # AVAILABLE must be True</code></pre></figure>
+<p><code>--kubelet-insecure-tls</code> is for <code>kind</code> only. When <code>kubectl top</code> fails, read the APIService condition and the metrics-server logs: usually it cannot reach or trust the kubelets.</p>
+<h3 id="kube-prometheus-stack">kube-prometheus-stack</h3>
+<p>One chart installs the Prometheus Operator, Prometheus, Alertmanager, Grafana, node and object exporters, and a large set of dashboards and alert rules. You add your app with a <code>ServiceMonitor</code>:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">servicemonitor.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: monitoring.coreos.com/v1
+<span class="k">kind</span>: ServiceMonitor
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-api
+  <span class="k">namespace</span>: shop
+  <span class="k">labels</span>:
+    <span class="k">release</span>: monitoring         <span class="c"> # must match what your Prometheus selects</span>
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: api}     <span class="c"> # labels of the Service</span>
+  <span class="k">endpoints</span>:
+    - <span class="k">port</span>: http                <span class="c"> # the NAME of the Service port</span>
+      <span class="k">interval</span>: 30s</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> upgrade <span class="f">--install</span> monitoring oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack <span class="f">--version</span> 96.11.0 <span class="f">-n</span> monitoring <span class="f">--create-namespace</span>
+<span class="k">kubectl</span> <span class="f">-n</span> monitoring port-forward svc/monitoring-kube-prometheus-prometheus 9090   # then open Status, Targets</code></pre></figure>
+<p>A missing target is almost always the label <code>release</code>, or a port without a name. Plan storage and retention, and watch memory: it grows with the number of series. Helm does not upgrade the CRDs of this chart for you, so follow its upgrade notes.</p>
+<h3 id="opentelemetry-collector-and-operator">OpenTelemetry Collector and Operator</h3>
+<p><strong>OpenTelemetry</strong> is the vendor-neutral standard for traces, metrics and logs. A <strong>Collector</strong> receives, processes and sends them on. The <strong>Operator</strong> (it needs cert-manager) runs collectors and can inject instrumentation into pods.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">otel-collector.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: opentelemetry.io/v1beta1
+<span class="k">kind</span>: OpenTelemetryCollector
+<span class="k">metadata</span>: {name: gateway, namespace: observability}
+<span class="k">spec</span>:
+  <span class="k">mode</span>: deployment                      <span class="c"> # or daemonset, sidecar, statefulset</span>
+  <span class="k">config</span>:
+    <span class="k">receivers</span>:
+      <span class="k">otlp</span>: {protocols: {grpc: {endpoint: 0.0.0.0:4317}, http: {endpoint: 0.0.0.0:4318}}}
+    <span class="k">processors</span>:
+      <span class="k">memory_limiter</span>: {check_interval: 1s, limit_percentage: 75}
+      <span class="k">batch</span>: {}
+    <span class="k">exporters</span>:
+      <span class="k">debug</span>: {}                         <span class="c"> # prints to the log; replace with your backend</span>
+    <span class="k">service</span>:
+      <span class="k">pipelines</span>:
+        <span class="k">traces</span>: {receivers: [otlp], processors: [memory_limiter, batch], exporters: [debug]}</code></pre></figure>
+<p>Check with <code>kubectl -n observability logs deploy/gateway-collector</code>. Spans that never arrive are usually the wrong port (4317 is gRPC, 4318 is HTTP) or a network policy.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 17" aria-labelledby="storage-and-backup">
+<h2 id="storage-and-backup">Storage and backup <a class="anchor" href="#storage-and-backup" aria-label="Link to this section">#</a></h2>
+<p>A <strong>CSI driver</strong> (Container Storage Interface) is what creates and attaches disks for PersistentVolumeClaims. On clouds it is an add-on you must install and give permissions to (<a href="/kubernetes-bootcamp/storage/">Storage and StatefulSets</a>). A <strong>snapshot</strong> is a point-in-time copy of a volume, and needs the snapshot CRDs, the snapshot controller and a driver that supports it.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">snapshot.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: snapshot.storage.k8s.io/v1
+<span class="k">kind</span>: VolumeSnapshot
+<span class="k">metadata</span>: {name: db-before-upgrade, namespace: shop}
+<span class="k">spec</span>:
+  <span class="k">volumeSnapshotClassName</span>: ebs
+  <span class="k">source</span>:
+    <span class="k">persistentVolumeClaimName</span>: data-db-0</code></pre></figure>
+<p>A snapshot of a running database may be inconsistent. Flush or stop writes, or use the database's own backup (<a href="/kubernetes-bootcamp/data-services/">Databases and caches</a>).</p>
+<h3 id="velero">Velero</h3>
+<p><strong>Velero</strong> backs up Kubernetes objects to object storage and, when configured, the volumes too.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  sch[&quot;Schedule&quot;] --&gt; bk[&quot;Backup object&quot;]
+  bk --&gt; srv[&quot;Velero server&quot;]
+  srv --&gt;|&quot;object manifests&quot;| s3[(&quot;Object storage&quot;)]
+  srv --&gt;|&quot;CSI snapshot&quot;| snap[(&quot;Volume snapshots&quot;)]
+  srv --&gt;|&quot;file copy by node agent&quot;| s3
+  rs[&quot;Restore object&quot;] --&gt; srv</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">schedule.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: velero.io/v1
+<span class="k">kind</span>: Schedule
+<span class="k">metadata</span>: {name: shop-nightly, namespace: velero}
+<span class="k">spec</span>:
+  <span class="k">schedule</span>: &quot;0 2 * * *&quot;                 <span class="c"> # cron, in UTC</span>
+  <span class="k">template</span>:
+    <span class="k">includedNamespaces</span>: [shop]
+    <span class="k">snapshotVolumes</span>: true
+    <span class="k">snapshotMoveData</span>: true              <span class="c"> # copy snapshot data into object storage</span>
+    <span class="k">ttl</span>: 720h                           <span class="c"> # keep 30 days</span></code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>velero install <span class="f">--provider</span> aws <span class="f">--plugins</span> velero/velero-plugin-for-aws:v1.14.5 <span class="f">--bucket</span> &lt;bucket&gt; <span class="f">--backup-location-config</span> region=eu-west-1 <span class="f">--features</span>=EnableCSI <span class="f">--use-node-agent</span> <span class="f">--secret-file</span> ./credentials
+velero backup create shop-now <span class="f">--include-namespaces</span> shop <span class="f">--wait</span>
+velero backup describe shop-now <span class="f">--details</span>        # read the errors and warnings
+velero restore create <span class="f">--from-backup</span> shop-now <span class="f">--namespace-mappings</span> shop:shop-restore</code></pre></figure>
+<p>What Velero does <strong>not</strong> give you:</p>
+<ul>
+<li>A backup of etcd or of the control plane itself.</li>
+<li>A consistent database copy, unless you add hooks or use the database's tools.</li>
+<li>Volume data, unless snapshots or file-system backup are configured. <code>hostPath</code> volumes are not supported.</li>
+<li>Anything outside the cluster: managed databases, buckets, DNS.</li>
+<li>A guarantee that it works. Only a restore that you tried proves that.</li>
+</ul>
+<h3 id="see-why-manifests-are-not-a-backup">See why manifests are not a backup</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace ledger</code></pre></figure>
+<figure class="code file" data-file="ledger.yaml"><figcaption><span class="where"><span class="fname">ledger.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: PersistentVolumeClaim
+<span class="k">metadata</span>: {name: data, namespace: ledger}
+<span class="k">spec</span>:
+  <span class="k">accessModes</span>: [&quot;ReadWriteOnce&quot;]
+  <span class="k">resources</span>: {requests: {storage: 1Gi}}
+---
+<span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>: {name: writer, namespace: ledger}
+<span class="k">spec</span>:
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: writer}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: writer}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: w
+        <span class="k">image</span>: busybox:1.37
+        <span class="k">command</span>: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+        <span class="k">resources</span>: {limits: {memory: 48Mi}}
+        <span class="k">volumeMounts</span>: [{name: d, mountPath: /data}]
+      <span class="k">volumes</span>:
+      - <span class="k">name</span>: d
+        <span class="k">persistentVolumeClaim</span>: {claimName: data}</code></pre></figure>
+<p>Write an order, then save the manifests (leaving out the fields that belong to the old objects):</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> ledger rollout status deploy/writer <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> <span class="f">-n</span> ledger exec deploy/writer -- sh <span class="f">-c</span> 'echo order-1 &gt; /data/orders.txt'
+<span class="k">kubectl</span> <span class="f">-n</span> ledger get deploy,pvc <span class="f">-o</span> yaml | grep <span class="f">-vE</span> 'resourceVersion:|uid:|creationTimestamp:|volumeName:|bind-completed|bound-by-controller' &gt; backup.yaml
+<span class="k">kubectl</span> delete namespace ledger <span class="f">--timeout</span>=90s</code></pre></figure>
+<details class="predict"><summary><span>Predict first</span> You restore from <code>backup.yaml</code>. What comes back, and what does not?</summary><p>The Deployment and the claim come back, and everything looks healthy. The claim gets a new, empty volume. The order is gone.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace ledger
+<span class="k">kubectl</span> apply <span class="f">-f</span> backup.yaml
+<span class="k">kubectl</span> <span class="f">-n</span> ledger rollout status deploy/writer <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> <span class="f">-n</span> ledger get deploy,pvc</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> ledger exec deploy/writer -- cat /data/orders.txt</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>cat: can't open '/data/orders.txt': No such file or directory
+command terminated with exit code 1</code></pre></figure>
+<p>Green pods, empty data. That is why GitOps is not a backup: Git holds the manifests, not the bytes.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 17" aria-labelledby="right-sizing-placement-and-cost">
+<h2 id="right-sizing-placement-and-cost">Right-sizing, placement and cost <a class="anchor" href="#right-sizing-placement-and-cost" aria-label="Link to this section">#</a></h2>
+<p>Requests decide how much of a node you pay for (<a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>, <a href="/kubernetes-bootcamp/performance-capacity/">Performance, capacity and cost</a>). Four tools help you get them right.</p>
+<p><strong>Vertical Pod Autoscaler (VPA)</strong> watches real usage and recommends, or sets, the requests of pods.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  use[&quot;Usage from&lt;br/&gt;metrics&quot;] --&gt; rec[&quot;Recommender:&lt;br/&gt;suggested requests&quot;]
+  rec --&gt; mode{&quot;updateMode&quot;}
+  mode --&gt;|&quot;Off&quot;| read[&quot;You read it&lt;br/&gt;and change Git&quot;]
+  mode --&gt;|&quot;Initial&quot;| new[&quot;Set when a pod&lt;br/&gt;is created&quot;]
+  mode --&gt;|&quot;Recreate&quot;| evict[&quot;Evict pods to apply&quot;]
+  mode --&gt;|&quot;InPlaceOrRecreate&quot;| inplace[&quot;Resize the running pod,&lt;br/&gt;evict if that fails&quot;]</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">vpa.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: autoscaling.k8s.io/v1
+<span class="k">kind</span>: VerticalPodAutoscaler
+<span class="k">metadata</span>: {name: api, namespace: shop}
+<span class="k">spec</span>:
+  <span class="k">targetRef</span>: {apiVersion: apps/v1, kind: Deployment, name: api}
+  <span class="k">updatePolicy</span>:
+    <span class="k">updateMode</span>: &quot;Off&quot;                 <span class="c"> # recommend only. &quot;Auto&quot; is deprecated</span>
+  <span class="k">resourcePolicy</span>:
+    <span class="k">containerPolicies</span>:
+      - <span class="k">containerName</span>: &quot;*&quot;
+        <span class="k">minAllowed</span>: {cpu: 10m, memory: 32Mi}
+        <span class="k">maxAllowed</span>: {cpu: &quot;1&quot;, memory: 1Gi}</code></pre></figure>
+<p><code>kubectl describe vpa api -n shop</code> shows the recommendation. Do not let VPA and an HPA act on the same CPU or memory metric: they push against each other. <strong>Goldilocks</strong> creates VPAs in <code>Off</code> mode for every workload in namespaces labelled <code>goldilocks.fairwinds.com/enabled=true</code> and shows a web page of suggestions.</p>
+<p><strong>Descheduler.</strong> The scheduler places a pod once and never moves it. After nodes are added or labels change, placement drifts. The <strong>Descheduler</strong> evicts pods that now sit badly, so that the scheduler places them again.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">descheduler-policy.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: &quot;descheduler/v1alpha2&quot;
+<span class="k">kind</span>: &quot;DeschedulerPolicy&quot;
+<span class="k">profiles</span>:
+  - <span class="k">name</span>: default
+    <span class="k">pluginConfig</span>:
+      - <span class="k">name</span>: &quot;LowNodeUtilization&quot;
+        <span class="k">args</span>:
+          <span class="k">thresholds</span>: {cpu: 20, memory: 20}         <span class="c"> # under this: underused</span>
+          <span class="k">targetThresholds</span>: {cpu: 60, memory: 60}   <span class="c"> # over this: move some away</span>
+      - <span class="k">name</span>: &quot;RemovePodsViolatingTopologySpreadConstraint&quot;
+    <span class="k">plugins</span>:
+      <span class="k">balance</span>:
+        <span class="k">enabled</span>: [&quot;LowNodeUtilization&quot;, &quot;RemovePodsViolatingTopologySpreadConstraint&quot;]</code></pre></figure>
+<p>It respects PodDisruptionBudgets, and it still evicts real pods. Start with it on a test cluster, and exclude single-replica and stateful workloads. With <a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a>, consolidation already does much of this.</p>
+<p><strong>OpenCost</strong> (a CNCF project) combines usage and requests with cloud prices to show cost per namespace, workload or label. It needs Prometheus. Its numbers are estimates: compare them with the cloud bill, and agree on who pays for idle capacity. Consistent <code>team</code> labels, enforced by policy, make the report useful.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> upgrade <span class="f">--install</span> opencost opencost <span class="f">--repo</span> https://opencost.github.io/opencost-helm-chart <span class="f">--version</span> 2.5.37 <span class="f">-n</span> opencost <span class="f">--create-namespace</span>
+<span class="k">kubectl</span> <span class="f">-n</span> opencost logs deploy/opencost       # it must reach your Prometheus: set its address in the values</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="10 / 17" aria-labelledby="security-in-the-running-cluster">
+<h2 id="security-in-the-running-cluster">Security in the running cluster <a class="anchor" href="#security-in-the-running-cluster" aria-label="Link to this section">#</a></h2>
+<p>Admission checks what enters. These watch what is already there.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Tool</th>
+<th>Watches</th>
+<th>Reports as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Trivy Operator</strong></td>
+<td>images for known vulnerabilities, manifests for bad settings, exposed secrets</td>
+<td>objects: <code>VulnerabilityReport</code>, <code>ConfigAuditReport</code></td>
+</tr>
+<tr>
+<td><strong>Falco</strong></td>
+<td>system calls, matched against rules</td>
+<td>log lines and alerts</td>
+</tr>
+<tr>
+<td><strong>Tetragon</strong></td>
+<td>process, file and network events with eBPF; can also block</td>
+<td>events; rules are <code>TracingPolicy</code> objects</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>eBPF</strong> lets small, checked programs run inside the Linux kernel to observe what happens there.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">helm</span> upgrade <span class="f">--install</span> trivy-operator trivy-operator <span class="f">--repo</span> https://aquasecurity.github.io/helm-charts <span class="f">--version</span> 0.39.0 <span class="f">-n</span> trivy-system <span class="f">--create-namespace</span>
+<span class="k">kubectl</span> get vulnerabilityreports,configauditreports <span class="f">-A</span>
+<span class="k">helm</span> upgrade <span class="f">--install</span> falco falco <span class="f">--repo</span> https://falcosecurity.github.io/charts <span class="f">--version</span> 9.2.2 <span class="f">-n</span> falco <span class="f">--create-namespace</span> <span class="f">--set</span> driver.kind=modern_ebpf
+<span class="k">kubectl</span> <span class="f">-n</span> falco logs ds/falco <span class="f">-c</span> falco
+<span class="k">helm</span> upgrade <span class="f">--install</span> tetragon tetragon <span class="f">--repo</span> https://helm.cilium.io <span class="f">--version</span> 1.8.0 <span class="f">-n</span> kube-system
+<span class="k">kubectl</span> exec <span class="f">-n</span> kube-system ds/tetragon <span class="f">-c</span> tetragon -- tetra getevents <span class="f">-o</span> compact</code></pre></figure>
+<p>Test Falco by opening a shell in a test pod and reading <code>/etc/shadow</code>: an alert should appear. Kernel tools depend on the node's kernel, and may not work inside <code>kind</code> on every machine.</p>
+<p><strong>What breaks:</strong> thousands of findings that nobody reads. Decide first who receives what, start with the critical findings that have a fix, and tune noisy rules. A detection nobody sees protects nothing. Run one of Falco or Tetragon, not both, unless you have a clear reason.</p>
+</section>
+<section class="band" data-tone="b" data-n="11 / 17" aria-labelledby="keeping-versions-fresh">
+<h2 id="keeping-versions-fresh">Keeping versions fresh <a class="anchor" href="#keeping-versions-fresh" aria-label="Link to this section">#</a></h2>
+<p><strong>Renovate</strong> and <strong>Dependabot</strong> open pull requests when something you depend on has a new version. Renovate understands many Kubernetes places, including chart versions in Argo CD applications.</p>
+<figure class="code plain"><figcaption><span class="where">json</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>{
+  &quot;$schema&quot;: &quot;https://docs.renovatebot.com/renovate-schema.json&quot;,
+  &quot;extends&quot;: [&quot;config:recommended&quot;],
+  &quot;argocd&quot;: {&quot;managerFilePatterns&quot;: [&quot;/argocd/.+\\.yaml$/&quot;]},
+  &quot;packageRules&quot;: [
+    {&quot;matchUpdateTypes&quot;: [&quot;major&quot;], &quot;addLabels&quot;: [&quot;read-the-upgrade-notes&quot;]}
+  ]
+}</code></pre></figure>
+<p>A bot proposes; it does not know that a new major version renames fields. Read the notes and try it on a test cluster.</p>
+<p><strong>Removed APIs.</strong> Each Kubernetes release may stop serving old API versions. Before an upgrade, look in three places: your Git files, installed Helm releases, and requests that clients still send.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>pluto detect-files <span class="f">-d</span> rendered/ <span class="f">--target-versions</span> k8s=v1.38.0
+pluto detect-helm <span class="f">-o</span> wide <span class="f">--target-versions</span> k8s=v1.38.0
+<span class="k">kubectl</span> get <span class="f">--raw</span> /metrics | grep apiserver_requested_deprecated_apis</code></pre></figure>
+<p>Also check that each add-on supports the Kubernetes version you move to. This is the step people skip (<a href="/kubernetes-bootcamp/cluster-operations/">Cluster operations</a>).</p>
+</section>
+<section class="band" data-tone="b" data-n="12 / 17" aria-labelledby="platform-building-blocks">
+<h2 id="platform-building-blocks">Platform building blocks <a class="anchor" href="#platform-building-blocks" aria-label="Link to this section">#</a></h2>
+<p>A <strong>platform</strong> here means what the platform team offers so that others do not need to know every detail. These five are building blocks for that. Add them late, when the simpler tools are in order.</p>
+<p><strong>Crossplane</strong> manages things outside the cluster (databases, buckets, networks) as Kubernetes objects, and lets you define your own API on top. You publish a <code>CompositeResourceDefinition</code>, and a <code>Composition</code> says what one such object creates.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">xrd.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apiextensions.crossplane.io/v2
+<span class="k">kind</span>: CompositeResourceDefinition
+<span class="k">metadata</span>: {name: apps.example.com}
+<span class="k">spec</span>:
+  <span class="k">scope</span>: Namespaced
+  <span class="k">group</span>: example.com
+  <span class="k">names</span>: {kind: App, plural: apps}
+  <span class="k">versions</span>:
+    - <span class="k">name</span>: v1
+      <span class="k">served</span>: true
+      <span class="k">referenceable</span>: true
+      <span class="k">schema</span>:
+        <span class="k">openAPIV3Schema</span>:
+          <span class="k">type</span>: object
+          <span class="k">properties</span>:
+            <span class="k">spec</span>: {type: object, properties: {image: {type: string}}}</code></pre></figure>
+<p>Check with <code>kubectl get xrd</code> and <code>kubectl describe</code> on your object. A provider with broad cloud rights is very powerful, and deleting an object can delete the real database.</p>
+<p><strong>kro</strong> (Kube Resource Orchestrator) groups Kubernetes objects behind a new, small API without writing a controller. One <code>ResourceGraphDefinition</code> creates the CRD and reconciles what is inside it.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">rgd.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kro.run/v1alpha1
+<span class="k">kind</span>: ResourceGraphDefinition
+<span class="k">metadata</span>: {name: webservice}
+<span class="k">spec</span>:
+  <span class="k">schema</span>:
+    <span class="k">apiVersion</span>: v1alpha1
+    <span class="k">kind</span>: WebService
+    <span class="k">spec</span>:
+      <span class="k">name</span>: string
+      <span class="k">image</span>: string
+      <span class="k">replicas</span>: integer | default=2
+  <span class="k">resources</span>:
+    - <span class="k">id</span>: deployment
+      <span class="k">template</span>:
+        <span class="k">apiVersion</span>: apps/v1
+        <span class="k">kind</span>: Deployment
+        <span class="k">metadata</span>: {name: &quot;${schema.spec.name}&quot;}
+        <span class="k">spec</span>:
+          <span class="k">replicas</span>: ${schema.spec.replicas}
+          <span class="k">selector</span>: {matchLabels: {app: &quot;${schema.spec.name}&quot;}}
+          <span class="k">template</span>:
+            <span class="k">metadata</span>: {labels: {app: &quot;${schema.spec.name}&quot;}}
+            <span class="k">spec</span>:
+              <span class="k">containers</span>:
+                - {name: app, image: &quot;${schema.spec.image}&quot;}
+    - <span class="k">id</span>: service
+      <span class="k">template</span>:
+        <span class="k">apiVersion</span>: v1
+        <span class="k">kind</span>: Service
+        <span class="k">metadata</span>: {name: &quot;${schema.spec.name}&quot;}
+        <span class="k">spec</span>:
+          <span class="k">selector</span>: ${deployment.spec.selector.matchLabels}
+          <span class="k">ports</span>: [{port: 80, targetPort: 8080}]</code></pre></figure>
+<p>The API is still <code>v1alpha1</code>, so expect changes. Depending on how it is installed, you must also grant kro rights on the kinds it creates.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  dev[&quot;Developer writes&lt;br/&gt;a 10-line WebService&quot;] --&gt; api[&quot;New API from&lt;br/&gt;kro or Crossplane&quot;]
+  api --&gt; ctl[&quot;Controller expands it&quot;]
+  ctl --&gt; dep[&quot;Deployment&quot;]
+  ctl --&gt; svc[&quot;Service&quot;]
+  ctl --&gt; ext[&quot;Crossplane only:&lt;br/&gt;cloud database&quot;]</pre></figure>
+<p><strong>vCluster</strong> runs a virtual cluster (its own API server and CRDs) inside a namespace of a real one. It suits test environments and tenants who need their own CRDs. The pods still share the real nodes, so it is not a hard security wall.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>vcluster create team-a <span class="f">--namespace</span> team-a
+<span class="k">kubectl</span> get namespaces        # you are now talking to the virtual cluster
+vcluster disconnect</code></pre></figure>
+<p><strong>Backstage</strong> is a developer portal: a catalogue of services with owners, documentation and templates to start new ones. Each service describes itself in a file in its repository.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">catalog-info.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: backstage.io/v1alpha1
+<span class="k">kind</span>: Component
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-api
+  <span class="k">annotations</span>:
+    <span class="k">backstage.io/techdocs-ref</span>: dir:.
+<span class="k">spec</span>:
+  <span class="k">type</span>: service
+  <span class="k">lifecycle</span>: production
+  <span class="k">owner</span>: team-checkout
+  <span class="k">system</span>: shop</code></pre></figure>
+<p>It is an application you build and maintain in TypeScript, not a switch you turn on.</p>
+<p><strong>Kueue</strong> queues batch and AI Jobs. Without it, many Jobs start partly and wait on each other for GPUs. Kueue holds a Job suspended until its whole request fits the quota.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">kueue.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kueue.x-k8s.io/v1beta2
+<span class="k">kind</span>: ResourceFlavor
+<span class="k">metadata</span>: {name: default-flavor}
+---
+<span class="k">apiVersion</span>: kueue.x-k8s.io/v1beta2
+<span class="k">kind</span>: ClusterQueue
+<span class="k">metadata</span>: {name: batch}
+<span class="k">spec</span>:
+  <span class="k">namespaceSelector</span>: {}
+  <span class="k">resourceGroups</span>:
+    - <span class="k">coveredResources</span>: [cpu, memory]
+      <span class="k">flavors</span>:
+        - <span class="k">name</span>: default-flavor
+          <span class="k">resources</span>:
+            - {name: cpu, nominalQuota: 8}
+            - {name: memory, nominalQuota: 32Gi}
+---
+<span class="k">apiVersion</span>: kueue.x-k8s.io/v1beta2
+<span class="k">kind</span>: LocalQueue
+<span class="k">metadata</span>: {name: team-queue, namespace: default}
+<span class="k">spec</span>:
+  <span class="k">clusterQueue</span>: batch</code></pre></figure>
+<p>A Job joins with the label <code>kueue.x-k8s.io/queue-name: team-queue</code>. Check with <code>kubectl get workloads</code>. A Job that stays suspended asks for more than the quota, or for a resource the queue does not cover.</p>
+</section>
+<section class="band" data-tone="b" data-n="13 / 17" aria-labelledby="running-add-ons-well">
+<h2 id="running-add-ons-well">Running add-ons well <a class="anchor" href="#running-add-ons-well" aria-label="Link to this section">#</a></h2>
+<h3 id="install-them-all-through-gitops">Install them all through GitOps</h3>
+<p>A cluster must be rebuildable from Git. Put every add-on in the repository with a <strong>pinned</strong> chart version, and let <a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a> or Flux install them, with one Application per add-on. Argo CD can generate them with an <code>ApplicationSet</code> or an app of apps.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">addons-appset.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: ApplicationSet
+<span class="k">metadata</span>: {name: addons, namespace: argocd}
+<span class="k">spec</span>:
+  <span class="k">goTemplate</span>: true
+  <span class="k">goTemplateOptions</span>: [&quot;missingkey=error&quot;]
+  <span class="k">generators</span>:
+    - <span class="k">list</span>:
+        <span class="k">elements</span>:
+          - {name: cert-manager, repo: quay.io/jetstack/charts, chart: cert-manager, version: v1.22.0, ns: cert-manager, wave: &quot;0&quot;}
+          - {name: external-secrets, repo: &quot;https://charts.external-secrets.io&quot;, chart: external-secrets, version: 3.0.0, ns: external-secrets, wave: &quot;1&quot;}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">name</span>: &quot;addon-{{.name}}&quot;
+      <span class="k">annotations</span>: {argocd.argoproj.io/sync-wave: &quot;{{.wave}}&quot;}
+    <span class="k">spec</span>:
+      <span class="k">project</span>: platform
+      <span class="k">source</span>: {repoURL: &quot;{{.repo}}&quot;, chart: &quot;{{.chart}}&quot;, targetRevision: &quot;{{.version}}&quot;}
+      <span class="k">destination</span>: {server: &quot;https://kubernetes.default.svc&quot;, namespace: &quot;{{.ns}}&quot;}
+      <span class="k">syncPolicy</span>:
+        <span class="k">syncOptions</span>: [CreateNamespace=true, ServerSideApply=true]</code></pre></figure>
+<p>cert-manager also needs <code>crds.enabled=true</code> in its values. Sync waves between generated Applications take effect only when a parent application or a progressive sync orders them, so check that the order you expect is the order you get. <code>lab/addons/</code> has the full file.</p>
+<h3 id="order">Order</h3>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;1 CRDs&quot;] --&gt; b[&quot;2 Controllers that others need:&lt;br/&gt;network, storage, cert-manager&quot;]
+  b --&gt; c[&quot;3 Controllers: secrets, gateway,&lt;br/&gt;DNS, policy&quot;]
+  c --&gt; d[&quot;4 Their objects: issuers,&lt;br/&gt;stores, gateways, policies&quot;]
+  d --&gt; e[&quot;5 Applications&quot;]</pre></figure>
+<p>An object applied before its CRD fails with <code>no matches for kind</code>. An object applied before its controller's webhook is ready fails with a webhook error. Retries solve the second; only ordering solves the first cleanly. Never remove a CRD casually: that deletes every object of the kind.</p>
+<h3 id="keep-a-register">Keep a register</h3>
+<p>The ConfigMap you made earlier is a small version of a real <strong>add-on register</strong>: a table in the repository.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Add-on</th>
+<th>Owner</th>
+<th>Version</th>
+<th>Why we have it</th>
+<th>Last upgrade</th>
+<th>Next check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cert-manager</td>
+<td>platform</td>
+<td>v1.22.0</td>
+<td>public certificates</td>
+<td>2026-12</td>
+<td>2027-03</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="an-upgrade-routine">An upgrade routine</h3>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  pr[&quot;Bot opens a pull request&quot;] --&gt; notes[&quot;Read the release and&lt;br/&gt;upgrade notes&quot;]
+  notes --&gt; test[&quot;Apply on a test cluster,&lt;br/&gt;run checks&quot;]
+  test --&gt; ok{&quot;Healthy?&quot;}
+  ok --&gt;|&quot;no&quot;| hold[&quot;Keep the old version,&lt;br/&gt;note why&quot;]
+  ok --&gt;|&quot;yes&quot;| prod[&quot;Merge for production,&lt;br/&gt;one add-on at a time&quot;]
+  prod --&gt; watch[&quot;Watch metrics and events&quot;]</pre></figure>
+<p>Upgrade one minor version at a time where the project asks for it. Take a backup of the custom objects before a major one. Some upgrades cannot be rolled back, because stored objects were already converted.</p>
+<h3 id="managed-add-ons-or-helm">Managed add-ons or Helm</h3>
+<p>Amazon EKS can install some add-ons for you as <strong>EKS add-ons</strong> (such as the VPC CNI, CoreDNS, kube-proxy, the EBS CSI driver, the Pod Identity agent and metrics-server). See <a href="/kubernetes-bootcamp/eks-production/">A production release on EKS</a>.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">aws</span> eks describe-addon-versions <span class="f">--kubernetes-version</span> &lt;version&gt; <span class="f">--addon-name</span> aws-ebs-csi-driver
+<span class="k">aws</span> eks create-addon <span class="f">--cluster-name</span> &lt;cluster&gt; <span class="f">--addon-name</span> aws-ebs-csi-driver</code></pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>EKS add-on</th>
+<th>Helm through GitOps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Versions</td>
+<td>a tested list from AWS</td>
+<td>anything upstream publishes</td>
+</tr>
+<tr>
+<td>Upgrade</td>
+<td>you choose when, through AWS</td>
+<td>you choose when, through Git</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td>a limited schema</td>
+<td>every value</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>core cluster plumbing</td>
+<td>everything else</td>
+</tr>
+</tbody>
+</table></div>
+<p>Do not manage the same add-on both ways.</p>
+<h3 id="how-much-to-install">How much to install</h3>
+<p><strong>A small team, one or two clusters:</strong></p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Need</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Traffic</td>
+<td>one Gateway API implementation, or the cloud's controller</td>
+</tr>
+<tr>
+<td>Certificates and DNS</td>
+<td>cert-manager, ExternalDNS (or the cloud's certificate service)</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>External Secrets with the cloud store</td>
+</tr>
+<tr>
+<td>Scaling signals</td>
+<td>metrics-server</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>a managed service, or kube-prometheus-stack</td>
+</tr>
+<tr>
+<td>Backup</td>
+<td>Velero for objects and volumes, plus database backups</td>
+</tr>
+<tr>
+<td>Delivery and updates</td>
+<td>Argo CD or Flux, Renovate</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A larger platform team, many clusters and tenants:</strong></p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Need</th>
+<th>Add</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Guard rails</td>
+<td>a policy engine (<a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a>)</td>
+</tr>
+<tr>
+<td>Capacity and cost</td>
+<td>Karpenter, KEDA, VPA recommendations, OpenCost</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Trivy Operator, Falco or Tetragon</td>
+</tr>
+<tr>
+<td>Releases</td>
+<td>Argo Rollouts</td>
+</tr>
+<tr>
+<td>Traffic between services</td>
+<td>a mesh, if you have the need</td>
+</tr>
+<tr>
+<td>Self-service</td>
+<td>Crossplane or kro, Backstage, Kueue for batch work</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every line you add is a line someone is on call for.</p>
+<section class="task" data-task="addons-local" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-addons-local">Install a small set on your machine</h3>
+<p>On your machine run <code>lab/addons/up.sh</code>. Then check each add-on yourself: <code>kubectl get certificate</code> shows <code>True</code>, <code>kubectl get externalsecret</code> shows <code>SecretSynced</code>, <code>kubectl top nodes</code> prints numbers, and after you edit the ConfigMap <code>web-config</code> the pods of <code>web</code> are replaced. Delete the cluster when you are done.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band" data-tone="r" data-n="14 / 17" aria-labelledby="what-goes-wrong">
+<h2 id="what-goes-wrong">What goes wrong <a class="anchor" href="#what-goes-wrong" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>How to confirm</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A custom object is stored and nothing happens</td>
+<td>the controller is missing or crashed</td>
+<td>pods in the add-on's namespace; no events on the object</td>
+<td>install or repair the controller</td>
+</tr>
+<tr>
+<td><code>no matches for kind</code></td>
+<td>CRD not installed yet</td>
+<td><code>kubectl get crd</code></td>
+<td>install CRDs first, order the sync</td>
+</tr>
+<tr>
+<td>Every create fails with a webhook error</td>
+<td>an add-on's webhook is down</td>
+<td><code>failed calling webhook</code> names it</td>
+<td>restore its pods; see <a href="/kubernetes-bootcamp/policy-as-code/">Policy as code: Kyverno, Gatekeeper and admission policies</a></td>
+</tr>
+<tr>
+<td>Certificate never ready</td>
+<td>challenge cannot be completed</td>
+<td><code>kubectl describe challenge</code></td>
+<td>open port 80, fix DNS rights</td>
+</tr>
+<tr>
+<td>DNS record missing or keeps changing</td>
+<td>filter, owner ID or policy</td>
+<td>ExternalDNS logs</td>
+<td>unique owner ID, correct zone and source</td>
+</tr>
+<tr>
+<td>Secret not updated</td>
+<td>store permission or entry name</td>
+<td><code>kubectl describe externalsecret</code></td>
+<td>fix identity or key; force a sync</td>
+</tr>
+<tr>
+<td>New password, app still fails</td>
+<td>pods not restarted</td>
+<td>pod age older than the change</td>
+<td>Reloader or a checksum annotation</td>
+</tr>
+<tr>
+<td><code>kubectl top</code> or HPA shows <code>&lt;unknown&gt;</code></td>
+<td>metrics-server down or cannot reach kubelets</td>
+<td>APIService condition, logs</td>
+<td>fix networking and certificates</td>
+</tr>
+<tr>
+<td>Restore succeeds, data empty</td>
+<td>volumes were not in the backup</td>
+<td><code>velero backup describe --details</code></td>
+<td>enable snapshots or file backup, test restores</td>
+</tr>
+<tr>
+<td>Pods keep being moved</td>
+<td>descheduler and scheduler or autoscaler disagree</td>
+<td>events with <code>Descheduled</code></td>
+<td>looser thresholds, exclude workloads</td>
+</tr>
+<tr>
+<td>Upgrade broke objects</td>
+<td>removed API or changed fields</td>
+<td>release notes, controller logs</td>
+<td>restore from Git and backup; read notes first</td>
+</tr>
+<tr>
+<td>Cluster full of add-ons nobody understands</td>
+<td>installed once, never owned</td>
+<td>no register, old versions</td>
+<td>name owners, remove what is unused</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="band" data-tone="g" data-n="15 / 17" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="kubectl create namespace inherited
+cat &gt; inherited.yaml &lt;&lt;'YAML'
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: records, namespace: inherited}
+spec:
+  accessModes: [&quot;ReadWriteOnce&quot;]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: keeper, namespace: inherited}
+spec:
+  selector: {matchLabels: {app: keeper}}
+  template:
+    metadata: {labels: {app: keeper}}
+    spec:
+      containers:
+      - name: keeper
+        image: busybox:1.37
+        command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+        resources: {limits: {memory: 48Mi}}
+        volumeMounts: [{name: d, mountPath: /records}]
+      volumes: [{name: d, persistentVolumeClaim: {claimName: records}}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: front, namespace: inherited}
+spec:
+  selector: {matchLabels: {app: front}}
+  template:
+    metadata: {labels: {app: front}}
+    spec:
+      containers:
+      - name: app
+        image: bootcamp/app:v1
+        resources: {limits: {memory: 64Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: front, namespace: inherited}
+spec:
+  selector: {app: frontend}
+  ports: [{port: 80, targetPort: 8080}]
+YAML
+kubectl apply -f inherited.yaml
+rm -rf inherited.yaml">
+<p><strong>A system lands on your desk</strong><br>This adds a namespace <code>inherited</code> to the cluster. Nothing else is deleted.</p>
+<p class="acts"><button type="button" data-act="setup">Hand it over</button><span class="result" role="status"></span></p>
+</section>
+<section class="task" data-task="addons-review-takeover" data-kind="review" data-test="kubectl -n inherited get endpointslices -l kubernetes.io/service-name=front -o jsonpath='{.items[*].endpoints[*].addresses[*]}' | grep -q . &amp;&amp;
+[ &quot;$(kubectl -n inherited get pvc records -o jsonpath='{.metadata.labels.backup}')&quot; = &quot;required&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-addons-review-takeover">First safe changes to a system you did not build</h3>
+<p>In <code>inherited</code>: make the system reachable through its Service without restarting any pod, and mark the object that holds data you could not rebuild with the label <code>backup=required</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Compare the Service's selector with the pod labels. Find the claim.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> <span class="f">-n</span> inherited patch svc front <span class="f">-p</span> '{&quot;spec&quot;:{&quot;selector&quot;:{&quot;app&quot;:&quot;front&quot;}}}'
+<span class="k">kubectl</span> <span class="f">-n</span> inherited label pvc records backup=required</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="16 / 17" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>An add-on is mostly CRDs plus a controller. A CRD without a healthy controller does nothing.</li>
+<li>Check each one by the status of its own objects: <code>Certificate</code>, <code>ExternalSecret</code>, <code>Backup</code>, <code>HTTPRoute</code>.</li>
+<li>A changed ConfigMap or Secret restarts nothing. Change the pod template, or run Reloader.</li>
+<li>A backup that was never restored is a hope. Manifests are not data.</li>
+<li>Install add-ons from Git with pinned versions, CRDs first, one upgrade at a time.</li>
+<li>Keep a register with an owner for each. Remove what nobody uses.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="17 / 17" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://landscape.cncf.io/" rel="noopener">CNCF Landscape</a>: the map of cloud native projects with their maturity level, to check how established a tool is.</li>
+<li><a href="https://tag-app-delivery.cncf.io/whitepapers/platforms/" rel="noopener">Platforms white paper</a>: the CNCF group for application delivery on what an internal platform should offer.</li>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-bootstrapping/" rel="noopener">Argo CD: cluster bootstrapping</a>: the official app-of-apps pattern for installing a cluster's add-ons.</li>
+<li><a href="https://cert-manager.io/docs/" rel="noopener">cert-manager documentation</a>: the project's guides, including a troubleshooting section for each step of issuance.</li>
+<li><a href="https://external-secrets.io/latest/" rel="noopener">External Secrets Operator</a>: provider pages with the exact permissions and fields for each secret store.</li>
+<li><a href="https://velero.io/docs/" rel="noopener">Velero documentation</a>: read the pages on CSI snapshots and on restores before you rely on it.</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html" rel="noopener">Amazon EKS Best Practices Guides</a>: AWS on upgrades, security and cost on EKS.</li>
+<li><a href="https://training.linuxfoundation.org/certification/certified-cloud-native-platform-engineering-associate-cnpa/" rel="noopener">Cloud Native Platform Engineering Associate</a>: a paid Linux Foundation exam whose topic list covers much of this chapter.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/policy-as-code/"><span>Previous</span>Policy as code: Kyverno, Gatekeeper and admission policies</a><a rel="next" href="/kubernetes-bootcamp/service-mesh/"><span>Next</span>Service mesh and eBPF networking</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

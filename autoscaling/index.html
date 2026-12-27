@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autoscaling · Kubernetes Bootcamp</title>
+<meta name="description" content="Let the number of pods and nodes follow the load, and find out why an autoscaler is not doing anything.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling" aria-current="page"><span class="n">19</span><span class="t">Autoscaling</span></a><ol class="sub"><li><a href="#the-model">The model</a></li><li><a href="#flapping-and-stabilization">Flapping and stabilization</a></li><li><a href="#predict-then-do">Predict, then do</a></li><li><a href="#read-a-broken-hpa">Read a broken HPA</a></li><li><a href="#watch-it-scale-on-your-machine">Watch it scale on your machine</a></li><li><a href="#verticalpodautoscaler-the-right-size">VerticalPodAutoscaler: the right size</a></li><li><a href="#more-nodes-cluster-autoscaler-and-karpenter">More nodes: Cluster Autoscaler and Karpenter</a></li><li><a href="#keda-and-scaling-to-zero">KEDA and scaling to zero</a></li><li><a href="#under-load-the-order-of-defences">Under load: the order of defences</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="autoscaling" data-lab="yes">
+<header class="title"><p class="crumb">Core objects</p><h1>Autoscaling</h1><p class="lede">Let the number of pods and nodes follow the load, and find out why an autoscaler is not doing anything.</p><ul class="facts"><li><b>about 55 min</b></li><li><b>4</b> tasks</li><li><b>6</b> command blocks to run</li><li><b>3</b> diagrams</li><li><b>12</b> sections</li></ul></header>
+<div class="intro">
+<p>Load changes during the day. If you run enough copies for the busiest minute, you pay for idle machines the rest of the time. If you run too few, users get errors. <strong>Autoscaling</strong> adjusts the number (or size) of things for you.</p>
+<p>After this chapter you know how the pod autoscaler decides, how to read one that is broken, and what adds machines when pods no longer fit.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model" data-tone="b">The model</a></li><li><a href="#flapping-and-stabilization" data-tone="b">Flapping and stabilization</a></li><li><a href="#predict-then-do" data-tone="b">Predict, then do</a></li><li><a href="#read-a-broken-hpa" data-tone="r">Read a broken HPA</a></li><li><a href="#watch-it-scale-on-your-machine" data-tone="a">Watch it scale on your machine</a></li><li><a href="#verticalpodautoscaler-the-right-size" data-tone="b">VerticalPodAutoscaler: the right size</a></li><li><a href="#more-nodes-cluster-autoscaler-and-karpenter" data-tone="b">More nodes: Cluster Autoscaler and Karpenter</a></li><li><a href="#keda-and-scaling-to-zero" data-tone="b">KEDA and scaling to zero</a></li><li><a href="#under-load-the-order-of-defences" data-tone="b">Under load: the order of defences</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 12" aria-labelledby="the-model">
+<h2 id="the-model">The model <a class="anchor" href="#the-model" aria-label="Link to this section">#</a></h2>
+<p>There are three different things you can scale:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>What</th>
+<th>Scaled by</th>
+<th>Question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of pods</td>
+<td><strong>HorizontalPodAutoscaler</strong> (HPA)</td>
+<td>do we need more copies?</td>
+</tr>
+<tr>
+<td>Size of each pod</td>
+<td><strong>VerticalPodAutoscaler</strong> (VPA)</td>
+<td>is each copy the right size?</td>
+</tr>
+<tr>
+<td>Number of nodes</td>
+<td><strong>Cluster Autoscaler</strong> or <strong>Karpenter</strong></td>
+<td>is there room for the pods?</td>
+</tr>
+</tbody>
+</table></div>
+<p>The HPA is built into Kubernetes. It is a control loop in the controller manager (see <a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a>) that runs about every 15 seconds. It reads a measurement, compares it with your target, and changes <code>replicas</code> on a Deployment or StatefulSet.</p>
+<p>In the diagram, follow the loop: the HPA only changes a number. The usual Deployment machinery does the rest.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  pods[&quot;Pods&quot;] --&gt;|usage| ms[&quot;metrics-server&quot;]
+  ms --&gt;|&quot;Metrics API&quot;| hpa[&quot;HPA controller&quot;]
+  hpa --&gt;|&quot;set replicas&quot;| dep[&quot;Deployment&quot;]
+  dep --&gt; rs[&quot;ReplicaSet&quot;]
+  rs --&gt; pods</pre></figure>
+<p><strong>metrics-server</strong> is a small add-on that collects CPU and memory use from every node. It keeps only the latest values. It is what <code>kubectl top</code> and the HPA read. It is not a monitoring system (see <a href="/kubernetes-bootcamp/observability/">Observability</a> for that).</p>
+<h3 id="the-formula">The formula</h3>
+<p>The HPA computes:</p>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>desired replicas = ceil( current replicas × current value / target value )</code></pre></figure>
+<p><code>ceil</code> means &quot;round up&quot;. Example: 4 pods, average CPU at 90%, target 60%. That gives <code>ceil(4 × 90 / 60)</code> = 6 pods. Later, 6 pods average 20%: <code>ceil(6 × 20 / 60)</code> = 2.</p>
+<p>Three details keep it calm:</p>
+<ul>
+<li><strong>Tolerance.</strong> If the ratio is within 10% of 1.0, nothing changes.</li>
+<li><strong>Bounds.</strong> The result is kept between <code>minReplicas</code> and <code>maxReplicas</code>.</li>
+<li><strong>Several metrics.</strong> It computes a number for each and takes the <strong>largest</strong>.</li>
+</ul>
+<h3 id="cpu-percentage-means-percentage-of-the-request">CPU percentage means percentage of the request</h3>
+<p>A target of &quot;70% CPU&quot; means 70% of the container's CPU <strong>request</strong> (see <a href="/kubernetes-bootcamp/resources/">Requests, limits and quotas</a>), not of its limit and not of the node.</p>
+<p>If the request is 100m (a tenth of a CPU), the HPA acts when a pod averages 70m. Halve the request and it scales twice as eagerly. <strong>Without a CPU request there is nothing to divide by</strong>, and the HPA cannot work at all.</p>
+<h3 id="what-you-can-scale-on">What you can scale on</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Metric type</th>
+<th>Measures</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Resource</code></td>
+<td>CPU or memory of the pods</td>
+<td>70% CPU</td>
+</tr>
+<tr>
+<td><code>ContainerResource</code></td>
+<td>one container, ignoring sidecars</td>
+<td>CPU of <code>api</code> only</td>
+</tr>
+<tr>
+<td><code>Pods</code></td>
+<td>a custom number per pod</td>
+<td>requests per second</td>
+</tr>
+<tr>
+<td><code>Object</code></td>
+<td>a number about one Kubernetes object</td>
+<td>requests on an Ingress</td>
+</tr>
+<tr>
+<td><code>External</code></td>
+<td>something outside the cluster</td>
+<td>length of a cloud queue</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last three need an <strong>adapter</strong> (an add-on that feeds a monitoring system's numbers to the HPA). Pick a metric that falls when you add pods. CPU works for a web API that burns CPU. It does not work for a worker that mostly waits on a database: its CPU stays low while its queue grows.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>Scaling on memory often only goes up. Many programs keep memory after they have used it, so the average never drops and the extra pods stay.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="2 / 12" aria-labelledby="flapping-and-stabilization">
+<h2 id="flapping-and-stabilization">Flapping and stabilization <a class="anchor" href="#flapping-and-stabilization" aria-label="Link to this section">#</a></h2>
+<p>Load is noisy. If the autoscaler reacted to every wobble, pods would be created and deleted all the time. This is <strong>flapping</strong>: it wastes start-up time and drops connections.</p>
+<p>The HPA has a <strong>stabilization window</strong> to stop it. When scaling down, it looks at all its recommendations from the last 300 seconds and uses the highest. A short dip changes nothing. Scaling up has no window by default: more load should be handled at once.</p>
+<p>You can tune both directions under <code>behavior</code>. Each <strong>policy</strong> limits how fast the number may change:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">behavior</span>:
+  <span class="k">scaleUp</span>:
+    <span class="k">stabilizationWindowSeconds</span>: 0
+    <span class="k">policies</span>:
+    - {type: Percent, value: 100, periodSeconds: 60}  <span class="c"> # at most double per minute</span>
+  <span class="k">scaleDown</span>:
+    <span class="k">stabilizationWindowSeconds</span>: 600                   <span class="c"> # wait 10 minutes</span>
+    <span class="k">policies</span>:
+    - {type: Pods, value: 1, periodSeconds: 60}       <span class="c"> # then one pod per minute</span></code></pre></figure>
+<p>The usual shape is <strong>fast up, slow down</strong>.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 12" aria-labelledby="predict-then-do">
+<h2 id="predict-then-do">Predict, then do <a class="anchor" href="#predict-then-do" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<figure class="code file" data-file="web.yaml"><figcaption><span class="where"><span class="fname">web.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 2
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>:
+          <span class="k">requests</span>: {cpu: 100m, memory: 48Mi}
+          <span class="k">limits</span>: {memory: 48Mi}</code></pre></figure>
+<figure class="code file" data-file="hpa.yaml"><figcaption><span class="where"><span class="fname">hpa.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: autoscaling/v2
+<span class="k">kind</span>: HorizontalPodAutoscaler
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+<span class="k">spec</span>:
+  <span class="k">scaleTargetRef</span>:
+    <span class="k">apiVersion</span>: apps/v1
+    <span class="k">kind</span>: Deployment
+    <span class="k">name</span>: web
+  <span class="k">minReplicas</span>: 2
+  <span class="k">maxReplicas</span>: 5
+  <span class="k">metrics</span>:
+  - <span class="k">type</span>: Resource
+    <span class="k">resource</span>:
+      <span class="k">name</span>: cpu
+      <span class="k">target</span>:
+        <span class="k">type</span>: Utilization
+        <span class="k">averageUtilization</span>: 70</code></pre></figure>
+<p><code>scaleTargetRef</code> names what to scale. <code>metrics</code> says what to watch.</p>
+<aside class="callout lab" data-label="In the browser cluster">
+<p>The browser cluster has <strong>no metrics-server</strong>, so the HPA cannot read CPU here. That is useful: a blind HPA is a common real failure, and you can learn to read it. The working version runs on your own machine further down.</p>
+</aside>
+<details class="predict"><summary><span>Predict first</span> The HPA wants CPU numbers that nobody provides. Does it delete pods, add pods, or leave them?</summary><p>It leaves them. An autoscaler that cannot measure does not guess. It reports the problem in its conditions and events.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/web <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> wait <span class="f">--for</span>=jsonpath='{.status.currentReplicas}'=2 hpa/web <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> get hpa</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+web    Deployment/web   cpu: &lt;unknown&gt;/70%   2         5         2          40s</code></pre></figure>
+<p><code>&lt;unknown&gt;/70%</code> reads &quot;current value unknown, target 70%&quot;.</p>
+</section>
+<section class="band" data-tone="r" data-n="4 / 12" aria-labelledby="read-a-broken-hpa">
+<h2 id="read-a-broken-hpa">Read a broken HPA <a class="anchor" href="#read-a-broken-hpa" aria-label="Link to this section">#</a></h2>
+<p><code>describe</code> is where the reason is. The HPA may need a few seconds before the first report appears.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>sleep 20
+<span class="k">kubectl</span> describe hpa web</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Conditions:
+  Type           Status  Reason                   Message
+  AbleToScale    True    SucceededGetScale        the HPA controller was able to get the target's current scale
+  ScalingActive  False   FailedGetResourceMetric  ... unable to fetch metrics from resource metrics API: 404 page not found</code></pre></figure>
+<p>Read the conditions first:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Condition</th>
+<th>If it is <code>False</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AbleToScale</code></td>
+<td>the target does not exist or cannot be changed</td>
+</tr>
+<tr>
+<td><code>ScalingActive</code></td>
+<td>the metric cannot be read, or scaling is switched off</td>
+</tr>
+<tr>
+<td><code>ScalingLimited</code> (when shown as <code>True</code>)</td>
+<td>the answer was cut by <code>minReplicas</code>, <code>maxReplicas</code> or a policy</td>
+</tr>
+</tbody>
+</table></div>
+<p>And the usual causes of <code>&lt;unknown&gt;</code>:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Message contains</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unable to fetch metrics from resource metrics API</code></td>
+<td>metrics-server missing or unhealthy</td>
+<td>install or repair it</td>
+</tr>
+<tr>
+<td><code>missing request for cpu</code></td>
+<td>the pods have no CPU request</td>
+<td>set requests</td>
+</tr>
+<tr>
+<td><code>did not match any pods</code> or no ready pods</td>
+<td>wrong selector, or pods not ready</td>
+<td>fix the pods</td>
+</tr>
+</tbody>
+</table></div>
+<p>Check for metrics-server yourself:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> top pods</code></pre></figure>
+<h3 id="the-bounds-still-work">The bounds still work</h3>
+<p>A blind HPA still enforces <code>minReplicas</code> and <code>maxReplicas</code>, because that needs no measurement.</p>
+<details class="predict"><summary><span>Predict first</span> <code>minReplicas</code> is 2. You scale the Deployment to 1 by hand. What happens?</summary><p>The HPA sets it back to 2 within about 15 seconds. When an HPA exists, it owns the replica count.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> scale deploy web <span class="f">--replicas</span>=1
+<span class="k">kubectl</span> wait <span class="f">--for</span>=jsonpath='{.spec.replicas}'=2 deploy/web <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> scale deploy web <span class="f">--replicas</span>=8
+<span class="k">kubectl</span> wait <span class="f">--for</span>=jsonpath='{.spec.replicas}'=5 deploy/web <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> get events <span class="f">--field-selector</span> reason=SuccessfulRescale</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>New size: 2; reason: Current number of replicas below Spec.MinReplicas
+New size: 5; reason: Current number of replicas above Spec.MaxReplicas</code></pre></figure>
+<p>The <strong>Visualize</strong> tab shows the ReplicaSet creating and deleting pods after each change.</p>
+<aside class="callout trap" data-label="Common mistake">
+<p>If your Deployment file says <code>replicas: 2</code> and an HPA manages the same Deployment, every <code>kubectl apply</code> resets the count to 2 until the HPA corrects it. In files that go with an HPA, leave <code>replicas</code> out.</p>
+</aside>
+<p>An HPA only acts on a target with at least one replica. If you scale the Deployment to 0, scaling is switched off until you scale it back up.</p>
+<h3 id="manual-scaling-and-the-short-command">Manual scaling and the short command</h3>
+<p>With no HPA, <code>kubectl scale</code> is all you need. There is also a command that creates an HPA for you:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment api <span class="f">--image</span>=bootcamp/app:v1
+<span class="k">kubectl</span> autoscale deployment api <span class="f">--min</span>=1 <span class="f">--max</span>=4 <span class="f">--cpu</span>=80%
+<span class="k">kubectl</span> get hpa api <span class="f">-o</span> yaml</code></pre></figure>
+<p>Look at the output: it is the same kind of object as <code>hpa.yaml</code>. Keep the YAML file for anything real, so the settings are in version control.</p>
+<section class="task" data-task="as-create" data-kind="normal" data-test="[ &quot;$(kubectl get hpa worker -o jsonpath='{.spec.minReplicas} {.spec.maxReplicas} {.spec.scaleTargetRef.name}')&quot; = &quot;1 3 worker&quot; ] &amp;&amp; kubectl get hpa worker -o jsonpath='{range .spec.metrics[*]}{.resource.name}={.resource.target.averageUtilization}{&quot;\n&quot;}{end}' | grep -qw cpu=60 &amp;&amp; kubectl get hpa worker -o jsonpath='{range .spec.metrics[*]}{.resource.name}={.resource.target.averageUtilization}{&quot;\n&quot;}{end}' | grep -qw memory=80">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-as-create">Create an HPA with memory and CPU targets</h3>
+<p>Create a Deployment named <code>worker</code> (image <code>bootcamp/app:v1</code>) and an HPA named <code>worker</code> for it, with 1 to 3 replicas, targeting 60% CPU <strong>and</strong> 80% memory.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl autoscale</code> accepts both <code>--cpu</code> and <code>--memory</code>. A value with <code>%</code> means utilisation of the request.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create deployment worker <span class="f">--image</span>=bootcamp/app:v1
+<span class="k">kubectl</span> autoscale deployment worker <span class="f">--min</span>=1 <span class="f">--max</span>=3 <span class="f">--cpu</span>=60% <span class="f">--memory</span>=80%</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="as-floor" data-kind="normal" data-test="[ &quot;$(kubectl get hpa web -o jsonpath='{.spec.minReplicas}')&quot; = &quot;4&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy web -o jsonpath='{.status.readyReplicas}')&quot; = &quot;4&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-as-floor">Raise the floor</h3>
+<p>A sale starts soon. Make sure the Deployment <code>web</code> never has fewer than 4 replicas, without touching the Deployment itself.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Change <code>minReplicas</code> on the HPA with <code>kubectl patch</code>, then give the HPA a moment to act.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch hpa web <span class="f">-p</span> '{&quot;spec&quot;:{&quot;minReplicas&quot;:4}}'
+<span class="k">kubectl</span> scale deploy web <span class="f">--replicas</span>=2
+<span class="k">kubectl</span> wait <span class="f">--for</span>=jsonpath='{.status.readyReplicas}'=4 deploy/web <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="as-behavior" data-kind="normal" data-test="[ &quot;$(kubectl get hpa web -o jsonpath='{.spec.behavior.scaleDown.stabilizationWindowSeconds} {.spec.behavior.scaleDown.policies[0].type} {.spec.behavior.scaleDown.policies[0].value} {.spec.behavior.scaleDown.policies[0].periodSeconds}')&quot; = &quot;600 Pods 1 60&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-as-behavior">Make scale-down slow and gentle</h3>
+<p>Change the HPA <code>web</code> so that when scaling down it waits 600 seconds (stabilization window) and then removes at most 1 pod per 60 seconds.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Patch <code>spec.behavior.scaleDown</code>, or edit <code>hpa.yaml</code> with <code>vi</code> and apply it again.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch hpa web <span class="f">-p</span> '{&quot;spec&quot;:{&quot;behavior&quot;:{&quot;scaleDown&quot;:{&quot;stabilizationWindowSeconds&quot;:600,&quot;policies&quot;:[{&quot;type&quot;:&quot;Pods&quot;,&quot;value&quot;:1,&quot;periodSeconds&quot;:60}]}}}}'</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="a" data-n="5 / 12" aria-labelledby="watch-it-scale-on-your-machine">
+<h2 id="watch-it-scale-on-your-machine">Watch it scale on your machine <a class="anchor" href="#watch-it-scale-on-your-machine" aria-label="Link to this section">#</a></h2>
+<p>On a <code>kind</code> cluster you can install metrics-server and create load. The test app below (<code>hpa-example</code>, from the Kubernetes project) burns CPU on every request.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kind</span> create cluster <span class="f">--name</span> scale
+<span class="k">kubectl</span> apply <span class="f">-f</span> https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+<span class="c"># kind uses self-signed kubelet certificates, so metrics-server must not verify them (lab only)</span>
+<span class="k">kubectl</span> patch <span class="f">-n</span> kube-system deployment metrics-server <span class="f">--type</span>=json \
+  <span class="f">-p</span> '[{&quot;op&quot;:&quot;add&quot;,&quot;path&quot;:&quot;/spec/template/spec/containers/0/args/-&quot;,&quot;value&quot;:&quot;--kubelet-insecure-tls&quot;}]'
+<span class="k">kubectl</span> <span class="f">-n</span> kube-system rollout status deploy/metrics-server
+<span class="k">kubectl</span> create deployment php <span class="f">--image</span>=registry.k8s.io/hpa-example <span class="f">--port</span>=80
+<span class="k">kubectl</span> set resources deployment php <span class="f">--requests</span>=cpu=200m
+<span class="k">kubectl</span> expose deployment php <span class="f">--port</span>=80
+<span class="k">kubectl</span> autoscale deployment php <span class="f">--min</span>=1 <span class="f">--max</span>=8 <span class="f">--cpu</span>=50%
+<span class="k">kubectl</span> run load <span class="f">--image</span>=busybox:1.37 -- sh <span class="f">-c</span> 'while true; do wget <span class="f">-qO-</span> http://php &gt;/dev/null; done'
+<span class="k">kubectl</span> get hpa php <span class="f">--watch</span></code></pre></figure>
+<p>Within a minute or two the target value climbs and the replicas rise. Then delete the load and watch: the pods stay for about five minutes before they go. That is the scale-down window.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod load
+<span class="k">kubectl</span> get hpa php <span class="f">--watch</span>
+<span class="k">kind</span> delete cluster <span class="f">--name</span> scale</code></pre></figure>
+</section>
+<section class="band" data-tone="b" data-n="6 / 12" aria-labelledby="verticalpodautoscaler-the-right-size">
+<h2 id="verticalpodautoscaler-the-right-size">VerticalPodAutoscaler: the right size <a class="anchor" href="#verticalpodautoscaler-the-right-size" aria-label="Link to this section">#</a></h2>
+<p>The <strong>VPA</strong> is an add-on. It watches real usage over time and works out what your requests should be. Its <strong>update mode</strong> says what it does with the answer:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Mode</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Off</code></td>
+<td>only shows recommendations</td>
+</tr>
+<tr>
+<td><code>Initial</code></td>
+<td>sets requests on new pods only</td>
+</tr>
+<tr>
+<td><code>Recreate</code></td>
+<td>evicts pods so they restart with new requests</td>
+</tr>
+<tr>
+<td><code>InPlaceOrRecreate</code></td>
+<td>resizes running pods if possible, else recreates them</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Off</code> is a safe, useful start: run it for a week and compare its advice with your requests.</p>
+<p>Do not let HPA and VPA act on the same metric. The HPA adds pods because usage is high compared with the request, the VPA raises the request, and they fight.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 12" aria-labelledby="more-nodes-cluster-autoscaler-and-karpenter">
+<h2 id="more-nodes-cluster-autoscaler-and-karpenter">More nodes: Cluster Autoscaler and Karpenter <a class="anchor" href="#more-nodes-cluster-autoscaler-and-karpenter" aria-label="Link to this section">#</a></h2>
+<aside class="callout note" data-label="Note">
+<p>This section is the short version. <a href="/kubernetes-bootcamp/karpenter/">Karpenter: nodes on demand</a> covers node autoscaling in depth: NodePools, consolidation, Spot capacity, disruption budgets and what goes wrong.</p>
+</aside>
+<p>Pods are only useful if a node has room. A <strong>node autoscaler</strong> watches for the one clear signal of &quot;not enough machines&quot;: a pod that is <code>Pending</code> because it does not fit (see <a href="/kubernetes-bootcamp/scheduling/">Scheduling and node maintenance</a>).</p>
+<details class="predict"><summary><span>Predict first</span> Each node here has 10 CPUs. A Deployment asks for 3 replicas with a request of 6 CPUs each. There are 2 nodes. What happens?</summary><p>Two pods can run, one per node. The third is <code>Pending</code> with <code>Insufficient cpu</code>. A node autoscaler would react to exactly this.</p>
+</details>
+<figure class="code file" data-file="big.yaml"><figcaption><span class="where"><span class="fname">big.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: big
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 3
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: big}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: big}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>:
+          <span class="k">requests</span>: {cpu: &quot;6&quot;, memory: 48Mi}
+          <span class="k">limits</span>: {memory: 48Mi}</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> big.yaml
+sleep 10
+<span class="k">kubectl</span> get pods <span class="f">-l</span> app=big <span class="f">-o</span> wide
+<span class="k">kubectl</span> get events <span class="f">--field-selector</span> reason=FailedScheduling
+<span class="k">kubectl</span> delete <span class="f">-f</span> big.yaml</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>0/2 nodes are available: 2 Insufficient cpu. preemption: 0/2 nodes are available: 2 No preemption victims found for incoming pod.</code></pre></figure>
+<p>Note that the pods use almost no CPU. They are Pending because of what they <strong>ask</strong> for. Oversized requests make a node autoscaler buy machines that sit idle.</p>
+<p>The two common node autoscalers work differently:</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  pending[&quot;Pending pod that does not fit&quot;] --&gt; ca[&quot;Cluster Autoscaler&quot;]
+  pending --&gt; kp[&quot;Karpenter&quot;]
+  ca --&gt; group[&quot;Grow a node group:&lt;br/&gt;fixed machine type&quot;]
+  kp --&gt; pick[&quot;Pick the best machine type&lt;br/&gt;for the waiting pods&quot;]
+  group --&gt; join[&quot;New node joins,&lt;br/&gt;pod is scheduled&quot;]
+  pick --&gt; join</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Cluster Autoscaler</th>
+<th>Karpenter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You define</td>
+<td>node groups with a machine type and a min and max size</td>
+<td>a <code>NodePool</code>: allowed types and limits</td>
+</tr>
+<tr>
+<td>Adds</td>
+<td>one more machine of a group</td>
+<td>a machine chosen to fit the pending pods</td>
+</tr>
+<tr>
+<td>Removes</td>
+<td>nodes that are underused and whose pods fit elsewhere</td>
+<td>also <strong>consolidates</strong>: replaces nodes with cheaper or fewer ones</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>small, simple clusters</td>
+<td>mixed workloads, spot machines, tight packing</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both evict pods when they remove a node. Set PodDisruptionBudgets first, and make your apps shut down cleanly (see <a href="/kubernetes-bootcamp/probes-and-lifecycle/">Probes, shutdown and exit codes</a>).</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 12" aria-labelledby="keda-and-scaling-to-zero">
+<h2 id="keda-and-scaling-to-zero">KEDA and scaling to zero <a class="anchor" href="#keda-and-scaling-to-zero" aria-label="Link to this section">#</a></h2>
+<aside class="callout note" data-label="Note">
+<p>This section is the short version. <a href="/kubernetes-bootcamp/keda/">KEDA: scaling on events, and to zero</a> covers event-driven scaling in depth: every part of a ScaledObject, the common scalers, credentials, ScaledJobs and scale to zero.</p>
+</aside>
+<p><strong>KEDA</strong> (Kubernetes Event-Driven Autoscaling) is an add-on that scales on events: messages in a queue, a schedule, a Prometheus query and many more. You write a <code>ScaledObject</code>; KEDA creates and drives an HPA for you.</p>
+<p>Its special skill is <strong>scale to zero</strong>. With no messages, it removes all pods. When the first message arrives, it starts one. The HPA alone normally stops at one replica.</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: keda.sh/v1alpha1
+<span class="k">kind</span>: ScaledObject
+<span class="k">metadata</span>:
+  <span class="k">name</span>: worker
+<span class="k">spec</span>:
+  <span class="k">scaleTargetRef</span>: {name: worker}
+  <span class="k">minReplicaCount</span>: 0
+  <span class="k">maxReplicaCount</span>: 20
+  <span class="k">triggers</span>:
+  - <span class="k">type</span>: redis
+    <span class="k">metadata</span>:
+      <span class="k">address</span>: cache:6379
+      <span class="k">listName</span>: jobs
+      <span class="k">listLength</span>: &quot;50&quot;     <span class="c"> # aim for 50 waiting jobs per pod</span></code></pre></figure>
+<p>Scale to zero suits workers that can wait for a cold start. It does not suit an API that a person is waiting on.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 12" aria-labelledby="under-load-the-order-of-defences">
+<h2 id="under-load-the-order-of-defences">Under load: the order of defences <a class="anchor" href="#under-load-the-order-of-defences" aria-label="Link to this section">#</a></h2>
+<p>Autoscaling takes time. Count the delays:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Step</th>
+<th>Typical time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>metrics collected and HPA reacts</td>
+<td>15 to 60 s</td>
+</tr>
+<tr>
+<td>pod scheduled, image pulled, app starts</td>
+<td>5 to 60 s</td>
+</tr>
+<tr>
+<td>readiness probe passes</td>
+<td>5 to 30 s</td>
+</tr>
+<tr>
+<td><strong>if no node has room:</strong> a new machine boots and joins</td>
+<td>1 to 4 min more</td>
+</tr>
+</tbody>
+</table></div>
+<p>So build the defences in layers, each covering the gap of the one after it.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  load[&quot;Load rises&quot;] --&gt; head[&quot;Spare room already running&lt;br/&gt;(headroom)&quot;]
+  head --&gt; hpa[&quot;HPA adds pods&lt;br/&gt;(seconds)&quot;]
+  hpa --&gt; node[&quot;Node autoscaler adds machines&lt;br/&gt;(minutes)&quot;]
+  node --&gt; back[&quot;Backpressure: queue work,&lt;br/&gt;limit callers&quot;]
+  back --&gt; shed[&quot;Load shedding:&lt;br/&gt;refuse some requests early&quot;]</pre></figure>
+<ul>
+<li><strong>Backpressure</strong> means telling the sender to slow down: a queue with a limit, or an HTTP 429 &quot;too many requests&quot;.</li>
+<li><strong>Load shedding</strong> means rejecting the least important work so the rest still succeeds. A fast error is better than every request timing out.</li>
+</ul>
+<p><strong>Capacity headroom</strong> is the room you keep free for the minutes while scaling happens. Three ways to buy it:</p>
+<ol>
+<li>A lower target, such as 60% instead of 90%.</li>
+<li>A higher <code>minReplicas</code>.</li>
+<li><strong>Placeholder pods</strong>: very low priority pods that hold room. When real pods need it, they preempt the placeholders, which go Pending and trigger a new node.</li>
+</ol>
+<p>Set <code>maxReplicas</code> with care. It should reflect what your <strong>database</strong> can take. More API pods against a full database only make things worse.</p>
+<aside class="callout tip" data-label="Tip">
+<p>Before changing an autoscaler, find the bottleneck. &quot;HPA at max and still slow&quot; usually means the slow part is somewhere else.</p>
+</aside>
+</section>
+<section class="band" data-tone="g" data-n="10 / 12" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="as-review-scheduling" data-kind="review" data-test="[ &quot;$(kubectl get node tab-2 -o jsonpath='{.spec.taints[?(@.key==&quot;reserved&quot;)].effect}')&quot; = &quot;NoSchedule&quot; ] &amp;&amp; [ &quot;$(kubectl get deploy cache -o jsonpath='{.status.readyReplicas}')&quot; = &quot;2&quot; ] &amp;&amp; [ &quot;$(kubectl get pods -l app=cache -o jsonpath='{range .items[*]}{.spec.nodeName}{&quot;\n&quot;}{end}' | sort -u)&quot; = &quot;tab-2&quot; ] &amp;&amp; kubectl get deploy cache -o jsonpath='{.spec.template.spec.tolerations[*].key}' | grep -qw reserved">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-as-review-scheduling">A reserved node</h3>
+<p>Reserve the node <code>tab-2</code> for caching: give it the taint <code>reserved=cache:NoSchedule</code>. Then create a Deployment named <code>cache</code> with 2 replicas (image <code>bootcamp/app:v1</code>) that runs only on <code>tab-2</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>The pods need both a toleration (to be allowed) and a <code>nodeSelector</code> (to be sent there).</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> taint nodes tab-2 reserved=cache:NoSchedule
+<span class="k">kubectl</span> create deployment cache <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--replicas</span>=2
+<span class="k">kubectl</span> patch deploy cache <span class="f">-p</span> '{&quot;spec&quot;:{&quot;template&quot;:{&quot;spec&quot;:{&quot;nodeSelector&quot;:{&quot;kubernetes.io/hostname&quot;:&quot;tab-2&quot;},&quot;tolerations&quot;:[{&quot;key&quot;:&quot;reserved&quot;,&quot;operator&quot;:&quot;Equal&quot;,&quot;value&quot;:&quot;cache&quot;,&quot;effect&quot;:&quot;NoSchedule&quot;}]}}}}'
+<span class="k">kubectl</span> rollout status deploy/cache <span class="f">--timeout</span>=90s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="11 / 12" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>HPA changes the number of pods, VPA the size of each pod, a node autoscaler the number of nodes.</li>
+<li><code>desired = ceil(current × value / target)</code>, kept between <code>minReplicas</code> and <code>maxReplicas</code>.</li>
+<li>CPU utilisation is a share of the <strong>request</strong>. No request, no scaling.</li>
+<li><code>&lt;unknown&gt;</code> means the HPA cannot measure. <code>kubectl describe hpa</code> says why.</li>
+<li>Scale up fast, scale down slowly, to avoid flapping.</li>
+<li>Node autoscalers react to Pending pods, so requests drive your bill.</li>
+<li>KEDA scales on events and can go to zero.</li>
+<li>Autoscaling is slow compared with a traffic spike: keep headroom and have a way to refuse work.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="12 / 12" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/" rel="noopener">Horizontal Pod Autoscaling</a>: the Kubernetes documentation. Read &quot;Algorithm details&quot; for how unready pods and missing metrics change the formula, and &quot;Configurable scaling behavior&quot; for every field of <code>behavior</code>.</li>
+<li><a href="https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/" rel="noopener">Node Autoscaling</a>: the Kubernetes documentation. Provisioning, consolidation and the two autoscalers, and how they combine with workload autoscaling.</li>
+<li><a href="https://karpenter.sh/docs/concepts/disruption/" rel="noopener">Karpenter: disruption</a>: the Karpenter project. How consolidation, drift and expiry remove nodes, and how NodePool disruption budgets and pod annotations hold it back.</li>
+<li><a href="https://keda.sh/docs/latest/concepts/scaling-deployments/" rel="noopener">Scaling Deployments, StatefulSets and Custom Resources</a>: the KEDA documentation. Every field of a <code>ScaledObject</code>, including activation thresholds, pausing and taking over an existing HPA.</li>
+<li><a href="https://learnkube.com/kubernetes-autoscaling-strategies" rel="noopener">Kubernetes autoscaling strategies</a>: LearnKube. It measures the lead time from load to a running pod and shows headroom with placeholder pods, a good next step after &quot;Under load&quot;.</li>
+<li><a href="https://sre.google/sre-book/addressing-cascading-failures/" rel="noopener">Addressing Cascading Failures</a>: a chapter of Google's Site Reliability Engineering book, free online. Read &quot;Load Shedding and Graceful Degradation&quot; and &quot;Retries&quot; for what to do while new capacity is still on its way.</li>
+<li><a href="https://kodekloud.com/courses/kubernetes-autoscaling" rel="noopener">Kubernetes Autoscaling course</a>: KodeKloud (paid). Hands-on sections on HPA, VPA, the Cluster Proportional Autoscaler and KEDA.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/scheduling/"><span>Previous</span>Scheduling and node maintenance</a><a rel="next" href="/kubernetes-bootcamp/services/"><span>Next</span>Services and DNS</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

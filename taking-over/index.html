@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taking over an unknown system · Kubernetes Bootcamp</title>
+<meta name="description" content="Take over a system you did not build by asking the right questions, proving the answers on the cluster and writing down what you found.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over" aria-current="page"><span class="n">49</span><span class="t">Taking over an unknown system</span></a><ol class="sub"><li><a href="#the-model-questions-before-tools">The model: questions before tools</a></li><li><a href="#answering-with-the-cluster-and-the-repository">Answering with the cluster and the repository</a></li><li><a href="#practice-an-unknown-system">Practice: an unknown system</a></li><li><a href="#the-first-week">The first week</a></li><li><a href="#the-documents-to-leave-behind">The documents to leave behind</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="taking-over" data-lab="yes">
+<header class="title"><p class="crumb">Operations</p><h1>Taking over an unknown system</h1><p class="lede">Take over a system you did not build by asking the right questions, proving the answers on the cluster and writing down what you found.</p><ul class="facts"><li><b>about 75 min</b></li><li><b>5</b> tasks</li><li><b>8</b> command blocks to run</li><li><b>3</b> diagrams</li><li><b>7</b> sections</li></ul></header>
+<div class="intro">
+<p>One day you will be handed a system that already runs, that people depend on, and that you have never seen. The person who built it may be busy or gone, and the documentation is old or missing. You cannot know every tool. What carries over is a set of <strong>questions</strong> and an order to ask them in. This chapter gives you both, then lets you practise on an unknown system.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model-questions-before-tools" data-tone="b">The model: questions before tools</a></li><li><a href="#answering-with-the-cluster-and-the-repository" data-tone="b">Answering with the cluster and the repository</a></li><li><a href="#practice-an-unknown-system" data-tone="g">Practice: an unknown system</a></li><li><a href="#the-first-week" data-tone="b">The first week</a></li><li><a href="#the-documents-to-leave-behind" data-tone="b">The documents to leave behind</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 7" aria-labelledby="the-model-questions-before-tools">
+<h2 id="the-model-questions-before-tools">The model: questions before tools <a class="anchor" href="#the-model-questions-before-tools" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  h[&quot;First hour:&lt;br/&gt;is it healthy, who uses it?&quot;] --&gt; m[&quot;First day:&lt;br/&gt;map how a request flows&quot;]
+  m --&gt; s[&quot;State, access,&lt;br/&gt;deploy path, expiry&quot;]
+  s --&gt; r[&quot;Risk list&quot;]
+  r --&gt; c[&quot;First safe change&quot;]
+  c --&gt; d[&quot;Documents for&lt;br/&gt;the next person&quot;]</pre></figure>
+<aside class="callout warning" data-label="Warning">
+<p>Stay read-only until you can say three things: &quot;I know what this command changes&quot;, &quot;I know how to undo it&quot;, and &quot;I know who is using this right now&quot;. If one is missing, look, do not touch.</p>
+</aside>
+<h3 id="the-first-hour">The first hour</h3>
+<ol>
+<li><strong>What is it for, and who uses it?</strong> Ask people. Servers cannot tell you what &quot;down&quot; costs.</li>
+<li><strong>Is it healthy now?</strong> Open the user-facing page or call the main endpoint. Look at alerts and recent events.</li>
+<li><strong>Has anything changed lately?</strong> Releases, configuration, certificates.</li>
+<li><strong>Who do I call?</strong> Get one name for the system and one for its data.</li>
+<li><strong>Do I have access, and only what I need?</strong> Check that you are pointed at the right cluster before every command.</li>
+</ol>
+<h3 id="the-questions-for-any-system">The questions for any system</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Where the answer hides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>What does it do, for whom, and what does being down cost?</td>
+<td>people, contracts, support tickets</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Where does a request enter?</td>
+<td>DNS, load balancers, Ingress or Gateway</td>
+</tr>
+<tr>
+<td>3</td>
+<td>What are the parts and who calls whom?</td>
+<td>Services, environment variables, ConfigMaps, NetworkPolicies</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Where does the data live, and is it backed up?</td>
+<td>PVCs, StatefulSets, managed databases, buckets</td>
+</tr>
+<tr>
+<td>5</td>
+<td>When was a restore last tested?</td>
+<td>ask; &quot;we have backups&quot; is not an answer</td>
+</tr>
+<tr>
+<td>6</td>
+<td>How does a change reach production, and how is it undone?</td>
+<td>CI files, GitOps repository, Helm history, shell history</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Where do configuration and secrets come from?</td>
+<td>values files, ConfigMaps, Secrets, a secret store</td>
+</tr>
+<tr>
+<td>8</td>
+<td>How would we know it is broken?</td>
+<td>dashboards, alerts, or &quot;a customer calls&quot;</td>
+</tr>
+<tr>
+<td>9</td>
+<td>How much can it take?</td>
+<td>requests, limits, autoscaler maximum, connection limits</td>
+</tr>
+<tr>
+<td>10</td>
+<td>How has it failed before?</td>
+<td>postmortems, tickets, restart counts</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Who and what has access?</td>
+<td>RBAC, cloud IAM, keys of people who left</td>
+</tr>
+<tr>
+<td>12</td>
+<td>What does it cost, and what expires or fills up?</td>
+<td>bills, disks, certificates, domains, quotas</td>
+</tr>
+<tr>
+<td>13</td>
+<td>What does it depend on outside?</td>
+<td>external APIs, DNS provider, registry</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Who owns each part?</td>
+<td>the answer &quot;nobody&quot; is a finding</td>
+</tr>
+</tbody>
+</table></div>
+<p>Write &quot;unknown&quot; where you do not know. An honest gap is useful; a guess written as fact will mislead you later.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 7" aria-labelledby="answering-with-the-cluster-and-the-repository">
+<h2 id="answering-with-the-cluster-and-the-repository">Answering with the cluster and the repository <a class="anchor" href="#answering-with-the-cluster-and-the-repository" aria-label="Link to this section">#</a></h2>
+<p>Draw from the outside in: the entry point, then Services, then workloads, then data.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  in[&quot;Ingress or&lt;br/&gt;load balancer&quot;] --&gt; svc[&quot;Services&quot;]
+  svc --&gt; wl[&quot;Deployments and&lt;br/&gt;StatefulSets&quot;]
+  wl --&gt; data[(&quot;Volumes and&lt;br/&gt;databases&quot;)]
+  cfg[&quot;ConfigMaps and&lt;br/&gt;Secrets&quot;] -.-&gt; wl
+  pol[&quot;NetworkPolicies&quot;] -.-&gt; wl</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>To learn</th>
+<th>On the cluster</th>
+<th>In the repository</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>what runs</td>
+<td><code>kubectl get pods -A</code>, <code>kubectl get deploy,sts,ds,cronjob -A</code></td>
+<td>manifests, charts</td>
+</tr>
+<tr>
+<td>entry points</td>
+<td><code>kubectl get ingress,gateway,httproute,svc -A</code></td>
+<td>DNS and infrastructure code</td>
+</tr>
+<tr>
+<td>who calls whom</td>
+<td><code>env</code> and <code>envFrom</code>, ConfigMaps (look for <code>_URL</code>, <code>_ADDR</code>, <code>_HOST</code>), <code>get netpol</code></td>
+<td>application settings</td>
+</tr>
+<tr>
+<td>data</td>
+<td><code>kubectl get pvc,pv -A</code></td>
+<td>database connection settings, backup jobs</td>
+</tr>
+<tr>
+<td>how it is deployed</td>
+<td>annotations and labels (<code>helm.sh/chart</code>, Argo CD tracking), <code>rollout history</code></td>
+<td>pipeline files</td>
+</tr>
+<tr>
+<td>access</td>
+<td><code>kubectl get rolebindings,clusterrolebindings -A</code></td>
+<td>access requests, IAM code</td>
+</tr>
+<tr>
+<td>failure history</td>
+<td>restart counts, events</td>
+<td>commit messages with &quot;fix&quot;, &quot;revert&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<p>A NetworkPolicy is a free architecture diagram: it lists who is allowed to talk to whom. It shows what is <em>allowed</em>, not what really happens, so confirm with configuration and logs.</p>
+<p>In the repository, read in this order: the README, the pipeline file, the deployment manifests or charts, then the configuration keys the code reads. When the repository and the cluster disagree, the cluster is what is running now, and the difference itself is a finding.</p>
+</section>
+<section class="band" data-tone="g" data-n="3 / 7" aria-labelledby="practice-an-unknown-system">
+<h2 id="practice-an-unknown-system">Practice: an unknown system <a class="anchor" href="#practice-an-unknown-system" aria-label="Link to this section">#</a></h2>
+<p>Somebody left you a system in the namespace <code>shopfront</code>. You were told only: &quot;it is the order system, please look after it&quot;. Press the button to create it.</p>
+<section class="setup" data-nodes="2" data-run="kubectl create namespace shopfront
+kubectl apply -f - &lt;&lt;'YAML'
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: api-settings, namespace: shopfront}
+data:
+  REDIS_ADDR: cache:6379
+  MESSAGE: orders service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: edge, namespace: shopfront}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: edge}}
+  template:
+    metadata: {labels: {app: edge}}
+    spec:
+      containers:
+        - name: app
+          image: bootcamp/app:v2
+          env:
+            - {name: BACKEND_URL, value: &quot;http://api/visits&quot;}
+          readinessProbe: {httpGet: {path: /readyz, port: 8080}}
+          resources: {limits: {memory: 64Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: api, namespace: shopfront}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: api}}
+  template:
+    metadata: {labels: {app: api}}
+    spec:
+      containers:
+        - name: app
+          image: bootcamp/app:v1
+          envFrom:
+            - configMapRef: {name: api-settings}
+          readinessProbe: {httpGet: {path: /readyz, port: 8080}}
+          resources: {limits: {memory: 64Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: worker, namespace: shopfront}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: worker}}
+  template:
+    metadata: {labels: {app: worker}}
+    spec:
+      containers:
+        - name: app
+          image: bootcamp/app:v1
+          env:
+            - {name: BACKEND_URL, value: &quot;http://api/&quot;}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: edge, namespace: shopfront}
+spec:
+  selector: {app: edge}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: api, namespace: shopfront}
+spec:
+  selector: {app: api}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: worker, namespace: shopfront}
+spec:
+  selector: {app: workers}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: cache, namespace: shopfront}
+spec:
+  clusterIP: None
+  selector: {app: cache}
+  ports: [{port: 6379}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: cache, namespace: shopfront}
+spec:
+  serviceName: cache
+  replicas: 1
+  selector: {matchLabels: {app: cache}}
+  template:
+    metadata: {labels: {app: cache}}
+    spec:
+      containers:
+        - name: valkey
+          image: valkey/valkey:9
+          args: [&quot;--appendonly&quot;, &quot;yes&quot;, &quot;--dir&quot;, &quot;/data&quot;]
+          readinessProbe: {exec: {command: [&quot;valkey-cli&quot;, &quot;ping&quot;]}, periodSeconds: 3}
+          resources: {limits: {memory: 96Mi}}
+          volumeMounts: [{name: data, mountPath: /data}]
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [&quot;ReadWriteOnce&quot;]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: cache-clients, namespace: shopfront}
+spec:
+  podSelector: {matchLabels: {app: cache}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: api}}}]
+      ports: [{port: 6379}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: shop, namespace: shopfront}
+spec:
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: edge, port: {number: 80}}}
+YAML
+kubectl rollout status statefulset/cache -n shopfront --timeout=120s
+kubectl rollout status deploy/api -n shopfront --timeout=90s
+kubectl rollout status deploy/edge -n shopfront --timeout=90s
+kubectl rollout status deploy/worker -n shopfront --timeout=90s" data-reset>
+<p><strong>Receive an unknown system</strong><br>This deletes everything in the browser cluster, then builds a small system that you did not write.</p>
+<p class="acts"><button type="button" data-act="setup">Hand it over</button><span class="result" role="status"></span></p>
+</section>
+<h3 id="what-runs">What runs?</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get namespaces
+<span class="k">kubectl</span> get deploy,sts,pods <span class="f">-n</span> shopfront</code></pre></figure>
+<p>Note the names, the replica counts and which workload is a StatefulSet. A StatefulSet usually means data.</p>
+<h3 id="where-does-traffic-enter">Where does traffic enter?</h3>
+<details class="predict"><summary><span>Predict first</span> There is no load balancer in this cluster. Which object would tell you the public host name, and which Service receives the traffic?</summary><p>An Ingress (or an HTTPRoute). It names the host and the backend Service. No controller acts on it here, but the object still documents the intention.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get ingress,svc <span class="f">-n</span> shopfront
+<span class="k">kubectl</span> get ingress shop <span class="f">-n</span> shopfront <span class="f">-o</span> jsonpath='{.spec.rules[0].host} goes to {.spec.rules[0].http.paths[0].backend.service.name}'</code></pre></figure>
+<h3 id="who-calls-whom">Who calls whom?</h3>
+<p>Read the environment of each Deployment. This query prints name, image, variables and imported ConfigMaps:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get deploy <span class="f">-n</span> shopfront <span class="f">-o</span> jsonpath='{range .items[*]}{.metadata.name}{&quot;  &quot;}{.spec.template.spec.containers[0].image}{&quot;  env=&quot;}{.spec.template.spec.containers[0].env}{&quot;  envFrom=&quot;}{.spec.template.spec.containers[0].envFrom}{&quot;\n&quot;}{end}'</code></pre></figure>
+<p>One workload takes its settings from a ConfigMap, so its connections are not visible in the line above. Find the ConfigMap and read it:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get configmap <span class="f">-n</span> shopfront
+<span class="k">kubectl</span> get configmap api-settings <span class="f">-n</span> shopfront <span class="f">-o</span> jsonpath='{.data}'
+<span class="k">kubectl</span> describe netpol <span class="f">-n</span> shopfront</code></pre></figure>
+<p>Now you can predict the path of a request. Then prove it by sending one:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>IP=$(<span class="k">kubectl</span> get svc edge <span class="f">-n</span> shopfront <span class="f">-o</span> jsonpath='{.spec.clusterIP}')
+<span class="k">wget</span> <span class="f">-qO-</span> http://$IP/call</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>edge-789b4677d6-ttxm9 called http://api/visits and got 200 OK:
+visit number 1 (counted in Redis at cache:6379, answered by api-6777547ff8-glhlp)</code></pre></figure>
+<p>One request crossed <code>edge</code>, then <code>api</code>, then the cache. Draw what you found, before reading on. Pod names on your screen will differ.</p>
+<aside class="callout tip" data-label="Tip">
+<p>Following <strong>one real request</strong> from the entry to the disk teaches more than reading every file. Remember that such a test may write data, as this one did to a counter. On a production system, choose a read-only request.</p>
+</aside>
+<h3 id="where-is-the-data">Where is the data?</h3>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pvc <span class="f">-n</span> shopfront
+<span class="k">kubectl</span> get sts cache <span class="f">-n</span> shopfront <span class="f">-o</span> jsonpath='{.spec.template.spec.containers[0].args}'
+<span class="k">kubectl</span> get cronjobs,jobs <span class="f">-n</span> shopfront</code></pre></figure>
+<p>The data is on one volume, written by one pod. The last command shows that nothing backs it up. That is a finding for your risk list, whatever else you discover.</p>
+<h3 id="is-it-healthy">Is it healthy?</h3>
+<details class="predict"><summary><span>Predict first</span> All pods are <code>Running</code> and ready. Does that prove that the system is healthy?</summary><p>No. Ready means a probe passes (or that there is no probe). A Service can still point at nothing, and a feature nobody has tried today can be broken.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get endpointslices <span class="f">-n</span> shopfront
+<span class="k">kubectl</span> get events <span class="f">-n</span> shopfront <span class="f">--field-selector</span> type=Warning
+<span class="k">kubectl</span> get deploy <span class="f">-n</span> shopfront <span class="f">-o</span> custom-columns=NAME:.metadata.name,REPLICAS:.spec.replicas,MEMLIMIT:.spec.template.spec.containers[0].resources.limits.memory</code></pre></figure>
+<p>Look for an empty <code>ENDPOINTS</code> column, and for gaps in the last table. The <strong>Visualize</strong> tab shows the same system as a picture, with a warning on anything that has no endpoints. You may also see a warning from the cache's readiness probe. At startup that is normal: the store takes a few seconds to start.</p>
+<h3 id="the-first-safe-change">The first safe change</h3>
+<p>Your first change should be small, easy to check and easy to undo. Fixing something clearly broken qualifies; rewriting the deploy pipeline does not. Every change follows the same loop, and the important box is the one before the change:</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  rec[&quot;1 Record the current state&quot;] --&gt; undo[&quot;2 Write down how to undo&quot;]
+  undo --&gt; ch[&quot;3 Change one thing&quot;]
+  ch --&gt; ver{&quot;4 Works as expected?&quot;}
+  ver --&gt;|yes| note[&quot;5 Note it, fix the source&quot;]
+  ver --&gt;|no| back[&quot;Undo&quot;]
+  back --&gt; rec</pre></figure>
+<p>Before you touch the broken Service, record how it looked:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get svc worker <span class="f">-n</span> shopfront <span class="f">-o</span> yaml
+<span class="k">kubectl</span> get pods <span class="f">-n</span> shopfront <span class="f">--show-labels</span></code></pre></figure>
+<section class="task" data-task="take-fix-endpoints" data-kind="normal" data-test="kubectl get endpointslices -n shopfront -l kubernetes.io/service-name=worker -o jsonpath='{.items[*].endpoints[*].addresses[*]}' | grep -q .">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-take-fix-endpoints">Repair the Service that points at nothing</h3>
+<p>One Service in <code>shopfront</code> has no endpoints. Find out why and repair it, without restarting any pod.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Compare the Service's selector with the labels of the pods it should select.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> patch svc worker <span class="f">-n</span> shopfront <span class="f">-p</span> '{&quot;spec&quot;:{&quot;selector&quot;:{&quot;app&quot;:&quot;worker&quot;}}}'</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="take-owner" data-kind="normal" data-test="[ &quot;$(kubectl get deploy api -n shopfront -o jsonpath='{.metadata.annotations.owner}')&quot; = &quot;orders-team&quot; ] &amp;&amp; [ -z &quot;$(kubectl get deploy edge -n shopfront -o jsonpath='{.metadata.annotations.owner}')&quot; ] &amp;&amp; [ -z &quot;$(kubectl get deploy worker -n shopfront -o jsonpath='{.metadata.annotations.owner}')&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-take-owner">Mark who talks to the cache</h3>
+<p>Find which Deployment connects to the cache, and annotate that Deployment (only that one) with <code>owner=orders-team</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Look for the variable that holds the cache's address, also in ConfigMaps. The NetworkPolicy agrees. <code>kubectl annotate deploy NAME key=value</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> annotate deploy api <span class="f">-n</span> shopfront owner=orders-team</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="take-state" data-kind="normal" data-test="[ &quot;$(kubectl get pvc data-cache-0 -n shopfront -o jsonpath='{.metadata.labels.backup}')&quot; = &quot;required&quot; ]">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-take-state">Label the state</h3>
+<p>Find the volume claim that holds data you could not rebuild, and label it <code>backup=required</code>, so that the next person sees it.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl get pvc -n shopfront</code>, then <code>kubectl label pvc NAME -n shopfront key=value</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> label pvc data-cache-0 <span class="f">-n</span> shopfront backup=required</code></pre></figure>
+</details>
+</section>
+<p>Changes made by hand like these are lost if the system is deployed again from a repository. On a real system, make them in the source (<a href="/kubernetes-bootcamp/gitops/">GitOps</a>).</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 7" aria-labelledby="the-first-week">
+<h2 id="the-first-week">The first week <a class="anchor" href="#the-first-week" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Day</th>
+<th>Goal</th>
+<th>Leave behind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>follow one request from the user to the disk and back</td>
+<td>a one-page diagram</td>
+</tr>
+<tr>
+<td>2</td>
+<td>follow one change from commit to production, and find how it is undone</td>
+<td>a deploy and rollback runbook you have tried</td>
+</tr>
+<tr>
+<td>3</td>
+<td>list all state: size, growth, backup, last restore</td>
+<td>a state table</td>
+</tr>
+<tr>
+<td>4</td>
+<td>list access and everything that expires</td>
+<td>a calendar with alerts</td>
+</tr>
+<tr>
+<td>5</td>
+<td>break something small in a test environment and see who notices</td>
+<td>a list of failures no alert catches</td>
+</tr>
+</tbody>
+</table></div>
+<p>Then write the <strong>risk list</strong>: each risk with how likely it is, how much it hurts and the cheapest thing that reduces it. Show it to the owner before fixing. Good first improvements are boring: a tested restore, an expiry alert, a written rollback.</p>
+<p>Do not, in the first month, rewrite the pipeline, change the platform, or remove something because you cannot see why it exists. Find out why first. A nightly restart that &quot;nobody needs&quot; may be hiding a memory leak.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 7" aria-labelledby="the-documents-to-leave-behind">
+<h2 id="the-documents-to-leave-behind">The documents to leave behind <a class="anchor" href="#the-documents-to-leave-behind" aria-label="Link to this section">#</a></h2>
+<ol>
+<li><strong>One-page map</strong>: entry, parts, data, dependencies.</li>
+<li><strong>Operating notes</strong>: how to deploy, roll back, restart, and check health.</li>
+<li><strong>State and backups</strong>, with the date of the last restore.</li>
+<li><strong>Access and owners</strong>.</li>
+<li><strong>Runbooks</strong> for the alerts that exist (<a href="/kubernetes-bootcamp/incidents/">Incidents and postmortems</a>).</li>
+<li><strong>Risk list</strong> and open questions.</li>
+</ol>
+<section class="task" data-task="take-document" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-take-document">Write the one-page map of <code>shopfront</code></h3>
+<p>Write down the entry point, every workload, who calls whom, where the data is, and at least three risks. Good answers include: no backup of the cache volume; one replica of the cache and of the worker; no memory limit on the worker; no password on the cache; no PodDisruptionBudget; <code>edge</code> has two replicas but nothing spreads them over nodes.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="take-new-tool" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-take-new-tool">Learn an unknown tool in an evening</h3>
+<p>Pick a tool you have never used. Answer on one page: what problem came before it, its main objects, where it keeps the truth, whether it runs once or keeps correcting, how it proves who it is, how to preview a change, and how it fails.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="6 / 7" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Ask questions in order: purpose, health, path of a request, data, delivery, access.</li>
+<li>Stay read-only until you know what a command changes, how to undo it and who is affected.</li>
+<li>Draw from the entry point inward; prove the drawing with one real request.</li>
+<li>Find the state and ask when a restore was last tested.</li>
+<li>Healthy pods do not prove a healthy system.</li>
+<li>Make the first change small, recorded and reversible.</li>
+<li>Leave a map, a runbook and a risk list. Write &quot;unknown&quot; where it is true.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="7 / 7" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://sre.google/sre-book/accelerating-sre-on-call/" rel="noopener">Accelerating SREs to on-call and beyond</a>: from Google's free SRE book. How to learn an unfamiliar system, including taking it apart from the outside in.</li>
+<li><a href="https://sre.google/workbook/engagement-model/" rel="noopener">The service lifecycle and SRE engagement</a>: from the free workbook. What to check when a team takes responsibility for a service that already runs.</li>
+<li><a href="https://c4model.com/" rel="noopener">The C4 model</a>: Simon Brown's simple way to draw a system at four levels, for your one-page map.</li>
+<li><a href="https://12factor.net/" rel="noopener">The twelve-factor app</a>: a classic checklist of where configuration, state and logs should live. Each broken factor is a candidate for your risk list.</li>
+<li><a href="https://adr.github.io/" rel="noopener">Architectural decision records</a>: templates for writing down why something is the way it is, so the next person does not have to guess.</li>
+<li><a href="https://pluto.docs.fairwinds.com/" rel="noopener">Pluto</a>: Fairwinds' open-source scanner for deprecated APIs, a quick first audit of an old cluster.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/incidents/"><span>Previous</span>Incidents and postmortems</a><a rel="next" href="/kubernetes-bootcamp/eks-networking/"><span>Next</span>AWS networking for EKS</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

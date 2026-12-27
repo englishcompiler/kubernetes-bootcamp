@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitOps · Kubernetes Bootcamp</title>
+<meta name="description" content="Run a cluster from a Git repository with Argo CD or Flux, and promote, roll back and detect drift through Git.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops" aria-current="page"><span class="n">30</span><span class="t">GitOps</span></a><ol class="sub"><li><a href="#the-model">The model</a></li><li><a href="#repository-layout">Repository layout</a></li><li><a href="#argo-cd">Argo CD</a></li><li><a href="#flux">Flux</a></li><li><a href="#promotion">Promotion</a></li><li><a href="#secrets-with-gitops">Secrets with GitOps</a></li><li><a href="#drift">Drift</a></li><li><a href="#rollback-is-git-revert">Rollback is git revert</a></li><li><a href="#what-goes-wrong">What goes wrong</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="gitops" data-lab="no">
+<header class="title"><p class="crumb">Delivery and automation</p><h1>GitOps</h1><p class="lede">Run a cluster from a Git repository with Argo CD or Flux, and promote, roll back and detect drift through Git.</p><ul class="facts"><li><b>about 65 min</b></li><li><b>3</b> tasks</li><li><b>4</b> diagrams</li><li><b>12</b> sections</li></ul></header>
+<div class="intro">
+<p>After a few months of <code>kubectl apply</code> by hand and from pipelines, nobody can say for sure what is running in the cluster or who changed it. <strong>GitOps</strong> answers this with one rule: the cluster runs what a Git repository says, and a program in the cluster keeps it that way.</p>
+<p>After this chapter you can explain pull-based deployment, lay out a configuration repository, read Argo CD and Flux manifests, promote a change between environments, and handle the problems that come with it.</p>
+<p>The browser cluster has no access to Git servers and cannot run these tools, so the manifests here are for your own cluster. A kind cluster and a Git repository are enough to try them.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model" data-tone="b">The model</a></li><li><a href="#repository-layout" data-tone="b">Repository layout</a></li><li><a href="#argo-cd" data-tone="b">Argo CD</a></li><li><a href="#flux" data-tone="b">Flux</a></li><li><a href="#promotion" data-tone="b">Promotion</a></li><li><a href="#secrets-with-gitops" data-tone="b">Secrets with GitOps</a></li><li><a href="#drift" data-tone="b">Drift</a></li><li><a href="#rollback-is-git-revert" data-tone="b">Rollback is git revert</a></li><li><a href="#what-goes-wrong" data-tone="r">What goes wrong</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 12" aria-labelledby="the-model">
+<h2 id="the-model">The model <a class="anchor" href="#the-model" aria-label="Link to this section">#</a></h2>
+<p>With <strong>push</strong> deployment, a pipeline holds the keys to the cluster and sends changes to it. With <strong>pull</strong> deployment, an agent inside the cluster reads Git and applies what it finds. The pipeline only writes to Git. Look at who has access to what.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  dev[&quot;Developer&quot;] --&gt;|&quot;pull request&quot;| git[&quot;Config repository&quot;]
+  ci[&quot;CI pipeline&quot;] --&gt;|&quot;commit new image&quot;| git
+  agent[&quot;Agent in the cluster&lt;br/&gt;Argo CD or Flux&quot;] --&gt;|&quot;1 pull&quot;| git
+  agent --&gt;|&quot;2 apply&quot;| api[&quot;API server&quot;]
+  api --&gt;|&quot;3 compare&quot;| agent</pre></figure>
+<p>The agent runs the same kind of loop as the controllers in <a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a>: compare what is wanted with what exists, then act. Here &quot;what is wanted&quot; is in Git.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th></th>
+<th>Push (pipeline applies)</th>
+<th>Pull (GitOps)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who holds cluster rights</td>
+<td>the CI system, from outside</td>
+<td>an agent inside the cluster</td>
+</tr>
+<tr>
+<td>Manual change in the cluster</td>
+<td>stays until the next deploy</td>
+<td>is detected, and reverted if you allow it</td>
+</tr>
+<tr>
+<td>&quot;What is running?&quot;</td>
+<td>read pipeline logs</td>
+<td>read the repository</td>
+</tr>
+<tr>
+<td>Result of a deploy</td>
+<td>in the pipeline log</td>
+<td>in the agent's status</td>
+</tr>
+<tr>
+<td>Extra things to run</td>
+<td>none</td>
+<td>the agent</td>
+</tr>
+</tbody>
+</table></div>
+<p>Push is fine for one small team and one cluster. Pull pays off with several clusters or environments, or when you need an audit trail.</p>
+<h3 id="git-as-the-source-of-truth">Git as the source of truth</h3>
+<p>For this to hold:</p>
+<ul>
+<li><strong>Everything declarative is in Git</strong>: Deployments, Services, config, policies, the agent's own settings.</li>
+<li><strong>The only way to change is a commit</strong>, reviewed like code. The history answers who, what, when and why.</li>
+<li><strong>The cluster's state can be rebuilt</strong> from the repository. Data in volumes and secrets held elsewhere cannot, so back them up separately.</li>
+</ul>
+</section>
+<section class="band" data-tone="b" data-n="2 / 12" aria-labelledby="repository-layout">
+<h2 id="repository-layout">Repository layout <a class="anchor" href="#repository-layout" aria-label="Link to this section">#</a></h2>
+<p>Use <strong>two repositories</strong>: the application's code, and its deployment configuration.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  app[&quot;app repo&lt;br/&gt;code, Dockerfile&quot;] --&gt;|&quot;CI builds&quot;| reg[&quot;registry&quot;]
+  app --&gt;|&quot;CI commits the digest&quot;| cfg[&quot;config repo&lt;br/&gt;YAML per environment&quot;]
+  cfg --&gt; st[&quot;staging cluster&quot;]
+  cfg --&gt; pr[&quot;prod cluster&quot;]
+  reg --&gt; st
+  reg --&gt; pr</pre></figure>
+<p>Why separate: a configuration change does not rebuild code, the commit that updates an image does not trigger the pipeline again, and fewer people need write access to production configuration.</p>
+<figure class="code plain"><figcaption><span class="where">Text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>shop-config/
+  apps/
+    api/
+      base/                  Deployment, Service, kustomization.yaml
+      overlays/staging/      kustomization.yaml  (image digest, replicas)
+      overlays/prod/         kustomization.yaml
+  infrastructure/            namespaces, ingress controller, cert-manager, policies
+  clusters/
+    staging/                 what this cluster runs (Flux objects or Argo apps)
+    prod/</code></pre></figure>
+<p><strong>Environments are folders, not branches.</strong> With a branch per environment you promote by merging, which drags along every other difference, and merge conflicts appear in the files that must differ. With folders, one branch shows all environments side by side, and promoting is a small, readable change.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 12" aria-labelledby="argo-cd">
+<h2 id="argo-cd">Argo CD <a class="anchor" href="#argo-cd" aria-label="Link to this section">#</a></h2>
+<aside class="callout note" data-label="Note">
+<p>This section is the short version. <a href="/kubernetes-bootcamp/argo-cd/">Argo CD in depth</a> goes through Argo CD in depth: projects and access, sync waves and hooks, ApplicationSets, many clusters, and how to run it day to day.</p>
+</aside>
+<p><a href="https://argo-cd.readthedocs.io/" rel="noopener">Argo CD</a> has a web interface and two main objects (both are custom resources, see <a href="/kubernetes-bootcamp/operators-crds/">CRDs and operators</a>):</p>
+<ul>
+<li><strong>Application</strong>: &quot;take this folder of this repository and keep that namespace of that cluster equal to it&quot;.</li>
+<li><strong>AppProject</strong>: a fence. It limits which repositories, clusters, namespaces and kinds a group of Applications may use.</li>
+</ul>
+<p>Install it on a test cluster (check the current instructions):</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create namespace argocd
+<span class="k">kubectl</span> apply <span class="f">-n</span> argocd <span class="f">--server-side</span> <span class="f">--force-conflicts</span> \
+  <span class="f">-f</span> https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+<span class="k">kubectl</span> <span class="f">-n</span> argocd rollout status deploy/argocd-server
+<span class="k">kubectl</span> <span class="f">-n</span> argocd port-forward svc/argocd-server 8080:443</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/project-shop.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: AppProject
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop
+  <span class="k">namespace</span>: argocd
+<span class="k">spec</span>:
+  <span class="k">description</span>: The shop services
+  <span class="k">sourceRepos</span>:
+    - https://git.example.com/example-org/shop-config.git
+  <span class="k">destinations</span>:
+    - <span class="k">server</span>: https://kubernetes.default.svc    <span class="c"> # the cluster Argo CD runs in</span>
+      <span class="k">namespace</span>: shop-*
+  <span class="k">clusterResourceWhitelist</span>:                     <span class="c"> # cluster-wide kinds it may create</span>
+    - {group: &quot;&quot;, kind: Namespace}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/app-api-prod.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: Application
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api-prod
+  <span class="k">namespace</span>: argocd
+  <span class="k">finalizers</span>:
+    - resources-finalizer.argocd.argoproj.io   <span class="c"> # deleting the app deletes what it made</span>
+<span class="k">spec</span>:
+  <span class="k">project</span>: shop
+  <span class="k">source</span>:
+    <span class="k">repoURL</span>: https://git.example.com/example-org/shop-config.git
+    <span class="k">targetRevision</span>: main
+    <span class="k">path</span>: apps/api/overlays/prod
+  <span class="k">destination</span>:
+    <span class="k">server</span>: https://kubernetes.default.svc
+    <span class="k">namespace</span>: shop-prod
+  <span class="k">syncPolicy</span>:
+    <span class="k">automated</span>:
+      <span class="k">prune</span>: true         <span class="c"> # delete objects that were removed from Git</span>
+      <span class="k">selfHeal</span>: true      <span class="c"> # undo manual changes</span>
+    <span class="k">syncOptions</span>:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true  <span class="c"> # also leave ignored fields alone when syncing</span>
+    <span class="k">retry</span>:
+      <span class="k">limit</span>: 5
+      <span class="k">backoff</span>: {duration: 10s, factor: 2, maxDuration: 3m}
+  <span class="k">ignoreDifferences</span>:
+    - <span class="k">group</span>: apps
+      <span class="k">kind</span>: Deployment
+      <span class="k">jsonPointers</span>:
+        - /spec/replicas  <span class="c"> # an autoscaler owns this field</span></code></pre></figure>
+<p>What the settings decide:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Setting</th>
+<th>Off</th>
+<th>On</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>automated</code></td>
+<td>a person presses <strong>Sync</strong></td>
+<td>every commit is applied</td>
+</tr>
+<tr>
+<td><code>prune</code></td>
+<td>removed files leave their objects behind</td>
+<td>they are deleted</td>
+</tr>
+<tr>
+<td><code>selfHeal</code></td>
+<td>drift is shown but left alone</td>
+<td>drift is reverted</td>
+</tr>
+</tbody>
+</table></div>
+<p>Argo CD shows two separate things. <strong>Sync status</strong> says whether the cluster matches Git (<code>Synced</code>, <code>OutOfSync</code>). <strong>Health</strong> says whether the objects work (<code>Healthy</code>, <code>Progressing</code>, <code>Degraded</code>), for example whether a Deployment's pods are ready. <code>Synced</code> and <code>Degraded</code> means: your change arrived and it is broken.</p>
+<p>It looks at Git every few minutes. A webhook from the Git server makes it react at once.</p>
+<h3 id="order-waves-and-hooks">Order: waves and hooks</h3>
+<p>By default everything is applied together, in a sensible kind order. When order matters, give objects a <strong>sync wave</strong> number. Lower waves go first, and the next wave starts only when the earlier one is healthy. A <strong>hook</strong> runs at a stage of the sync, for example a migration before anything changes.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">apps/api/base/migrate-job.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: batch/v1
+<span class="k">kind</span>: Job
+<span class="k">metadata</span>:
+  <span class="k">name</span>: migrate
+  <span class="k">annotations</span>:
+    <span class="k">argocd.argoproj.io/hook</span>: PreSync
+    <span class="k">argocd.argoproj.io/hook-delete-policy</span>: BeforeHookCreation
+<span class="k">spec</span>:
+  <span class="k">backoffLimit</span>: 1
+  <span class="k">template</span>:
+    <span class="k">spec</span>:
+      <span class="k">restartPolicy</span>: Never
+      <span class="k">containers</span>:
+        - <span class="k">name</span>: migrate
+          <span class="k">image</span>: shop-api         <span class="c"> # the overlay replaces it with the real image</span>
+          <span class="k">args</span>: [&quot;migrate&quot;]</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">apps/api/base/wave-example.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="c"># goes on an object that must exist before the others (waves can be negative)</span>
+<span class="k">metadata</span>:
+  <span class="k">annotations</span>:
+    <span class="k">argocd.argoproj.io/sync-wave</span>: &quot;-1&quot;</code></pre></figure>
+<h3 id="many-applications">Many applications</h3>
+<p>Writing one Application per service and environment gets repetitive. Two patterns help:</p>
+<ul>
+<li><strong>App of apps</strong>: one root Application points at a folder that contains Application manifests. Adding a service is adding a file.</li>
+<li><strong>ApplicationSet</strong>: a template plus a generator that produces Applications from a list, from folders in Git, or from the clusters Argo CD knows.</li>
+</ul>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/appset.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: ApplicationSet
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-staging
+  <span class="k">namespace</span>: argocd
+<span class="k">spec</span>:
+  <span class="k">goTemplate</span>: true
+  <span class="k">generators</span>:
+    - <span class="k">git</span>:
+        <span class="k">repoURL</span>: https://git.example.com/example-org/shop-config.git
+        <span class="k">revision</span>: main
+        <span class="k">directories</span>:
+          - <span class="k">path</span>: apps/*/overlays/staging
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">name</span>: '{{index .path.segments 1}}-staging'
+    <span class="k">spec</span>:
+      <span class="k">project</span>: shop
+      <span class="k">source</span>:
+        <span class="k">repoURL</span>: https://git.example.com/example-org/shop-config.git
+        <span class="k">targetRevision</span>: main
+        <span class="k">path</span>: '{{.path.path}}'
+      <span class="k">destination</span>:
+        <span class="k">server</span>: https://kubernetes.default.svc
+        <span class="k">namespace</span>: shop-staging
+      <span class="k">syncPolicy</span>:
+        <span class="k">automated</span>: {prune: true, selfHeal: true}
+        <span class="k">syncOptions</span>: [CreateNamespace=true]</code></pre></figure>
+<p>A root application for the app-of-apps pattern is an ordinary Application whose folder holds other Applications. It is the one object you apply by hand:</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">argocd/root.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: argoproj.io/v1alpha1
+<span class="k">kind</span>: Application
+<span class="k">metadata</span>:
+  <span class="k">name</span>: root
+  <span class="k">namespace</span>: argocd
+<span class="k">spec</span>:
+  <span class="k">project</span>: default
+  <span class="k">source</span>:
+    <span class="k">repoURL</span>: https://git.example.com/example-org/shop-config.git
+    <span class="k">targetRevision</span>: main
+    <span class="k">path</span>: argocd           <span class="c"> # projects, applications and application sets live here</span>
+  <span class="k">destination</span>:
+    <span class="k">server</span>: https://kubernetes.default.svc
+    <span class="k">namespace</span>: argocd
+  <span class="k">syncPolicy</span>:
+    <span class="k">automated</span>: {prune: false, selfHeal: true}</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> apply <span class="f">-f</span> argocd/root.yaml        # once, on a new cluster
+<span class="k">argocd</span> app list
+<span class="k">argocd</span> app diff api-prod                 # what differs between Git and the cluster
+<span class="k">argocd</span> app sync api-prod                 # apply now
+<span class="k">argocd</span> app history api-prod</code></pre></figure>
+<p>Pruning is off on the root on purpose: removing one file by mistake must not delete a whole application.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 12" aria-labelledby="flux">
+<h2 id="flux">Flux <a class="anchor" href="#flux" aria-label="Link to this section">#</a></h2>
+<p><a href="https://fluxcd.io/" rel="noopener">Flux</a> does the same job as a set of small controllers, with no built-in web interface. You describe <strong>where</strong> to read and <strong>what</strong> to apply as separate objects.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Flux object</th>
+<th>Argo CD equivalent</th>
+<th>Says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GitRepository</code></td>
+<td>the <code>repoURL</code> in an Application</td>
+<td>where to read, and how often</td>
+</tr>
+<tr>
+<td><code>Kustomization</code></td>
+<td>Application with a Kustomize folder</td>
+<td>which folder to apply</td>
+</tr>
+<tr>
+<td><code>HelmRelease</code></td>
+<td>Application with a Helm chart</td>
+<td>which chart and values to install</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>flux bootstrap</code> installs Flux <strong>and</strong> commits its own manifests to your repository, so Flux manages itself from then on.</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">flux</span> check <span class="f">--pre</span>
+<span class="k">flux</span> bootstrap github <span class="f">--owner</span>=example-org <span class="f">--repository</span>=shop-config \
+  <span class="f">--branch</span>=main <span class="f">--path</span>=clusters/prod</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">clusters/prod/source.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: source.toolkit.fluxcd.io/v1
+<span class="k">kind</span>: GitRepository
+<span class="k">metadata</span>:
+  <span class="k">name</span>: shop-config
+  <span class="k">namespace</span>: flux-system
+<span class="k">spec</span>:
+  <span class="k">interval</span>: 1m
+  <span class="k">url</span>: https://git.example.com/example-org/shop-config.git
+  <span class="k">ref</span>: {branch: main}
+  <span class="k">secretRef</span>: {name: shop-config-auth}    <span class="c"> # read-only credentials</span></code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">clusters/prod/apps.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kustomize.toolkit.fluxcd.io/v1
+<span class="k">kind</span>: Kustomization
+<span class="k">metadata</span>:
+  <span class="k">name</span>: infrastructure
+  <span class="k">namespace</span>: flux-system
+<span class="k">spec</span>:
+  <span class="k">interval</span>: 10m
+  <span class="k">sourceRef</span>: {kind: GitRepository, name: shop-config}
+  <span class="k">path</span>: ./infrastructure
+  <span class="k">prune</span>: true
+  <span class="k">wait</span>: true                <span class="c"> # report ready only when the objects are healthy</span>
+---
+<span class="k">apiVersion</span>: kustomize.toolkit.fluxcd.io/v1
+<span class="k">kind</span>: Kustomization
+<span class="k">metadata</span>:
+  <span class="k">name</span>: api
+  <span class="k">namespace</span>: flux-system
+<span class="k">spec</span>:
+  <span class="k">interval</span>: 10m
+  <span class="k">dependsOn</span>:
+    - <span class="k">name</span>: infrastructure  <span class="c"> # namespaces and CRDs first</span>
+  <span class="k">sourceRef</span>: {kind: GitRepository, name: shop-config}
+  <span class="k">path</span>: ./apps/api/overlays/prod
+  <span class="k">prune</span>: true
+  <span class="k">wait</span>: true
+  <span class="k">timeout</span>: 5m
+  <span class="k">decryption</span>:               <span class="c"> # decrypt SOPS files on the way in</span>
+    <span class="k">provider</span>: sops
+    <span class="k">secretRef</span>: {name: sops-age}</code></pre></figure>
+<p>A Helm release, using a chart kept in the same repository (<a href="/kubernetes-bootcamp/helm/">Helm</a>):</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">clusters/prod/worker.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: helm.toolkit.fluxcd.io/v2
+<span class="k">kind</span>: HelmRelease
+<span class="k">metadata</span>:
+  <span class="k">name</span>: worker
+  <span class="k">namespace</span>: shop-prod
+<span class="k">spec</span>:
+  <span class="k">interval</span>: 10m
+  <span class="k">chart</span>:
+    <span class="k">spec</span>:
+      <span class="k">chart</span>: ./charts/shop-service
+      <span class="k">sourceRef</span>: {kind: GitRepository, name: shop-config, namespace: flux-system}
+  <span class="k">values</span>:
+    <span class="k">replicaCount</span>: 2
+  <span class="k">install</span>:
+    <span class="k">remediation</span>: {retries: 3}
+  <span class="k">upgrade</span>:
+    <span class="k">remediation</span>: {retries: 3, strategy: rollback}
+  <span class="k">driftDetection</span>:
+    <span class="k">mode</span>: enabled</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">flux</span> get kustomizations
+<span class="k">flux</span> reconcile kustomization api <span class="f">--with-source</span>      # do not wait for the interval
+<span class="k">flux</span> events <span class="f">--for</span> Kustomization/api</code></pre></figure>
+<p>Choose Argo CD when people want to see and click through the state of many applications. Choose Flux when you prefer small building blocks managed purely as YAML. Do not let both manage the same objects.</p>
+</section>
+<section class="band" data-tone="b" data-n="5 / 12" aria-labelledby="promotion">
+<h2 id="promotion">Promotion <a class="anchor" href="#promotion" aria-label="Link to this section">#</a></h2>
+<p><strong>Promoting</strong> means moving a tested version to the next environment. With folders, it is copying one line.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant CI
+  participant G as Config repo
+  participant S as Staging
+  participant H as You
+  participant P as Prod
+  CI-&gt;&gt;G: commit digest to overlays/staging
+  S-&gt;&gt;G: pull and apply
+  CI-&gt;&gt;S: smoke tests
+  CI-&gt;&gt;G: open pull request: same digest to overlays/prod
+  H-&gt;&gt;G: review and merge
+  P-&gt;&gt;G: pull and apply</pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">apps/api/overlays/prod/kustomization.yaml</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: kustomize.config.k8s.io/v1beta1
+<span class="k">kind</span>: Kustomization
+<span class="k">namespace</span>: shop-prod
+<span class="k">resources</span>:
+  - ../../base
+<span class="k">images</span>:
+  - <span class="k">name</span>: shop-api
+    <span class="k">newName</span>: registry.example.com/shop/api
+    <span class="k">digest</span>: sha256:0000000000000000000000000000000000000000000000000000000000000000  <span class="c"> # written by CI</span></code></pre></figure>
+<p>The pipeline step that writes it (<a href="/kubernetes-bootcamp/ci-pipelines/">CI pipelines</a>):</p>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">git</span> clone <span class="f">--depth</span> 1 &quot;$CONFIG_REPO_URL&quot; cfg &amp;&amp; cd cfg/apps/api/overlays/staging
+<span class="k">kustomize</span> edit set image shop-api=registry.example.com/shop/api@&quot;$DIGEST&quot;
+<span class="k">git</span> commit <span class="f">-am</span> &quot;api: staging to $GIT_SHA&quot;
+<span class="k">git</span> pull <span class="f">--rebase</span> &amp;&amp; <span class="k">git</span> push</code></pre></figure>
+<p>Give CI write access to the configuration repository only, with branch rules that require a review for anything under <code>overlays/prod</code>.</p>
+<h3 id="image-update-automation">Image update automation</h3>
+<p>The agent can also watch the registry and write the commit itself: Flux has image automation controllers, and Argo CD has the separate Image Updater. It suits development and staging. For production, a pull request that a person merges is usually worth the minute it costs. Whatever you choose, the update must end up <strong>in Git</strong>, not only in the cluster.</p>
+</section>
+<section class="band" data-tone="b" data-n="6 / 12" aria-labelledby="secrets-with-gitops">
+<h2 id="secrets-with-gitops">Secrets with GitOps <a class="anchor" href="#secrets-with-gitops" aria-label="Link to this section">#</a></h2>
+<p>Everything is in Git, and secrets must not be in Git as plain text. The options from <a href="/kubernetes-bootcamp/secrets-supply-chain/">Secrets management and the supply chain</a> fit like this:</p>
+<ul>
+<li><strong>SOPS</strong>: encrypted files in the repository. Flux decrypts them itself. Argo CD needs a plugin or an operator in the cluster.</li>
+<li><strong>Sealed Secrets</strong>: commit <code>SealedSecret</code> objects. Works with both.</li>
+<li><strong>External Secrets Operator</strong>: commit only <code>ExternalSecret</code> objects. Works with both, and rotation needs no commit.</li>
+</ul>
+</section>
+<section class="band" data-tone="b" data-n="7 / 12" aria-labelledby="drift">
+<h2 id="drift">Drift <a class="anchor" href="#drift" aria-label="Link to this section">#</a></h2>
+<p><strong>Drift</strong> is any difference between Git and the cluster: someone ran <code>kubectl edit</code>, another controller changed a field, or a sync failed half way. The agent compares continuously and reports <code>OutOfSync</code> or a drift event. Send these to your alerts: with self-heal off, an unnoticed difference is exactly what GitOps was meant to remove.</p>
+<h3 id="know-when-it-breaks">Know when it breaks</h3>
+<p>A pipeline that deploys tells you in its own log when something fails. With pull deployment, the failure happens later, inside the cluster, and nobody is watching unless you arrange it. Do both of these:</p>
+<ul>
+<li><strong>Notifications</strong>: Argo CD Notifications and the Flux notification controller send a message to chat when a sync fails or an app becomes unhealthy, and can write the result back to the Git commit.</li>
+<li><strong>A check after promotion</strong>: the pipeline waits for the agent to report the new revision healthy (<code>argocd app wait api-staging --health --timeout 300</code>), then runs the smoke test. Otherwise it would test the old version and pass.</li>
+</ul>
+<p>Both agents also expose metrics. Alert on an application that stays out of sync or unhealthy for more than a few minutes.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 12" aria-labelledby="rollback-is-git-revert">
+<h2 id="rollback-is-git-revert">Rollback is <code>git revert</code> <a class="anchor" href="#rollback-is-git-revert" aria-label="Link to this section">#</a></h2>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">git</span> log <span class="f">--oneline</span> -- apps/api/overlays/prod
+<span class="k">git</span> revert &lt;commit&gt;      # a new commit that undoes it
+<span class="k">git</span> push</code></pre></figure>
+<p>The agent applies the old state like any other change, and the history shows what happened. Using a rollback button or <code>helm rollback</code> against an agent with self-heal is useless: it will put the newest Git state back. A revert does not undo database migrations (<a href="/kubernetes-bootcamp/release-strategies/">Release strategies</a>).</p>
+</section>
+<section class="band" data-tone="r" data-n="9 / 12" aria-labelledby="what-goes-wrong">
+<h2 id="what-goes-wrong">What goes wrong <a class="anchor" href="#what-goes-wrong" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  s[&quot;OutOfSync or&lt;br/&gt;keeps syncing&quot;] --&gt; a{&quot;who else writes&lt;br/&gt;the field?&quot;}
+  a --&gt;|&quot;autoscaler or webhook&quot;| i[&quot;remove it from Git or&lt;br/&gt;ignore that difference&quot;]
+  a --&gt;|&quot;a person&quot;| h[&quot;put the change in Git,&lt;br/&gt;or pause sync&quot;]
+  a --&gt;|&quot;no one: apply fails&quot;| e[&quot;read the sync error:&lt;br/&gt;order, permissions, YAML&quot;]</pre></figure>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Problem</th>
+<th>Why</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>permanently <code>OutOfSync</code>, or syncing in a loop</td>
+<td>something changes a field after apply: an autoscaler's <code>replicas</code>, a webhook adding defaults</td>
+<td>leave the field out of Git, or <code>ignoreDifferences</code></td>
+</tr>
+<tr>
+<td>your hotfix disappears after a minute</td>
+<td>self-heal did its job</td>
+<td>commit the fix. In an incident, pause first (<code>argocd app set api-prod --sync-policy none</code>, or <code>flux suspend kustomization api</code>) and resume afterwards</td>
+</tr>
+<tr>
+<td><code>no matches for kind ...</code> on first sync</td>
+<td>a custom object is applied before its CustomResourceDefinition</td>
+<td>put CRDs in an earlier wave or a <code>dependsOn</code> Kustomization</td>
+</tr>
+<tr>
+<td>removed a file, object still there</td>
+<td>prune is off</td>
+<td>turn it on, or delete by hand</td>
+</tr>
+<tr>
+<td>pruning deleted data</td>
+<td>a namespace or PersistentVolumeClaim left Git</td>
+<td>protect them (<code>argocd.argoproj.io/sync-options: Prune=false</code>, or <code>kustomize.toolkit.fluxcd.io/prune: disabled</code>)</td>
+</tr>
+<tr>
+<td>nothing updates</td>
+<td>bad repository credentials, wrong path or branch</td>
+<td>read the status of the Application or the GitRepository</td>
+</tr>
+<tr>
+<td>two agents or an agent plus a pipeline fight</td>
+<td>two owners for one object</td>
+<td>exactly one owner</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout warning" data-label="Warning">
+<p>Whoever can merge to the configuration repository can change the cluster. Protect its main branch and require reviews, and keep the Git credentials of the agent read-only.</p>
+</aside>
+</section>
+<section class="band" data-tone="g" data-n="10 / 12" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="gitops-argo" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-gitops-argo">Sync a folder with Argo CD</h3>
+<p>On a kind cluster, install Argo CD and point an Application with <code>automated</code>, <code>prune</code> and <code>selfHeal</code> at a folder of your own repository that holds a small Deployment. Change the replica count with <code>kubectl scale</code> and watch it come back. Then change it in Git and watch it apply.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="gitops-revert" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-gitops-revert">Roll back with a revert</h3>
+<p>Commit an image tag that does not exist. Watch the app become <code>Degraded</code> (or the Flux Kustomization not ready). Fix it with <code>git revert</code> only, without touching the cluster.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="gitops-layout" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-gitops-layout">Design the repository</h3>
+<p>On paper, lay out a config repository for <code>edge</code>, <code>api</code> and <code>worker</code> in staging and prod. Mark which lines differ between environments, who may merge to each folder, and where secrets live.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="11 / 12" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>GitOps: an agent in the cluster pulls from Git and keeps reconciling. CI writes to Git, not to the cluster.</li>
+<li>Keep code and configuration in separate repositories, with environments as folders.</li>
+<li>Sync status says &quot;matches Git&quot;. Health says &quot;works&quot;. You need both.</li>
+<li>Self-heal reverts manual changes, so fix in Git or pause the agent first.</li>
+<li>Promotion is a reviewed commit of the same digest. Rollback is <code>git revert</code>.</li>
+<li>One owner per object, and order CRDs before the objects that use them.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="12 / 12" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://opengitops.dev/" rel="noopener">GitOps principles</a>: the OpenGitOps project. The four principles that any GitOps tool should meet, in a few lines.</li>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/best_practices/" rel="noopener">Argo CD: best practices</a>: the project's guide. Why to separate configuration from code, what to leave out of Git and how to keep a revision immutable.</li>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/" rel="noopener">Argo CD: sync phases and waves</a>: the full ordering rules, hook clean-up and an example database migration.</li>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/" rel="noopener">Argo CD: ApplicationSet</a>: how to generate many Applications from one definition.</li>
+<li><a href="https://fluxcd.io/flux/guides/repository-structure/" rel="noopener">Flux: ways of structuring your repositories</a>: the Flux guide. Compares one repository with several (per environment, team or application); useful with any agent.</li>
+<li><a href="https://fluxcd.io/flux/get-started/" rel="noopener">Flux: get started</a>: a hands-on tutorial that installs Flux and syncs a sample application; needs a cluster and a Git account.</li>
+<li><a href="https://training.linuxfoundation.org/training/devops-and-workflow-management-with-argo-lfs256/" rel="noopener">DevOps and Workflow Management with Argo (LFS256)</a>: a Linux Foundation online course on the Argo tools, including Argo CD and Rollouts; paid.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/ci-pipelines/"><span>Previous</span>CI pipelines</a><a rel="next" href="/kubernetes-bootcamp/release-strategies/"><span>Next</span>Release strategies</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

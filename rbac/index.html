@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity, ServiceAccounts and RBAC · Kubernetes Bootcamp</title>
+<meta name="description" content="Give people and programs exactly the permissions they need, and prove what they can and cannot do.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac" aria-current="page"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a><ol class="sub"><li><a href="#the-model-two-questions">The model: two questions</a></li><li><a href="#predict-then-do">Predict, then do</a></li><li><a href="#how-a-pod-calls-the-api">How a pod calls the API</a></li><li><a href="#grant-a-permission">Grant a permission</a></li><li><a href="#role-or-clusterrole-and-which-binding">Role or ClusterRole, and which binding</a></li><li><a href="#least-privilege-the-dangerous-permissions">Least privilege: the dangerous permissions</a></li><li><a href="#auditing-who-can-do-what">Auditing: who can do what</a></li><li><a href="#review">Review</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents"><span class="n">48</span><span class="t">Incidents and postmortems</span></a></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="rbac" data-lab="yes">
+<header class="title"><p class="crumb">Security</p><h1>Identity, ServiceAccounts and RBAC</h1><p class="lede">Give people and programs exactly the permissions they need, and prove what they can and cannot do.</p><ul class="facts"><li><b>about 55 min</b></li><li><b>4</b> tasks</li><li><b>8</b> command blocks to run</li><li><b>3</b> diagrams</li><li><b>10</b> sections</li></ul></header>
+<div class="intro">
+<p>Every action in a cluster is a request to the API server. Who may delete a Deployment? Who may read the database password? Without an answer, every person and every program that can reach the API can do everything.</p>
+<p>After this chapter you can create identities, grant them narrow permissions with <strong>RBAC</strong> (role-based access control), and check the result.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-model-two-questions" data-tone="b">The model: two questions</a></li><li><a href="#predict-then-do" data-tone="b">Predict, then do</a></li><li><a href="#how-a-pod-calls-the-api" data-tone="b">How a pod calls the API</a></li><li><a href="#grant-a-permission" data-tone="b">Grant a permission</a></li><li><a href="#role-or-clusterrole-and-which-binding" data-tone="b">Role or ClusterRole, and which binding</a></li><li><a href="#least-privilege-the-dangerous-permissions" data-tone="r">Least privilege: the dangerous permissions</a></li><li><a href="#auditing-who-can-do-what" data-tone="b">Auditing: who can do what</a></li><li><a href="#review" data-tone="g">Review</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 10" aria-labelledby="the-model-two-questions">
+<h2 id="the-model-two-questions">The model: two questions <a class="anchor" href="#the-model-two-questions" aria-label="Link to this section">#</a></h2>
+<p>The API server asks two separate questions about each request (see <a href="/kubernetes-bootcamp/architecture/">Cluster architecture</a>):</p>
+<ol>
+<li><strong>Authentication</strong>: who are you? Proven by a certificate or a token.</li>
+<li><strong>Authorization</strong>: may you do this? Decided by RBAC.</li>
+</ol>
+<p>After those, <strong>admission</strong> checks the object itself (see <a href="/kubernetes-bootcamp/pod-security/">Pod security</a>). The diagram shows where a request can be refused.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  req[&quot;Request&quot;] --&gt; authn{&quot;Authentication:&lt;br/&gt;who?&quot;}
+  authn --&gt;|unknown| e1[&quot;401 Unauthorized&quot;]
+  authn --&gt;|known| authz{&quot;Authorization:&lt;br/&gt;allowed?&quot;}
+  authz --&gt;|no| e2[&quot;403 Forbidden&quot;]
+  authz --&gt;|yes| adm[&quot;Admission checks&quot;] --&gt; etcd[(&quot;stored in etcd&quot;)]</pre></figure>
+<p><code>401</code> means &quot;I do not know who you are&quot;. <code>403</code> means &quot;I know, and the answer is no&quot;.</p>
+<h3 id="users-groups-and-serviceaccounts">Users, groups and ServiceAccounts</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Identity</th>
+<th>For</th>
+<th>Is it a Kubernetes object?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>User</strong></td>
+<td>people</td>
+<td>No. The name comes from a certificate or an identity provider</td>
+</tr>
+<tr>
+<td><strong>Group</strong></td>
+<td>sets of users</td>
+<td>No. Comes from the same place</td>
+</tr>
+<tr>
+<td><strong>ServiceAccount</strong></td>
+<td>programs, mostly pods</td>
+<td>Yes, it lives in a namespace</td>
+</tr>
+</tbody>
+</table></div>
+<p>A ServiceAccount's full name is <code>system:serviceaccount:&lt;namespace&gt;:&lt;name&gt;</code>. Every namespace has one called <code>default</code>, which pods use if you name no other.</p>
+<h3 id="roles-and-bindings">Roles and bindings</h3>
+<p>A permission is made of two objects:</p>
+<ul>
+<li>A <strong>Role</strong> is a list of allowed actions.</li>
+<li>A <strong>RoleBinding</strong> gives a role to someone (a <strong>subject</strong>).</li>
+</ul>
+<p>Each rule in a role names API groups, resources and verbs:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">rules</span>:
+- <span class="k">apiGroups</span>: [&quot;apps&quot;]           <span class="c"> # &quot;&quot; means the core group (pods, services, secrets)</span>
+  <span class="k">resources</span>: [&quot;deployments&quot;]
+  <span class="k">verbs</span>: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;, &quot;patch&quot;]</code></pre></figure>
+<p><code>kubectl api-resources</code> shows each resource's group. The verbs are <code>get</code>, <code>list</code>, <code>watch</code>, <code>create</code>, <code>update</code>, <code>patch</code>, <code>delete</code> and <code>deletecollection</code>.</p>
+<p>RBAC only <strong>adds</strong>. There is no deny rule. To take something away, do not grant it. A request is allowed if <strong>any</strong> binding of the caller, or of one of the caller's groups, has a rule that matches it. So when you look for the reason someone can do something, you have to check all their bindings, not only the one you have in mind.</p>
+<aside class="callout why" data-label="Why it is built this way">
+<p>Splitting &quot;what is allowed&quot; (the role) from &quot;who gets it&quot; (the binding) means you write a set of rules once and hand it to many identities. When a person leaves, you remove a binding or a group membership and the role stays as it is.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="2 / 10" aria-labelledby="predict-then-do">
+<h2 id="predict-then-do">Predict, then do <a class="anchor" href="#predict-then-do" aria-label="Link to this section">#</a></h2>
+<section class="setup" data-nodes="2" data-run="" data-reset>
+<p><strong>Start with a clean cluster</strong><br>This deletes everything in the browser cluster.</p>
+<p class="acts"><button type="button" data-act="setup">Prepare the cluster</button><span class="result" role="status"></span></p>
+</section>
+<p>Create a namespace, an application, and a ServiceAccount called <code>reporter</code>.</p>
+<figure class="code file" data-file="team.yaml"><figcaption><span class="where"><span class="fname">team.yaml</span><span class="saved" hidden> saved in the terminal</span></span><span class="acts"><button type="button" data-act="apply">Apply</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Namespace
+<span class="k">metadata</span>:
+  <span class="k">name</span>: team-a
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: ServiceAccount
+<span class="k">metadata</span>:
+  <span class="k">name</span>: reporter
+  <span class="k">namespace</span>: team-a
+---
+<span class="k">apiVersion</span>: apps/v1
+<span class="k">kind</span>: Deployment
+<span class="k">metadata</span>:
+  <span class="k">name</span>: web
+  <span class="k">namespace</span>: team-a
+<span class="k">spec</span>:
+  <span class="k">replicas</span>: 1
+  <span class="k">selector</span>:
+    <span class="k">matchLabels</span>: {app: web}
+  <span class="k">template</span>:
+    <span class="k">metadata</span>:
+      <span class="k">labels</span>: {app: web}
+    <span class="k">spec</span>:
+      <span class="k">containers</span>:
+      - <span class="k">name</span>: app
+        <span class="k">image</span>: bootcamp/app:v1
+        <span class="k">resources</span>:
+          <span class="k">limits</span>: {memory: 48Mi}
+---
+<span class="k">apiVersion</span>: v1
+<span class="k">kind</span>: Pod
+<span class="k">metadata</span>:
+  <span class="k">name</span>: caller
+  <span class="k">namespace</span>: team-a
+<span class="k">spec</span>:
+  <span class="k">serviceAccountName</span>: reporter
+  <span class="k">containers</span>:
+  - <span class="k">name</span>: c
+    <span class="k">image</span>: alpine:3.25
+    <span class="k">command</span>: [&quot;sleep&quot;, &quot;3600&quot;]
+    <span class="k">resources</span>:
+      <span class="k">limits</span>: {memory: 48Mi}</code></pre></figure>
+<p>You are logged in as an administrator. <code>--as</code> asks the API server to treat one request as coming from someone else (<strong>impersonation</strong>). It is the easiest way to test permissions.</p>
+<details class="predict"><summary><span>Predict first</span> <code>reporter</code> is new and has no binding. Can it list pods in its own namespace?</summary><p>No. A new ServiceAccount can do almost nothing: a few harmless questions about itself.</p>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> rollout status deploy/web <span class="f">-n</span> team-a <span class="f">--timeout</span>=90s
+<span class="k">kubectl</span> wait <span class="f">-n</span> team-a <span class="f">--for</span>=condition=Ready pod/caller <span class="f">--timeout</span>=60s
+<span class="k">kubectl</span> auth whoami</code></pre></figure>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pods <span class="f">-n</span> team-a <span class="f">--as</span>=system:serviceaccount:team-a:reporter</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>Error from server (Forbidden): pods is forbidden: User &quot;system:serviceaccount:team-a:reporter&quot; cannot list resource &quot;pods&quot; in API group &quot;&quot; in the namespace &quot;team-a&quot;</code></pre></figure>
+<p>Read a <code>Forbidden</code> message carefully. It gives you everything you need to write the rule: <strong>who</strong>, the <strong>verb</strong> (<code>list</code>), the <strong>resource</strong> (<code>pods</code>), the <strong>API group</strong> (<code>&quot;&quot;</code>) and the <strong>namespace</strong>.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 10" aria-labelledby="how-a-pod-calls-the-api">
+<h2 id="how-a-pod-calls-the-api">How a pod calls the API <a class="anchor" href="#how-a-pod-calls-the-api" aria-label="Link to this section">#</a></h2>
+<p>The pod <code>caller</code> runs as <code>reporter</code>. Kubernetes puts a <strong>token</strong> for that account into the pod:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec <span class="f">-n</span> team-a caller -- ls /var/run/secrets/kubernetes.io/serviceaccount
+<span class="k">kubectl</span> exec <span class="f">-n</span> team-a caller -- sh <span class="f">-c</span> 'cut <span class="f">-d</span>. <span class="f">-f2</span> /var/run/secrets/kubernetes.io/serviceaccount/token | base64 <span class="f">-d</span> 2&gt;/dev/null; echo'</code></pre></figure>
+<p>The second command shows the inside of the token (the end may be cut off). Look for <code>sub</code> (which account), <code>exp</code> (when it expires) and the pod's name.</p>
+<p>This is a <strong>projected</strong> token: short-lived, tied to this pod, renewed by the kubelet, and useless after the pod is deleted. For a token outside a pod, use <code>kubectl create token reporter -n team-a --duration=10m</code>. Avoid the old style of long-lived token stored in a Secret.</p>
+<p>The program in the pod sends the token with each request:</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant K as kubelet
+  participant P as Pod
+  participant A as API server
+  K-&gt;&gt;P: mount token and CA certificate
+  P-&gt;&gt;A: GET pods, Authorization Bearer token
+  A-&gt;&gt;A: who is it? may it list pods?
+  A--&gt;&gt;P: 200 with a list, or 403</pre></figure>
+<details class="predict"><summary><span>Predict first</span> You send this request from the pod now. Which status comes back?</summary><ol start="403">
+<li>The token proves who the pod is (so not 401), but no rule allows listing pods yet.</li>
+</ol>
+</details>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec <span class="f">-n</span> team-a caller -- sh <span class="f">-c</span> 'wget <span class="f">-qO-</span> <span class="f">--no-check-certificate</span> <span class="f">--header</span> &quot;Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)&quot; https://kubernetes.default.svc/api/v1/namespaces/team-a/pods'</code></pre></figure>
+<p><code>--no-check-certificate</code> is a shortcut for this small tool. A real client library checks the server with the mounted <code>ca.crt</code>.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 10" aria-labelledby="grant-a-permission">
+<h2 id="grant-a-permission">Grant a permission <a class="anchor" href="#grant-a-permission" aria-label="Link to this section">#</a></h2>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create role pod-reader <span class="f">-n</span> team-a <span class="f">--verb</span>=get,list,watch <span class="f">--resource</span>=pods
+<span class="k">kubectl</span> create rolebinding reporter-reads <span class="f">-n</span> team-a <span class="f">--role</span>=pod-reader <span class="f">--serviceaccount</span>=team-a:reporter</code></pre></figure>
+<p>The same two objects as YAML:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: rbac.authorization.k8s.io/v1
+<span class="k">kind</span>: Role
+<span class="k">metadata</span>: {name: pod-reader, namespace: team-a}
+<span class="k">rules</span>:
+- <span class="k">apiGroups</span>: [&quot;&quot;]
+  <span class="k">resources</span>: [&quot;pods&quot;]
+  <span class="k">verbs</span>: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+---
+<span class="k">apiVersion</span>: rbac.authorization.k8s.io/v1
+<span class="k">kind</span>: RoleBinding
+<span class="k">metadata</span>: {name: reporter-reads, namespace: team-a}
+<span class="k">subjects</span>:
+- <span class="k">kind</span>: ServiceAccount
+  <span class="k">name</span>: reporter
+  <span class="k">namespace</span>: team-a
+<span class="k">roleRef</span>:
+  <span class="k">apiGroup</span>: rbac.authorization.k8s.io
+  <span class="k">kind</span>: Role
+  <span class="k">name</span>: pod-reader</code></pre></figure>
+<p>Run the same call again. The permission applies at once, with no restart.</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> exec <span class="f">-n</span> team-a caller -- sh <span class="f">-c</span> 'wget <span class="f">-qO-</span> <span class="f">--no-check-certificate</span> <span class="f">--header</span> &quot;Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)&quot; https://kubernetes.default.svc/api/v1/namespaces/team-a/pods | head <span class="f">-n</span> 8'
+<span class="k">kubectl</span> auth can-i <span class="f">--list</span> <span class="f">--as</span>=system:serviceaccount:team-a:reporter <span class="f">-n</span> team-a | grep <span class="f">-E</span> 'Resources|pods'</code></pre></figure>
+<figure class="code output"><figcaption><span class="where">Example output</span><span class="acts"></span></figcaption><pre tabindex="0"><code>{
+  &quot;kind&quot;: &quot;PodList&quot;,
+  &quot;apiVersion&quot;: &quot;v1&quot;,
+  ...</code></pre></figure>
+<p><code>auth can-i --list</code> shows everything an identity may do in a namespace. The other lines it prints (not shown here) are harmless defaults for every account.</p>
+<p>The permission stops at the namespace and at the resource:</p>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get pods <span class="f">-n</span> default <span class="f">--as</span>=system:serviceaccount:team-a:reporter
+<span class="k">kubectl</span> get secrets <span class="f">-n</span> team-a <span class="f">--as</span>=system:serviceaccount:team-a:reporter
+<span class="k">kubectl</span> logs caller <span class="f">-n</span> team-a <span class="f">--as</span>=system:serviceaccount:team-a:reporter</code></pre></figure>
+<p>Look at the last error: it names <code>pods/log</code>. Logs, <code>exec</code>, port forwarding and scaling are <strong>subresources</strong>, granted separately as <code>pods/log</code>, <code>pods/exec</code>, <code>pods/portforward</code> and <code>deployments/scale</code>.</p>
+<p>A rule can also be limited to single objects with <code>resourceNames: [&quot;web-config&quot;]</code>. That works for <code>get</code>, <code>update</code>, <code>patch</code> and <code>delete</code>, but cannot restrict <code>create</code>, and barely helps with <code>list</code>.</p>
+<section class="task" data-task="rbac-logs" data-kind="normal" data-test="kubectl logs caller -n team-a --as=system:serviceaccount:team-a:reporter">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-rbac-logs">Let the reporter read logs</h3>
+<p>Allow the ServiceAccount <code>reporter</code> to read the logs of pods in <code>team-a</code>.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>Logs are the subresource <code>pods/log</code>, with the verb <code>get</code>. Create a second Role and RoleBinding.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create role log-reader <span class="f">-n</span> team-a <span class="f">--verb</span>=get <span class="f">--resource</span>=pods/log
+<span class="k">kubectl</span> create rolebinding reporter-logs <span class="f">-n</span> team-a <span class="f">--role</span>=log-reader <span class="f">--serviceaccount</span>=team-a:reporter</code></pre></figure>
+</details>
+</section>
+<section class="task" data-task="rbac-deployer" data-kind="normal" data-test="kubectl get deploy -n team-a --as=system:serviceaccount:team-a:deployer &amp;&amp; kubectl patch deploy web -n team-a --dry-run=server -p '{&quot;metadata&quot;:{&quot;labels&quot;:{&quot;checked&quot;:&quot;yes&quot;}}}' --as=system:serviceaccount:team-a:deployer &amp;&amp; ! kubectl delete deploy web -n team-a --dry-run=server --as=system:serviceaccount:team-a:deployer &amp;&amp; ! kubectl get secrets -n team-a --as=system:serviceaccount:team-a:deployer">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-rbac-deployer">A deployer with narrow rights</h3>
+<p>Create a ServiceAccount <code>deployer</code> in <code>team-a</code> that may get, list, watch and patch Deployments there. It must not be able to delete them or read Secrets.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p><code>kubectl create serviceaccount</code>, then <code>create role</code> with <code>--resource=deployments.apps</code>, then <code>create rolebinding</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create serviceaccount deployer <span class="f">-n</span> team-a
+<span class="k">kubectl</span> create role deploy-editor <span class="f">-n</span> team-a <span class="f">--verb</span>=get,list,watch,patch <span class="f">--resource</span>=deployments.apps
+<span class="k">kubectl</span> create rolebinding deployer-edits <span class="f">-n</span> team-a <span class="f">--role</span>=deploy-editor <span class="f">--serviceaccount</span>=team-a:deployer</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="b" data-n="5 / 10" aria-labelledby="role-or-clusterrole-and-which-binding">
+<h2 id="role-or-clusterrole-and-which-binding">Role or ClusterRole, and which binding <a class="anchor" href="#role-or-clusterrole-and-which-binding" aria-label="Link to this section">#</a></h2>
+<p>A <strong>ClusterRole</strong> is a role that belongs to no namespace. A <strong>ClusterRoleBinding</strong> grants it everywhere. That gives four combinations:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Role kind</th>
+<th>Binding kind</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Role</td>
+<td>RoleBinding</td>
+<td>the permissions, in that one namespace</td>
+</tr>
+<tr>
+<td>ClusterRole</td>
+<td>RoleBinding</td>
+<td>the ClusterRole's rules, <strong>only in the binding's namespace</strong>. Write once, reuse</td>
+</tr>
+<tr>
+<td>ClusterRole</td>
+<td>ClusterRoleBinding</td>
+<td>the rules in all namespaces, and on cluster-wide objects such as nodes</td>
+</tr>
+<tr>
+<td>Role</td>
+<td>ClusterRoleBinding</td>
+<td>not allowed</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  role[&quot;Role in team-a&quot;] --&gt; rb[&quot;RoleBinding in team-a&quot;]
+  cr[&quot;ClusterRole&quot;] --&gt; rb
+  cr --&gt; crb[&quot;ClusterRoleBinding&quot;]
+  rb --&gt; one[&quot;Rights in team-a only&quot;]
+  crb --&gt; all[&quot;Rights in the whole cluster&quot;]</pre></figure>
+<p>The second row is the one you will use most. Kubernetes ships ClusterRoles made for it:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>ClusterRole</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>view</code></td>
+<td>read most objects. No Secrets</td>
+</tr>
+<tr>
+<td><code>edit</code></td>
+<td>change most objects, including Secrets and exec into pods</td>
+</tr>
+<tr>
+<td><code>admin</code></td>
+<td><code>edit</code>, plus managing Roles and RoleBindings in the namespace</td>
+</tr>
+<tr>
+<td><code>cluster-admin</code></td>
+<td>everything, everywhere</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> get clusterrole view edit admin cluster-admin
+<span class="k">kubectl</span> describe clusterrole cluster-admin</code></pre></figure>
+<p><code>view</code>, <code>edit</code> and <code>admin</code> are <strong>aggregated</strong>: they are built automatically from every ClusterRole with a matching label. An add-on can extend them for its own resource types:</p>
+<figure class="code plain"><figcaption><span class="where">yaml</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">apiVersion</span>: rbac.authorization.k8s.io/v1
+<span class="k">kind</span>: ClusterRole
+<span class="k">metadata</span>:
+  <span class="k">name</span>: view-reports
+  <span class="k">labels</span>:
+    <span class="k">rbac.authorization.k8s.io/aggregate-to-view</span>: &quot;true&quot;
+<span class="k">rules</span>:
+- <span class="k">apiGroups</span>: [&quot;example.com&quot;]
+  <span class="k">resources</span>: [&quot;reports&quot;]
+  <span class="k">verbs</span>: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]</code></pre></figure>
+<section class="task" data-task="rbac-view" data-kind="normal" data-test="kubectl get pods -n team-a --as=dana &amp;&amp; ! kubectl get pods -n default --as=dana &amp;&amp; ! kubectl get secrets -n team-a --as=dana">
+<p class="task-kind"><span>Task</span> checked against your cluster</p>
+<h3 id="task-rbac-view">Read-only access for a person</h3>
+<p>The user <code>dana</code> should be able to look at everything that the built-in role <code>view</code> allows, in <code>team-a</code> only.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>A RoleBinding can point at a ClusterRole, with <code>--clusterrole</code>. The subject is <code>--user</code>.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> create rolebinding dana-view <span class="f">-n</span> team-a <span class="f">--clusterrole</span>=view <span class="f">--user</span>=dana</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band" data-tone="r" data-n="6 / 10" aria-labelledby="least-privilege-the-dangerous-permissions">
+<h2 id="least-privilege-the-dangerous-permissions">Least privilege: the dangerous permissions <a class="anchor" href="#least-privilege-the-dangerous-permissions" aria-label="Link to this section">#</a></h2>
+<p><strong>Least privilege</strong> means: grant what the job needs, in the namespace it needs, and nothing more. Some permissions are worth far more than they look:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Permission</th>
+<th>Why it is dangerous</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get</code>, <code>list</code> or <code>watch</code> on <code>secrets</code></td>
+<td><code>list</code> returns the full values, so it is as strong as <code>get</code></td>
+</tr>
+<tr>
+<td><code>create</code> on <code>pods</code> (or Deployments)</td>
+<td>a new pod can mount any Secret or use any ServiceAccount in the namespace</td>
+</tr>
+<tr>
+<td><code>create</code> on <code>pods/exec</code></td>
+<td>a shell inside a running application, with its identity and data</td>
+</tr>
+<tr>
+<td><code>bind</code> on roles</td>
+<td>hand out roles that you do not hold yourself</td>
+</tr>
+<tr>
+<td><code>escalate</code> on roles</td>
+<td>write rules stronger than your own</td>
+</tr>
+<tr>
+<td><code>impersonate</code></td>
+<td>act as another user or group</td>
+</tr>
+<tr>
+<td><code>*</code> for verbs or resources</td>
+<td>includes things that will only exist in the future</td>
+</tr>
+</tbody>
+</table></div>
+<p>Good habits:</p>
+<ul>
+<li>One ServiceAccount per application, not <code>default</code>.</li>
+<li>A pod that never calls the API should not get a token: set <code>automountServiceAccountToken: false</code>.</li>
+<li>Prefer a RoleBinding to a ClusterRoleBinding.</li>
+<li>Bind people through groups, so that joining and leaving happen in one place.</li>
+</ul>
+<aside class="callout trap" data-label="Common mistake">
+<p>A ClusterRoleBinding where a RoleBinding was meant turns &quot;admin of one team&quot; into &quot;admin of everything&quot;. Check the kind of every binding in review.</p>
+</aside>
+</section>
+<section class="band" data-tone="b" data-n="7 / 10" aria-labelledby="auditing-who-can-do-what">
+<h2 id="auditing-who-can-do-what">Auditing: who can do what <a class="anchor" href="#auditing-who-can-do-what" aria-label="Link to this section">#</a></h2>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Question</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>what may I, or someone, do here?</td>
+<td><code>kubectl auth can-i --list -n team-a --as=...</code></td>
+</tr>
+<tr>
+<td>who is bound in a namespace?</td>
+<td><code>kubectl get rolebindings -n team-a -o wide</code></td>
+</tr>
+<tr>
+<td>who is bound cluster-wide?</td>
+<td><code>kubectl get clusterrolebindings -o wide</code></td>
+</tr>
+<tr>
+<td>what does this role allow?</td>
+<td><code>kubectl describe role pod-reader -n team-a</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>RBAC tells you who <strong>can</strong>. The API server's <strong>audit log</strong> tells you who <strong>did</strong>. It is configured on the control plane, and managed clusters offer it as a switch.</p>
+<aside class="callout lab" data-label="In the browser cluster">
+<p>Use <code>--list</code>, as above. In the browser cluster, the single-question form of <code>auth can-i</code> never returns when the answer is no.</p>
+</aside>
+<aside class="callout local" data-label="On your machine">
+<p>On a cloud cluster, people log in through the cloud's identity system, which maps them to Kubernetes users and groups. RBAC then works exactly as here. For the AWS version see <a href="/kubernetes-bootcamp/eks-identity/">AWS identity for EKS</a>.</p>
+</aside>
+</section>
+<section class="band" data-tone="g" data-n="8 / 10" aria-labelledby="review">
+<h2 id="review">Review <a class="anchor" href="#review" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="rbac-review-architecture" data-kind="review" data-test="[ &quot;$(kubectl get pod direct -o jsonpath='{.spec.nodeName} {.status.phase}')&quot; = &quot;tab-2 Running&quot; ] &amp;&amp; [ -z &quot;$(kubectl get events --field-selector involvedObject.name=direct,reason=Scheduled -o name)&quot; ]">
+<p class="task-kind"><span>Review task</span> checked against your cluster</p>
+<h3 id="task-rbac-review-architecture">A pod without the scheduler</h3>
+<p>Run a pod named <code>direct</code> (image <code>bootcamp/app:v1</code>) in the <code>default</code> namespace on node <code>tab-2</code>, without the scheduler being involved in any way.</p>
+
+<p class="acts"><button type="button" data-act="check">Check my cluster</button><span class="result" role="status"></span></p>
+<details><summary>Show a hint</summary><p>What does the scheduler write into a pod? Write it yourself.</p>
+</details>
+<details><summary>Show the solution</summary><figure class="code run"><figcaption><span class="where">Cluster terminal</span><span class="acts"><button type="button" data-act="run">Run</button><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> run direct <span class="f">--image</span>=bootcamp/app:v1 <span class="f">--overrides</span>='{&quot;spec&quot;:{&quot;nodeName&quot;:&quot;tab-2&quot;}}'
+<span class="k">kubectl</span> wait <span class="f">--for</span>=condition=Ready pod/direct <span class="f">--timeout</span>=60s</code></pre></figure>
+</details>
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="9 / 10" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Authentication says who you are (401), authorization says what you may do (403).</li>
+<li>Users and groups come from outside; ServiceAccounts are objects in a namespace.</li>
+<li>A Role lists verbs on resources. A binding gives it to someone. Permissions only add.</li>
+<li>A ClusterRole with a RoleBinding grants its rules in one namespace only.</li>
+<li>Pods carry short-lived tokens. Turn the token off where it is not needed.</li>
+<li><code>secrets</code> list, pod creation, <code>pods/exec</code>, <code>bind</code>, <code>escalate</code>, <code>impersonate</code> and <code>*</code> deserve suspicion.</li>
+<li>Test with <code>--as</code> and <code>auth can-i --list</code>, both for what must work and what must not.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="10 / 10" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/" rel="noopener">Using RBAC Authorization</a>: the Kubernetes reference. Read &quot;Aggregated ClusterRoles&quot;, &quot;User-facing roles&quot; and &quot;Privilege escalation prevention and bootstrapping&quot;.</li>
+<li><a href="https://kubernetes.io/docs/concepts/security/rbac-good-practices/" rel="noopener">Role Based Access Control Good Practices</a>: the Kubernetes documentation. Each dangerous permission explained, including ones not listed here, such as creating persistent volumes and token requests.</li>
+<li><a href="https://learnkube.com/rbac-kubernetes" rel="noopener">The mechanics of Kubernetes RBAC</a>: LearnKube. Builds Roles and bindings scenario by scenario, which helps if the four combinations still blur.</li>
+<li><a href="https://learnkube.com/microservices-authentication-kubernetes" rel="noopener">Authentication between microservices using Kubernetes identities</a>: LearnKube. Goes beyond this chapter: use projected ServiceAccount tokens with an audience to prove one service's identity to another.</li>
+<li><a href="https://kubernetes-top10.owasp.org/" rel="noopener">OWASP Kubernetes Top Ten</a>: the OWASP Foundation. Read &quot;Overly Permissive Authorization Configurations&quot; (K02 in the 2025 list) and then the rest as a threat list.</li>
+<li><a href="https://killercoda.com/killer-shell-cks" rel="noopener">Killer Shell CKS scenarios</a>: free practice scenarios on Killercoda (needs an account), written for the security exam.</li>
+<li><a href="https://www.cncf.io/training/certification/cks/" rel="noopener">Certified Kubernetes Security Specialist (CKS)</a>: CNCF. The exam (paid) and its curriculum, a useful study map for this chapter and the next. It requires the CKA first.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/tls-certificates/"><span>Previous</span>TLS and certificates</a><a rel="next" href="/kubernetes-bootcamp/pod-security/"><span>Next</span>Pod security</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>

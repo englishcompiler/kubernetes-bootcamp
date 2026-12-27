@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incidents and postmortems · Kubernetes Bootcamp</title>
+<meta name="description" content="Run a production incident calmly, write a runbook that works at 3 a.m., and learn from failures without blame.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/kubernetes-bootcamp/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kubernetes-bootcamp/assets/site.css?v=my5kqcbq">
+<script>
+  window.BASE = "/kubernetes-bootcamp/";
+  window.VERSION = "my5kqcbq";
+  try {
+    var t = localStorage.getItem("kb.theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<script type="module" src="/kubernetes-bootcamp/assets/app.js?v=my5kqcbq"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the chapter</a>
+<header class="top">
+  <button type="button" id="nav-toggle" class="ghost" aria-controls="nav" aria-expanded="false">Chapters</button>
+  <a class="brand" href="/kubernetes-bootcamp/">Kubernetes Bootcamp</a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the course" aria-label="Search the course" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <a class="ghost" id="overall" href="/kubernetes-bootcamp/progress/" title="Your skill map">Progress</a>
+  <button type="button" id="theme" class="ghost" title="Switch between light and dark">Theme</button>
+  <button type="button" id="lab-toggle" class="primary" aria-controls="lab" aria-expanded="false">Open the cluster</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Chapters"><section><h2>Start</h2><ol><li><a href="/kubernetes-bootcamp/" data-slug="index"><span class="n">1</span><span class="t">Start here</span></a></li><li><a href="/kubernetes-bootcamp/lab-tour/" data-slug="lab-tour"><span class="n">2</span><span class="t">Your cluster in the browser</span></a></li><li><a href="/kubernetes-bootcamp/progress/" data-slug="progress"><span class="n">3</span><span class="t">Your skill map</span></a></li></ol></section><section><h2>Foundations</h2><ol><li><a href="/kubernetes-bootcamp/why-kubernetes/" data-slug="why-kubernetes"><span class="n">4</span><span class="t">The problem Kubernetes solves</span></a></li><li><a href="/kubernetes-bootcamp/linux-processes/" data-slug="linux-processes"><span class="n">5</span><span class="t">Linux: processes, signals, files and ports</span></a></li><li><a href="/kubernetes-bootcamp/containers/" data-slug="containers"><span class="n">6</span><span class="t">Containers and images</span></a></li><li><a href="/kubernetes-bootcamp/networking-basics/" data-slug="networking-basics"><span class="n">7</span><span class="t">Networking basics</span></a></li><li><a href="/kubernetes-bootcamp/yaml-and-api/" data-slug="yaml-and-api"><span class="n">8</span><span class="t">YAML and the Kubernetes API</span></a></li></ol></section><section><h2>Core objects</h2><ol><li><a href="/kubernetes-bootcamp/architecture/" data-slug="architecture"><span class="n">9</span><span class="t">Cluster architecture</span></a></li><li><a href="/kubernetes-bootcamp/kubectl/" data-slug="kubectl"><span class="n">10</span><span class="t">kubectl in depth</span></a></li><li><a href="/kubernetes-bootcamp/pods/" data-slug="pods"><span class="n">11</span><span class="t">Pods</span></a></li><li><a href="/kubernetes-bootcamp/probes-and-lifecycle/" data-slug="probes-and-lifecycle"><span class="n">12</span><span class="t">Probes, shutdown and exit codes</span></a></li><li><a href="/kubernetes-bootcamp/deployments/" data-slug="deployments"><span class="n">13</span><span class="t">Deployments, rollouts and rollbacks</span></a></li><li><a href="/kubernetes-bootcamp/config/" data-slug="config"><span class="n">14</span><span class="t">ConfigMaps and Secrets</span></a></li><li><a href="/kubernetes-bootcamp/resources/" data-slug="resources"><span class="n">15</span><span class="t">Requests, limits and quotas</span></a></li><li><a href="/kubernetes-bootcamp/storage/" data-slug="storage"><span class="n">16</span><span class="t">Storage and StatefulSets</span></a></li><li><a href="/kubernetes-bootcamp/jobs-daemonsets/" data-slug="jobs-daemonsets"><span class="n">17</span><span class="t">Jobs, CronJobs and DaemonSets</span></a></li><li><a href="/kubernetes-bootcamp/scheduling/" data-slug="scheduling"><span class="n">18</span><span class="t">Scheduling and node maintenance</span></a></li><li><a href="/kubernetes-bootcamp/autoscaling/" data-slug="autoscaling"><span class="n">19</span><span class="t">Autoscaling</span></a></li></ol></section><section><h2>Networking</h2><ol><li><a href="/kubernetes-bootcamp/services/" data-slug="services"><span class="n">20</span><span class="t">Services and DNS</span></a></li><li><a href="/kubernetes-bootcamp/ingress-gateway/" data-slug="ingress-gateway"><span class="n">21</span><span class="t">Ingress and the Gateway API</span></a></li><li><a href="/kubernetes-bootcamp/network-policy/" data-slug="network-policy"><span class="n">22</span><span class="t">NetworkPolicy</span></a></li><li><a href="/kubernetes-bootcamp/tls-certificates/" data-slug="tls-certificates"><span class="n">23</span><span class="t">TLS and certificates</span></a></li></ol></section><section><h2>Security</h2><ol><li><a href="/kubernetes-bootcamp/rbac/" data-slug="rbac"><span class="n">24</span><span class="t">Identity, ServiceAccounts and RBAC</span></a></li><li><a href="/kubernetes-bootcamp/pod-security/" data-slug="pod-security"><span class="n">25</span><span class="t">Pod security</span></a></li><li><a href="/kubernetes-bootcamp/secrets-supply-chain/" data-slug="secrets-supply-chain"><span class="n">26</span><span class="t">Secrets management and the supply chain</span></a></li></ol></section><section><h2>Delivery and automation</h2><ol><li><a href="/kubernetes-bootcamp/helm/" data-slug="helm"><span class="n">27</span><span class="t">Helm</span></a></li><li><a href="/kubernetes-bootcamp/kustomize/" data-slug="kustomize"><span class="n">28</span><span class="t">Kustomize</span></a></li><li><a href="/kubernetes-bootcamp/ci-pipelines/" data-slug="ci-pipelines"><span class="n">29</span><span class="t">CI pipelines</span></a></li><li><a href="/kubernetes-bootcamp/gitops/" data-slug="gitops"><span class="n">30</span><span class="t">GitOps</span></a></li><li><a href="/kubernetes-bootcamp/release-strategies/" data-slug="release-strategies"><span class="n">31</span><span class="t">Release strategies</span></a></li><li><a href="/kubernetes-bootcamp/infrastructure-as-code/" data-slug="infrastructure-as-code"><span class="n">32</span><span class="t">Infrastructure as code</span></a></li><li><a href="/kubernetes-bootcamp/operators-crds/" data-slug="operators-crds"><span class="n">33</span><span class="t">CRDs and operators</span></a></li></ol></section><section><h2>Platform tools</h2><ol><li><a href="/kubernetes-bootcamp/platform-map/" data-slug="platform-map"><span class="n">34</span><span class="t">The modern toolbox: what to add, and when</span></a></li><li><a href="/kubernetes-bootcamp/argo-cd/" data-slug="argo-cd"><span class="n">35</span><span class="t">Argo CD in depth</span></a></li><li><a href="/kubernetes-bootcamp/argo-rollouts/" data-slug="argo-rollouts"><span class="n">36</span><span class="t">Progressive delivery with Argo Rollouts</span></a></li><li><a href="/kubernetes-bootcamp/karpenter/" data-slug="karpenter"><span class="n">37</span><span class="t">Karpenter: nodes on demand</span></a></li><li><a href="/kubernetes-bootcamp/keda/" data-slug="keda"><span class="n">38</span><span class="t">KEDA: scaling on events, and to zero</span></a></li><li><a href="/kubernetes-bootcamp/policy-as-code/" data-slug="policy-as-code"><span class="n">39</span><span class="t">Policy as code: Kyverno, Gatekeeper and admission policies</span></a></li><li><a href="/kubernetes-bootcamp/platform-addons/" data-slug="platform-addons"><span class="n">40</span><span class="t">The add-ons every cluster needs</span></a></li><li><a href="/kubernetes-bootcamp/service-mesh/" data-slug="service-mesh"><span class="n">41</span><span class="t">Service mesh and eBPF networking</span></a></li></ol></section><section><h2>Operations</h2><ol><li><a href="/kubernetes-bootcamp/observability/" data-slug="observability"><span class="n">42</span><span class="t">Observability</span></a></li><li><a href="/kubernetes-bootcamp/performance-capacity/" data-slug="performance-capacity"><span class="n">43</span><span class="t">Performance, capacity and cost</span></a></li><li><a href="/kubernetes-bootcamp/data-services/" data-slug="data-services"><span class="n">44</span><span class="t">Databases and caches</span></a></li><li><a href="/kubernetes-bootcamp/cluster-operations/" data-slug="cluster-operations"><span class="n">45</span><span class="t">Cluster operations</span></a></li><li><a href="/kubernetes-bootcamp/troubleshooting/" data-slug="troubleshooting"><span class="n">46</span><span class="t">Troubleshooting method</span></a></li><li><a href="/kubernetes-bootcamp/failure-catalogue/" data-slug="failure-catalogue"><span class="n">47</span><span class="t">Failure catalogue</span></a></li><li><a href="/kubernetes-bootcamp/incidents/" data-slug="incidents" aria-current="page"><span class="n">48</span><span class="t">Incidents and postmortems</span></a><ol class="sub"><li><a href="#the-life-of-an-incident">The life of an incident</a></li><li><a href="#severity-levels">Severity levels</a></li><li><a href="#roles">Roles</a></li><li><a href="#the-first-ten-minutes">The first ten minutes</a></li><li><a href="#communication">Communication</a></li><li><a href="#escalation">Escalation</a></li><li><a href="#timelines">Timelines</a></li><li><a href="#runbooks">Runbooks</a></li><li><a href="#blameless-postmortems">Blameless postmortems</a></li><li><a href="#on-call-health-and-alert-fatigue">On-call health and alert fatigue</a></li><li><a href="#game-days-and-chaos-experiments">Game days and chaos experiments</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#what-to-remember">What to remember</a></li><li><a href="#go-deeper">Go deeper</a></li></ol></li><li><a href="/kubernetes-bootcamp/taking-over/" data-slug="taking-over"><span class="n">49</span><span class="t">Taking over an unknown system</span></a></li></ol></section><section><h2>Cloud: AWS and EKS</h2><ol><li><a href="/kubernetes-bootcamp/eks-networking/" data-slug="eks-networking"><span class="n">50</span><span class="t">AWS networking for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-identity/" data-slug="eks-identity"><span class="n">51</span><span class="t">AWS identity for EKS</span></a></li><li><a href="/kubernetes-bootcamp/eks-production/" data-slug="eks-production"><span class="n">52</span><span class="t">A production release on EKS</span></a></li></ol></section><section><h2>Projects</h2><ol><li><a href="/kubernetes-bootcamp/project-shop/" data-slug="project-shop"><span class="n">53</span><span class="t">Project: build a system from nothing</span></a></li><li><a href="/kubernetes-bootcamp/break-fix-drills/" data-slug="break-fix-drills"><span class="n">54</span><span class="t">Break-fix drills</span></a></li><li><a href="/kubernetes-bootcamp/platform-drills/" data-slug="platform-drills"><span class="n">55</span><span class="t">Platform drills: be the controller</span></a></li><li><a href="/kubernetes-bootcamp/capstone/" data-slug="capstone"><span class="n">56</span><span class="t">Final assessment</span></a></li></ol></section><section><h2>Reference</h2><ol><li><a href="/kubernetes-bootcamp/commands/" data-slug="commands"><span class="n">57</span><span class="t">Command cheatsheet</span></a></li><li><a href="/kubernetes-bootcamp/yaml-reference/" data-slug="yaml-reference"><span class="n">58</span><span class="t">YAML from memory</span></a></li><li><a href="/kubernetes-bootcamp/decisions/" data-slug="decisions"><span class="n">59</span><span class="t">Decision guide</span></a></li><li><a href="/kubernetes-bootcamp/glossary/" data-slug="glossary"><span class="n">60</span><span class="t">Glossary</span></a></li><li><a href="/kubernetes-bootcamp/further-learning/" data-slug="further-learning"><span class="n">61</span><span class="t">Where to go deeper: guides, courses and practice</span></a></li><li><a href="/kubernetes-bootcamp/automation-index/" data-slug="automation-index"><span class="n">62</span><span class="t">Every automation, explained</span></a></li><li><a href="/kubernetes-bootcamp/site-design/" data-slug="site-design"><span class="n">63</span><span class="t">How this site works</span></a></li></ol></section></nav>
+  <main id="content" tabindex="-1"><article data-slug="incidents" data-lab="no">
+<header class="title"><p class="crumb">Operations</p><h1>Incidents and postmortems</h1><p class="lede">Run a production incident calmly, write a runbook that works at 3 a.m., and learn from failures without blame.</p><ul class="facts"><li><b>about 60 min</b></li><li><b>3</b> tasks</li><li><b>4</b> diagrams</li><li><b>14</b> sections</li></ul></header>
+<div class="intro">
+<p>An <strong>incident</strong> is an unplanned event that hurts users, or soon will, and needs people to act now. The technical fix is often small. What makes incidents long is confusion: nobody knows who decides, three people change things at once, and customers hear nothing. This chapter gives you the structure that prevents that, and shows how to turn each failure into a stronger system.</p>
+</div>
+<nav class="toc" aria-label="In this chapter"><p class="toc-h">In this chapter</p><ol><li><a href="#the-life-of-an-incident" data-tone="b">The life of an incident</a></li><li><a href="#severity-levels" data-tone="b">Severity levels</a></li><li><a href="#roles" data-tone="b">Roles</a></li><li><a href="#the-first-ten-minutes" data-tone="b">The first ten minutes</a></li><li><a href="#communication" data-tone="b">Communication</a></li><li><a href="#escalation" data-tone="b">Escalation</a></li><li><a href="#timelines" data-tone="b">Timelines</a></li><li><a href="#runbooks" data-tone="b">Runbooks</a></li><li><a href="#blameless-postmortems" data-tone="b">Blameless postmortems</a></li><li><a href="#on-call-health-and-alert-fatigue" data-tone="b">On-call health and alert fatigue</a></li><li><a href="#game-days-and-chaos-experiments" data-tone="b">Game days and chaos experiments</a></li><li><a href="#tasks" data-tone="g">Tasks</a></li><li><a href="#what-to-remember" data-tone="k">What to remember</a></li><li><a href="#go-deeper" data-tone="a">Go deeper</a></li></ol></nav>
+<section class="band" data-tone="b" data-n="1 / 14" aria-labelledby="the-life-of-an-incident">
+<h2 id="the-life-of-an-incident">The life of an incident <a class="anchor" href="#the-life-of-an-incident" aria-label="Link to this section">#</a></h2>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  d[&quot;Detect&quot;] --&gt; t[&quot;Triage:&lt;br/&gt;how bad?&quot;]
+  t --&gt; m[&quot;Mitigate:&lt;br/&gt;stop the harm&quot;]
+  m --&gt; r[&quot;Resolve:&lt;br/&gt;fix the cause&quot;]
+  r --&gt; l[&quot;Learn:&lt;br/&gt;postmortem&quot;]
+  l -.-&gt;|&quot;better alerts and design&quot;| d</pre></figure>
+<p><strong>Mitigate</strong> and <strong>resolve</strong> are different steps. Mitigating means users stop being hurt. Resolving means the fault is truly gone. You can mitigate in two minutes by rolling back and resolve next week.</p>
+</section>
+<section class="band" data-tone="b" data-n="2 / 14" aria-labelledby="severity-levels">
+<h2 id="severity-levels">Severity levels <a class="anchor" href="#severity-levels" aria-label="Link to this section">#</a></h2>
+<p>A <strong>severity level</strong> says how bad it is, so that everyone reacts with the right size. Agree the levels in advance. Example:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Level</th>
+<th>Means</th>
+<th>Example for <code>shop</code></th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SEV1</strong></td>
+<td>most users cannot do the main thing, or data is lost or exposed</td>
+<td>nobody can place an order</td>
+<td>page now, incident commander, updates every 15 minutes</td>
+</tr>
+<tr>
+<td><strong>SEV2</strong></td>
+<td>a major function is degraded, or many users are affected</td>
+<td>10% of payments fail</td>
+<td>page, updates every 30 minutes</td>
+</tr>
+<tr>
+<td><strong>SEV3</strong></td>
+<td>minor or limited impact with a workaround</td>
+<td>order history is slow</td>
+<td>handle in working hours</td>
+</tr>
+</tbody>
+</table></div>
+<p>When unsure, choose the higher level. Lowering it later is cheap; raising it after an hour is not.</p>
+</section>
+<section class="band" data-tone="b" data-n="3 / 14" aria-labelledby="roles">
+<h2 id="roles">Roles <a class="anchor" href="#roles" aria-label="Link to this section">#</a></h2>
+<p>One person can hold several roles in a small team, but each role must have a name next to it.</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Role</th>
+<th>Job</th>
+<th>Does not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Incident commander</strong></td>
+<td>decides, coordinates, keeps the picture</td>
+<td>type commands</td>
+</tr>
+<tr>
+<td><strong>Operations</strong> (one or more)</td>
+<td>investigates and changes the system, says what they will do before doing it</td>
+<td>talk to customers</td>
+</tr>
+<tr>
+<td><strong>Communications</strong></td>
+<td>informs users, support and managers on a schedule</td>
+<td>guess about causes</td>
+</tr>
+<tr>
+<td><strong>Scribe</strong></td>
+<td>writes the timeline as it happens</td>
+<td>interpret it</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant O as Operations
+  participant C as Commander
+  participant M as Communications
+  C-&gt;&gt;O: What do we know? What will you try?
+  O--&gt;&gt;C: Errors began at 10:41, after release 42. I want to roll back.
+  C-&gt;&gt;O: Go. Tell me when it is done.
+  C-&gt;&gt;M: SEV2, rolling back, next update 11:15
+  M-&gt;&gt;M: publish update
+  O--&gt;&gt;C: Rollback done, errors falling</pre></figure>
+<p>The rule that matters most: <strong>changes go through one channel</strong>. &quot;I am restarting the api pods now&quot; is said before it is done, so that two people never fight each other.</p>
+</section>
+<section class="band" data-tone="b" data-n="4 / 14" aria-labelledby="the-first-ten-minutes">
+<h2 id="the-first-ten-minutes">The first ten minutes <a class="anchor" href="#the-first-ten-minutes" aria-label="Link to this section">#</a></h2>
+<ol>
+<li><strong>Acknowledge</strong> the alert, so others know it is taken.</li>
+<li><strong>Confirm</strong> it is real: look at the user-facing graph or try the action yourself.</li>
+<li><strong>State the impact</strong> in one sentence: who, what, since when.</li>
+<li><strong>Set the severity</strong> and <strong>declare</strong> the incident: open one channel and one document.</li>
+<li><strong>Name the roles.</strong> Call for help early.</li>
+<li><strong>Ask what changed</strong>: releases, configuration, infrastructure, traffic, providers.</li>
+<li><strong>Mitigate.</strong></li>
+<li><strong>Send the first update</strong>, even if it says only that you are looking.</li>
+</ol>
+<h3 id="mitigate-before-you-diagnose">Mitigate before you diagnose</h3>
+<p>Understanding is for later. While users are hurt, choose the fastest safe action:</p>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Situation</th>
+<th>Mitigation</th>
+<th>Command idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>started with a release</td>
+<td><strong>roll back</strong></td>
+<td><code>kubectl rollout undo deploy/api -n shop</code></td>
+</tr>
+<tr>
+<td>started with a feature</td>
+<td>switch it off with a feature flag</td>
+<td>your flag tool</td>
+</tr>
+<tr>
+<td>one zone, node or pod is bad</td>
+<td><strong>take it out</strong>, fail over</td>
+<td><code>kubectl cordon &lt;node&gt;</code>, delete the pod</td>
+</tr>
+<tr>
+<td>not enough capacity</td>
+<td><strong>scale up</strong></td>
+<td><code>kubectl scale deploy/api --replicas=12</code></td>
+</tr>
+<tr>
+<td>overload</td>
+<td><strong>shed load</strong>: rate limit, turn off expensive features</td>
+<td>gateway rate limit</td>
+</tr>
+<tr>
+<td>a dependency is down</td>
+<td>serve a reduced page, queue the work</td>
+<td>application setting</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two cautions. Save the evidence first if it takes seconds (logs, <code>describe</code>, a <code>-o yaml</code> copy), because a restart or rollback destroys it. And a rollback is not safe if the new version already changed data in a way the old one cannot read.</p>
+<details class="predict"><summary><span>Predict first</span> Error rate jumped two minutes after a release. A colleague says &quot;let me find the bug first, it will take twenty minutes&quot;. What do you decide?</summary><p>Roll back now. The timing points at the release, the rollback takes a minute and is reversible, and the logs stay for later study. Find the bug when nobody is being hurt.</p>
+</details>
+</section>
+<section class="band" data-tone="b" data-n="5 / 14" aria-labelledby="communication">
+<h2 id="communication">Communication <a class="anchor" href="#communication" aria-label="Link to this section">#</a></h2>
+<p>Write for someone who knows nothing about your system. Say what users see, what you are doing, and <strong>when you will say more</strong>. Keep that promise even when there is no news.</p>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">status-update.txt</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>[SEV2] Orders failing for some customers
+Time: 10:52 UTC        Status: investigating
+Impact: about 1 in 10 orders fails with an error. Browsing works.
+Started: 10:41 UTC
+Doing now: rolling back the 10:39 release.
+Next update: 11:15 UTC</code></pre></figure>
+<figure class="code local"><figcaption><span class="where">Your machine · <span class="fname">handover.txt</span></span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>HANDOVER at 14:00 - incident commander: A -&gt; B
+Situation: mitigated by rollback at 10:58; cause not yet confirmed
+Done: rollback, error rate normal since 11:03
+Open: confirm cause; 214 failed orders to check with support
+Watch: error rate on api; queue length of the worker
+Do not: redeploy release 42
+Next update due: 15:00, to the support channel</code></pre></figure>
+<p>A handover ends when the new person says &quot;I have command&quot;.</p>
+</section>
+<section class="band" data-tone="b" data-n="6 / 14" aria-labelledby="escalation">
+<h2 id="escalation">Escalation <a class="anchor" href="#escalation" aria-label="Link to this section">#</a></h2>
+<p><strong>Escalating</strong> means asking for more people or authority. It is not failure. Escalate when:</p>
+<ul>
+<li>you have made no progress for 15 to 30 minutes;</li>
+<li>the severity is SEV1;</li>
+<li>you need access or knowledge you do not have;</li>
+<li>the fix is risky (deleting data, failing over a database) and needs a second opinion;</li>
+<li>there is a security or legal side (exposed data);</li>
+<li>you are too tired to think clearly.</li>
+</ul>
+<p>Keep the contact list outside the system it describes, so you can read it when the system is down.</p>
+</section>
+<section class="band" data-tone="b" data-n="7 / 14" aria-labelledby="timelines">
+<h2 id="timelines">Timelines <a class="anchor" href="#timelines" aria-label="Link to this section">#</a></h2>
+<p>The scribe writes one line per event, with a time and, if possible, a link or a command. Afterwards nobody remembers the order, and the order is what explains the incident.</p>
+<figure class="code plain"><figcaption><span class="where">text</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code>10:39  release 42 of api starts
+10:41  error rate rises from 0.1% to 9%
+10:44  alert ShopApiHighErrorBurn pages on-call
+10:47  incident declared, SEV2
+10:56  decision: roll back
+10:58  rollback complete
+11:03  error rate normal</code></pre></figure>
+<p>From this you can read <strong>time to detect</strong> (10:41 to 10:44), <strong>time to mitigate</strong> (10:41 to 11:03) and where the minutes went.</p>
+</section>
+<section class="band" data-tone="b" data-n="8 / 14" aria-labelledby="runbooks">
+<h2 id="runbooks">Runbooks <a class="anchor" href="#runbooks" aria-label="Link to this section">#</a></h2>
+<p>A <strong>runbook</strong> is the written procedure for one alert or task. Its reader is tired, stressed and may not know the system. A good one contains:</p>
+<ul>
+<li>what the alert means, in users' terms;</li>
+<li>how to check that it is real and how bad it is;</li>
+<li>the first safe actions, as commands that can be copied;</li>
+<li>how to tell that they worked;</li>
+<li>how to undo them;</li>
+<li>when and whom to escalate to;</li>
+<li>links to dashboards, and the date it was last tested.</li>
+</ul>
+<p>Branches, not essays.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  a[&quot;High error rate on the shop API&quot;] --&gt; b{&quot;Release in the&lt;br/&gt;last hour?&quot;}
+  b --&gt;|yes| c[&quot;Roll back&quot;]
+  b --&gt;|no| d{&quot;Pods ready?&quot;}
+  d --&gt;|no| e[&quot;Read events and logs&quot;]
+  d --&gt;|yes| f{&quot;Errors mention the&lt;br/&gt;database or cache?&quot;}
+  f --&gt;|yes| g[&quot;Follow the database&lt;br/&gt;runbook&quot;]
+  f --&gt;|no| h[&quot;Scale or escalate&quot;]</pre></figure>
+<h3 id="a-complete-example">A complete example</h3>
+<figure class="code plain"><figcaption><span class="where">markdown</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code># Runbook: high error rate on the shop API
+
+Alert: ShopApiHighErrorBurn (page). Owner: shop team. Last tested: &lt;date&gt;.
+
+## What it means
+More than 1.44% of API requests fail. Customers cannot order or see errors.
+
+## 1. Confirm and size (2 minutes)
+- Dashboard: https://grafana.example.com/d/shop-api
+- kubectl get deploy,pods -n shop -l app=api -o wide
+- kubectl get events -n shop --sort-by=.lastTimestamp | tail -n 20
+
+Declare an incident if it lasts more than 5 minutes or exceeds 5% errors.
+
+## 2. Was there a release?
+- kubectl rollout history deploy/api -n shop
+- If a release started shortly before the errors:
+  - kubectl rollout undo deploy/api -n shop
+  - kubectl rollout status deploy/api -n shop --timeout=3m
+  - Do NOT roll back if the release ran a database migration that removed
+    or renamed a column. Escalate instead.
+
+## 3. Are the pods healthy?
+- CrashLoopBackOff: kubectl logs -n shop &lt;pod&gt; --previous --tail=100
+- Exit code 137: memory. Raise the limit:
+  kubectl set resources deploy/api -n shop --limits=memory=1Gi
+  (then put the same value into git, or it will be reverted)
+- Pending: kubectl describe pod -n shop &lt;pod&gt;
+
+## 4. What do the errors say?
+- kubectl logs -n shop -l app=api --tail=200 --prefix | grep -i error
+- &quot;too many clients&quot; or &quot;timeout acquiring connection&quot;:
+  see runbook &quot;database connections&quot;. Do NOT add replicas.
+- &quot;connection refused&quot; to the cache: kubectl get pods,endpointslices -n shop
+
+## 5. Only CPU is high and traffic rose
+- kubectl scale deploy/api -n shop --replicas=12   (normal: 6, maximum: 15)
+
+## Done when
+Error rate below 0.5% for 10 minutes and a test order succeeds.
+
+## Escalate
+After 20 minutes without progress: second on-call. Database symptoms: database
+owner. Any sign of data exposure: security contact, immediately.</code></pre></figure>
+<p>Test runbooks in a game day. Every command that fails there would have failed at night. When a step can be done by a program safely, automate it and delete the step.</p>
+</section>
+<section class="band" data-tone="b" data-n="9 / 14" aria-labelledby="blameless-postmortems">
+<h2 id="blameless-postmortems">Blameless postmortems <a class="anchor" href="#blameless-postmortems" aria-label="Link to this section">#</a></h2>
+<p>A <strong>postmortem</strong> is a written review after an incident. <strong>Blameless</strong> means it assumes people acted reasonably with what they knew, and looks for what in the system let the failure happen. If people fear punishment, they hide the facts you need.</p>
+<p>&quot;Sam deleted the volume&quot; ends the thinking. &quot;One command, with no confirmation, run from a terminal that looks the same for test and production, could delete the only copy&quot; starts it.</p>
+<figure class="code plain"><figcaption><span class="where">markdown</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code># &lt;what users experienced&gt; - &lt;date&gt;
+Severity, duration, author
+## Summary          three sentences a manager can understand
+## Impact           who, how many, how long, money, data
+## Timeline         from the notes taken during the incident
+## What happened    the chain of events, with evidence
+## Contributing factors
+## What went well, what went badly, where we were lucky
+## Actions          each with owner, date and how we will check it</code></pre></figure>
+<h3 id="the-five-whys-and-their-limits">The five whys, and their limits</h3>
+<p>Asking &quot;why?&quot; repeatedly digs past the first answer:</p>
+<ol>
+<li>Orders failed. Why? The API could not reach the database.</li>
+<li>Why? The connection limit was full.</li>
+<li>Why? The autoscaler added pods, each with its own pool.</li>
+<li>Why? Nobody linked the replica maximum to the database limit.</li>
+<li>Why? Capacity settings are changed without a check or a test.</li>
+</ol>
+<p>It is a useful start, but it draws one straight line, and real failures have <strong>several causes that had to meet</strong>: a release, plus a missing limit, plus an alert that fired late, plus one person on holiday. The answer also depends on who is asking. So also list <strong>contributing factors</strong>, and ask: why did it make sense at the time, why was it not caught, why did recovery take so long?</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  a[&quot;Autoscaler maximum&lt;br/&gt;too high&quot;] --&gt; x[&quot;Orders failed&lt;br/&gt;for 22 minutes&quot;]
+  b[&quot;No alert on&lt;br/&gt;connections&quot;] --&gt; x
+  c[&quot;Runbook out&lt;br/&gt;of date&quot;] --&gt; x
+  d[&quot;Traffic peak&quot;] --&gt; x</pre></figure>
+<h3 id="actions-that-change-the-system">Actions that change the system</h3>
+<div class="scroll" tabindex="0"><table><thead>
+<tr>
+<th>Weak</th>
+<th>Strong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;be more careful&quot;</td>
+<td>make the dangerous command need a second approval</td>
+</tr>
+<tr>
+<td>&quot;remember to set limits&quot;</td>
+<td>a policy rejects manifests without limits</td>
+</tr>
+<tr>
+<td>&quot;add documentation&quot;</td>
+<td>the pipeline checks it and fails</td>
+</tr>
+<tr>
+<td>&quot;monitor better&quot;</td>
+<td>alert on connections above 80% of the maximum</td>
+</tr>
+</tbody>
+</table></div>
+<p>Give each action an owner and a date, and keep their number small. An action list nobody finishes teaches people that postmortems are theatre.</p>
+</section>
+<section class="band" data-tone="b" data-n="10 / 14" aria-labelledby="on-call-health-and-alert-fatigue">
+<h2 id="on-call-health-and-alert-fatigue">On-call health and alert fatigue <a class="anchor" href="#on-call-health-and-alert-fatigue" aria-label="Link to this section">#</a></h2>
+<p><strong>On-call</strong> means a person is reachable to respond. It only works if it is bearable.</p>
+<ul>
+<li>Rotations with enough people, so no one is on call more than about one week in four.</li>
+<li>A primary and a secondary.</li>
+<li>Time to recover after a night call.</li>
+<li>Every page reviewed: did it need a human, right then?</li>
+</ul>
+<p><strong>Alert fatigue</strong> is what happens when most alerts do not matter: people stop reading them, including the one that matters. Count pages per shift. If there are more than about two, or many are closed with no action, fix the alerts first: raise thresholds that are too tight, group duplicates, turn causes into dashboards, delete alerts nobody acts on. See <a href="/kubernetes-bootcamp/observability/">Observability</a>.</p>
+</section>
+<section class="band" data-tone="b" data-n="11 / 14" aria-labelledby="game-days-and-chaos-experiments">
+<h2 id="game-days-and-chaos-experiments">Game days and chaos experiments <a class="anchor" href="#game-days-and-chaos-experiments" aria-label="Link to this section">#</a></h2>
+<p>A <strong>game day</strong> is a practice incident. A <strong>chaos experiment</strong> breaks something on purpose to check a belief: &quot;if one pod dies, users notice nothing&quot;.</p>
+<ol>
+<li>State the belief and the signal that would disprove it.</li>
+<li>Limit the <strong>blast radius</strong> (a test environment first, one pod, a short time).</li>
+<li>Agree how to stop.</li>
+<li>Run it, watch, write down surprises.</li>
+<li>Turn surprises into actions.</li>
+</ol>
+<figure class="code local"><figcaption><span class="where">Your machine</span><span class="acts"><button type="button" data-act="copy">Copy</button></span></figcaption><pre tabindex="0"><code><span class="k">kubectl</span> delete pod <span class="f">-n</span> shop &lt;one-api-pod&gt;
+<span class="k">kubectl</span> drain &lt;node&gt; <span class="f">--ignore-daemonsets</span> <span class="f">--delete-emptydir-data</span> <span class="f">--timeout</span>=5m</code></pre></figure>
+<p>Start with a tabletop: one person describes a failure, the others say what they would look at. It costs nothing and finds missing access at once.</p>
+</section>
+<section class="band" data-tone="g" data-n="12 / 14" aria-labelledby="tasks">
+<h2 id="tasks">Tasks <a class="anchor" href="#tasks" aria-label="Link to this section">#</a></h2>
+<section class="task" data-task="inc-write-runbook" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-inc-write-runbook">Write a runbook for one alert</h3>
+<p>Write a runbook for &quot;no ready pod for the payments service&quot;. Include what it means, how to confirm, three checks with their commands, a mitigation and how to undo it, when it is done, and whom to escalate to. Then give it to someone else and ask them to follow it; every question they ask is a gap.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="inc-triage" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-inc-triage">Triage three reports</h3>
+<p>Give a severity and a first action for each: (1) &quot;all customers see an error at checkout&quot;; (2) &quot;the admin report page takes 40 seconds since last week&quot;; (3) &quot;a customer can see another customer's order&quot;. (Good answers: SEV1, check for a change and roll back; SEV3, ticket; SEV1 even with one report, because data is exposed: restrict access and call the security contact.)</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+<section class="task" data-task="inc-postmortem" data-kind="normal" data-manual>
+<p class="task-kind"><span>Self-check</span> you decide when it is done</p>
+<h3 id="task-inc-postmortem">Write a blameless postmortem</h3>
+<p>Take a failure from the troubleshooting drills, or one you have lived through. Write it with the template: impact, timeline, at least three contributing factors, and two strong actions. Check that no sentence blames a person.</p>
+
+<p class="acts"><button type="button" data-act="check">I have done this</button><span class="result" role="status"></span></p>
+
+
+</section>
+</section>
+<section class="band remember" data-tone="k" data-n="13 / 14" aria-labelledby="what-to-remember">
+<h2 id="what-to-remember">What to remember <a class="anchor" href="#what-to-remember" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Declare early, give the roles names, and keep one channel for changes.</li>
+<li>Mitigate first: roll back, fail over, scale or shed load. Diagnose afterwards.</li>
+<li>Update on a schedule, even with no news.</li>
+<li>Write the timeline as it happens.</li>
+<li>A runbook is short, has commands, says how to verify and undo, and is tested.</li>
+<li>Postmortems look for system causes, usually several, and produce actions with owners.</li>
+<li>Too many pages is a fault in itself. Fix the alerts.</li>
+</ul>
+</section>
+<section class="band deeper" data-tone="a" data-n="14 / 14" aria-labelledby="go-deeper">
+<h2 id="go-deeper">Go deeper <a class="anchor" href="#go-deeper" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://sre.google/sre-book/managing-incidents/" rel="noopener">Managing incidents</a>: from Google's free SRE book. One incident told twice, without and with roles.</li>
+<li><a href="https://docs.pagerduty.com/ops-guides/incident-response-guide" rel="noopener">PagerDuty incident response guide</a>: PagerDuty's published process, free to read, with what each role does before, during and after.</li>
+<li><a href="https://sre.google/workbook/postmortem-culture/" rel="noopener">Postmortem culture</a>: from Google's free workbook. A bad postmortem and a good one side by side.</li>
+<li><a href="https://sre.google/sre-book/being-on-call/" rel="noopener">Being on-call</a> and <a href="https://sre.google/workbook/on-call/" rel="noopener">On-call</a>: Google's two chapters on rotations, load and alert fatigue.</li>
+<li><a href="https://how.complexsystems.fail/" rel="noopener">How complex systems fail</a>: Richard Cook's short essay on why one root cause is rarely the truth.</li>
+<li><a href="https://principlesofchaos.org/" rel="noopener">Principles of chaos engineering</a>: the short statement of what an experiment needs before you break something.</li>
+<li><a href="https://chaos-mesh.org/docs/" rel="noopener">Chaos Mesh</a>: the documentation of an open-source tool that injects faults into a cluster, for game days.</li>
+</ul>
+</section>
+
+<nav class="pager" aria-label="Previous and next chapter"><a rel="prev" href="/kubernetes-bootcamp/failure-catalogue/"><span>Previous</span>Failure catalogue</a><a rel="next" href="/kubernetes-bootcamp/taking-over/"><span>Next</span>Taking over an unknown system</a></nav>
+</article></main>
+  <aside id="lab" aria-label="Practice cluster" hidden>
+    <div id="lab-grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="lab-bar">
+      <div class="tabs" role="tablist" aria-label="Cluster views">
+        <button type="button" role="tab" id="tab-term" data-view="term" aria-selected="true" aria-controls="pane-term">Terminal</button>
+        <button type="button" role="tab" id="tab-viz" data-view="viz" aria-selected="false" aria-controls="pane-viz">Visualize</button>
+        <button type="button" role="tab" id="tab-both" data-view="both" aria-selected="false" aria-controls="pane-term pane-viz">Both</button>
+      </div>
+      <span id="lab-state" class="state" role="status">Not started</span>
+      <span class="lab-acts">
+        <button type="button" id="lab-stop" class="ghost" title="Stop the command that is running (Ctrl-C)" disabled>Stop</button>
+        <button type="button" id="lab-reset" class="ghost" title="Delete everything in the cluster and start again" disabled>Reset</button>
+        <button type="button" id="lab-size" class="ghost" title="Make the panel larger or smaller">Wider</button>
+        <button type="button" id="lab-close" class="ghost" title="Hide the panel. The cluster keeps running." aria-label="Hide the cluster panel">Hide</button>
+      </span>
+    </div>
+    <div class="lab-body" data-view="term">
+      <section id="pane-term" role="tabpanel" aria-labelledby="tab-term">
+        <div id="lab-start" class="start">
+          <h2>A real Kubernetes cluster, in this tab</h2>
+          <p>The control plane and its pods run inside your browser. Nothing is installed and nothing leaves your machine.</p>
+          <ul>
+            <li>First start: a download of about 28 MB, kept by the browser afterwards.</li>
+            <li>Pods need Chrome 137, Firefox 153 or Safari 27, or newer.</li>
+            <li>Two nodes, eight pods each. Reset it whenever you like.</li>
+          </ul>
+          <p><button type="button" id="lab-go" class="primary">Start the cluster</button> <span id="lab-warn" class="warn" hidden></span></p>
+        </div>
+        <div id="term" hidden></div>
+        <div id="term-status" class="term-status"></div>
+      </section>
+      <section id="pane-viz" role="tabpanel" aria-labelledby="tab-viz">
+        <div id="viz"><p class="empty">Start the cluster to see it here.</p></div>
+      </section>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <p>Kubernetes Bootcamp · <a href="https://github.com/englishcompiler/kubernetes-bootcamp">source on GitHub</a> · the cluster in the page is <a href="https://github.com/jkroepke/tabernetes" rel="noopener">Tabernetes</a> · <a href="/kubernetes-bootcamp/THIRD-PARTY.md">licences</a></p>
+</footer>
+</body>
+</html>
